@@ -19,7 +19,9 @@ Both games finished all 5 rounds in **one part each**, running in parallel on TC
 
 Figures and tables come from `python -m analysis.issue16_report`, which writes `results/issue16/final.json` and `results/issue16/figures/` from the saved runs. The replays come from `python -m analysis.issue16_replays`.
 
-## How the two games were finished
+## How each game cleared Level 1
+
+Every episode stops as soon as Level 1 is cleared, so neither game was played past its first level (vc33 has 7 levels, ft09 has 6). A clear here means Level 1 only.
 
 Each replay shows the final version (v4) of each game, rebuilt from the saved frames of its winning episode. It shows the frame after each action, a ring on each click, and the action-record line for that action.
 
