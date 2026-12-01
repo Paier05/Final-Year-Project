@@ -81,6 +81,136 @@ Run directory `runs/ft09-v5`; #16's run directories are not touched.
     clearing step changes ~3500 cells and pools everything into one cluster.
     Taking the clearing step out (as the issue asks) also fixes this.
 
+### 2026-12-01 23:15 — Fix B implemented and tested (step 1)
+
+- **`evolve/clear_block.py`** (deterministic, no model, reads only the
+  trajectory and the frames; never the scorer's `game_state`):
+  - clear step = the first action with `levels_completed` ≥ 1;
+  - restarts = a game over the harness restarted (`auto_reset_frame`) or a
+    `RESET` the player called; "actions after the restart" = clear step −
+    restart step (#16 seed 5: 37 − 33 = 4, the issue's example counts the
+    same way: 141 − 96 = 45);
+  - **the bar**: #16's every-step detector (`ActionRecorder`), with a new
+    opt-in `changing_only` that counts only the actions that changed
+    something. Needed because ft09's bar does not move on a click that
+    changes nothing, and v0 clicks change nothing 95 % of the time: with
+    #16's count, v0's episodes find no bar at all, and v1 seed 5 (a clear)
+    finds none either. Found per episode (the clearing action left out) and
+    merged **over every episode of the run so far**, so a short version
+    still gets the whole bar (vc33 v4 clears in 3 actions: per episode it
+    finds nothing, and v3's short clears see only part of row 0). Result on
+    #16's data: ft09 row 63, cols 0–63; vc33 row 0, cols 0–63; no location
+    in the code. Off by default, so the player's action record is #16's;
+  - **fill** = bar cells that differ from the episode's first frame, read
+    from the frame before the clearing action (the frame after it is the
+    next level's screen, and it is the "final frame" the block must not
+    show) and from the frame just before the last restart;
+  - **notes**: the turn whose code last changed `notes`, and the step that
+    code was written at (actions before that turn). Warned when that is
+    before the last restart. #16 seed 5: turn 9, written at step 30;
+    turn 10's notes line came after the clearing click and never ran.
+  - `notes` starts empty in every episode (`evolve/sandbox.py`), so "notes
+    from before the episode's start" cannot happen here; with no restart
+    there is never a warning. (First written as a branch; removed as dead
+    code.)
+- **Analyze** (`clear_block` on): the block in every cleared episode's
+  digest, as a list of lines, **right before `final_notes`**, for the
+  parent's episodes and the latest rejected child's. Frame evidence: the
+  clearing action is left out of parts A–C and shown only as "level cleared
+  at step N" on the seed's line; rare changes between the last restart (or
+  the start) and the clear keep where and how many cells, not the values
+  ("cell values left out"). Excerpts of a cleared episode: the clearing
+  action is "level cleared at step N", later actions lose their value
+  counts, and the player's reply / printed output from the attempt that
+  cleared are left out. The blocks are also kept as data in
+  `analysis.json` → `clear_blocks` (Propose leaves that key out).
+- **Propose**: one paragraph after the SCORE text saying what the block is
+  and how "bar" and "filled" are measured (observations only), only with
+  #17's config.
+- `config_evolve_17.yaml` = #16's + `analyze.clear_block: true`. Job
+  scripts `cluster/job_api17.sh`, `cluster/job_smoke17.sh` (remote dir
+  `~/evo-harness-17`; the smoke checks #16's run directories are untouched).
+- **Tests** `scorer/tests17.py` (in `python -m evolve.selftest`), on #16's
+  saved runs: rounds 0–4 of ft09-v4 and vc33-v4 plus round 5's report,
+  committed as `scorer/fixtures17/*.tgz` (2.8 MB, made by
+  `analysis/issue17_fixtures.py`, deterministic) because `runs/` is not in
+  git and the cluster's copy is in #16's directory. The tests unpack them
+  into a temporary directory: Analyze writes per-step CSVs next to the
+  trajectories, and running it in `runs/ft09-v4` would have changed #16's
+  files. Checks:
+  - seed-5 win: the exact block, clear 37, game over 33, 4 actions after,
+    bar 6/64 at the clear vs 64/64 at the restart, warning (step 30), the
+    same block twice;
+  - played on the real games (scripted, offline): a clear with no game over
+    ("No game over before the clear.", no warning), no clear (no block), and
+    ft09 played the seed-5 way (32 clicks on one tile → game over at 32 →
+    the winning clicks → clear at 36, warning);
+  - vc33: all 12 cleared episodes of #16 give a block without errors; the 9
+    without a game over say so, with no warning;
+  - leak test: the round-5 Meta input of both games, and of a scripted
+    1-round loop run in which v0 clears 2 of 5 seeds: no event at the
+    clearing step, no cell values between the last restart and the clear,
+    no full row of the board before the clear or of the final frame, no
+    reply/output from the attempt that cleared, the clearing step's effect
+    string absent; blocks carry no colours, no before→after, no
+    interpretive words, no game notes. The same checks run on #16's input
+    find 8 (ft09) and 17 (vc33) items, and the four strings #16 showed for
+    seed 5 are in #16's input and not in #17's;
+  - old configs: with the flag off, round 5's report rebuilt equals #16's
+    saved `analysis.json` (both games), and the Meta input has exactly the
+    length #16 logged (48,459 and 40,343 chars).
+- `python -m scorer.tests17`: all pass. **Full suite (`python -m
+  evolve.selftest`): 322 checks pass**, 0 fail (the SIGUSR1 checks skip on
+  Windows, as before; they run in the cluster smoke job).
+- Commits: `e10ef6b` (Fix B), `39c02ab` (tests, fixtures), `fa73834` (job
+  scripts), `08211ba` (#16 data, step 2).
+
+### 2026-12-01 23:20 — #16's data, no new play (step 2)
+
+`python -m analysis.issue17_from16` → `results/issue17/from16.json`,
+`results/issue17/meta_input_ft09_round5.txt` (what round 5 would now send)
+and `..._issue16.txt` (#16's, rebuilt).
+
+- 4 ft09 clears and 12 vc33 clears, a block each. All 4 ft09 clears came
+  after a game over (1, 1, 5, 1); the bar at the clear was 78 %, 91 %, 66 %
+  and 9 % full. Only #16 seed 5 gets the notes warning; in the other three
+  the player rewrote its notes after the restart.
+- Round 5's Meta input, #16 → #17: the block added before seed 5's notes;
+  in the best-episode excerpt, turn 10's reply (the 9 blocks' colours one
+  step before the clear), turn 9's output and turn 10's (empty) output
+  replaced by "(left out: ...)", steps 34–36 without their value counts,
+  step 37 = "level cleared at step 37"; frame evidence: the whole-screen
+  "regular" region is gone, the bar is its own regular region (row 63), the
+  8 tiles are rare regions, and Part C no longer credits the clearing click
+  at (39,39) with a change in every tile region (in #16, the centre tile
+  was listed as a region that changed once: at the clear).
+- The four ft09 clears' final notes (kept verbatim, after the block, as the
+  issue says) list no tile colours.
+
 ## Open questions / risks
+
+- **Click positions after the restart stay in the frame evidence** (part A,
+  "clicks in order": positions only; the clearing click itself is left
+  out). With the start board, the clicks after the restart and the fact
+  that a click toggles a tile, the board before the clear could be worked
+  out. The issue's list (cell values or colours, final frame, restart-to-
+  clear diff, the clearing event) does not include positions, so they are
+  kept; to ask the user.
+- **The player's final notes are kept verbatim** (the issue's design). In
+  #16 none of the four ft09 clears' notes list tile colours, but notes
+  written after the last restart could describe the board of the attempt
+  that cleared. The reply and printed output of that attempt are left out;
+  the notes are not.
+- "Bar" = a region that changes on (almost) every action that changes the
+  screen (≥ 90 %, ≥ 3 such actions, ≥ 2 different actions), merged over
+  the run. Its total is the box's size: if no episode of the run had
+  filled the bar yet, the box would be shorter than the bar. On #16's data
+  both games' bars are found whole (64 cells).
+- "Notes written at step S" means the code of the turn that set them was
+  written after S actions. A turn whose code computes its notes from the
+  board after a mid-turn restart would be flagged although its numbers are
+  new. Not seen in #16's data.
+- An `error` message in an excerpt of the attempt that cleared is kept
+  (code errors; no board seen in #16's).
 
 ## Summary (fill in at the end)
