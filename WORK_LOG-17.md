@@ -200,6 +200,38 @@ and `..._issue16.txt` (#16's, rebuilt).
 - Next: the user's answer, then step 3 (`MyTCinfo`, upload to
   `~/evo-harness-17`, smoke check).
 
+### 2026-12-01 23:25 — The user's answer; TC1 set up; model endpoint down, smoke check held
+
+- **The user answered in chat: (1) keep the click positions after the
+  restart; (2) showing the final notes word for word is fine.** No code
+  change. Recorded on the issue (comment 7315817740).
+- Credentials: the user's cluster login and model URL/key, passed to
+  `cluster/tc1.py` as environment variables per call; stored nowhere. The
+  given URL and key are the same as the local `.env` (compared without
+  printing).
+- `MyTCinfo`: QoS `normal`, MaxTRESPU cpu=20, gpu=1, mem=64G, MaxSubmit 2,
+  MaxWall 6 h, partition `UGGPU-TC1`. No jobs of mine queued.
+  `~/evo-harness` (#15, 79 MB) and `~/evo-harness-16` (#16, 46 MB) are
+  there and were not touched.
+- Upload: commit `a476597` + `environment_files/{ls20,ft09,vc33}` to
+  **`~/evo-harness-17`** (`TC1_REMOTE_DIR`). `file cluster/*.sh`: plain
+  shell, Unix line endings; `cat` of both #17 scripts checked on the
+  cluster; `scorer/fixtures17/*.tgz` have the same SHA-1 as locally;
+  `logs/` there; conda env `evo-harness` exists (reused).
+- `~/.evo_harness_env` rewritten over SFTP with the given URL and key, mode
+  600 (it was #16's, same size, same values). Shared with #15/#16.
+- **Model preflight (local) failed, twice (23:20 and 23:25)**: the endpoint
+  lists both `qwen38-flash-next-autoround` and `Qwen/Qwen3.8-27B-FP8` and
+  accepts the key, but every chat call returns HTTP 500 "dial tcp
+  127.0.0.1:1090 (1086): connect: connection refused": the gateway is up,
+  both model backends behind it are down. In #16 only the flash model was
+  down; now the fallback is too. The endpoint also lists GPT and Gemini
+  models; not used (the issue fixes the model, and another model would not
+  be comparable with #16).
+- As the issue says (a failed check: stop and report), **the smoke check
+  is not submitted**: its step 2 (model reachable from the node) would
+  fail. Reported on the issue; waiting for the backend or the user's call.
+
 ## Open questions / risks
 
 - **Click positions after the restart stay in the frame evidence** (part A,
@@ -225,5 +257,7 @@ and `..._issue16.txt` (#16's, rebuilt).
   new. Not seen in #16's data.
 - An `error` message in an excerpt of the attempt that cleared is kept
   (code errors; no board seen in #16's).
+- **Blocker (2026-12-01 23:25): both Qwen backends behind the model
+  endpoint refuse connections.** The smoke check and the run wait for them.
 
 ## Summary (fill in at the end)
