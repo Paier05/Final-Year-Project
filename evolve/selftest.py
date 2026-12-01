@@ -14,6 +14,8 @@ inside Validate.
 evidence, the rotation score, checkpoint and resume, and the leak test.
 #15 adds scorer/tests.py and #16 scorer/tests16.py (the action record, the
 state-change and repeat checks, "Rejected since current parent", leaks).
+#17 adds scorer/tests17.py (the "How the clear happened" block, the board of
+the attempt that cleared kept out of the Meta input, leaks).
 """
 
 from __future__ import annotations
@@ -333,6 +335,9 @@ def main() -> None:
     from scorer import tests16 as selftest16
 
     selftest16.main()
+    from scorer import tests17 as selftest17
+
+    selftest17.main()
     print("all self-tests passed")
 
 
