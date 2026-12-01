@@ -31,17 +31,27 @@ advice; the full per-step table is written next to each trajectory.
 Issue #15: on a game whose scorer does not disclose its parts (ft09, vc33;
 scorer/__init__.py), episodes carry their score only: no goal parts, no
 failure line, no parts summary. The parts would describe the game.
+
+Issue #17 (Fix B), with `clear_block`: every cleared episode's digest gets a
+"how_the_clear_happened" block (evolve/clear_block.py) right before its final
+notes, so the Meta LLM reads what happened before what the player believed.
+And nothing in the report shows the board of the attempt that cleared: the
+frame evidence leaves out the clearing step and the cell values after the
+last restart, and an excerpt of a cleared episode leaves out the player's
+reply and output from that attempt. Without `clear_block` the report is #16's.
 """
 
 from __future__ import annotations
 
 import hashlib
+import os
 import re
 from collections import Counter, defaultdict
 from typing import Any
 
 import numpy as np
 
+from evolve import clear_block as clear_mod
 from evolve import frame_evidence
 from evolve.action_loop import load_frames, read_records
 from evolve.goal_score import PARTS, describe_failure
@@ -200,7 +210,8 @@ def _run_length(actions: list[str]) -> str:
     return " ".join(out)
 
 
-def episode_digest(episode: dict[str, Any], disclose_parts: bool = True) -> dict[str, Any]:
+def episode_digest(episode: dict[str, Any], disclose_parts: bool = True,
+                   clear_lines: list[str] | None = None) -> dict[str, Any]:
     records = tool_calls(episode["records"])
     actions = [a["action"] for r in records for a in (r.get("actions") or [])]
     zero_action_turns = sum(1 for r in records if not r.get("actions"))
@@ -209,7 +220,7 @@ def episode_digest(episode: dict[str, Any], disclose_parts: bool = True) -> dict
     cost = episode.get("cost") or {}
     parts = ({"goal_parts": goal.get("parts"), "goal_failure": describe_failure(goal) if goal else None}
              if disclose_parts else {})
-    return {
+    digest = {
         "episode": episode["episode"],
         "seed": episode.get("seed"),
         "score": episode["score"],
@@ -230,6 +241,11 @@ def episode_digest(episode: dict[str, Any], disclose_parts: bool = True) -> dict
         "action_sequence": _run_length(actions)[:600],
         "final_notes": (records[-1].get("notes") if records else "")[:800],
     }
+    if clear_lines is not None:  # #17: right before the notes
+        notes = digest.pop("final_notes")
+        digest["how_the_clear_happened"] = clear_lines
+        digest["final_notes"] = notes
+    return digest
 
 
 def excerpt(episode: dict[str, Any], n_turns: int = 2, max_chars: int = 1400) -> list[dict[str, Any]]:
@@ -279,11 +295,16 @@ def load_episodes(entry: dict[str, Any]) -> list[dict[str, Any]]:
     return episodes
 
 
-def frame_evidence_section(version: str, episodes: list[dict[str, Any]]) -> dict[str, Any]:
+def frame_evidence_section(version: str, episodes: list[dict[str, Any]],
+                           clears: dict[Any, dict[str, Any]] | None = None) -> dict[str, Any]:
     """The Frame evidence section for one version's episodes: the rendered
-    text the Meta LLM reads, the data behind it, and the per-step files."""
+    text the Meta LLM reads, the data behind it, and the per-step files.
+    `clears` (#17): per seed, {"step": the clearing step, "after": the last
+    restart's step, or 0}."""
+    clears = clears or {}
     evidence = frame_evidence.build([
-        {"seed": e.get("seed", e["episode"]), "records": e["records"], "frames": load_frames(e["frames"])}
+        {"seed": e.get("seed", e["episode"]), "records": e["records"], "frames": load_frames(e["frames"]),
+         **({"clear": clears[e.get("seed", e["episode"])]} if e.get("seed", e["episode"]) in clears else {})}
         for e in episodes
     ])
     files = frame_evidence.write_per_step(
@@ -295,16 +316,65 @@ def frame_evidence_section(version: str, episodes: list[dict[str, Any]]) -> dict
     return section
 
 
+def run_bars(entries: list[dict[str, Any]]) -> list[tuple[int, int, int, int]]:
+    """#17: the bar(s), from every episode of the run so far (each trajectory once)."""
+    seen: set[str] = set()
+    episodes = []
+    for entry in entries:
+        for item in entry.get("episodes") or []:
+            if item["trajectory"] in seen or not os.path.exists(item["trajectory"]):
+                continue
+            seen.add(item["trajectory"])
+            episodes.append({"records": read_records(item["trajectory"]), "frames": item["frames"]})
+    return clear_mod.bar_regions(episodes)
+
+
+def clear_blocks(entry: dict[str, Any], episodes: list[dict[str, Any]],
+                 bars: list[tuple[int, int, int, int]]) -> dict[Any, dict[str, Any]]:
+    """#17: the "How the clear happened" block of each cleared episode of one
+    version, by episode number."""
+    out = {}
+    for episode in episodes:
+        made = clear_mod.block(episode, bars, entry.get("round"), entry["version"]) if episode.get("solved") else None
+        if made is not None:
+            out[episode["episode"]] = made
+    return out
+
+
+def _excerpt(episode: dict[str, Any], blocks: dict[Any, dict[str, Any]]) -> list[dict[str, Any]]:
+    turns = excerpt(episode)
+    made = blocks.get(episode["episode"])
+    return clear_mod.hide_excerpt(turns, episode["records"], made["facts"]) if made else turns
+
+
+def _block_rows(entry: dict[str, Any], episodes: list[dict[str, Any]],
+                blocks: dict[Any, dict[str, Any]]) -> list[dict[str, Any]]:
+    seeds = {e["episode"]: e.get("seed") for e in episodes}
+    return [{"version": entry["version"], "round": entry.get("round"), "seed": seeds[n], **made}
+            for n, made in blocks.items()]
+
+
 def analyze(
     parent: Harness, parent_entry: dict[str, Any], archive: list[dict[str, Any]],
     extra_entries: list[dict[str, Any]] | None = None, game: str | None = None,
+    clear_block: bool = False,
 ) -> dict[str, Any]:
     """Build the round's report. `extra_entries` = recent rejected children,
     whose episodes are summarised (not mined) so Propose sees what failed.
-    `game` picks whether goal parts may be shown (#15; None = ls20's rule)."""
+    `game` picks whether goal parts may be shown (#15; None = ls20's rule).
+    `clear_block` adds #17's "How the clear happened" blocks."""
     disclose = discloses_parts(game)
     episodes = load_episodes(parent_entry)
     ranked = sorted(episodes, key=lambda e: e["score"])
+    bars: list[tuple[int, int, int, int]] = []
+    blocks: dict[Any, dict[str, Any]] = {}
+    if clear_block:
+        bars = run_bars(list(archive) + [parent_entry] + list(extra_entries or []))
+        blocks = clear_blocks(parent_entry, episodes, bars)
+    clears = {e.get("seed", e["episode"]): {"step": blocks[e["episode"]]["facts"]["clear_step"],
+                                             "after": blocks[e["episode"]]["facts"]["final_attempt"][0]}
+              for e in episodes if e["episode"] in blocks}
+    block_rows = _block_rows(parent_entry, episodes, blocks)
     history = [
         {
             "version": e["version"],
@@ -330,33 +400,46 @@ def analyze(
     ]
     rejected = []
     for entry in extra_entries or []:
+        child = load_episodes(entry)
+        child_blocks = clear_blocks(entry, child, bars) if clear_block else {}
+        block_rows += _block_rows(entry, child, child_blocks)
         rejected.append(
             {
                 "version": entry["version"],
                 "score_mean": entry.get("score_mean"),
                 "gate": entry.get("gate"),
-                "episodes": [episode_digest(e, disclose) for e in load_episodes(entry)],
+                "episodes": [episode_digest(e, disclose, (child_blocks.get(e["episode"]) or {}).get("lines"))
+                             for e in child],
             }
         )
-    return {
+    report = {
         "version": parent.version,
         "summary": {k: parent_entry.get(k) for k in
                     ("score_mean", "score_worst", "score_std", "cost_mean", "gate_mean", "gate_worst",
                      "clear_rate", "avg_steps", "avg_steps_to_clear", "tokens_mean", "llm_calls_mean")},
         "goal_parts": goal_parts_summary(episodes) if disclose else {},
-        "episodes": [episode_digest(e, disclose) for e in episodes],
+        "episodes": [episode_digest(e, disclose, (blocks.get(e["episode"]) or {}).get("lines")) for e in episodes],
         "skill_stats": skill_stats(parent, episodes, archive),
         "inline_helpers": inline_helpers(parent, episodes),
         "action_effects": action_effects(episodes),
         "common_errors": common_errors(episodes),
-        "frame_evidence": frame_evidence_section(parent.version, episodes),
+        "frame_evidence": frame_evidence_section(parent.version, episodes, clears),
         "excerpts": {
-            "best_episode": excerpt(ranked[-1]) if ranked else [],
-            "worst_episode": excerpt(ranked[0]) if ranked else [],
+            "best_episode": _excerpt(ranked[-1], blocks) if ranked else [],
+            "worst_episode": _excerpt(ranked[0], blocks) if ranked else [],
         },
         "history": history,
         "recent_rejected_children": rejected,
     }
+    if clear_block:
+        # The blocks as data, for the run's reports (Propose leaves this key
+        # out of the Meta input: the digests above carry the text).
+        report["clear_blocks"] = {
+            "bars": [list(b) for b in bars], "blocks": block_rows,
+            "excerpt_episodes": {"best_episode": ranked[-1]["episode"] if ranked else None,
+                                 "worst_episode": ranked[0]["episode"] if ranked else None},
+        }
+    return report
 
 
 def skill_usage_for_entry(harness: Harness, episodes: list[dict[str, Any]]) -> dict[str, Any]:

@@ -47,7 +47,7 @@ from evolve.checkpoint import Checkpoint, StopRun, move_partial, read_json, writ
 from evolve.factcheck import FactChecker
 from scorer import for_game
 from evolve.harness import Harness, load_harness
-from evolve.propose import meta_edits, rule_edits
+from evolve.propose import clear_block_on, meta_edits, rule_edits
 from evolve.rejected import STORE_FILE, RejectedStore, rejected_since_parent, render_section
 from evolve.rejected import sync as sync_rejected
 from evolve.replay import make_env
@@ -535,7 +535,7 @@ def run(
         if report is None:
             def do_analyze() -> dict[str, Any]:
                 built = analyze_mod.analyze(parent, parent_entry, archive["versions"], rejected_since,
-                                            game=cfg["game"])
+                                            game=cfg["game"], clear_block=clear_block_on(cfg))
                 if use_section:
                     data = rejected_since_parent(archive, paths.root, parent, parent_entry)
                     built["rejected_since_parent"] = {"data": data, "text": render_section(data)}

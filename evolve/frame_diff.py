@@ -163,11 +163,17 @@ class ActionRecorder:
     found elsewhere (the state-change check passes the ones found in the
     parent's episodes, so a state restored at step 0 already knows the
     counter).
+
+    `changing_only` (#17): count only the actions that changed something. A
+    counter that moves on every action the game takes, but not on a click
+    that changes nothing at all (ft09's bar), is then every-step too. Off for
+    the action record, so the player's record is #16's.
     """
 
-    def __init__(self, known_every_step: list[Box] | tuple = ()) -> None:
+    def __init__(self, known_every_step: list[Box] | tuple = (), changing_only: bool = False) -> None:
         self.records: list[dict[str, Any]] = []
         self.known = [tuple(int(v) for v in box) for box in known_every_step]
+        self.changing_only = changing_only
         self.excluded: list[set[tuple[int, int]]] = []  # per action: cells left out as every-step
         self._steps: list[tuple[tuple, np.ndarray]] = []  # (action key, changed cells) per action
         self._pool: set[tuple[int, int]] = set()
@@ -175,10 +181,11 @@ class ActionRecorder:
     def every_step(self) -> list[Box]:
         """Every-step regions as of now: the known ones and those found here."""
         found = []
-        n = len(self._steps)
+        steps = [s for s in self._steps if len(s[1])] if self.changing_only else self._steps
+        n = len(steps)
         if n >= EVERY_STEP_MIN_ACTIONS and self._pool:
             for box in regions(self._pool):
-                keys = [key for key, cells in self._steps if _any_in_box(cells, box)]
+                keys = [key for key, cells in steps if _any_in_box(cells, box)]
                 if len(keys) >= EVERY_STEP_SHARE * n and len(set(keys)) >= 2:
                     found.append(box)
         return self.known + [box for box in found if box not in self.known]

@@ -38,6 +38,13 @@ apart), and Part C links each rare change to the click right before it: per
 clicked cell, how often it was clicked and how often the change followed.
 Nothing game-specific is added: the switch is made on what the trajectory's
 actions are.
+
+Issue #17 (Fix B), for an episode that cleared the level (passed in as
+"clear"): the clearing step is left out of parts A-C and shown only as
+"level cleared at step N" (its screen change is the next level, and would
+show the board at the clear), and changes between the last restart and the
+clear are listed without their cell values (they are the board's way from
+the restart to the clear). Without "clear" the evidence is #16's.
 """
 
 from __future__ import annotations
@@ -125,14 +132,17 @@ def find_block(episodes: list[dict[str, Any]]) -> Block | None:
 # ---------------------------------------------------------------------------
 
 
-def load_transitions(records: list[dict[str, Any]], frames: Any) -> list[dict[str, Any]]:
+def load_transitions(records: list[dict[str, Any]], frames: Any, clear_step: int | None = None) -> list[dict[str, Any]]:
     """One item per frame change: every action, and every level reset the
-    harness made after a game over (which adds a frame of its own)."""
+    harness made after a game over (which adds a frame of its own). #17: the
+    action at `clear_step` (the one that cleared the level) is left out."""
     out = []
     for record in records:
         if record.get("type") != "tool_call":
             continue
         for item in record.get("actions") or []:
+            if clear_step is not None and int(item["action_index"]) == clear_step:
+                continue
             args = item.get("args") or {}
             out.append({
                 "step": int(item["action_index"]), "turn": int(item.get("turn", record.get("turn", 0))),
@@ -242,20 +252,25 @@ def build(episodes: list[dict[str, Any]]) -> dict[str, Any]:
     Returns the evidence as plain data; `per_step` holds the full table.
     """
     loaded = []
+    clears = {e["seed"]: e["clear"] for e in episodes if e.get("clear")}  # #17
     for episode in episodes:
+        clear = clears.get(episode["seed"])
         loaded.append({"seed": episode["seed"],
-                       "transitions": load_transitions(episode["records"], episode["frames"])})
+                       "transitions": load_transitions(episode["records"], episode["frames"],
+                                                       clear["step"] if clear else None)})
     n_steps = sum(len(e["transitions"]) for e in loaded)
     evidence: dict[str, Any] = {"n_episodes": len(loaded), "n_steps": n_steps, "block": None,
                                 "episodes": [], "per_step": []}
+    if clears:
+        evidence["cleared"] = [{"seed": seed, "step": clears[seed]["step"]} for seed in sorted(clears)]
     actions = [t for e in loaded for t in e["transitions"] if t["action"].startswith("ACTION")]
     clicks = [t for t in actions if t["click"] is not None]
     if actions and len(clicks) >= CLICK_SHARE * len(actions):
-        return _build_clicks(loaded, evidence, "the actions are clicks")
+        return _hide_values(_build_clicks(loaded, evidence, "the actions are clicks"), clears)
     block = find_block(loaded)
     if block is None:
         if actions:
-            return _build_clicks(loaded, evidence, "no block was seen moving in the frames")
+            return _hide_values(_build_clicks(loaded, evidence, "no block was seen moving in the frames"), clears)
         evidence["note"] = "no moving block was found in the frames"
         return evidence
     evidence["block"] = {"height": block.height, "width": block.width,
@@ -400,6 +415,18 @@ def build(episodes: list[dict[str, Any]]) -> dict[str, Any]:
                     frontier.append(nxt)
         never = [list(p) for p in sorted(open_cells)]
     evidence["open_cells_never_visited"] = never
+    return _hide_values(evidence, clears)
+
+
+def _hide_values(evidence: dict[str, Any], clears: dict[Any, dict[str, Any]]) -> dict[str, Any]:
+    """#17: the rare changes of a cleared episode between its last restart (or
+    its start) and the clear keep where and how many cells, not the values."""
+    for event in evidence.get("rare_events") or []:
+        clear = clears.get(event["seed"])
+        if clear and clear["after"] < event["step"] < clear["step"]:
+            for key in ("values_before", "values_after", "value_changes"):
+                event.pop(key, None)
+            event["values_left_out"] = True
     return evidence
 
 
@@ -612,7 +639,7 @@ def render(evidence: dict[str, Any], version: str = "") -> str:
             f"- seed {episode['seed']}: {episode['steps']} steps: {episode['moved']} moved the block, "
             f"{episode['blocked']} were blocked (action taken, block did not move), {episode['jumps']} jump(s) "
             f"(block re-appeared elsewhere); {episode['cells_visited']} cells visited; start "
-            f"{_cell(episode['start'])}, final {_cell(episode['final'])}"
+            f"{_cell(episode['start'])}, final {_cell(episode['final'])}" + _cleared_text(evidence, episode["seed"])
         )
         lines.append(f"    path: {_path_text(episode['path'])}")
         if episode["blocked_moves"]:
@@ -667,13 +694,24 @@ def render(evidence: dict[str, Any], version: str = "") -> str:
     return "\n".join(lines)
 
 
+def _cleared_text(evidence: dict[str, Any], seed: Any) -> str:
+    """#17: the clearing step, shown only as its step number."""
+    step = next((c["step"] for c in evidence.get("cleared") or [] if c["seed"] == seed), None)
+    return "" if step is None else f"; level cleared at step {step}"
+
+
+VALUES_LEFT_OUT = "; cell values left out (the attempt that cleared the level)"
+
+
 def _event_text(event: dict[str, Any]) -> str:
     move = {"moved": "moved", "blocked": "did not move", "jump": "jumped", "none": "did not move",
             "unknown": "position unknown"}[event["block_move"]]
     text = (f"    {event['region']} seed {event['seed']} step {event['step']}: after {event['action']}, block "
             f"{_cell(event['block_before'])} -> {_cell(event['block_after'])} ({move}); "
             f"{event['cells_changed']} cells changed")
-    if "values_before" in event:
+    if event.get("values_left_out"):
+        text += VALUES_LEFT_OUT
+    elif "values_before" in event:
         text += f"; values before {'/'.join(event['values_before'])} after {'/'.join(event['values_after'])}"
     else:
         text += "; " + ", ".join(f"{c['cells']} cells {c['from']:x}->{c['to']:x}" for c in event["value_changes"])
@@ -697,6 +735,7 @@ def _render_clicks(evidence: dict[str, Any], head: str) -> str:
             f"- seed {episode['seed']}: {episode['steps']} steps: {episode['clicks']} clicks "
             f"({episode['clicks_changed']} changed the screen, {episode['clicks_no_change']} changed nothing) on "
             f"{episode['cells_clicked']} distinct cells" + (f"; other steps: {others}" if others else "")
+            + _cleared_text(evidence, episode["seed"])
         )
         if episode["clicks_in_order"]:
             lines.append(f"    clicks in order: {_path_text(episode['clicks_in_order'])}")
@@ -735,7 +774,9 @@ def _render_clicks(evidence: dict[str, Any], head: str) -> str:
             text = (f"    {event['region']} seed {event['seed']} step {event['step']}: after {event['action']}"
                     + (f" at {_cell(event['click'])}" if event["click"] is not None else "")
                     + f"; {event['cells_changed']} cells changed")
-            if "values_before" in event:
+            if event.get("values_left_out"):
+                text += VALUES_LEFT_OUT
+            elif "values_before" in event:
                 text += f"; values before {'/'.join(event['values_before'])} after {'/'.join(event['values_after'])}"
             else:
                 text += "; " + ", ".join(f"{c['cells']} cells {c['from']:x}->{c['to']:x}"

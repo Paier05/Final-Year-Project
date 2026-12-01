@@ -268,6 +268,24 @@ REPEAT_TEXT = """\
 """
 
 
+# #17 (Fix B): what the Meta LLM is told about the "How the clear happened"
+# blocks, when the config turns them on (appended to the SCORE paragraph).
+CLEAR_TEXT = """For each cleared episode, the analysis has a "how_the_clear_happened" block
+right before that episode's final notes, measured by plain code from the
+frames and the per-step game state: the clearing step, the game overs and
+restarts before it, how many actions after the last restart the clear came,
+and the bar. A bar is a region that changed on every action that changed the
+screen, found in the frames; "filled" counts its cells that differ from the
+episode's first frame, read from the frame before the clearing action and
+from the frame before the last restart. A warning says when the player's last
+notes were written before the last restart. The frame evidence shows the
+clearing step only as "level cleared at step N"."""
+
+
+def clear_block_on(cfg: dict[str, Any]) -> bool:
+    return bool((cfg.get("analyze") or {}).get("clear_block"))
+
+
 def issue16_texts(cfg: dict[str, Any]) -> dict[str, str]:
     validate_cfg = cfg.get("validate") or {}
     checks = ""
@@ -280,8 +298,10 @@ def issue16_texts(cfg: dict[str, Any]) -> dict[str, str]:
 
 def score_text(cfg: dict[str, Any]) -> str:
     if discloses_parts(cfg.get("game")):
-        return SCORE_DISCLOSED.format(**{f"w_{part}": weight for part, weight in cfg["score"]["weights"].items()})
-    return SCORE_UNDISCLOSED
+        text = SCORE_DISCLOSED.format(**{f"w_{part}": weight for part, weight in cfg["score"]["weights"].items()})
+    else:
+        text = SCORE_UNDISCLOSED
+    return text + "\n" + CLEAR_TEXT if clear_block_on(cfg) else text
 
 
 def _compact_report(report: dict[str, Any]) -> dict[str, Any]:
@@ -290,6 +310,8 @@ def _compact_report(report: dict[str, Any]) -> dict[str, Any]:
     # "Rejected since current parent" (#16).
     compact.pop("frame_evidence", None)
     compact.pop("rejected_since_parent", None)
+    # #17: the blocks' data copy; their text is in the episode digests.
+    compact.pop("clear_blocks", None)
     helpers = []
     for helper in report["inline_helpers"][:6]:
         item = {k: v for k, v in helper.items() if k != "key"}
