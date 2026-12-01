@@ -187,6 +187,19 @@ and `..._issue16.txt` (#16's, rebuilt).
 - The four ft09 clears' final notes (kept verbatim, after the block, as the
   issue says) list no tile colours.
 
+### 2026-12-01 23:30 — Steps 1–2 posted; waiting for the user
+
+- Posted on the issue: the summary with every ft09 block, two vc33
+  examples, #16's leak, and two questions (comment 7315587371), and the
+  full round-5 Meta input in a collapsed block (comment 7315588353).
+- Questions asked: (1) keep or hide part A's click positions after the last
+  restart in cleared episodes; (2) keeping the final notes verbatim.
+- The user gave the cluster login and the model URL/key in chat with the
+  start request. They are not used before the user answers (the issue's
+  step 2 says to wait), and they are stored nowhere.
+- Next: the user's answer, then step 3 (`MyTCinfo`, upload to
+  `~/evo-harness-17`, smoke check).
+
 ## Open questions / risks
 
 - **Click positions after the restart stay in the frame evidence** (part A,
