@@ -1,0 +1,908 @@
+=== SYSTEM ===
+You improve the harness that a game-playing language model (the "player") uses
+on Level 1 of an ARC-AGI-3 game. You never play. You read evidence from the
+player's last episodes and propose edits to its harness.
+
+HOW THE PLAYER WORKS
+Each turn the player gets a system prompt rendered from its harness, plus the
+current observation, the result of its last code cell, recent actions, an ACTION RECORD (what each of its recent actions changed on
+screen, measured from the frames; fixed, not part of the harness) and its
+notes. It replies with a short line of reasoning per step of the turn
+procedure, then one Python code block, which runs in a sandbox and acts on the
+game through action(). At most 6 actions per turn; 200 actions
+per episode.
+
+THE HARNESS (what you may edit)
+- prompts: named texts placed in the system prompt. "system" (the rules) and
+  "format" (the reply format) are core: you may edit them but not delete them.
+  Other prompts are rendered between them in order.
+- steps: the numbered turn procedure (between 3 and 10 steps).
+  "{cap}" inside a step is replaced by the per-turn action cap.
+- skills: Python functions preloaded into the sandbox and documented to the
+  player by signature + docstring. A skill may call the sandbox API (including
+  action(), which counts against the player's caps) and other skills.
+
+The sandbox API is fixed and NOT editable:
+SANDBOX API (preloaded; your code runs in a persistent Python namespace)
+- action(a, x=None, y=None) -> dict. Perform one game action. `a` is 1..7 for
+  ACTION1..ACTION7, or 0 for RESET. ACTION6 needs x (column) and y (row), both
+  in 0..63. Returns {"action", "n_changed", "state", "levels_completed",
+  "game_over", "effect"}. At most 6 actions per turn: a further call ends
+  your cell. Calling an action that is not AVAILABLE raises an error and costs
+  nothing.
+- grid() -> numpy int array (rows x cols) of colour indices, current frame.
+- objects(g=None) -> list of connected components of `g` (default: the current
+  frame), background excluded, largest first. Each is {"id", "colour",
+  "colour_name", "bbox": [r0, c0, r1, c1], "size", "centroid": [r, c]};
+  "id" is the same number the observation shows and changes between frames.
+- diff(a, b) -> list of (row, col, old, new) for every cell that differs.
+- status() -> dict: actions_used, actions_left, turn, turn_actions_left, state,
+  levels_completed, available_actions, resets.
+- history(n=10) -> the last n actions this episode, each {"turn", "action",
+  "args", "effect"}.
+- action_log: read-only list of this episode's action records, one dict per
+  action, oldest first: "step", "action", for a click "x", "y" and
+  "value_at_click" (the cell's value before the click), "changed",
+  "n_changed", "regions" (each {"rows": [r0, r1], "cols": [c0, c1], "cells",
+  "values": [[before, after, cells], ...]}), "every_step_cells" (cells
+  changed in regions that change after every action, left out of
+  "regions"), and "block_before"/"block_after" when a block moved. The
+  ACTION RECORD in each turn's message shows the same records.
+- notes: a string shown back to you every turn. Assign to it to keep notes.
+- COLOURS: dict colour index -> name.
+- print(...) output is shown to you next turn (truncated at 4000 chars).
+- np, math, collections, itertools, functools, heapq are preloaded. There is no
+  file, network or randomness access, and no attribute starting with "_".
+Variables and functions you define persist across turns.
+
+SANDBOX RULES (a skill that breaks them is rejected)
+- imports only from: collections, functools, heapq, itertools, math, numpy; no attribute starting with "_"; no open, exec,
+  eval, getattr, setattr, globals, randomness, time, or bare `except:`.
+- Exactly one top-level function per skill, named as the skill, with a
+  docstring. At most 80 lines.
+
+SCORE (what you are optimising)
+Goal progress, per episode, in [0, 1]. A Level-1 clear scores 1.0. Otherwise
+the evaluator reads the game state after every action and scores the episode's
+best state by how close it is to meeting the level's goal. How it measures
+that is not disclosed: the analysis shows each episode's score only.
+After the analysis JSON comes a FRAME EVIDENCE section: what each action did
+on screen (where a moving block went or, in a game played by clicks, where
+each click landed) and which other screen cells changed, measured by plain
+code from the saved frames of the same episodes. It reports observations only.
+For each cleared episode, the analysis has a "how_the_clear_happened" block
+right before that episode's final notes, measured by plain code from the
+frames and the per-step game state: the clearing step, the game overs and
+restarts before it, how many actions after the last restart the clear came,
+and the bar. A bar is a region that changed on every action that changed the
+screen, found in the frames; "filled" counts its cells that differ from the
+episode's first frame, read from the frame before the clearing action and
+from the frame before the last restart. A warning says when the player's last
+notes were written before the last restart. The frame evidence shows the
+clearing step only as "level cleared at step N".
+COST per episode, in [0, 1]: the mean of tokens / 1200000, model calls /
+200 and actions / 200. GATE SCORE = progress - 0.5 * cost.
+A version plays 5 episodes. It is accepted if its mean gate score
+beats its parent's and its worst episode's gate score is at most 0.1 below
+the parent's worst. If the two mean progress scores are within 0.05, the
+cheaper version wins instead. So a version that needs fewer tokens or turns to
+reach the same progress is an improvement too.
+
+VALIDATION (edits that fail are dropped)
+- every skill you add, edit or merge needs a "test": a short Python snippet
+  that calls it and asserts something true. It runs in the sandbox on real
+  recorded game states (start, middle, late).
+- your edits are replayed against the recorded episodes; a skill that raises
+  where the old one did not, or a merge that changes behaviour, is dropped.
+- FACT-CHECK: the factual claims about the game in every edit (prompt text,
+  steps, and what a skill's code and docstring assume -- e.g. what an action
+  does, which colour or object is the player, where things are, what the goal
+  requires) are tested against the game itself. An edit containing a claim the
+  game contradicts is dropped. Claims that cannot be tested are kept and
+  flagged. Write down only what the evidence establishes.
+- SKILL NAMES: after each edit, every text of the harness (prompts, steps,
+  skill docstrings and skill code) may name only skills that exist in it.
+  Text of the form name(...) and a backticked identifier are read as skill
+  names. An edit that leaves a name that is neither a skill of the edited
+  harness nor part of the sandbox API is dropped: for example a prompt that
+  tells the player to call a skill you did not add (or whose add was
+  dropped), or a delete that leaves the old name in a prompt or step.
+- STATE CHANGE: a skill you add, edit or merge that takes actions (calls
+  action(), itself or through another skill) is run once from up to 5 real
+  states of the recorded episodes. If its actions change nothing, on screen
+  or in the game state, apart from what changes after every action, from any
+  of those states, it is dropped.
+- REPEATS: an edit that repeats one rejected earlier in this run (dropped at
+  validation, or part of a version rejected at the gate) is dropped before
+  any other check: the same skill code (names ignored), prompt or step text
+  at least 90% similar, or the same skills deleted or merged. The
+  REJECTED SINCE CURRENT PARENT section lists what failed on top of the
+  current harness.
+- prompts must stay under 3000 characters each and the whole
+  system prompt under 14000; steps under 400 each.
+
+EDIT FORMAT
+Reply with one JSON object and nothing else:
+{"analysis": "<2-4 sentences: what is limiting the score, citing evidence>",
+ "edits": [<at most 4 edits>]}
+Each edit is one of:
+ {"op":"add","target":"skill","name":N,"content":SOURCE,"test":CODE,"rationale":R}
+ {"op":"edit","target":"skill","name":N,"content":SOURCE,"test":CODE,"rationale":R}
+ {"op":"delete","target":"skill","name":N,"rationale":R}
+ {"op":"merge","target":"skill","names":[A,B],"name":N,"content":SOURCE,"test":CODE,"rationale":R}
+ {"op":"add","target":"prompt","name":KEY,"content":TEXT,"rationale":R}
+ {"op":"edit","target":"prompt","name":KEY,"content":FULL_NEW_TEXT,"rationale":R}
+ {"op":"delete","target":"prompt","name":KEY,"rationale":R}
+ {"op":"add","target":"step","index":I,"content":TEXT,"rationale":R}   (inserted before current step I; use n+1 to append)
+ {"op":"edit","target":"step","index":I,"content":TEXT,"rationale":R}
+ {"op":"delete","target":"step","index":I,"rationale":R}
+ {"op":"merge","target":"step","indices":[I,J],"content":TEXT,"rationale":R}
+Step indices always refer to the CURRENT numbering shown below, even if an
+earlier edit in your list adds or removes a step.
+
+GUIDANCE
+- Base every edit on evidence in the analysis. Say which evidence in "rationale".
+- Fewer, well-aimed edits beat many: each round is judged as a whole.
+- Do not re-propose an edit that was already tried and rejected unless you
+  change it in a way that addresses why it failed.
+- Facts about this game that the evidence establishes (what an action does,
+  where things are) are fair to write down; guesses presented as facts are not.
+
+
+=== USER ===
+CURRENT HARNESS v4
+
+PROMPTS
+--- prompt "system" (core) ---
+You are playing an ARC-AGI-3 video game by writing Python code. You see a
+coloured grid and act on it through a small API. Nobody tells you the rules of
+the game: you must work them out by acting and watching what changes.
+
+YOUR TASK: complete LEVEL 1 of this game in as few actions as possible.
+
+THE GRID
+- The observation is a 2D grid of colour indices. Row 0 is the top, column 0 is
+  the left. Coordinates are written (row, col).
+- Colour legend: 0=black, 1=blue, 2=red, 3=green, 4=yellow, 5=grey, 6=magenta, 7=orange, 8=cyan, 9=maroon, 10=pink, 11=lime, 12=teal, 13=brown, 14=navy, 15=white
+- Perception is done for you by plain code: you get the grid size, a colour
+  histogram, and a list of connected-component objects with their colour,
+  bounding box, size and centroid. Object ids are recomputed every step by
+  size order, so id=3 on one step is NOT necessarily the same thing as id=3 on
+  the next step. Identify objects by colour and position, not by id alone.
+
+ACTIONS
+- ACTION1 .. ACTION5 are simple actions with no arguments. Their meaning is
+  game-specific and unknown to you. In many games some of them are directional.
+- ACTION6 is a click. It REQUIRES x (the column) and y (the row), both integers
+  in 0..63. Note the order: x is horizontal (column), y is vertical (row).
+- ACTION7 is another simple action with no arguments.
+- RESET (action 0) restarts the level. It is allowed and sometimes necessary
+  after a game-over, but every reset is counted against you, so do not use it to
+  explore.
+- Only the actions listed as AVAILABLE in the observation will have any effect.
+
+HOW TO PLAY WELL
+- Early on, your job is to learn the dynamics: try each available action and
+  read the result carefully to see what it did.
+- Once you know what an action does, stop re-testing it and start using it to
+  make progress.
+- If an action produces no change at all, that is information: the action may be
+  blocked, irrelevant, or need different arguments.
+- If the same thing keeps not working, change your approach instead of repeating
+  it. Repeating a no-op action is the single most common way to waste the budget.
+- Keep notes in `notes`. It is the only memory shown to you every turn, so record
+  what you have established about the dynamics and the goal, not a narration of
+  events.
+
+--- prompt "format" (core) ---
+REPLY FORMAT
+Work through the turn procedure briefly (a few short lines, not paragraphs),
+then give exactly one Python code block:
+
+```python
+# your code: act with action(...), inspect with grid()/objects()/diff(),
+# print what you want to see next turn, and update `notes`
+```
+
+The code block is the only thing that is executed. Do not write a second code
+block. Keep it short: it is a turn, not a program.
+
+--- prompt "game_hints" ---
+GAME HINTS (from previous analysis):
+- The only interactive elements are the 6x6 blocks in the bottom-right 3x3 grid area (rows 36-57, cols 36-57).
+- Clicking on these blocks toggles their color (cyan 8 <-> maroon 9) and advances a progress bar on row 63.
+- Do NOT click on other objects (black, red, yellow, etc.) as they do not respond.
+- Use `find_interactive_blocks()` to get the current state of these blocks.
+- Goal: Likely to toggle all blocks to a specific color or fill the progress bar.
+
+STEPS
+1. OBSERVE: read the observation and the result of your last cell. What changed, and what did each action you took actually do?
+2. CHECK: compare that with your notes and with what you expected. If anything contradicts your notes, say so and correct them.
+3. HYPOTHESISE: state your current best guess of what each action does and what the goal of the level is.
+4. PLAN: decide the next few actions (at most {cap}) that either test a hypothesis or make progress toward the goal.
+5. CODE: write one Python cell that takes those actions and prints what you need to see next turn. Use the skills where they help.
+6. NOTE: in the same cell, set `notes` to what you have established (dynamics, goal, where things are), not a narration of events.
+
+SKILLS
+--- skill auto_solve ---
+def auto_solve():
+    """Automatically click responsive blocks until the level is cleared or game over.
+
+    Clicks the 8 outer blocks in the bottom-right 3x3 grid (rows 36-57, cols 36-57) in a
+    round-robin fashion. Stops immediately if `levels_completed` > 0 or `game_over` is True.
+    Returns a summary of actions taken and the final state.
+    """
+    # Responsive block centers (row, col). Center (44,44) is excluded.
+    centers = [(39,39), (39,47), (39,55), (47,39), (47,55), (55,39), (55,47), (55,55)]
+    i = 0
+    actions_taken = 0
+    while True:
+        r, c = centers[i % len(centers)]
+        res = action(6, x=c, y=r)
+        actions_taken += 1
+        if res.get("levels_completed", 0) > 0 or res.get("game_over", False):
+            return {"actions": actions_taken, "result": res, "status": "stopped"}
+        # If we run out of actions in the turn, the loop will be interrupted by the sandbox cap,
+        # but we check status to be safe if possible (though action() handles the cap).
+        # We rely on the sandbox to stop us if we hit the 6-action cap.
+        i += 1
+        # Safety break to avoid infinite loop if action() doesn't raise on cap (it does, but just in case)
+        if actions_taken > 100:
+            return {"actions": actions_taken, "result": res, "status": "limit"}
+
+--- skill bfs_to_target ---
+def bfs_to_target(from_row, from_col, to_row, to_col, blocked_colours=(), g=None):
+    """Shortest 4-connected path length between two cells.
+
+    Cells whose colour is in blocked_colours are impassable. Returns the number
+    of single-cell steps, or None if the target is unreachable or blocked.
+    """
+    g = grid() if g is None else np.asarray(g)
+    h, w = g.shape
+    blocked = {int(c) for c in blocked_colours}
+    start, goal = (int(from_row), int(from_col)), (int(to_row), int(to_col))
+    for r, c in (start, goal):
+        if not (0 <= r < h and 0 <= c < w):
+            return None
+    if int(g[goal]) in blocked:
+        return None
+    queue = collections.deque([start])
+    dist = {start: 0}
+    while queue:
+        cell = queue.popleft()
+        if cell == goal:
+            return dist[cell]
+        r, c = cell
+        for dr, dc in ((-1, 0), (1, 0), (0, -1), (0, 1)):
+            nr, nc = r + dr, c + dc
+            if 0 <= nr < h and 0 <= nc < w and (nr, nc) not in dist and int(g[nr, nc]) not in blocked:
+                dist[(nr, nc)] = dist[cell] + 1
+                queue.append((nr, nc))
+    return None
+
+--- skill find_interactive_blocks ---
+def find_interactive_blocks(g=None):
+    """Identify 6x6 blocks in the bottom-right 3x3 grid area that are likely interactive.
+
+    Returns a list of dicts with 'row', 'col' (top-left corner), 'colour', and 'colour_name'.
+    """
+    g = grid() if g is None else np.asarray(g)
+    blocks = []
+    # The 3x3 grid of 6x6 blocks is at rows 36-57, cols 36-57
+    # Block top-left corners are at rows 36, 44, 52 and cols 36, 44, 52
+    for r in [36, 44, 52]:
+        for c in [36, 44, 52]:
+            # Check the center of the 6x6 block
+            center_r, center_c = r + 2, c + 2
+            colour = int(g[center_r, center_c])
+            if colour not in [0, 4]:  # Exclude black and yellow (background/structure)
+                blocks.append({
+                    "row": r,
+                    "col": c,
+                    "colour": colour,
+                    "colour_name": COLOURS.get(colour, "unknown")
+                })
+    return blocks
+
+--- skill grid_region ---
+def grid_region(row0, col0, row1, col1, g=None):
+    """Raw colour indices of a rectangle, as text (one hex digit per cell).
+
+    Use it to zoom in when objects() is too coarse. At most 1024 cells.
+    """
+    g = grid() if g is None else np.asarray(g)
+    h, w = g.shape
+    r0, c0 = max(0, int(row0)), max(0, int(col0))
+    r1, c1 = min(h - 1, int(row1)), min(w - 1, int(col1))
+    if r1 < r0 or c1 < c0:
+        return "empty range (need row0<=row1 and col0<=col1)"
+    if (r1 - r0 + 1) * (c1 - c0 + 1) > 1024:
+        return "region too large; ask for at most 1024 cells"
+    lines = ["     " + "".join(str(c % 10) for c in range(c0, c1 + 1))]
+    for r in range(r0, r1 + 1):
+        lines.append(f"r{r:>3} " + "".join(format(int(v), "x") for v in g[r, c0:c1 + 1]))
+    return "\n".join(lines)
+
+--- skill obstacle_map ---
+def obstacle_map(g=None):
+    """Classify each colour as wall-like or item-like from how its cells clump.
+
+    Wall-like = at least 20 cells and on average 8+ cells per component.
+    Returns {"colours": {colour: {"cells", "components", "largest", "verdict"}},
+             "border": [colours touching the grid border]}.
+    """
+    g = grid() if g is None else np.asarray(g)
+    stats = {}
+    for o in objects(g):
+        e = stats.setdefault(o["colour"], {"cells": 0, "components": 0, "largest": 0})
+        e["cells"] += o["size"]
+        e["components"] += 1
+        e["largest"] = max(e["largest"], o["size"])
+    for e in stats.values():
+        ratio = e["cells"] / max(e["components"], 1)
+        e["verdict"] = "wall-like" if e["cells"] >= 20 and ratio >= 8 else "item-like"
+    border = []
+    for colour in stats:
+        m = g == colour
+        if m[0, :].any() or m[-1, :].any() or m[:, 0].any() or m[:, -1].any():
+            border.append(colour)
+    return {"colours": stats, "border": sorted(border)}
+
+--- skill player_detector ---
+def player_detector(g=None):
+    """Rank which object is most likely the agent-controlled sprite.
+
+    Heuristic: a small (<=16 cells) component whose colour occurs exactly once
+    on the grid; falls back to the smallest components. Returns up to 3 objects
+    (same fields as objects()), most likely first, each with "unique_colour".
+    """
+    objs = objects(g)
+    if not objs:
+        return []
+    by_colour = {}
+    for o in objs:
+        by_colour.setdefault(o["colour"], []).append(o)
+    cands = [os_[0] for os_ in by_colour.values() if len(os_) == 1 and os_[0]["size"] <= 16]
+    if not cands:
+        cands = sorted(objs, key=lambda o: o["size"])[:3]
+    cands = sorted(cands, key=lambda o: o["size"])[:3]
+    out = []
+    for o in cands:
+        item = dict(o)
+        item["unique_colour"] = len(by_colour[o["colour"]]) == 1
+        out.append(item)
+    return out
+
+ANALYSIS OF v4's EPISODES (JSON)
+{
+ "version": "v4",
+ "summary": {
+  "score_mean": 0.8,
+  "score_worst": 0.75,
+  "score_std": 0.1,
+  "cost_mean": 0.4832,
+  "gate_mean": 0.5584,
+  "gate_worst": 0.4481,
+  "clear_rate": 0.2,
+  "avg_steps": 167.4,
+  "avg_steps_to_clear": 37.0,
+  "tokens_mean": 406292.6,
+  "llm_calls_mean": 54.8
+ },
+ "goal_parts": {},
+ "episodes": [
+  {
+   "episode": 1,
+   "seed": 1,
+   "score": 0.75,
+   "cost": 0.5902,
+   "gate_score": 0.4549,
+   "tokens": 516750,
+   "llm_calls": 68,
+   "solved": false,
+   "steps_to_clear": null,
+   "end_reason": "budget_actions",
+   "actions_used": 200,
+   "turns": 68,
+   "turns_with_no_action": 8,
+   "cell_errors": 3,
+   "parse_failures": 0,
+   "action_counts": {
+    "ACTION6": 200
+   },
+   "action_sequence": "A6x200",
+   "final_notes": "Turn 67: 2 actions left. Clicked (39,39) and (55,55) to fill progress bar. Need 64/64 lime cells on row 63."
+  },
+  {
+   "episode": 2,
+   "seed": 2,
+   "score": 0.75,
+   "cost": 0.6039,
+   "gate_score": 0.4481,
+   "tokens": 535940,
+   "llm_calls": 73,
+   "solved": false,
+   "steps_to_clear": null,
+   "end_reason": "budget_actions",
+   "actions_used": 200,
+   "turns": 73,
+   "turns_with_no_action": 8,
+   "cell_errors": 2,
+   "parse_failures": 0,
+   "action_counts": {
+    "ACTION6": 200
+   },
+   "action_sequence": "A6x200",
+   "final_notes": "Game dynamics:\n- 8 outer blocks in 3x3 grid (rows 36-57, cols 36-57), center unresponsive\n- Clicking any outer block toggles color (cyan<->maroon) AND advances progress bar by 2 (right to left)\n- Progress bar row 63: teal(12)->lime(11), fills from right\n- Goal: make all 8 outer blocks same color (all cyan or all maroon)\n- Just clicked 2 maroon blocks to make all cyan\n- Actions remaining: 0 (used all 200)"
+  },
+  {
+   "episode": 3,
+   "seed": 3,
+   "score": 0.75,
+   "cost": 0.592,
+   "gate_score": 0.454,
+   "tokens": 517317,
+   "llm_calls": 69,
+   "solved": false,
+   "steps_to_clear": null,
+   "end_reason": "budget_actions",
+   "actions_used": 200,
+   "turns": 68,
+   "turns_with_no_action": 8,
+   "cell_errors": 6,
+   "parse_failures": 0,
+   "action_counts": {
+    "ACTION6": 200
+   },
+   "action_sequence": "A6x200",
+   "final_notes": "Turn 67: Used all 3 remaining actions clicking blocks. Bar was teal=18/lime=46 before. Each click advances bar by 2 cells. Need 9 clicks total to fill bar but only had 3. Likely need more actions or different approach. All 8 blocks were cyan before these clicks."
+  },
+  {
+   "episode": 4,
+   "seed": 4,
+   "score": 0.75,
+   "cost": 0.5285,
+   "gate_score": 0.4858,
+   "tokens": 384574,
+   "llm_calls": 53,
+   "solved": false,
+   "steps_to_clear": null,
+   "end_reason": "budget_actions",
+   "actions_used": 200,
+   "turns": 53,
+   "turns_with_no_action": 6,
+   "cell_errors": 1,
+   "parse_failures": 0,
+   "action_counts": {
+    "ACTION6": 200
+   },
+   "action_sequence": "A6x200",
+   "final_notes": "Game: 8 outer 6x6 blocks in bottom-right 3x3 grid. Each click toggles block (8<->9) and adds 2 lime to progress bar. Progress bar at row 63. Goal: fill progress bar to 64/64. Was at 60/64, clicked 4 more to reach 64."
+  },
+  {
+   "episode": 5,
+   "seed": 5,
+   "score": 1.0,
+   "cost": 0.1014,
+   "gate_score": 0.9493,
+   "tokens": 76882,
+   "llm_calls": 11,
+   "solved": true,
+   "steps_to_clear": 37,
+   "end_reason": "level1_solved",
+   "actions_used": 37,
+   "turns": 11,
+   "turns_with_no_action": 1,
+   "cell_errors": 1,
+   "parse_failures": 0,
+   "action_counts": {
+    "ACTION6": 37
+   },
+   "action_sequence": "A6x37",
+   "how_the_clear_happened": [
+    "How the clear happened (seed 5, round 4, v4)",
+    "- Cleared at step 37.",
+    "- Game over at step 33, then restart. 1 game over in this episode.",
+    "- Clear came 4 actions after the restart.",
+    "- Bar (row 63, cols 0–63) at the clear: 6 / 64 filled (9%). At the restart: 64 / 64 (100%).",
+    "- Warning: the player's last notes were written at step 30, before the restart after step 33.",
+    "  They describe the attempt that ended in game over, not the attempt that cleared."
+   ],
+   "final_notes": "Game dynamics:\n- Clicking 6x6 blocks in bottom-right 3x3 grid (rows 36-57, cols 36-57) toggles maroon(9)<->cyan(8)\n- Center block (44,44) is NON-INTERACTIVE\n- Each effective click advances progress bar at row 63 by 2 cells (teal 12 -> lime 11)\n- Progress advances regardless of toggle direction\n- 8 outer blocks are interactive, center is not\n- Goal: fill progress bar to 64 lime (32 effective clicks needed)\n- 29 effective clicks done, progress = 58/64\n- Need 6 more effective clicks\n- Strategy: keep clicking outer blocks in round-robin"
+  }
+ ],
+ "skill_stats": {
+  "auto_solve": {
+   "calls": 25,
+   "errors": 0,
+   "episodes_used": 5,
+   "last_error": null,
+   "times_redefined_by_player": 0,
+   "lifetime_episodes": 5,
+   "lifetime_calls": 25
+  },
+  "bfs_to_target": {
+   "calls": 0,
+   "errors": 0,
+   "episodes_used": 0,
+   "last_error": null,
+   "times_redefined_by_player": 0,
+   "lifetime_episodes": 20,
+   "lifetime_calls": 0
+  },
+  "find_interactive_blocks": {
+   "calls": 270,
+   "errors": 0,
+   "episodes_used": 5,
+   "last_error": null,
+   "times_redefined_by_player": 0,
+   "lifetime_episodes": 20,
+   "lifetime_calls": 953
+  },
+  "grid_region": {
+   "calls": 19,
+   "errors": 0,
+   "episodes_used": 5,
+   "last_error": null,
+   "times_redefined_by_player": 0,
+   "lifetime_episodes": 25,
+   "lifetime_calls": 174
+  },
+  "obstacle_map": {
+   "calls": 0,
+   "errors": 0,
+   "episodes_used": 0,
+   "last_error": null,
+   "times_redefined_by_player": 0,
+   "lifetime_episodes": 20,
+   "lifetime_calls": 0
+  },
+  "player_detector": {
+   "calls": 0,
+   "errors": 0,
+   "episodes_used": 0,
+   "last_error": null,
+   "times_redefined_by_player": 0,
+   "lifetime_episodes": 25,
+   "lifetime_calls": 1
+  }
+ },
+ "inline_helpers": [],
+ "action_effects": {
+  "ACTION6": {
+   "n": 837,
+   "effects": [
+    {
+     "effect": "other change",
+     "share": 0.86
+    },
+    {
+     "effect": "no change",
+     "share": 0.14
+    }
+   ]
+  }
+ },
+ "common_errors": [
+  {
+   "error": "KeyError: 'game_over'",
+   "count": 5
+  },
+  {
+   "error": "SandboxViolation: SyntaxError: invalid syntax",
+   "count": 4
+  },
+  {
+   "error": "SandboxViolation: SyntaxError: expected an indented block after 'for' statement on line 30",
+   "count": 1
+  },
+  {
+   "error": "SandboxViolation: SyntaxError: unterminated triple-quoted string literal (detected at line 77)",
+   "count": 1
+  },
+  {
+   "error": "SandboxViolation: SyntaxError: invalid syntax. Maybe you meant '==' or ':=' instead of '='?",
+   "count": 1
+  },
+  {
+   "error": "SandboxViolation: SyntaxError: unterminated triple-quoted string literal (detected at line 54)",
+   "count": 1
+  }
+ ],
+ "excerpts": {
+  "best_episode": [
+   {
+    "turn": 9,
+    "reply": "Let me analyze the current state:\n\n**OBSERVE:** From the last cell output, I can see:\n- Progress: 58 lime, 6 teal, total=64\n- Need 6 more effective clicks\n- Current block states (from find_interactive_blocks):\n  - (36,36)=cyan, (36,44)=cyan, (36,52)=maroon\n  - (44,36)=maroon, (44,44)=cyan (center, non-interactive), (44,52)=cyan\n  - (52,36)=maroon, (52,44)=cyan, (52,52)=cyan\n\n**CHECK:** My notes say 23 effective clicks done, progress=46/64. But the output says 58 lime, 6 teal = 64 total. Wait, 58+6=64, so progress is 58/64. That means 29 effective clicks done (58/2=29). I need 6 more.\n\n**HYPOTHESISE:** I need 6 more effective clicks on the 8 outer blocks to fill the progress bar to 64/64.\n\n**PLAN:** Click 6 of the 8 outer blocks. I'll click them in round-robin order.\n\n```python\n# Click 6 outer blocks to fill progress bar\nblocks = [\n    (36, 36), (36, 44), (36, 52),\n    (44, 36), (44, 52),\n    (52, 36), (52, 44), (52, 52)\n]\n\n# Click 6 of them\nfor i, (r, c) in enumerate(blocks[:6]):\n    result = action(6, x=c, y=r)\n    print(f\"Click ({c},{r}): {result['n_changed']} changed, effect: {result['effect']}\")\n\n# Check progress\ng = grid()\nlime_count = np.sum(g == 11)\nteal_count = np.sum(g == 12)\nprint(f\"\\nProgress: {lime_count} lime, {teal_count} teal, total={lime_count+teal_count}\")\nprint(f\"Need {64 - lime_count} more effective clicks\")\n\n# Show current block states\nblocks_state = find_in",
+    "actions": [
+     "ACTION6 -> 38 cells changed in rows36-63,cols4-41 (36x 8->9, 2x 12->11)",
+     "ACTION6 -> 38 cells changed in rows36-63,cols2-49 (36x 8->9, 2x 12->11)",
+     "ACTION6 -> 38 cells changed in rows36-63,cols0-57 (36x 9->8, 2x 12->11); state=GAME_OVER; game over, the harness reset the level",
+     "ACTION6 -> 38 cells changed in rows44-63,cols36-63",
+     "ACTION6 -> 38 cells changed in rows44-63,cols52-61",
+     "ACTION6 -> 38 cells changed in rows52-63,cols36-59"
+    ],
+    "error": null,
+    "stdout": "(left out: written during the attempt that cleared the level)"
+   },
+   {
+    "turn": 10,
+    "reply": "(left out: written during the attempt that cleared the level)",
+    "actions": [
+     "ACTION6 -> level cleared at step 37"
+    ],
+    "error": null,
+    "stdout": "(left out: written during the attempt that cleared the level)"
+   }
+  ],
+  "worst_episode": [
+   {
+    "turn": 66,
+    "reply": "Let me analyze the current state:\n\n**OBSERVE:** After clicking (39,39) on turn 65, the block at rows36-41,cols36-41 changed from cyan(8) to maroon(9). The progress bar advanced by 2 cells (cols 60-61 changed from 12 to 11).\n\n**CHECK:** Looking at the current grid state, I can see the 8 outer blocks in the bottom-right 3x3 grid:\n- (36,36): maroon(9) ✓\n- (36,44): maroon(9) ✓\n- (36,52): maroon(9) ✓\n- (44,36): maroon(9) ✓\n- (44,44): cyan(8) - center, non-interactive\n- (44,52): maroon(9) ✓\n- (52,36): maroon(9) ✓\n- (52,44): maroon(9) ✓\n- (52,52): maroon(9) ✓\n\nAll 8 outer blocks are now maroon! But the level hasn't completed yet.\n\n**HYPOTHESISE:** The goal might be to make all blocks the SAME color (either all cyan or all maroon), OR there's a specific pattern needed. The progress bar is at 60/64 cells filled. Maybe I need to fill the entire progress bar?\n\n**PLAN:** Let me check the progress bar more carefully and see if there's a pattern. The progress bar seems to fill from right to left (cols 62-63 first, then 60-61, etc.). Let me try clicking the center block or see if there's another interactive element.\n\nWait - looking at the action history, I've been clicking the same blocks repeatedly. Let me check if the center block (44,44) is actually interactive by clicking it.\n\n```python\n# Check current state of all 9 blocks in the bottom-right 3x3 grid\nblocks = find_interactive_blocks()\np",
+    "actions": [
+     "ACTION6 -> no change"
+    ],
+    "error": null,
+    "stdout": "Current interactive blocks:\n  row=36, col=36, colour=9 (maroon)\n  row=36, col=44, colour=9 (maroon)\n  row=36, col=52, colour=9 (maroon)\n  row=44, col=36, colour=9 (maroon)\n  row=44, col=44, colour=8 (cyan)\n  row=44, col=52, colour=9 (maroon)\n  row=52, col=36, colour=9 (maroon)\n  row=52, col=44, colour=9 (maroon)\n  row=52, col=52, colour=9 (maroon)\n\nProgress bar (row 63): [12 12 12 12 12 12 12 12 1"
+   },
+   {
+    "turn": 67,
+    "reply": "Let me analyze the situation:\n\n**OBSERVE:** I'm at turn 67 with only 2 actions left (198/200 used). The center block (47,47) has been clicked 15 times with 0 changes - it's not interactive. The 8 outer blocks toggle between cyan(8) and maroon(9). Each toggle advances the progress bar by 2 cells.\n\n**CHECK:** The progress bar is at 60/64 (4 lime cells at cols 60-63). I need 4 more progress cells to fill it. But I only have 2 actions left.\n\n**HYPOTHESISE:** The goal is to fill the progress bar to 64/64. Each outer block click advances it by 2. I need 2 more clicks on outer blocks. But wait - looking at the pattern, the progress bar seems to fill from right to left (cols 62-63, then 60-61, etc.). Currently at 60/64 means cols 60-63 are lime.\n\n**PLAN:** With only 2 actions left, I should click 2 outer blocks to advance the progress bar by 4 more cells, filling it to 64/64.\n\nLet me click two outer blocks:\n\n```python\n# Only 2 actions left. Click 2 outer blocks to fill progress bar.\n# Current state: 8 outer blocks are maroon, center is cyan.\n# Progress bar at 60/64 (cols 60-63 are lime).\n# Need 4 more cells = 2 clicks.\n\n# Click block at (39, 39) - top-left outer block\nr1 = action(6, x=39, y=39)\nprint(f\"Click (39,39): {r1['n_changed']} changed, state={r1['state']}\")\n\n# Click block at (55, 55) - bottom-right outer block  \nr2 = action(6, x=55, y=55)\nprint(f\"Click (55,55): {r2['n_changed']",
+    "actions": [
+     "ACTION6 -> 38 cells changed in rows36-63,cols36-59 (36x 9->8, 2x 12->11)",
+     "ACTION6 -> 38 cells changed in rows52-63,cols52-57 (36x 9->8, 2x 12->11)"
+    ],
+    "error": null,
+    "stdout": "Click (39,39): 38 changed, state=NOT_FINISHED\nClick (55,55): 38 changed, state=NOT_FINISHED\nProgress bar lime count: 8/64\nLevels completed: 0\nGame over: False\n"
+   }
+  ]
+ },
+ "history": [
+  {
+   "version": "v0",
+   "parent": null,
+   "round": 0,
+   "score_mean": 0.3,
+   "score_worst": 0.0,
+   "cost_mean": 0.5077,
+   "gate_mean": 0.0462,
+   "clear_rate": 0.0,
+   "decision": "baseline",
+   "gate_reason": "v0 is the starting parent",
+   "edits": [],
+   "dropped_at_validate": []
+  },
+  {
+   "version": "v1",
+   "parent": "v0",
+   "round": 1,
+   "score_mean": 0.75,
+   "score_worst": 0.5,
+   "cost_mean": 0.4793,
+   "gate_mean": 0.5104,
+   "clear_rate": 0.4,
+   "decision": "accepted",
+   "gate_reason": "gate-score gain +0.4642 > 0 and drop -0.3727 <= 0.1",
+   "edits": [
+    {
+     "source": "meta",
+     "what": "add skill find_interactive_blocks",
+     "rationale": "This skill directly identifies the 9 specific 6x6 blocks that are the only interactive elements in the game, based on the frame evidence showing changes only in these regions. It filters out the backg"
+    },
+    {
+     "source": "meta",
+     "what": "add prompt game_hints",
+     "rationale": "This prompt provides the player with the crucial information it was missing: where the interactive elements are and what they do. This should prevent the player from wasting actions on irrelevant clic"
+    }
+   ],
+   "dropped_at_validate": []
+  },
+  {
+   "version": "v2",
+   "parent": "v1",
+   "round": 2,
+   "score_mean": 0.75,
+   "score_worst": 0.75,
+   "cost_mean": 0.6474,
+   "gate_mean": 0.4263,
+   "clear_rate": 0.0,
+   "decision": "rejected",
+   "gate_reason": "tie on progress (|+0.0000| <= eps 0.05); child not cheaper (cost +0.1681)",
+   "edits": [
+    {
+     "source": "rule",
+     "what": "delete skill bfs_to_target",
+     "rationale": "never called in 10 evaluated episodes"
+    },
+    {
+     "source": "rule",
+     "what": "delete skill obstacle_map",
+     "rationale": "never called in 10 evaluated episodes"
+    },
+    {
+     "source": "meta",
+     "what": "add skill click_progress",
+     "rationale": "This skill encapsulates the winning strategy: click a known responsive block and report progress. It prevents the player from accidentally clicking the non-interactive center block or wasting turns fi"
+    }
+   ],
+   "dropped_at_validate": [
+    {
+     "what": "edit prompt game_hints",
+     "why": "contradicted by the game: 'The goal is to fill the progress bar on row 63 with lime (11).'"
+    }
+   ]
+  },
+  {
+   "version": "v3",
+   "parent": "v1",
+   "round": 3,
+   "score_mean": 0.55,
+   "score_worst": 0.25,
+   "cost_mean": 0.4707,
+   "gate_mean": 0.3146,
+   "clear_rate": 0.2,
+   "decision": "rejected",
+   "gate_reason": "no gate-score gain (-0.1958; progress -0.2000, cost -0.0086)",
+   "edits": [
+    {
+     "source": "meta",
+     "what": "edit prompt game_hints",
+     "rationale": "The previous edit was rejected as a repeat. This version rephrases the content to be distinct while conveying the same critical facts: the goal is filling the bar, the center is dead, and 32 clicks ar"
+    }
+   ],
+   "dropped_at_validate": [
+    {
+     "what": "delete skill bfs_to_target",
+     "why": "repeats rejected edit r2-gate-e1 (round 2, gate); similarity 1.00"
+    },
+    {
+     "what": "delete skill obstacle_map",
+     "why": "repeats rejected edit r2-gate-e2 (round 2, gate); similarity 1.00"
+    },
+    {
+     "what": "add skill click_progress",
+     "why": "repeats rejected edit r2-gate-e3 (round 2, gate); similarity 1.00"
+    },
+    {
+     "what": "edit prompt game_hints",
+     "why": "repeats rejected edit r2-a1-e4 (round 2, validate); similarity 1.00"
+    }
+   ]
+  },
+  {
+   "version": "v4",
+   "parent": "v1",
+   "round": 4,
+   "score_mean": 0.8,
+   "score_worst": 0.75,
+   "cost_mean": 0.4832,
+   "gate_mean": 0.5584,
+   "clear_rate": 0.2,
+   "decision": "accepted",
+   "gate_reason": "gate-score gain +0.0480 > 0 and drop -0.3065 <= 0.1",
+   "edits": [
+    {
+     "source": "meta",
+     "what": "add skill auto_solve",
+     "rationale": "This skill encapsulates the winning strategy: click valid blocks until the level is cleared. It prevents the player from wasting actions after a win (as seen in seed 3 where it kept clicking after the"
+    }
+   ],
+   "dropped_at_validate": [
+    {
+     "what": "delete skill bfs_to_target",
+     "why": "repeats rejected edit r2-gate-e1 (round 2, gate); similarity 1.00"
+    },
+    {
+     "what": "delete skill obstacle_map",
+     "why": "repeats rejected edit r2-gate-e2 (round 2, gate); similarity 1.00"
+    },
+    {
+     "what": "add skill solve_level",
+     "why": "its actions changed nothing on screen or in the game state (outside what changes after every action) from any of the 5 test states it could run from (seed 1 turn 0, seed 2 turn 0, seed 3 turn 0, seed 4 turn 0, seed 5 turn 0)"
+    }
+   ]
+  }
+ ],
+ "recent_rejected_children": []
+}
+
+FRAME EVIDENCE for v4 (5 episodes, 857 steps). Measured by plain code from the saved frames, by comparing each frame with the one before it. Positions are (row, col); row 0 is the top.
+No single block moves when the player acts (the actions are clicks). Part A reports each action and, for a click, where it landed: (row, col) = (y, x) of the click.
+
+A. ACTIONS AND WHERE THEY LANDED
+- seed 1: 205 steps: 200 clicks (164 changed the screen, 36 changed nothing) on 38 distinct cells; other steps: LEVEL RESTART (by the harness, after game over) x5
+    clicks in order: (38,38) > (39,47) > (39,55) > (47,39) > (47,47) > (47,55) > (55,39) > (47,47) > (47,55) > (55,47) > (55,55) > (47,55) > (47,47) > (46,46) > (48,48) > (38,38) > (47,38) > (55,38) > (38,47) > (47,47) > (55,47) > (47,47) > (47,46) > (47,48) > (46,47) > (48,47) > (39,55) > (47,47) > (47,55) > (55,55) > (38,38) > (38,47) > (38,55) > (47,38) > (47,55) > (55,38) > (55,55) > (54,46) > (38,38) > (38,38) > ... (160 more positions; last (55,55))
+    clicked most: (39,39) x32, (39,55) x21, (39,47) x20, (47,55) x20, (47,39) x16, (47,47) x15
+- seed 2: 205 steps: 200 clicks (172 changed the screen, 28 changed nothing) on 33 distinct cells; other steps: LEVEL RESTART (by the harness, after game over) x5
+    clicks in order: (39,39) > (39,47) > (39,55) > (47,39) > (47,55) > (55,39) > (55,47) > (55,55) > (39,39) > (39,39) > (39,39) > (39,47) > (39,55) > (47,39) > (47,47) > (47,55) > (55,39) > (39,39) > (39,47) > (39,55) > (47,39) > (47,55) > (55,39) > (39,39) > (39,47) > (39,55) > (47,39) > (47,47) > (47,55) > (47,47) > (39,39) > (39,47) > (39,55) > (47,39) > (47,55) > (39,39) > (39,47) > (39,55) > (47,39) > (47,55) > ... (160 more positions; last (55,47))
+    clicked most: (39,39) x30, (39,47) x24, (47,55) x22, (39,55) x21, (47,39) x21, (55,39) x18
+- seed 3: 204 steps: 200 clicks (154 changed the screen, 46 changed nothing) on 40 distinct cells; other steps: LEVEL RESTART (by the harness, after game over) x4
+    clicks in order: (39,39) > (38,46) > (38,54) > (54,38) > (38,46) > (54,46) > (46,54) > (54,54) > (38,46) > (46,38) > (39,39) > (39,47) > (39,55) > (47,39) > (47,55) > (55,39) > (39,39) > (39,47) > (39,55) > (47,39) > (47,47) > (47,55) > (44,44) > (54,38) > (39,39) > (39,47) > (39,55) > (47,39) > (47,47) > (47,55) > (39,39) > (39,47) > (39,55) > (47,39) > (47,55) > (55,39) > (46,46) > (39,39) > (39,47) > (39,55) > ... (160 more positions; last (39,55))
+    clicked most: (39,39) x26, (39,47) x20, (39,55) x19, (47,39) x19, (47,55) x18, (55,39) x18
+- seed 4: 206 steps: 200 clicks (196 changed the screen, 4 changed nothing) on 9 distinct cells; other steps: LEVEL RESTART (by the harness, after game over) x6
+    clicks in order: (39,39) > (39,47) > (39,55) > (47,39) > (47,55) > (55,39) > (55,47) > (55,55) > (47,47) > (39,39) > (39,39) > (39,47) > (39,39) > (39,47) > (39,55) > (47,39) > (47,55) > (55,39) > (39,39) > (39,47) > (39,55) > (47,39) > (47,55) > (55,39) > (39,39) > (39,47) > (39,55) > (47,39) > (47,55) > (55,39) > (39,39) > (39,47) > (39,55) > (39,39) > (39,47) > (39,55) > (47,39) > (47,55) > (55,39) > (39,39) > ... (160 more positions; last (39,55))
+    clicked most: (39,39) x38, (39,47) x35, (39,55) x28, (47,55) x27, (47,39) x26, (55,39) x24
+- seed 5: 37 steps: 36 clicks (35 changed the screen, 1 changed nothing) on 16 distinct cells; other steps: LEVEL RESTART (by the harness, after game over) x1; level cleared at step 37
+    clicks in order: (38,38) > (38,46) > (38,54) > (46,38) > (46,54) > (54,38) > (54,46) > (54,54) > (38,38) > (38,46) > (38,54) > (46,38) > (46,54) > (54,38) > (46,46) > (54,46) > (38,38) > (38,46) > (36,36) > (36,44) > (36,52) > (44,36) > (44,52) > (52,36) > (36,36) > (44,36) > (52,36) > (36,44) > (52,44) > (36,52) > (36,36) > (36,44) > (36,52) > (44,36) > (44,52) > (52,36)
+    clicked most: (38,38) x3, (38,46) x3, (36,36) x3, (36,44) x3, (36,52) x3, (44,36) x3
+- all episodes, times each cell was clicked (of which changed the screen; median cells changed per click): (39,39) 126 (126; 38), (39,47) 99 (99; 38), (39,55) 89 (89; 38), (47,55) 87 (87; 38), (47,39) 82 (82; 38), (55,39) 74 (74; 38), (55,47) 43 (43; 38), (47,47) 36 (0; 0), (55,55) 30 (30; 38), (46,46) 11 (0; 0), (38,38) 9 (9; 38), (38,46) 7 (7; 38), (44,44) 7 (0; 0), (46,44) 7 (0; 0), (36,36) 6 (6; 38), (44,36) 6 (6; 38), (52,36) 6 (6; 38), (54,46) 6 (6; 38), (36,44) 5 (5; 38), (36,52) 5 (5; 38), (48,48) 5 (0; 0), (49,49) 5 (0; 0), (38,54) 4 (4; 38), (44,52) 4 (4; 38), (46,54) 4 (4; 38), (54,38) 4 (4; 38), (54,54) 4 (4; 38), (38,47) 3 (3; 38), (45,45) 3 (0; 0), (46,38) 3 (3; 38)
+    ... 34 more cells
+
+B. ON-SCREEN CHANGES (every changed cell; there is no block to set apart)
+- regular: rows 63-63, cols 0-63 changed on 742 of 742 steps that changed anything (100%); usually 2 cells at a time
+- rare: 809 change(s) in 8 region(s):
+    R1: rows 36-41, cols 36-41: changed on 153 step(s)
+    R2: rows 36-41, cols 44-49: changed on 122 step(s)
+    R3: rows 36-41, cols 52-57: changed on 112 step(s)
+    R4: rows 44-49, cols 36-41: changed on 105 step(s)
+    R5: rows 44-49, cols 52-57: changed on 103 step(s)
+    R6: rows 52-57, cols 36-41: changed on 97 step(s)
+    R7: rows 52-57, cols 44-49: changed on 65 step(s)
+    R8: rows 52-57, cols 52-57: changed on 52 step(s)
+    R1 seed 1 step 1: after ACTION6 at (38,38); 36 cells changed; values before 999999/999999/999999/999999/999999/999999 after 888888/888888/888888/888888/888888/888888
+    R2 seed 1 step 2: after ACTION6 at (39,47); 36 cells changed; values before 999999/999999/999999/999999/999999/999999 after 888888/888888/888888/888888/888888/888888
+    R3 seed 1 step 3: after ACTION6 at (39,55); 36 cells changed; values before 999999/999999/999999/999999/999999/999999 after 888888/888888/888888/888888/888888/888888
+    R4 seed 1 step 4: after ACTION6 at (47,39); 36 cells changed; values before 999999/999999/999999/999999/999999/999999 after 888888/888888/888888/888888/888888/888888
+    R5 seed 1 step 6: after ACTION6 at (47,55); 36 cells changed; values before 999999/999999/999999/999999/999999/999999 after 888888/888888/888888/888888/888888/888888
+    R6 seed 1 step 7: after ACTION6 at (55,39); 36 cells changed; values before 999999/999999/999999/999999/999999/999999 after 888888/888888/888888/888888/888888/888888
+    R5 seed 1 step 9: after ACTION6 at (47,55); 36 cells changed; values before 888888/888888/888888/888888/888888/888888 after 999999/999999/999999/999999/999999/999999
+    R7 seed 1 step 10: after ACTION6 at (55,47); 36 cells changed; values before 999999/999999/999999/999999/999999/999999 after 888888/888888/888888/888888/888888/888888
+    R8 seed 1 step 11: after ACTION6 at (55,55); 36 cells changed; values before 999999/999999/999999/999999/999999/999999 after 888888/888888/888888/888888/888888/888888
+    R5 seed 1 step 12: after ACTION6 at (47,55); 36 cells changed; values before 999999/999999/999999/999999/999999/999999 after 888888/888888/888888/888888/888888/888888
+    R1 seed 1 step 16: after ACTION6 at (38,38); 36 cells changed; values before 888888/888888/888888/888888/888888/888888 after 999999/999999/999999/999999/999999/999999
+    R4 seed 1 step 17: after ACTION6 at (47,38); 36 cells changed; values before 888888/888888/888888/888888/888888/888888 after 999999/999999/999999/999999/999999/999999
+    ... 797 more rare changes, counted in part C
+
+C. RARE CHANGES AND THE CLICKS BEFORE THEM
+- R1 (rows 36-41, cols 36-41), 153 change(s); 141 of them right after a click inside the region:
+    after a click at (39,39): 126 of the 126 click(s) there in all episodes
+    after a click at (38,38): 9 of the 9 click(s) there in all episodes
+    after a click at (36,36): 6 of the 6 click(s) there in all episodes
+    12 change(s) came on steps that were not clicks (another action, or a restart)
+- R2 (rows 36-41, cols 44-49), 122 change(s); 114 of them right after a click inside the region:
+    after a click at (39,47): 99 of the 99 click(s) there in all episodes
+    after a click at (38,46): 7 of the 7 click(s) there in all episodes
+    after a click at (36,44): 5 of the 5 click(s) there in all episodes
+    after a click at (38,47): 3 of the 3 click(s) there in all episodes
+    8 change(s) came on steps that were not clicks (another action, or a restart)
+- R3 (rows 36-41, cols 52-57), 112 change(s); 100 of them right after a click inside the region:
+    after a click at (39,55): 89 of the 89 click(s) there in all episodes
+    after a click at (36,52): 5 of the 5 click(s) there in all episodes
+    after a click at (38,54): 4 of the 4 click(s) there in all episodes
+    after a click at (38,55): 2 of the 2 click(s) there in all episodes
+    12 change(s) came on steps that were not clicks (another action, or a restart)
+- R4 (rows 44-49, cols 36-41), 105 change(s); 94 of them right after a click inside the region:
+    after a click at (47,39): 82 of the 82 click(s) there in all episodes
+    after a click at (44,36): 6 of the 6 click(s) there in all episodes
+    after a click at (46,38): 3 of the 3 click(s) there in all episodes
+    after a click at (47,38): 3 of the 3 click(s) there in all episodes
+    11 change(s) came on steps that were not clicks (another action, or a restart)
+- R5 (rows 44-49, cols 52-57), 103 change(s); 95 of them right after a click inside the region:
+    after a click at (47,55): 87 of the 87 click(s) there in all episodes
+    after a click at (44,52): 4 of the 4 click(s) there in all episodes
+    after a click at (46,54): 4 of the 4 click(s) there in all episodes
+    8 change(s) came on steps that were not clicks (another action, or a restart)
+- R6 (rows 52-57, cols 36-41), 97 change(s); 87 of them right after a click inside the region:
+    after a click at (55,39): 74 of the 74 click(s) there in all episodes
+    after a click at (52,36): 6 of the 6 click(s) there in all episodes
+    after a click at (54,38): 4 of the 4 click(s) there in all episodes
+    after a click at (55,38): 3 of the 3 click(s) there in all episodes
+    10 change(s) came on steps that were not clicks (another action, or a restart)
+- R7 (rows 52-57, cols 44-49), 65 change(s); 52 of them right after a click inside the region:
+    after a click at (55,47): 43 of the 43 click(s) there in all episodes
+    after a click at (54,46): 6 of the 6 click(s) there in all episodes
+    after a click at (52,44): 3 of the 3 click(s) there in all episodes
+    13 change(s) came on steps that were not clicks (another action, or a restart)
+- R8 (rows 52-57, cols 52-57), 52 change(s); 38 of them right after a click inside the region:
+    after a click at (55,55): 30 of the 30 click(s) there in all episodes
+    after a click at (54,54): 4 of the 4 click(s) there in all episodes
+    after a click at (52,52): 2 of the 2 click(s) there in all episodes
+    after a click at (52,55): 1 of the 1 click(s) there in all episodes
+    after a click at (56,56): 1 of the 1 click(s) there in all episodes
+    14 change(s) came on steps that were not clicks (another action, or a restart)
+- episodes where clicks changed the screen and no rare change happened: none
+
+REJECTED SINCE CURRENT PARENT (v4), oldest first. Everything tried on top of v4 that failed: versions rejected at the Gate and edits dropped at Validate. The repeat check drops an edit that repeats any of these.
+None so far.
+
+Propose your edits now. JSON only.
