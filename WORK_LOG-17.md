@@ -294,6 +294,48 @@ and `..._issue16.txt` (#16's, rebuilt).
 - Episodes are long: many end on the token budget (1.2 M) after 150–170
   turns; rounds 1, 3 and 4 took about an hour each. Part 2 has round 5's
   episodes (about 1 h) and gate, which ends the 5 rounds.
+- Figures so far: `analysis/issue17_report.py` → `results/issue17/figures/`
+  (score per round with #16's line, seed scores, cost, lineage, how each
+  episode ended), commit `5bf03a7`.
+
+### 2026-12-02 17:40 — "continue": progress comment, part 2 submitted (step 6)
+
+- The user asked why a round 5 and a gate are needed: v5 is written but
+  not played; the issue asks for 5 rounds (as #16 ran). They said continue
+  to the end.
+- Part 1's checks are above (job ended by the run's time guard, exit 0,
+  not a failure). Progress comment with the table and two figures:
+  issue comment 7341270620.
+- Part 2: `sbatch cluster/job_api17.sh` (`--resume`) from `~/evo-harness-17`,
+  status was `paused` → **job 75550**, running on TC1N01 at submission.
+  Disconnected; one check after about 75 min (local timer, no polling).
+- While it ran: extended `analysis/issue17_report.py` for the final
+  report (clear rate, bar level per cleared episode, frame evidence,
+  click map, replay, comparison tables, the Meta LLM's sentences about the
+  bar / game over with fact-check labels, for #17 and #16). The bar-level
+  figure was checked on #16's four clears (scratchpad, not committed).
+  Commit `5df4a79`.
+
+### 2026-12-02 22:28 — Part 2 (job 75550) failed at the model check; not resubmitted
+
+- The local timer was lost when the session ended; the user asked for the
+  status at 22:27.
+- Job 75550: `FAILED`, exit 2:0, 17:38:35–17:38:50 (15 s). Log: `preflight
+  ... PREFLIGHT FAILED: Qwen/Qwen3.8-27B-FP8 failed (... Server error 500:
+  "Post <url>: EOF" ...); fallback qwen38-flash-next-autoround failed too
+  (... connection refused)`. The run keeps the model of its first part
+  (27B), so it tried 27B first and flash as the fallback. It stopped
+  before touching the run: `run_state.json` on TC1 is unchanged (same size
+  and time as copied back after part 1), `paused`, round 5, stage evaluate,
+  no lock. Logs copied back.
+- 22:27 from here: flash HTTP 500 "connection refused"; 27B no answer
+  within 60 s (read timeout). The model endpoint is down again.
+- A failure other than the time limit: **not resubmitted** (the issue's
+  rule). Reported on the issue; waiting for the user. To resume once a
+  model answers: check it from here first, then `sbatch
+  cluster/job_api17.sh` (`--resume` picks up round 5, stage evaluate).
+- Lesson: check the endpoint from here right before each resubmission;
+  the job's own preflight caught it safely, but only after submission.
 
 ## Open questions / risks
 
