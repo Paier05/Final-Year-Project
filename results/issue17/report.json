@@ -1,0 +1,431 @@
+{
+ "run": "runs\\ft09-v5",
+ "status": "paused",
+ "round": 5,
+ "stage": "evaluate",
+ "parent": "v3",
+ "models": {
+  "player": "Qwen/Qwen3.8-27B-FP8",
+  "meta": "Qwen/Qwen3.8-27B-FP8"
+ },
+ "rounds": [
+  {
+   "round": 0,
+   "version": "v0",
+   "parent": null,
+   "score_mean": 0.3,
+   "score_std": 0.1871,
+   "score_mean_seeds_1_3": 0.25,
+   "clears": 0,
+   "n": 5,
+   "clear_rate": 0.0,
+   "clears_seeds_1_3": 0,
+   "avg_steps": 190.2,
+   "cost_mean": 0.6205,
+   "gate_mean": -0.0102,
+   "decision": "baseline",
+   "reason": "v0 is the starting parent",
+   "scores": {
+    "1": 0.5,
+    "2": 0.0,
+    "3": 0.25,
+    "4": 0.5,
+    "5": 0.25
+   },
+   "end_reasons": {
+    "budget_actions": 4,
+    "budget_tokens": 1
+   },
+   "resets_mean": 0.4,
+   "tokens": 2957750,
+   "meta_tokens": 0,
+   "factcheck_tokens": 0
+  },
+  {
+   "round": 1,
+   "version": "v1",
+   "parent": "v0",
+   "score_mean": 0.4,
+   "score_std": 0.1225,
+   "score_mean_seeds_1_3": 0.4167,
+   "clears": 0,
+   "n": 5,
+   "clear_rate": 0.0,
+   "clears_seeds_1_3": 0,
+   "avg_steps": 194.6,
+   "cost_mean": 0.8672,
+   "gate_mean": -0.0336,
+   "decision": "rejected",
+   "reason": "no gate-score gain (-0.0234; progress +0.1000, cost +0.2467)",
+   "scores": {
+    "1": 0.5,
+    "2": 0.25,
+    "3": 0.5,
+    "4": 0.5,
+    "5": 0.25
+   },
+   "end_reasons": {
+    "budget_actions": 3,
+    "budget_tokens": 2
+   },
+   "resets_mean": 0.0,
+   "tokens": 5279409,
+   "meta_tokens": 19930,
+   "factcheck_tokens": 2488
+  },
+  {
+   "round": 2,
+   "version": "v2",
+   "parent": "v0",
+   "score_mean": 0.25,
+   "score_std": 0.2236,
+   "score_mean_seeds_1_3": 0.3333,
+   "clears": 0,
+   "n": 5,
+   "clear_rate": 0.0,
+   "clears_seeds_1_3": 0,
+   "avg_steps": 200.0,
+   "cost_mean": 0.5021,
+   "gate_mean": -0.001,
+   "decision": "accepted",
+   "reason": "tie on progress (|-0.0500| <= eps 0.05); child cheaper (cost -0.1184); drop -0.0111 <= 0.1",
+   "scores": {
+    "1": 0.5,
+    "2": 0.5,
+    "3": 0.0,
+    "4": 0.0,
+    "5": 0.25
+   },
+   "end_reasons": {
+    "budget_actions": 5
+   },
+   "resets_mean": 0.6,
+   "tokens": 1573362,
+   "meta_tokens": 20575,
+   "factcheck_tokens": 0
+  },
+  {
+   "round": 3,
+   "version": "v3",
+   "parent": "v2",
+   "score_mean": 0.6,
+   "score_std": 0.1225,
+   "score_mean_seeds_1_3": 0.6667,
+   "clears": 0,
+   "n": 5,
+   "clear_rate": 0.0,
+   "clears_seeds_1_3": 0,
+   "avg_steps": 177.6,
+   "cost_mean": 0.9029,
+   "gate_mean": 0.1485,
+   "decision": "accepted",
+   "reason": "gate-score gain +0.1495 > 0 and drop -0.2583 <= 0.1",
+   "scores": {
+    "1": 0.75,
+    "2": 0.75,
+    "3": 0.5,
+    "4": 0.5,
+    "5": 0.5
+   },
+   "end_reasons": {
+    "budget_tokens": 2,
+    "budget_actions": 3
+   },
+   "resets_mean": 2.0,
+   "tokens": 5835751,
+   "meta_tokens": 17918,
+   "factcheck_tokens": 1977
+  },
+  {
+   "round": 4,
+   "version": "v4",
+   "parent": "v3",
+   "score_mean": 0.2,
+   "score_std": 0.2449,
+   "score_mean_seeds_1_3": 0.3333,
+   "clears": 0,
+   "n": 5,
+   "clear_rate": 0.0,
+   "clears_seeds_1_3": 0,
+   "avg_steps": 102.2,
+   "cost_mean": 0.775,
+   "gate_mean": -0.1875,
+   "decision": "rejected",
+   "reason": "no gate-score gain (-0.3360; progress -0.4000, cost -0.1279)",
+   "scores": {
+    "1": 0.5,
+    "2": 0.0,
+    "3": 0.5,
+    "4": 0.0,
+    "5": 0.0
+   },
+   "end_reasons": {
+    "budget_tokens": 5
+   },
+   "resets_mean": 0.2,
+   "tokens": 6023282,
+   "meta_tokens": 21195,
+   "factcheck_tokens": 2733
+  }
+ ],
+ "edits": [
+  {
+   "round": 1,
+   "attempts": 1,
+   "child": "v1",
+   "decision": "rejected",
+   "proposed": 5,
+   "by_type": {
+    "promote": 3,
+    "edit": 2
+   },
+   "meta_by_type": {
+    "edit": 2
+   },
+   "by_source": {
+    "rule": 3,
+    "meta": 2
+   },
+   "dropped_by_check": {},
+   "written": 5,
+   "written_edits": [
+    "add skill count_colors (rule)",
+    "add skill are_adjacent (rule)",
+    "add skill block_color (rule)",
+    "add skill find_cyan_blocks (meta)",
+    "add prompt strategy (meta)"
+   ],
+   "promotes": [
+    {
+     "attempt": 1,
+     "name": "count_colors",
+     "passed": true
+    },
+    {
+     "attempt": 1,
+     "name": "are_adjacent",
+     "passed": true
+    },
+    {
+     "attempt": 1,
+     "name": "block_color",
+     "passed": true
+    }
+   ]
+  },
+  {
+   "round": 2,
+   "attempts": 1,
+   "child": "v2",
+   "decision": "accepted",
+   "proposed": 7,
+   "by_type": {
+    "promote": 3,
+    "delete": 2,
+    "edit": 2
+   },
+   "meta_by_type": {
+    "edit": 2
+   },
+   "by_source": {
+    "rule": 5,
+    "meta": 2
+   },
+   "dropped_by_check": {
+    "repeat": 5
+   },
+   "written": 2,
+   "written_edits": [
+    "delete skill bfs_to_target (rule)",
+    "delete skill obstacle_map (rule)"
+   ],
+   "promotes": [
+    {
+     "attempt": 1,
+     "name": "count_colors",
+     "passed": false
+    },
+    {
+     "attempt": 1,
+     "name": "are_adjacent",
+     "passed": false
+    },
+    {
+     "attempt": 1,
+     "name": "block_color",
+     "passed": false
+    }
+   ]
+  },
+  {
+   "round": 3,
+   "attempts": 1,
+   "child": "v3",
+   "decision": "accepted",
+   "proposed": 2,
+   "by_type": {
+    "edit": 2
+   },
+   "meta_by_type": {
+    "edit": 2
+   },
+   "by_source": {
+    "meta": 2
+   },
+   "dropped_by_check": {},
+   "written": 2,
+   "written_edits": [
+    "add skill find_toggle_blocks (meta)",
+    "add prompt strategy (meta)"
+   ],
+   "promotes": []
+  },
+  {
+   "round": 4,
+   "attempts": 1,
+   "child": "v4",
+   "decision": "rejected",
+   "proposed": 5,
+   "by_type": {
+    "promote": 3,
+    "edit": 2
+   },
+   "meta_by_type": {
+    "edit": 2
+   },
+   "by_source": {
+    "rule": 3,
+    "meta": 2
+   },
+   "dropped_by_check": {
+    "applies": 1
+   },
+   "written": 4,
+   "written_edits": [
+    "add skill get_quadrant_pattern (rule)",
+    "add skill get_block_color (rule)",
+    "edit prompt strategy (meta)",
+    "add skill compare_quadrants (meta)"
+   ],
+   "promotes": [
+    {
+     "attempt": 1,
+     "name": "get_quadrant_pattern",
+     "passed": true
+    },
+    {
+     "attempt": 1,
+     "name": "get_block_color",
+     "passed": true
+    },
+    {
+     "attempt": 1,
+     "name": "get_block_color",
+     "passed": false
+    }
+   ]
+  }
+ ],
+ "issue16_rounds": [
+  {
+   "round": 0,
+   "version": "v0",
+   "score_mean": 0.3,
+   "clears": 0,
+   "cost_mean": 0.5077,
+   "decision": "baseline"
+  },
+  {
+   "round": 1,
+   "version": "v1",
+   "score_mean": 0.75,
+   "clears": 2,
+   "cost_mean": 0.4793,
+   "decision": "accepted"
+  },
+  {
+   "round": 2,
+   "version": "v2",
+   "score_mean": 0.75,
+   "clears": 0,
+   "cost_mean": 0.6474,
+   "decision": "rejected"
+  },
+  {
+   "round": 3,
+   "version": "v3",
+   "score_mean": 0.55,
+   "clears": 1,
+   "cost_mean": 0.4707,
+   "decision": "rejected"
+  },
+  {
+   "round": 4,
+   "version": "v4",
+   "score_mean": 0.8,
+   "clears": 1,
+   "cost_mean": 0.4832,
+   "decision": "accepted"
+  },
+  {
+   "round": 5,
+   "version": "v5",
+   "score_mean": 0.5,
+   "clears": 0,
+   "cost_mean": 0.4876,
+   "decision": "rejected"
+  }
+ ],
+ "episode_ends": {
+  "issue17": {
+   "0": {
+    "budget_actions": 4,
+    "budget_tokens": 1
+   },
+   "1": {
+    "budget_actions": 3,
+    "budget_tokens": 2
+   },
+   "2": {
+    "budget_actions": 5
+   },
+   "3": {
+    "budget_tokens": 2,
+    "budget_actions": 3
+   },
+   "4": {
+    "budget_tokens": 5
+   }
+  },
+  "issue16": {
+   "0": {
+    "budget_actions": 5
+   },
+   "1": {
+    "cleared": 2,
+    "budget_actions": 3
+   },
+   "2": {
+    "budget_actions": 5
+   },
+   "3": {
+    "budget_actions": 4,
+    "cleared": 1
+   },
+   "4": {
+    "budget_actions": 4,
+    "cleared": 1
+   },
+   "5": {
+    "budget_actions": 5
+   }
+  }
+ },
+ "figures": [
+  "results\\issue17\\figures\\ft09_score_per_round.png",
+  "results\\issue17\\figures\\ft09_seed_scores.png",
+  "results\\issue17\\figures\\ft09_cost.png",
+  "results\\issue17\\figures\\ft09_lineage.png",
+  "results\\issue17\\figures\\ft09_episode_ends.png"
+ ]
+}
