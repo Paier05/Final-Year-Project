@@ -337,6 +337,21 @@ and `..._issue16.txt` (#16's, rebuilt).
 - Lesson: check the endpoint from here right before each resubmission;
   the job's own preflight caught it safely, but only after submission.
 
+### 2026-12-02 22:38 — Round 5 resubmitted (job 75553), asked by the user
+
+- 22:31: 27B HTTP 200 again (flash still refused). 22:35–22:37, three
+  calls: one 60 s read timeout, then 1.1 s and 8.1 s answers. The backend
+  is up but unsteady.
+- What a failed call does mid-episode (harness/model.py,
+  evolve/action_loop.py): up to 3 tries per call (180 s timeout, backoff),
+  then the turn runs no code (a "fallback turn", counted in the episode's
+  `fallback_turns`) and the episode goes on. So an outage costs turns, not
+  the round; to be counted in the final report.
+- The user asked to run the one more round. 22:37: 27B HTTP 200; `sbatch
+  cluster/job_api17.sh` (status `paused`) → **job 75553**, pending at
+  submission. 22:41: RUNNING on TC1N03, preflight passed (27B for both
+  roles), round 5 evaluating v5 on seeds 1–5. Next check about 00:00.
+
 ## Open questions / risks
 
 - **Click positions after the restart stay in the frame evidence** (part A,
