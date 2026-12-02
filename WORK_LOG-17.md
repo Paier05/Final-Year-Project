@@ -232,6 +232,41 @@ and `..._issue16.txt` (#16's, rebuilt).
   is not submitted**: its step 2 (model reachable from the node) would
   fail. Reported on the issue; waiting for the backend or the user's call.
 
+### 2026-12-02 10:42 — 27B back; preflight passed; smoke check submitted (step 4)
+
+- 10:35, asked by the user: both backends still HTTP 500.
+- 10:42, the user said the model is back. One chat call each:
+  `Qwen/Qwen3.8-27B-FP8` HTTP 200 (reply "OK"); `qwen38-flash-next-autoround`
+  still HTTP 500 "connection refused". So it runs as #16 did: the config's
+  fallback rule puts both roles on 27B. Comparable with #16 (all of #16's
+  rounds were played on 27B), and the run keeps 27B for all its parts.
+- Local preflight (`evolve_run.py --config config_evolve_17.yaml --game ft09
+  --stage preflight`): flash refused, fallback 27B OK for the player and the
+  Meta LLM.
+- TC1, one connection: nothing of mine queued; `~/.evo_harness_env` still
+  there (mode 600); `sbatch cluster/job_smoke17.sh` from `~/evo-harness-17`
+  (commit `a476597`; the only later commit is this log) → **job 75534**,
+  running on TC1N01. Disconnected; one check after its 15-minute limit.
+
+### 2026-12-02 11:00 — Smoke check passed; part 1 submitted (steps 4–5)
+
+- Job 75534: `COMPLETED`, exit 0:0, 3 min 53 s, MaxRSS 227 MB. Log copied
+  back (`logs/output_smoke-ft09-v5_75534.out`, gitignored); stderr empty.
+  1. Test suite on the node: "all self-tests passed" (327 `ok` lines,
+     #17's tests included), commit `a476597`, Python 3.12.16.
+  2. Preflight, `smoke test: PASSED`: ft09 loads and steps offline; model
+     reachable from TC1N01 (flash HTTP 500 → 27B for player and Meta LLM);
+     5 seeds start at once; stop after the first episode, checkpoint
+     written (`paused`, seeds done [1]); `--resume` replays seeds 2–5 and
+     finishes, lock gone; a short episode (seed 1: 3 turns, 12 actions,
+     27B); the action record and `action_log`; the state-change and repeat
+     checks.
+  3. `~/evo-harness-16/runs/ft09-v4` and `vc33-v4`: 0 files changed since
+     the job started.
+- Part 1: `sbatch cluster/job_api17.sh` from `~/evo-harness-17` (`runs/`
+  held only the smoke run) → **job 75537**, pending at submission.
+  Disconnected. Next, on "continue": the issue's step 6.
+
 ## Open questions / risks
 
 - **Click positions after the restart stay in the frame evidence** (part A,
@@ -257,7 +292,8 @@ and `..._issue16.txt` (#16's, rebuilt).
   new. Not seen in #16's data.
 - An `error` message in an excerpt of the attempt that cleared is kept
   (code errors; no board seen in #16's).
-- **Blocker (2026-12-01 23:25): both Qwen backends behind the model
-  endpoint refuse connections.** The smoke check and the run wait for them.
+- ~~Blocker (2026-12-01 23:25): both Qwen backends behind the model
+  endpoint refuse connections.~~ The 27B one is back (2026-12-02 10:42);
+  flash is still down, so the run is on 27B like #16.
 
 ## Summary (fill in at the end)
