@@ -267,6 +267,34 @@ and `..._issue16.txt` (#16's, rebuilt).
   held only the smoke run) → **job 75537**, pending at submission.
   Disconnected. Next, on "continue": the issue's step 6.
 
+### 2026-12-02 17:15 — Part 1 checked (asked by the user): paused before round 5's episodes
+
+- Job 75537: `COMPLETED`, exit 0:0, 10:59–15:10 (4 h 11 min), MaxRSS
+  171 MB, CPU 0.08 % (the model is an API). stderr empty. Nothing queued.
+- The run's time guard stopped it: "not starting the episodes of v5: it
+  needs about 96 min (longest episode so far 64 min x 1.5), 89 min left".
+  `run_state.json`: `paused`, round 5, stage evaluate, seeds done [],
+  parent v3, models 27B/27B; no lock. v5 is written (3 edits).
+- Copied back: `runs/ft09-v5` and the job's logs (142 files, 23.4 MB).
+- Rounds 0–4, **no clear in any of the 25 episodes** (score = tiles part):
+
+  | version | round | scores (seeds 1–5) | mean | cost | gate |
+  |---|---|---|---|---|---|
+  | v0 | 0 | 0.5, 0, 0.25, 0.5, 0.25 | 0.30 | 0.621 | baseline |
+  | v1 | 1 | 0.5, 0.25, 0.5, 0.5, 0.25 | 0.40 | 0.867 | rejected |
+  | v2 | 2 | 0.5, 0.5, 0, 0, 0.25 | 0.25 | 0.502 | accepted (tie, cheaper) |
+  | v3 | 3 | 0.75, 0.75, 0.5, 0.5, 0.5 | 0.60 | 0.903 | accepted (+0.1495) |
+  | v4 | 4 | 0.5, 0, 0.5, 0, 0 | 0.20 | 0.775 | rejected |
+
+- So Fix B has not acted yet: with no clear there is no block and nothing
+  hidden. The only difference from #16's Meta input so far is the one
+  paragraph in the system prompt that explains the block. Differences from
+  #16 up to here (#16 had 4 clears in rounds 1–4) come from the run's
+  randomness, not from Fix B. (#16 also had the same v0, mean 0.30.)
+- Episodes are long: many end on the token budget (1.2 M) after 150–170
+  turns; rounds 1, 3 and 4 took about an hour each. Part 2 has round 5's
+  episodes (about 1 h) and gate, which ends the 5 rounds.
+
 ## Open questions / risks
 
 - **Click positions after the restart stay in the frame evidence** (part A,
