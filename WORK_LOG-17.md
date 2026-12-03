@@ -351,6 +351,33 @@ and `..._issue16.txt` (#16's, rebuilt).
   cluster/job_api17.sh` (status `paused`) → **job 75553**, pending at
   submission. 22:41: RUNNING on TC1N03, preflight passed (27B for both
   roles), round 5 evaluating v5 on seeds 1–5. Next check about 00:00.
+- The local wait timer was stopped by Claude Code (low memory), not by
+  the job; the user asked for the status the next day.
+
+### 2026-12-03 — Run finished (job 75553); results back; figures and GIF (step 7)
+
+- `sacct`: 75553 COMPLETED 0:0, 22:37:46–00:03:45 (1 h 26 m), TC1N03.
+  Queue empty, no leftover job. `run_state.json`: `finished`, round 5,
+  gate done, parent v3, "all rounds done"; no lock. Both parts on 27B for
+  player and Meta.
+- Round 5: v5 (parent v3, 3 Meta edits: add skill `compare_quadrants`,
+  edit step 4 "batch clicks", edit prompt strategy "match the bottom-right
+  blocks to the top-left pattern"; the 3 rule edits dropped as repeats)
+  scored 0.00 / 0.25 / 0.00 / 0.00 / 0.00, mean 0.05, every seed ending on
+  the token budget after 93–145 actions. Gate: rejected (progress −0.55),
+  final parent v3.
+- No "model call failed" line in either part's log: the unsteady 27B
+  backend cost no turns. The 1 parse failure (v5 seed 2) was retried.
+- Fetched `runs/ft09-v5` and `logs` (18 files, 5.8 MB). Reran
+  `analysis/issue17_report.py` (no clear, so no bar-level figure and no
+  clear blocks).
+- New `analysis/issue17_gif.py` → `results/issue17/figures/ft09_run_story.gif`
+  (68 frames, 56 s, 0.7 MB): per round, the version's best episode replayed
+  next to the score chart filling in with #16's curve, then the gate; a
+  closing frame with the result. Read only from the archive, trajectories
+  and frames.
+- Secrets file `~/.evo_harness_env` not deleted yet: it is shared with
+  #15, whose vc33 round 5 is still owed. To ask the user.
 
 ## Open questions / risks
 
@@ -382,3 +409,25 @@ and `..._issue16.txt` (#16's, rebuilt).
   flash is still down, so the run is on 27B like #16.
 
 ## Summary (fill in at the end)
+
+- **Run:** ft09, Level 1, rounds 0–5, seeds 1–5 (30 episodes), Qwen3.8-27B
+  for player and Meta (flash was down), 5.62 h over 2 parts (jobs 75537,
+  75553); part 2 (75550) failed at the model check and was not resubmitted.
+- **Result:** 0/30 clears (#16, same loop without Fix B: 4 in the same
+  rounds). Means v0 0.30, v1 0.40 (rejected), v2 0.25 (accepted, cheaper),
+  v3 0.60 (accepted, final parent), v4 0.20 (rejected), v5 0.05 (rejected).
+  v0 → best +0.30 (#16: +0.50).
+- **Did Fix B work?** Not tested: Fix B acts on cleared episodes and there
+  were none, so no "How the clear happened" block reached the Meta LLM. The
+  only difference from #16 in this run was the CLEAR_TEXT paragraph in the
+  Meta system prompt. The Meta LLM never wrote a bar goal or a game-over
+  rule (#16 did both); its one bar mention calls the bar non-responsive.
+  With no clears, that can't be credited to Fix B.
+- **Main failure modes:** the token budget (1.2 M) ran out before 200
+  actions in 15/30 episodes, all 10 of rounds 4–5; clicks with no effect
+  (v0 88 %, v3 52 %), many on the non-responsive centre block; code errors
+  (out-of-range indices, syntax).
+- **Next:** test Fix B on a run that has clears (e.g. start from a version
+  that clears, or seed the Meta input with #16's clears); give the token
+  budget room or shorten per-turn context; more seeds per version to
+  separate sampling noise from edit effects.
