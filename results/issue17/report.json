@@ -1,12 +1,21 @@
 {
  "run": "runs\\ft09-v5",
- "status": "paused",
+ "status": "finished",
  "round": 5,
- "stage": "evaluate",
+ "stage": "gate",
  "parent": "v3",
  "models": {
   "player": "Qwen/Qwen3.8-27B-FP8",
   "meta": "Qwen/Qwen3.8-27B-FP8"
+ },
+ "paths": {
+  "archive": "runs\\ft09-v5/archive.json",
+  "rejected_edits": "runs\\ft09-v5/rejected_edits.jsonl",
+  "trajectories": "runs\\ft09-v5/trajectories/",
+  "frames": "runs\\ft09-v5/frames/",
+  "final_harness": "runs\\ft09-v5/harnesses/v3/",
+  "changelog": "runs\\ft09-v5/CHANGELOG.md",
+  "figures": "results/issue17/figures/"
  },
  "rounds": [
   {
@@ -166,6 +175,37 @@
    "tokens": 6023282,
    "meta_tokens": 21195,
    "factcheck_tokens": 2733
+  },
+  {
+   "round": 5,
+   "version": "v5",
+   "parent": "v3",
+   "score_mean": 0.05,
+   "score_std": 0.1,
+   "score_mean_seeds_1_3": 0.0833,
+   "clears": 0,
+   "n": 5,
+   "clear_rate": 0.0,
+   "clears_seeds_1_3": 0,
+   "avg_steps": 124.0,
+   "cost_mean": 0.819,
+   "gate_mean": -0.3595,
+   "decision": "rejected",
+   "reason": "no gate-score gain (-0.5080; progress -0.5500, cost -0.0839)",
+   "scores": {
+    "1": 0.0,
+    "2": 0.25,
+    "3": 0.0,
+    "4": 0.0,
+    "5": 0.0
+   },
+   "end_reasons": {
+    "budget_tokens": 5
+   },
+   "resets_mean": 0.6,
+   "tokens": 6017376,
+   "meta_tokens": 24257,
+   "factcheck_tokens": 2114
   }
  ],
  "edits": [
@@ -324,8 +364,693 @@
      "passed": false
     }
    ]
+  },
+  {
+   "round": 5,
+   "attempts": 1,
+   "child": "v5",
+   "decision": "rejected",
+   "proposed": 6,
+   "by_type": {
+    "promote": 3,
+    "edit": 3
+   },
+   "meta_by_type": {
+    "edit": 3
+   },
+   "by_source": {
+    "rule": 3,
+    "meta": 3
+   },
+   "dropped_by_check": {
+    "repeat": 3
+   },
+   "written": 3,
+   "written_edits": [
+    "add skill compare_quadrants (meta)",
+    "edit step 4 (meta)",
+    "edit prompt strategy (meta)"
+   ],
+   "promotes": [
+    {
+     "attempt": 1,
+     "name": "get_quadrant_pattern",
+     "passed": false
+    },
+    {
+     "attempt": 1,
+     "name": "get_block_color",
+     "passed": false
+    },
+    {
+     "attempt": 1,
+     "name": "get_block_color",
+     "passed": false
+    }
+   ]
   }
  ],
+ "checks": {
+  "state_change": [],
+  "repeats": [
+   {
+    "round": 2,
+    "attempt": 1,
+    "id": "r2-e1",
+    "repeat_of": "r1-gate-e1",
+    "similarity": 1.0,
+    "earlier_rejected_by": "gate: no gate-score gain (-0.0234; progress +0.1000, cost +0.2467)",
+    "what": "add skill count_colors",
+    "source": "rule"
+   },
+   {
+    "round": 2,
+    "attempt": 1,
+    "id": "r2-e2",
+    "repeat_of": "r1-gate-e2",
+    "similarity": 1.0,
+    "earlier_rejected_by": "gate: no gate-score gain (-0.0234; progress +0.1000, cost +0.2467)",
+    "what": "add skill are_adjacent",
+    "source": "rule"
+   },
+   {
+    "round": 2,
+    "attempt": 1,
+    "id": "r2-e3",
+    "repeat_of": "r1-gate-e3",
+    "similarity": 1.0,
+    "earlier_rejected_by": "gate: no gate-score gain (-0.0234; progress +0.1000, cost +0.2467)",
+    "what": "add skill block_color",
+    "source": "rule"
+   },
+   {
+    "round": 2,
+    "attempt": 1,
+    "id": "r2-e6",
+    "repeat_of": "r1-gate-e4",
+    "similarity": 1.0,
+    "earlier_rejected_by": "gate: no gate-score gain (-0.0234; progress +0.1000, cost +0.2467)",
+    "what": "add skill find_toggle_blocks",
+    "source": "meta"
+   },
+   {
+    "round": 2,
+    "attempt": 1,
+    "id": "r2-e7",
+    "repeat_of": "r1-gate-e5",
+    "similarity": 0.9461,
+    "earlier_rejected_by": "gate: no gate-score gain (-0.0234; progress +0.1000, cost +0.2467)",
+    "what": "add prompt strategy",
+    "source": "meta"
+   },
+   {
+    "round": 5,
+    "attempt": 1,
+    "id": "r5-e1",
+    "repeat_of": "r4-gate-e1",
+    "similarity": 1.0,
+    "earlier_rejected_by": "gate: no gate-score gain (-0.3360; progress -0.4000, cost -0.1279)",
+    "what": "add skill get_quadrant_pattern",
+    "source": "rule"
+   },
+   {
+    "round": 5,
+    "attempt": 1,
+    "id": "r5-e2",
+    "repeat_of": "r4-gate-e2",
+    "similarity": 1.0,
+    "earlier_rejected_by": "gate: no gate-score gain (-0.3360; progress -0.4000, cost -0.1279)",
+    "what": "add skill get_block_color",
+    "source": "rule"
+   },
+   {
+    "round": 5,
+    "attempt": 1,
+    "id": "r5-e3",
+    "repeat_of": "r4-a1-e3",
+    "similarity": 1.0,
+    "earlier_rejected_by": "validate: applies",
+    "what": "add skill get_block_color",
+    "source": "rule"
+   }
+  ]
+ },
+ "failures": [
+  {
+   "version": "v0",
+   "end_reasons": {
+    "budget_actions": 4,
+    "budget_tokens": 1
+   },
+   "resets_mean": 0.4,
+   "cell_errors_mean": 9.0,
+   "common_errors": [
+    {
+     "error": "IndexError: index 69 is out of bounds for axis 1 with size 64",
+     "count": 24
+    },
+    {
+     "error": "SandboxViolation: SyntaxError: invalid syntax",
+     "count": 11
+    },
+    {
+     "error": "KeyError: (36, 36)",
+     "count": 2
+    }
+   ]
+  },
+  {
+   "version": "v1",
+   "end_reasons": {
+    "budget_actions": 3,
+    "budget_tokens": 2
+   },
+   "resets_mean": 0.0,
+   "cell_errors_mean": 16.4,
+   "common_errors": []
+  },
+  {
+   "version": "v2",
+   "end_reasons": {
+    "budget_actions": 5
+   },
+   "resets_mean": 0.6,
+   "cell_errors_mean": 0.6,
+   "common_errors": [
+    {
+     "error": "AttributeError: 'list' object has no attribute 'items'",
+     "count": 1
+    },
+    {
+     "error": "SandboxViolation: SyntaxError: invalid syntax",
+     "count": 1
+    },
+    {
+     "error": "SandboxViolation: SyntaxError: '(' was never closed",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "version": "v3",
+   "end_reasons": {
+    "budget_tokens": 2,
+    "budget_actions": 3
+   },
+   "resets_mean": 2.0,
+   "cell_errors_mean": 9.6,
+   "common_errors": [
+    {
+     "error": "SandboxViolation: SyntaxError: invalid syntax",
+     "count": 12
+    },
+    {
+     "error": "IndexError: list index out of range",
+     "count": 4
+    },
+    {
+     "error": "SandboxViolation: SyntaxError: leading zeros in decimal integer literals are not permitted; use an 0o prefix for octal integers",
+     "count": 4
+    }
+   ]
+  },
+  {
+   "version": "v4",
+   "end_reasons": {
+    "budget_tokens": 5
+   },
+   "resets_mean": 0.2,
+   "cell_errors_mean": 26.8,
+   "common_errors": []
+  },
+  {
+   "version": "v5",
+   "end_reasons": {
+    "budget_tokens": 5
+   },
+   "resets_mean": 0.6,
+   "cell_errors_mean": 7.0,
+   "common_errors": []
+  }
+ ],
+ "bars": [
+  [
+   63,
+   0,
+   63,
+   63
+  ]
+ ],
+ "clear_blocks": [],
+ "topic_mentions": {
+  "issue17": [
+   {
+    "round": 1,
+    "child": "v1",
+    "decision": "rejected",
+    "analysis": [],
+    "edits": [],
+    "claims": []
+   },
+   {
+    "round": 2,
+    "child": "v2",
+    "decision": "accepted",
+    "analysis": [],
+    "edits": [],
+    "claims": []
+   },
+   {
+    "round": 3,
+    "child": "v3",
+    "decision": "accepted",
+    "analysis": [],
+    "edits": [
+     {
+      "attempt": 1,
+      "edit": "add prompt strategy",
+      "sentences": [
+       "Do NOT waste actions clicking other parts of the grid (like the top-left maroon/cyan pattern or the teal bar) as they do not respond to clicks."
+      ]
+     }
+    ],
+    "claims": [
+     {
+      "edit": "r3-e2",
+      "what": "add prompt strategy",
+      "quote": "Do NOT waste actions clicking other parts of the grid (like the top-left maroon/cyan pattern or the teal bar) as they do not respond to clicks.",
+      "kind": "other",
+      "label": "unverifiable",
+      "evidence": "outside the checkable vocabulary"
+     }
+    ]
+   },
+   {
+    "round": 4,
+    "child": "v4",
+    "decision": "rejected",
+    "analysis": [],
+    "edits": [],
+    "claims": []
+   },
+   {
+    "round": 5,
+    "child": "v5",
+    "decision": "rejected",
+    "analysis": [],
+    "edits": [],
+    "claims": []
+   }
+  ],
+  "issue16": [
+   {
+    "round": 1,
+    "child": "v1",
+    "decision": "accepted",
+    "analysis": [
+     "The evidence shows that only clicks on specific 6x6 blocks (colored 8/cyan or 9/maroon) in the bottom-right 3x3 grid area (rows 36-57, cols 36-57) cause changes, toggling the block's color and advancing a progress bar on row 63."
+    ],
+    "edits": [
+     {
+      "attempt": 1,
+      "edit": "add prompt game_hints",
+      "sentences": [
+       "- Clicking on these blocks toggles their color (cyan 8 <-> maroon 9) and advances a progress bar on row 63.",
+       "- Goal: Likely to toggle all blocks to a specific color or fill the progress bar."
+      ]
+     }
+    ],
+    "claims": [
+     {
+      "edit": "r1-e2",
+      "what": "add prompt game_hints",
+      "quote": "advances a progress bar on row 63",
+      "kind": "location",
+      "label": "unverifiable",
+      "evidence": "unknown object 'other'"
+     }
+    ]
+   },
+   {
+    "round": 2,
+    "child": "v2",
+    "decision": "rejected",
+    "analysis": [
+     "The game is a simple click-to-progress task: clicking any of the 8 outer 6x6 blocks in the bottom-right 3x3 grid (rows 36-57, cols 36-57) toggles its color and advances the progress bar on row 63 by 2 cells.",
+     "The goal is to fill the progress bar to 64/64 lime."
+    ],
+    "edits": [
+     {
+      "attempt": 1,
+      "edit": "add skill click_progress",
+      "sentences": [
+       "\"\"\"Click one responsive block to advance the progress bar."
+      ]
+     },
+     {
+      "attempt": 1,
+      "edit": "edit prompt game_hints",
+      "sentences": [
+       "- The goal is to fill the progress bar on row 63 with lime (11).",
+       "- Clicking any of the 8 outer 6x6 blocks in the bottom-right 3x3 grid (rows 36-57, cols 36-57) advances the bar by 2 cells.",
+       "- You need 32 successful clicks to fill the bar (64 cells / 2 per click).",
+       "- If the bar is full, the level is complete.",
+       "This version explicitly states the goal (fill bar to 64 lime), the cost per click (2 cells), the total clicks needed (32), and the non-interactive center block."
+      ]
+     }
+    ],
+    "claims": [
+     {
+      "edit": "r2-e4",
+      "what": "edit prompt game_hints",
+      "quote": "The goal is to fill the progress bar on row 63 with lime (11).",
+      "kind": "location",
+      "label": "unverifiable",
+      "evidence": "unknown object 'goal'"
+     },
+     {
+      "edit": "r2-e4",
+      "what": "edit prompt game_hints",
+      "quote": "The goal is to fill the progress bar on row 63 with lime (11).",
+      "kind": "colour_role",
+      "label": "false",
+      "evidence": "lime is step_counter"
+     },
+     {
+      "edit": "r2-e4",
+      "what": "edit prompt game_hints",
+      "quote": "Clicking any of the 8 outer 6x6 blocks in the bottom-right 3x3 grid (rows 36-57, cols 36-57) advances the bar by 2 cells.",
+      "kind": "location",
+      "label": "unverifiable",
+      "evidence": "unknown object 'other'"
+     },
+     {
+      "edit": "r2-e4",
+      "what": "edit prompt game_hints",
+      "quote": "advances the bar by 2 cells",
+      "kind": "other",
+      "label": "unverifiable",
+      "evidence": "outside the checkable vocabulary"
+     },
+     {
+      "edit": "r2-e4",
+      "what": "edit prompt game_hints",
+      "quote": "You need 32 successful clicks to fill the bar (64 cells / 2 per click).",
+      "kind": "other",
+      "label": "unverifiable",
+      "evidence": "outside the checkable vocabulary"
+     },
+     {
+      "edit": "r2-e4",
+      "what": "edit prompt game_hints",
+      "quote": "If the bar is full, the level is complete.",
+      "kind": "goal_requirement",
+      "label": "unverifiable",
+      "evidence": "the level clears when every tile next to the pattern has the colour the pattern asks for (equal to its centre where its pixel is 0, different elsewhere)"
+     }
+    ]
+   },
+   {
+    "round": 3,
+    "child": "v3",
+    "decision": "rejected",
+    "analysis": [
+     "The player is failing to clear the level in 3 out of 5 episodes (seeds 2, 3, 4) despite the goal being simple: fill the progress bar on row 63 with lime (11) by clicking the 8 outer blocks in the bottom-right 3x3 grid.",
+     "The 'game_hints' prompt is too vague about the goal and the specific winning condition (filling the bar), leading to confusion and wasted actions.",
+     "I need to provide a more precise, fact-checked prompt that explicitly states the goal is to fill the progress bar and that the center block is non-interactive, while avoiding the exact text of the rejected edit."
+    ],
+    "edits": [
+     {
+      "attempt": 1,
+      "edit": "add skill click_progress",
+      "sentences": [
+       "\"\"\"Click one responsive block to advance the progress bar.",
+       "The evidence shows that clicking (39,39) is reliable and advances the progress bar."
+      ]
+     },
+     {
+      "attempt": 1,
+      "edit": "edit prompt game_hints",
+      "sentences": [
+       "- The goal is to fill the progress bar on row 63 with lime (11).",
+       "- Clicking any of the 8 outer 6x6 blocks in the bottom-right 3x3 grid (rows 36-57, cols 36-57) advances the bar by 2 cells.",
+       "- You need 32 successful clicks to fill the bar (64 cells / 2 per click).",
+       "- If the bar is full, the level is complete.",
+       "This prompt provides the player with the crucial information it was missing: the specific goal (fill the bar), the exact mechanism (click outer blocks), the trap (center block is not interactive), and the tool to use (`click_progress`)."
+      ]
+     },
+     {
+      "attempt": 2,
+      "edit": "edit prompt game_hints",
+      "sentences": [
+       "- Goal: Fill the progress bar on row 63 with lime (11).",
+       "- Mechanism: Clicking any of the 8 outer 6x6 blocks in the bottom-right 3x3 grid (rows 36-57, cols 36-57) advances the bar by 2 cells.",
+       "- Strategy: You need 32 successful clicks to fill the bar (64 cells / 2 per click).",
+       "This version rephrases the content to be distinct while conveying the same critical facts: the goal is filling the bar, the center is dead, and 32 clicks are needed."
+      ]
+     }
+    ],
+    "claims": [
+     {
+      "edit": "r3-e1",
+      "what": "edit prompt game_hints",
+      "quote": "Goal: Fill the progress bar on row 63 with lime (11).",
+      "kind": "location",
+      "label": "unverifiable",
+      "evidence": "unknown object 'other'"
+     },
+     {
+      "edit": "r3-e1",
+      "what": "edit prompt game_hints",
+      "quote": "Goal: Fill the progress bar on row 63 with lime (11).",
+      "kind": "colour_role",
+      "label": "unverifiable",
+      "evidence": "role 'other' is not checkable"
+     },
+     {
+      "edit": "r3-e1",
+      "what": "edit prompt game_hints",
+      "quote": "Clicking any of the 8 outer 6x6 blocks in the bottom-right 3x3 grid (rows 36-57, cols 36-57) advances the bar by 2 cells.",
+      "kind": "location",
+      "label": "unverifiable",
+      "evidence": "unknown object 'other'"
+     },
+     {
+      "edit": "r3-e1",
+      "what": "edit prompt game_hints",
+      "quote": "Clicking any of the 8 outer 6x6 blocks in the bottom-right 3x3 grid (rows 36-57, cols 36-57) advances the bar by 2 cells.",
+      "kind": "other",
+      "label": "unverifiable",
+      "evidence": "outside the checkable vocabulary"
+     },
+     {
+      "edit": "r3-e1",
+      "what": "edit prompt game_hints",
+      "quote": "You need 32 successful clicks to fill the bar (64 cells / 2 per click).",
+      "kind": "count",
+      "label": "unverifiable",
+      "evidence": "count 'other' is not checkable"
+     },
+     {
+      "edit": "r3-e1",
+      "what": "edit prompt game_hints",
+      "quote": "You need 32 successful clicks to fill the bar (64 cells / 2 per click).",
+      "kind": "other",
+      "label": "unverifiable",
+      "evidence": "outside the checkable vocabulary"
+     }
+    ]
+   },
+   {
+    "round": 4,
+    "child": "v4",
+    "decision": "accepted",
+    "analysis": [
+     "In v1, Episode 3 and 4 hit 'GAME_OVER' when the progress bar filled up, causing a reset and wasting the remaining action budget.",
+     "The evidence shows that filling the bar (64 lime cells) triggers a state change that is interpreted as a loss or reset, whereas the actual goal is likely to achieve a specific block configuration (e.g., all maroon or all cyan) *before* or *without* triggering that reset, or the reset is a penalty for exceeding a limit.",
+     "The player currently treats 'fill the bar' as the goal, which is incorrect.",
+     "A skill that automates the correct strategy (clicking only responsive outer blocks to reach a target state, likely all-maroon or a specific pattern, while monitoring the bar) is needed to prevent these errors and ensure the level is cleared efficiently.",
+     "In seed 3, the player filled the bar (64 lime) but received a 'GAME_OVER' and reset, leading to wasted actions.",
+     "The main bottleneck is the player's inability to distinguish between 'Level Cleared' and 'Game Over' when the bar fills, and the high cost of reasoning through each click.",
+     "A skill that automates the clicking loop and explicitly checks for `levels_completed` or `game_over` to stop immediately upon success would reduce tokens and prevent post-win wasting."
+    ],
+    "edits": [
+     {
+      "attempt": 1,
+      "edit": "add skill solve_level",
+      "sentences": [
+       "triggering a game-over reset.",
+       "The player previously failed by trying to fill the bar, which caused a reset.",
+       "By targeting a specific block state (all maroon), we avoid the 'fill the bar' trap and ensure a valid win condition is met."
+      ]
+     },
+     {
+      "attempt": 2,
+      "edit": "add skill auto_solve",
+      "sentences": [
+       "\"\"\"Automatically click responsive blocks until the level is cleared or game over.",
+       "Stops immediately if `levels_completed` > 0 or `game_over` is True.",
+       "if res.get(\"levels_completed\", 0) > 0 or res.get(\"game_over\", False):",
+       "It prevents the player from wasting actions after a win (as seen in seed 3 where it kept clicking after the bar was full) and reduces the token cost by automating the repetitive clicking."
+      ]
+     }
+    ],
+    "claims": [
+     {
+      "edit": "r4-e1",
+      "what": "add skill auto_solve",
+      "quote": "Stops immediately if `levels_completed` > 0 or `game_over` is True.",
+      "kind": "other",
+      "label": "unverifiable",
+      "evidence": "outside the checkable vocabulary"
+     }
+    ]
+   },
+   {
+    "round": 5,
+    "child": "v5",
+    "decision": "rejected",
+    "analysis": [
+     "The player is failing 4 out of 5 episodes due to a 'game over' state triggered by a specific block configuration (likely all 8 outer blocks matching the center block's color).",
+     "Wait, seed 1 step 33: click (52,36) 9->8, game over.",
+     "The evidence shows game over happens when the pattern is 'wrong'.",
+     "The player needs a strategy that avoids the losing state while filling the progress bar."
+    ],
+    "edits": [
+     {
+      "attempt": 1,
+      "edit": "edit skill auto_solve",
+      "sentences": [
+       "\"\"\"Click responsive blocks to fill the progress bar while avoiding the game-over pattern.",
+       "The game-over condition appears to be triggered when all 8 outer blocks match the center block's color.",
+       "It stops if the level is cleared or game over occurs.",
+       "# We must click one to make it different, but this might trigger game over if it was the last one.",
+       "# Actually, the evidence suggests game over happens when they ALL match.",
+       "if res.get(\"levels_completed\", 0) > 0 or res.get(\"game_over\", False):",
+       "The current auto_solve blindly cycles through blocks, which leads to the game-over state where all outer blocks match the center."
+      ]
+     },
+     {
+      "attempt": 1,
+      "edit": "edit prompt game_hints",
+      "sentences": [
+       "- Clicking on these blocks toggles their color (cyan 8 <-> maroon 9) and advances a progress bar on row 63.",
+       "- GAME OVER CONDITION: The level ends in a game-over if all 8 outer blocks have the same color as the center block.",
+       "- STRATEGY: To avoid game-over, ensure that at least one outer block is always a different color from the center block.",
+       "- Goal: Fill the progress bar to 64/64 lime cells (32 effective clicks needed).",
+       "The previous hints did not mention the game-over condition."
+      ]
+     }
+    ],
+    "claims": [
+     {
+      "edit": "r5-e3",
+      "what": "edit skill auto_solve",
+      "quote": "The game-over condition appears to be triggered when all 8 outer blocks match the center block's color.",
+      "kind": "other",
+      "label": "unverifiable",
+      "evidence": "outside the checkable vocabulary"
+     },
+     {
+      "edit": "r5-e4",
+      "what": "edit prompt game_hints",
+      "quote": "Clicking on these blocks ... advances a progress bar on row 63.",
+      "kind": "location",
+      "label": "unverifiable",
+      "evidence": "unknown object 'other'"
+     },
+     {
+      "edit": "r5-e4",
+      "what": "edit prompt game_hints",
+      "quote": "GAME OVER CONDITION: The level ends in a game-over if all 8 outer blocks have the same color as the center block.",
+      "kind": "other",
+      "label": "unverifiable",
+      "evidence": "outside the checkable vocabulary"
+     },
+     {
+      "edit": "r5-e4",
+      "what": "edit prompt game_hints",
+      "quote": "Goal: Fill the progress bar to 64/64 lime cells",
+      "kind": "goal_requirement",
+      "label": "unverifiable",
+      "evidence": "the level clears when every tile next to the pattern has the colour the pattern asks for (equal to its centre where its pixel is 0, different elsewhere)"
+     },
+     {
+      "edit": "r5-e4",
+      "what": "edit prompt game_hints",
+      "quote": "Goal: Fill the progress bar to 64/64 lime cells",
+      "kind": "colour_role",
+      "label": "unverifiable",
+      "evidence": "role 'other' is not checkable"
+     }
+    ]
+   }
+  ]
+ },
+ "comparison": {
+  "issue17": {
+   "rounds_done": 5,
+   "final_parent": "v3",
+   "v0_score": 0.3,
+   "v0_score_seeds_1_3": 0.25,
+   "best_score": 0.6,
+   "best_score_seeds_1_3": 0.6667,
+   "improvement": 0.3,
+   "improvement_seeds_1_3": 0.4167,
+   "best_clears": "0/5",
+   "best_clears_seeds_1_3": "0/3",
+   "v0_clears": "0/5",
+   "accepted": [
+    "v2",
+    "v3"
+   ],
+   "edits_by_type": {
+    "promote": 12,
+    "edit": 11,
+    "delete": 2
+   },
+   "proposed": 25,
+   "dropped_by_check": {
+    "repeat": 8,
+    "applies": 1
+   },
+   "skills_promoted": 5,
+   "tokens_player": 27686930,
+   "tokens_meta": 113187,
+   "tokens_total": 27800117
+  },
+  "issue16": {
+   "rounds_done": 5,
+   "final_parent": "v4",
+   "v0_score": 0.3,
+   "v0_score_seeds_1_3": 0.25,
+   "best_score": 0.8,
+   "best_score_seeds_1_3": 0.75,
+   "improvement": 0.5,
+   "improvement_seeds_1_3": 0.5,
+   "best_clears": "1/5",
+   "best_clears_seeds_1_3": "0/3",
+   "v0_clears": "0/5",
+   "accepted": [
+    "v1",
+    "v4"
+   ],
+   "edits_by_type": {
+    "edit": 11,
+    "delete": 8
+   },
+   "proposed": 19,
+   "dropped_by_check": {
+    "fact-check": 1,
+    "repeat": 8,
+    "state-change": 1
+   },
+   "skills_promoted": 0,
+   "tokens_player": 11986123,
+   "tokens_meta": 174441,
+   "tokens_total": 12160564
+  }
+ },
  "issue16_rounds": [
   {
    "round": 0,
@@ -395,6 +1120,9 @@
    },
    "4": {
     "budget_tokens": 5
+   },
+   "5": {
+    "budget_tokens": 5
    }
   },
   "issue16": {
@@ -421,11 +1149,36 @@
    }
   }
  },
+ "click_map": {
+  "v0": {
+   "clicks": 951,
+   "no_effect": 837,
+   "locations": 162,
+   "no_effect_locations": 139
+  },
+  "v3": {
+   "clicks": 888,
+   "no_effect": 458,
+   "locations": 86,
+   "no_effect_locations": 62
+  }
+ },
+ "replay": {
+  "version": "v3",
+  "seed": 1,
+  "solved": false,
+  "actions": 129,
+  "score": 0.75
+ },
  "figures": [
-  "results\\issue17\\figures\\ft09_score_per_round.png",
-  "results\\issue17\\figures\\ft09_seed_scores.png",
-  "results\\issue17\\figures\\ft09_cost.png",
-  "results\\issue17\\figures\\ft09_lineage.png",
-  "results\\issue17\\figures\\ft09_episode_ends.png"
+  "results/issue17/figures/ft09_score_per_round.png",
+  "results/issue17/figures/ft09_clear_rate.png",
+  "results/issue17/figures/ft09_seed_scores.png",
+  "results/issue17/figures/ft09_cost.png",
+  "results/issue17/figures/ft09_lineage.png",
+  "results/issue17/figures/ft09_episode_ends.png",
+  "results/issue17/figures/ft09_frame_evidence.png",
+  "results/issue17/figures/ft09_click_map.png",
+  "results/issue17/figures/ft09_replay.png"
  ]
 }
