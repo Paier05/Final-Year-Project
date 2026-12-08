@@ -272,12 +272,30 @@ LEAK_PATTERNS = {
                      r"\(\s*61\s*,\s*33\s*\)"],
         "budget": [r"\b50\s+(steps|clicks)"],
     },
+    # #18: ls20 under #16's rules (scorer/ls20/GAME_NOTES.md, #14's ground
+    # truth). Not here: where the block moves after each action, which the
+    # frame evidence measures from the frames. The score paragraph's and the
+    # failure line's words are here because #18 hides ls20's parts.
+    "ls20": {
+        "internal names": [r"\b(gudziatsk|plrpelhym|cklxociuu|fwckfzsyc|hiaauhahz|ehwheiwsk|ldxlnycps|yjdexjsoa|"
+                           r"lvrnuajbl|aqygnziho|ihdgageizm|bejndxqqzf|pbznecvnfr)\b", r"_step_counter_ui"],
+        "win rule": [r"stand\w*\s+on\s+the\s+goal\s+with", r"rotation,?\s+shape\s+(and|&)\s+colou?r",
+                     r"rotation\s+index", r"(held|required)\s+rotation",
+                     r"touch(es)?\s+(of\s+)?the\s+(rotation\s+)?switch", r"rotation\s+switch"],
+        "score parts": [r"goal\s+square", r"walkable\s+paths?", r"position\s+0\.4", r"moves?\s+from\s+the\s+goal",
+                        r"rotation\s+(matched|WRONG)"],
+        "budget": [r"\b42\s+(moves|steps|actions)", r"(moves|steps)\s+per\s+life",
+                   r"\b7\s+(maze\s+)?moves\s+(from|to)\b"],
+        "v0 knowledge": [r"LEARNED SKILL LIBRARY", r"\bls20_action\d"],
+    },
 }
 SAMPLES = {
     "ft09": ["the pattern's pixel is 0 there", "tiles must be cyan", "click grid (18, 22)",
              "32 tile clicks", "the gqb palette"],
     "vc33": ["press button (30, 16)", "move the object to x = 17", "gravity points right", "50 steps",
              "heczcoeosi"],
+    "ls20": ["stand on the goal with the right rotation", "cklxociuu", "2 moves from the goal square",
+             "42 moves per life", "LEARNED SKILL LIBRARY"],
 }
 
 

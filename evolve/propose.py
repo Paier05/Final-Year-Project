@@ -26,7 +26,7 @@ from evolve.edits import RESERVED_NAMES
 from evolve.action_loop import action_record_cfg
 from evolve.harness import CORE_PROMPTS, Harness, api_doc
 from evolve.sandbox import ALLOWED_IMPORTS, function_key
-from scorer import discloses_parts
+from scorer import parts_disclosed
 
 
 # ---------------------------------------------------------------------------
@@ -297,7 +297,7 @@ def issue16_texts(cfg: dict[str, Any]) -> dict[str, str]:
 
 
 def score_text(cfg: dict[str, Any]) -> str:
-    if discloses_parts(cfg.get("game")):
+    if parts_disclosed(cfg):
         text = SCORE_DISCLOSED.format(**{f"w_{part}": weight for part, weight in cfg["score"]["weights"].items()})
     else:
         text = SCORE_UNDISCLOSED

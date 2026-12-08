@@ -59,3 +59,12 @@ def for_game(game: str) -> ModuleType:
 def discloses_parts(game: str | None) -> bool:
     """True for ls20 (and when no game is given: #14's behaviour)."""
     return True if game is None else bool(getattr(for_game(game), "DISCLOSE_PARTS", True))
+
+
+def parts_disclosed(cfg: dict) -> bool:
+    """Whether a run may show the Meta LLM its score's parts: the config's
+    `score.disclose_parts` if it sets one, else the game's rule. #18 sets it
+    false for ls20 (the user, 2026-12-08: ls20 under #16's rules, parts hidden
+    as for ft09 and vc33); older configs never set it."""
+    setting = (cfg.get("score") or {}).get("disclose_parts")
+    return discloses_parts(cfg.get("game")) if setting is None else bool(setting)

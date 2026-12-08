@@ -498,7 +498,8 @@ def leak_checks(section_runs: dict[str, Any]) -> None:
         check(keys <= RECORD_KEYS and all(set(g) <= {"rows", "cols", "cells", "values"}
                                           for r in records for g in r["regions"]),
               f"{game}: the record holds frame observations only, no game state ({sorted(keys)})")
-    check(set(LEAK_PATTERNS) == set(GAMES), "both games' notes are scanned")
+    # #18 adds ls20's patterns (scorer/tests18.py runs these checks on it).
+    check(set(GAMES) <= set(LEAK_PATTERNS), "both games' notes are scanned")
 
 
 def main() -> None:
