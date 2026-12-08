@@ -173,9 +173,25 @@ Decisions from the user (in chat, 2026-12-08, before any code):
   and stub Meta (a scratch script, not in the repo; the model is down): every
   check PASSES for ls20, ft09 and vc33, the new ones included.
 
+### 2026-12-08 23:00 — Step 1 committed and pushed; blocked before step 2
+
+- Commits `c0598d4` (ls20 under #16's rules), `9716028` (measures,
+  snapshots, final check, smoke), `bb52dfc` (config, job scripts, graphs),
+  `ccb1960` + `e14b48a` (tests); branch pushed. Job scripts stored with LF
+  (`.gitattributes`), checked with `file` on the committed blobs.
+- Step-1 summary posted on the issue (comment 7519461824).
+- **TC1 unreachable** (22:55): port 22 timed out; only the Ethernet adapter
+  is up, no VPN; the internet works. Needs the NTU VPN.
+- **Model still down** (22:50): flash and 27B both HTTP 500 "connection
+  refused". The smoke check needs the model from the compute node.
+- Next: when the VPN is up, step 2 (`MyTCinfo`, disk, upload to
+  `~/evo-harness-18`, `put-env`, `file`/`cat` the scripts, `logs/`); when the
+  model answers here, step 3 (`sbatch cluster/job_smoke_v6.sh`), then part 1.
+
 ## Open questions / risks
 
-- Both model backends are down at the start (2026-12-08 21:30).
+- Both model backends are down at the start (2026-12-08 21:30, again 22:50).
+- TC1 unreachable without the NTU VPN (2026-12-08 22:55).
 - ls20 under #16's rules is a different v0 and score text from #14's, so
   ls20's rounds are not comparable with #14's (the issue already notes this
   for the #16 setting).
