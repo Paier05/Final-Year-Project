@@ -173,6 +173,8 @@ def main(cfg: dict[str, Any], root: str, log: Callable[[str], None], redact: Cal
               f"model {episode.get('player_model')}")
         if issue16:
             _issue16_checks(small, root, archive, seen, check)
+        if cfg.get("measures"):
+            _issue18_checks(cfg, root, archive, check)
     except Exception as error:  # noqa: BLE001 - a failed check, reported
         lock.release()
         check("short episode + checkpoint + resume", False, redact(f"{type(error).__name__}: {error}")[:300])
@@ -235,9 +237,12 @@ def _issue16_checks(cfg: dict[str, Any], root: str, archive: dict[str, Any], see
     check("action_log in the sandbox", not failed and cell.stdout.startswith("1 1 "),
           (cell.stdout.strip() or cell.error or "")[:200])
 
+    # #18: a game with no click (ls20) takes its first move instead; a click
+    # there is refused and the check would run no env step.
+    body = ('def smoke_click():\n    """Clicks the top-left cell once."""\n    action(6, x=0, y=0)\n' if move == 6 else
+            f'def smoke_click():\n    """Takes action {move} once."""\n    action({move})\n')
     edit = normalise({"op": "add", "target": "skill", "name": "smoke_click", "test": "smoke_click()",
-                      "content": 'def smoke_click():\n    """Clicks the top-left cell once."""\n'
-                                 '    action(6, x=0, y=0)\n'}, "meta")
+                      "content": body}, "meta")
     harness = build_v0(cfg.get("v0_drop_prompts") or ())
     harness.skills["smoke_click"] = edit["content"]
     checker = StateChangeChecker(cfg, episodes, for_game(cfg["game"]).read_state)
@@ -254,6 +259,43 @@ def _issue16_checks(cfg: dict[str, Any], root: str, archive: dict[str, Any], see
     check("repeat check runs on the saved store", again is not None and again[0]["id"] == "smoke-1",
           f"store {store.path}: {len(store.entries)} entry; the same text re-cased is matched "
           f"{again and (again[0]['id'], round(again[1], 3))}")
+
+
+def _issue18_checks(cfg: dict[str, Any], root: str, archive: dict[str, Any],
+                    check: Callable[[str, bool | None, str], None]) -> None:
+    """#18: one real Meta LLM call (Analyze + Propose on the smoke run's v0),
+    the round's player and Meta tokens kept apart by the measures, and the
+    leak scan run on that real Meta input."""
+    from evolve import analyze as analyze_mod
+    from evolve import loop
+    from evolve import measures
+    from evolve.harness import load_harness
+    from evolve.propose import SCORE_UNDISCLOSED, meta_edits, meta_messages
+    from scorer import parts_disclosed, short_name
+    from scorer.tests import leaks
+
+    v0 = load_harness("v0", os.path.join(root, "harnesses"))
+    entry = archive["versions"][0]
+    measures.refresh(archive, root, cfg, read_json(os.path.join(root, STATE_FILE)))
+    played = archive["rounds"][0]["measures"]
+    player = sum(e["tokens_in"] + e["tokens_out"] for e in entry["episodes"])
+    report = analyze_mod.analyze(v0, entry, archive["versions"], game=cfg["game"], disclose=parts_disclosed(cfg))
+    started = time.monotonic()
+    meta = meta_edits(report, v0, cfg, loop.make_client(cfg, "meta"))
+    meta_round = measures.meta_round([{"meta": meta, "info": {}}])
+    write_json_atomic(os.path.join(root, "smoke_meta.json"), {k: meta.get(k) for k in (
+        "tokens_in", "tokens_out", "finish_reason", "prompt_chars", "parse_error", "analysis", "edits")})
+    ok = (played["player_tokens"] == player > 0 and played["meta_tokens"] == 0 and meta["tokens_in"] > 0
+          and meta["tokens_out"] > 0 and meta_round["tokens"] == meta["tokens_in"] + meta["tokens_out"])
+    check("player and Meta LLM tokens recorded separately", ok,
+          f"round 0: player tokens {played['player_tokens']} (5 episodes, from the responses), Meta tokens "
+          f"{played['meta_tokens']}; one Meta call ({cfg['meta']['model']}): {meta['tokens_in']} in + "
+          f"{meta['tokens_out']} out in {time.monotonic() - started:.0f}s, {len(meta.get('edits') or [])} edits"
+          + (f", parse error {meta['parse_error'][:80]}" if meta.get("parse_error") else ""))
+    full = "\n\n".join(m["content"] for m in meta_messages(report, v0, cfg))
+    found = leaks(short_name(cfg["game"]), full)
+    check("leak scan of the real Meta LLM input", not found and SCORE_UNDISCLOSED in full,
+          f"{len(full)} chars, the neutral score paragraph, game-notes facts found: {found or 'none'}")
 
 
 def _finish(root: str, checks: list[dict[str, Any]], log: Callable[[str], None]) -> int:

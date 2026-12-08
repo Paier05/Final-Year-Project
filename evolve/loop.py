@@ -28,6 +28,11 @@ reports and the archive before every Validate and after every Gate (so a cut
 anywhere cannot lose a rejection); Validate's state-change check; and the
 "Rejected since current parent" section of the Meta LLM's input, built at
 Analyze and stored in analysis.json with the rest of the report.
+
+Issue #18 (config `measures: true`): after every gate, the per-round and
+per-run measures (evolve/measures.py) and the `best@rS` snapshots (config
+`snapshots`) are written into archive.json. They are rebuilt from the run's
+files each time, so a cut between the gate and that write loses nothing.
 """
 
 from __future__ import annotations
@@ -42,10 +47,11 @@ from typing import Any, Callable
 
 from harness.model import AbortExperiment, ModelClient, load_api_key
 from evolve import analyze as analyze_mod
+from evolve import measures as measures_mod
 from evolve.action_loop import EpisodeOutcome, frames_path, read_records, run_episode, trajectory_path
 from evolve.checkpoint import Checkpoint, StopRun, move_partial, read_json, write_json_atomic
 from evolve.factcheck import FactChecker
-from scorer import for_game
+from scorer import for_game, parts_disclosed
 from evolve.harness import Harness, load_harness
 from evolve.propose import clear_block_on, meta_edits, rule_edits
 from evolve.rejected import STORE_FILE, RejectedStore, rejected_since_parent, render_section
@@ -450,6 +456,17 @@ def run(
     use_state_change = bool(validate_cfg.get("state_change"))
     use_section = bool((cfg.get("meta") or {}).get("rejected_section"))
     store = RejectedStore(os.path.join(paths.root, STORE_FILE)) if validate_cfg.get("repeat_check") else None
+    snapshot_rounds = [int(s) for s in cfg.get("snapshots") or []]
+
+    def record_measures() -> None:
+        """#18: measures and snapshots into archive.json (deterministic)."""
+        if not cfg.get("measures") or not archive["rounds"]:
+            return
+        measures_mod.refresh(archive, paths.root, cfg, ckpt.state)
+        for label in measures_mod.record_snapshots(archive, snapshot_rounds):
+            snap = archive["snapshots"][label]
+            log(f"  snapshot {label}: {snap['version']} (progress {snap['score_mean']})")
+        save_archive(paths, archive)
 
     def sync_store() -> None:
         if store is not None:
@@ -503,6 +520,7 @@ def run(
     else:
         recovered(0, "evaluate")
         recovered(0, "gate")
+    record_measures()
 
     for round_index in range(1, rounds + 1):
         if any(r["round"] == round_index for r in archive["rounds"]):
@@ -535,7 +553,8 @@ def run(
         if report is None:
             def do_analyze() -> dict[str, Any]:
                 built = analyze_mod.analyze(parent, parent_entry, archive["versions"], rejected_since,
-                                            game=cfg["game"], clear_block=clear_block_on(cfg))
+                                            game=cfg["game"], clear_block=clear_block_on(cfg),
+                                            disclose=parts_disclosed(cfg))
                 if use_section:
                     data = rejected_since_parent(archive, paths.root, parent, parent_entry)
                     built["rejected_since_parent"] = {"data": data, "text": render_section(data)}
@@ -654,6 +673,7 @@ def run(
 
             stage(round_index, "gate", parent_name, no_child)
             sync_store()
+            record_measures()
             continue
 
         # ---- 4 · Write vN+1 ----------------------------------------------------
@@ -704,6 +724,7 @@ def run(
         decision, parent_after = stage(round_index, "gate", parent_name, do_gate)
         log(f"  5 gate: {decision['decision']} ({decision['reason']}); parent is now {parent_after}")
         sync_store()  # a rejected version's edits
+        record_measures()
 
     sync_store()
     last_round = archive["rounds"][-1]
