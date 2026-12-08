@@ -275,7 +275,8 @@ def ls20_run() -> dict[str, Any]:
     block = summary["blocks"]["rounds 1-2"]
     check(block["rounds_played"] == [1, 2] and block["gain"] == round(
         versions[rows[2]["parent_after"]]["score_mean"] - versions["v0"]["score_mean"], 4)
-          and summary["plateau_window"] == 3 and summary["time_used_s"] == state["time_used_s"],
+          # Written at the last gate; the state file is saved once more at the loop's end.
+          and summary["plateau_window"] == 3 and 0 < summary["time_used_s"] <= state["time_used_s"],
           f"run summary: rounds 1-2 vs 3-3 (gain {block['gain']}, run tokens {block['run_tokens']}), plateau start "
           f"{summary['plateau_start']}, last accepted round {summary['last_accepted_round']}")
     walls = [r["measures"]["wall_s"] for r in rows]

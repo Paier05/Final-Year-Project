@@ -86,11 +86,114 @@ Decisions from the user (in chat, 2026-12-08, before any code):
     Asked the user; answers above.
 - Next step: step 2–7 of the plan.
 
+### 2026-12-08 22:45 — Step 1 implemented and tested (the issue's step 1)
+
+- **ls20 under #16's rules.** `scorer.parts_disclosed(cfg)`: the config's
+  `score.disclose_parts` if set, else the game's rule (old configs never set
+  it, so #14–#17 behave as before). `apply_game` copies it from
+  `score.by_game.<game>`. Analyze takes `disclose=` and the loop passes it;
+  Propose's score paragraph uses it. With config 18, ls20's Meta input has
+  the neutral score paragraph and no goal parts / failure lines; v0 drops
+  `knowledge` for ls20 too (`v0_drop_prompts` was already global).
+- **`scorer/ls20/GAME_NOTES.md`**: #14's ground truth written down (layout,
+  roles, win rule, rotation switch, 3 lives × 42 moves, maze distances
+  7 / 6 + 7, internal names, the score's parts), from `ground_truth()` and
+  `level1_maze()` printed today. **Leak patterns for ls20** added to
+  `scorer/tests.py` (internal names, win rule, the score paragraph's and
+  failure line's words, budget, the old `knowledge` prompt). Not a pattern:
+  where the block moves, which the frame evidence measures from frames.
+  #16's "patterns cover exactly ft09, vc33" check relaxed to "at least".
+  Scanned before adding: v0 without `knowledge`, the Meta system prompt, the
+  neutral score paragraph, the #16 texts, the sandbox API and the
+  fact-check extractor prompt have no hit; only the disclosed paragraph and
+  Analyze's ls20 branch do (both off for ls20 now).
+- **`evolve/measures.py`** (deterministic, from the run's files): per
+  version `efficiency` (clear rate, tokens per clear incl. failed episodes,
+  medians per cleared episode, cheapest clear, tokens per episode, score per
+  1M tokens, player tokens in/out) and `harness_size`; per round `measures`
+  (candidate, best-so-far, Meta tokens = Propose + fact-check extraction,
+  edits proposed, drops per Validate check, merge-eq split from replay, Meta
+  input / rejected section / frame evidence chars, last accepted and last
+  improved round, cumulative tokens, wall time from `run_state.json`'s
+  stages); per run `summary` (rounds 1–5 vs 6–10: gain, change in the best
+  version's tokens per clear, player/Meta tokens, wall, gain per 1M tokens,
+  accepted, edits, drops; plateau start = first round r with no accept in
+  r+1..r+3). `best@rS` snapshots (config `snapshots: [5, 10]`) written once.
+  The loop rebuilds all of it after every gate (`measures: true` only).
+- **Final check** (`evolve/final_check.py`, `evolve_run.py --stage
+  final_check`): per game, v0 / best@r5 / best@r10 from the archive's
+  snapshots on seeds 6–10, through `loop.evaluate` with a Checkpoint (label
+  i = "round" i: time guard, cut-off replay, resume). A label naming an
+  earlier label's version is copied with `same_as`, not replayed. Lines in
+  `runs/final_check_v6/<game>/results.jsonl`, merged into
+  `runs/final_check_v6/results.jsonl` after each label. Models pinned to the
+  game run's `run_state.json`.
+- **`scripts/plot_final_check.py`**: the three figures + CSV from the
+  results and the archives only; one colour per label (the dataviz
+  reference palette's first three slots, validated colour-blind safe for all
+  pairs; aqua is under 3:1 contrast, so every bar carries its value). Looked
+  at on a fixture: fixed two collisions ("no clear" on the y axis; equal end
+  labels in seen-vs-unseen now merged and nudged).
+- **`config_evolve_18.yaml`** = #16's + rounds 10, ls20 weights (#14) with
+  `disclose_parts: false`, token cap 100 M (11 versions × 5 × 1.2 M = 66 M
+  would pass #16's 60 M and stop the run early), `measures`, `snapshots`,
+  `final_check`. No `analyze.clear_block`.
+- **Job scripts**: `cluster/job_v6.sh` (the issue's template: three runners,
+  USR1 passed on, `GAMES`, `MODE=final_check`; `SERVE_MODEL=1` refused, as
+  #16 never served the model on a GPU) and `cluster/job_smoke_v6.sh` (tests,
+  three smoke stages at once, earlier runs' directories untouched).
+  `evolve/smoke.py` adds, with config 18: one real Meta call, player and
+  Meta tokens apart in the round measures, a leak scan of the real Meta input.
+- **Tests** `scorer/tests18.py` (in `python -m evolve.selftest`): config vs
+  #16 (only the #18 keys differ), Fix B off for all three games, ls20 setting,
+  #14/#16 configs unchanged; measures on hand-built data; a scripted 3-round
+  ls20 run (measures, snapshots, tokens per round equal the attempts' and the
+  episodes', resume changes nothing); the leak test on ls20 (v0, fixed texts,
+  every Meta input and rejected section, stored reports, the player's turn
+  messages and record, the sandbox) and a full Meta input for all three
+  games under config 18; the final check (plan, refusal of a missing
+  snapshot, same_as, results fields, resume, a replayed label); the plot
+  script on `scripts/fixtures/` (3 PNGs at 150 dpi, CSV = the results).
+  `python -m scorer.tests18`: all pass, 83 s.
+- Offline stub run (ls20, 6 rounds, config 18): best@r5 recorded after
+  round 5's gate, measures in every round; the final check in stub mode on a
+  copy wrote 15 lines with best@r10 = best@r5 copied.
+- **Smoke stage on ls20 would have failed**: its #16 state-change check adds
+  a skill that clicks (`action(6, x=0, y=0)`); ls20 has no click, so the
+  skill ran 0 env steps (checked on the stub run's episodes: "no change, 0
+  env steps") and the check needs > 0. Now the skill takes the game's first
+  action (a click for ft09/vc33 as before, ACTION1 for ls20: 5 env steps).
+- **Full suite (`python -m evolve.selftest`): 391 checks pass, 0 fail**
+  (322 before #18 + 69), 200 s locally; the SIGUSR1 checks skip on Windows
+  and run in the cluster smoke job. The first full run failed one #18
+  check: the summary's `time_used_s` (written at the last gate) was compared
+  for equality with `run_state.json`'s, which is saved once more at the
+  loop's end; it passed alone by rounding luck. Test changed to <=.
+- Smoke stage run offline with the model calls replaced by the stub player
+  and stub Meta (a scratch script, not in the repo; the model is down): every
+  check PASSES for ls20, ft09 and vc33, the new ones included.
+
 ## Open questions / risks
 
 - Both model backends are down at the start (2026-12-08 21:30).
 - ls20 under #16's rules is a different v0 and score text from #14's, so
   ls20's rounds are not comparable with #14's (the issue already notes this
   for the #16 setting).
+- **Fact-check extractor prompt** (`EXTRACT_SYSTEM`, sent to the Meta model
+  in a separate, stateless call): its claim schema names generic types such
+  as `rotation_switch` and the requirement kinds position / rotation / shape
+  / colour. No ls20 leak pattern matches it, its output is parsed into claims
+  and never shown to Propose, and it is unchanged from #16 for all games, so
+  it is left as it is.
+- "Wall time per round" sums the stages in `run_state.json`; an episode batch
+  cut at the end of a job and replayed in the next counts only the replay.
+  The run's total time (`time_used_s`) counts everything.
+- Plateau start: "the first round after which no version was accepted for 3
+  rounds in a row" is read as the first round r such that rounds r+1..r+3
+  were all played and none accepted (r may itself be a rejection; with
+  nothing ever accepted it is 0). A window that runs past round 10 does not
+  count.
+- 15 episodes at once (3 games × 5 seeds) against an endpoint whose backends
+  have been unsteady; each part will cover fewer rounds than #16's.
 
 ## Summary (fill in at the end)
