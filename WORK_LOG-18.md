@@ -252,6 +252,19 @@ Decisions from the user (in chat, 2026-12-08, before any code):
 - As the issue says (a failed check: stop and report), **part 1 is not
   submitted**; reported to the user and on the issue.
 
+### 2026-12-09 16:13 — The user chose: rerun the smoke check, then part 1; the model is down again
+
+- Posted the smoke report on the issue (comment 7538429517). The user
+  answered: rerun the smoke check on the fix, then part 1 if it passes.
+- Uploaded commit `1b8d0c5` to `~/evo-harness-18` (`file`: both #18
+  scripts plain shell, Unix line endings).
+- **Model preflight from here failed twice (16:12, 16:13)**: flash HTTP 500
+  "connection refused", 27B HTTP 500 "Post <url>: EOF" (the error that
+  failed #17's job 75550). **Smoke check not resubmitted**: its model check
+  would fail. Next, when the model answers here: `sbatch
+  cluster/job_smoke_v6.sh` from `~/evo-harness-18`, one check after ~15 min,
+  then `sbatch cluster/job_v6.sh` if every check passes.
+
 ## Open questions / risks
 
 - Both model backends are down at the start (2026-12-08 21:30, again 22:50).
