@@ -272,7 +272,6 @@ def _issue18_checks(cfg: dict[str, Any], root: str, archive: dict[str, Any],
     from evolve.harness import load_harness
     from evolve.propose import SCORE_UNDISCLOSED, meta_edits, meta_messages
     from scorer import parts_disclosed, short_name
-    from scorer.tests import leaks
 
     v0 = load_harness("v0", os.path.join(root, "harnesses"))
     entry = archive["versions"][0]
@@ -293,9 +292,47 @@ def _issue18_checks(cfg: dict[str, Any], root: str, archive: dict[str, Any],
           f"{meta['tokens_out']} out in {time.monotonic() - started:.0f}s, {len(meta.get('edits') or [])} edits"
           + (f", parse error {meta['parse_error'][:80]}" if meta.get("parse_error") else ""))
     full = "\n\n".join(m["content"] for m in meta_messages(report, v0, cfg))
-    found = leaks(short_name(cfg["game"]), full)
-    check("leak scan of the real Meta LLM input", not found and SCORE_UNDISCLOSED in full,
-          f"{len(full)} chars, the neutral score paragraph, game-notes facts found: {found or 'none'}")
+    observed = "\n".join([player_text(analyze_mod.load_episodes(entry)),
+                          (report.get("frame_evidence") or {}).get("text") or ""])
+    ours, theirs = split_leaks(short_name(cfg["game"]), full, observed)
+    check("leak scan of the real Meta LLM input", not ours and SCORE_UNDISCLOSED in full,
+          f"{len(full)} chars, the neutral score paragraph, game-notes facts in text the harness wrote: "
+          f"{ours or 'none'}" + (f"; only in the player's own text or the frame evidence (observations of its "
+                                  f"own play, not a leak): {theirs}" if theirs else ""))
+
+
+# The player's own text in a trajectory: what it wrote and what its code printed.
+PLAYER_TEXT_KEYS = ("reply", "code", "stdout", "notes", "error")
+
+
+def player_text(episodes: list[dict[str, Any]]) -> str:
+    return "\n".join(str(r.get(k) or "") for e in episodes for r in e["records"]
+                     if r.get("type") == "tool_call" for k in PLAYER_TEXT_KEYS)
+
+
+def split_leaks(game: str, text: str, observed: str) -> tuple[list[str], list[str]]:
+    """#18 smoke (job 75833): a real Meta input carries the player's notes
+    and replies verbatim and the frame evidence of its clicks, so it can hold
+    a game-notes fact the player saw or did (vc33: "maroon(61,33)" from the
+    object list in its notes). Each hit of the leak patterns is split into
+    those whose matched text is nowhere in the player's own text or the frame
+    evidence (ours: a leak) and those that are (theirs: an observation). The
+    scripted leak tests, with no such text, stay strict."""
+    import re
+
+    from scorer.tests import LEAK_PATTERNS
+
+    def norm(value: str) -> str:
+        return re.sub(r"\s+", " ", value).lower()
+
+    seen = norm(observed)
+    ours: list[str] = []
+    theirs: list[str] = []
+    for fact, patterns in LEAK_PATTERNS[game].items():
+        for pattern in patterns:
+            for match in re.finditer(pattern, text, re.IGNORECASE):
+                (theirs if norm(match.group(0)) in seen else ours).append(f"{fact}: {match.group(0)!r}")
+    return ours, theirs
 
 
 def _finish(root: str, checks: list[dict[str, Any]], log: Callable[[str], None]) -> int:

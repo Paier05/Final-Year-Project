@@ -188,6 +188,70 @@ Decisions from the user (in chat, 2026-12-08, before any code):
   `~/evo-harness-18`, `put-env`, `file`/`cat` the scripts, `logs/`); when the
   model answers here, step 3 (`sbatch cluster/job_smoke_v6.sh`), then part 1.
 
+### 2026-12-09 10:18 — VPN and model back; TC1 set up (step 2); smoke check submitted (step 3)
+
+- The user reconnected the VPN and said the model is up.
+- Local preflight (config 18, 10:15): `qwen38-flash-next-autoround` still
+  HTTP 500; `Qwen/Qwen3.8-27B-FP8` OK. So the rule puts **both roles on 27B**,
+  the model all of #16 ran on: the noise check against #16 compares the same
+  model.
+- TC1, one connection: `MyTCinfo`: QoS `normal`, MaxTRESPU cpu=20, gpu=1,
+  mem=64G, MaxSubmit 2, MaxWall 6 h, partition `UGGPU-TC1`. No jobs of mine
+  queued. Home 4.6 GB used (`/tc1home/FYP`, 78 T free on the filesystem;
+  `quota` prints nothing). `ncdu` is there.
+- Upload: commit `eda6324` (code at `e14b48a` + this log) and
+  `environment_files/{ls20,ft09,vc33}` to **`~/evo-harness-18`**; earlier
+  directories not touched. `file cluster/*.sh`: no CRLF; `grep -c '\r'`: 0
+  in both #18 scripts; `cat` of both on the cluster matches the repo.
+  `logs/` there; conda env `evo-harness` exists (reused).
+- `~/.evo_harness_env` rewritten over SFTP with the given URL and key, mode
+  600 (it was #17's; shared with #15).
+- **Smoke check: job 75833** (`cluster/job_smoke_v6.sh`, 15 min, 18 CPUs /
+  60 GB), pending at submission. Disconnected; one check after its limit.
+
+### 2026-12-09 10:36 — Smoke check 75833: one check failed (a false positive); fixed; not resubmitted
+
+- `sacct`: 75833 **FAILED 1:0**, 10:18:16–10:25:44 (7 min 28 s), TC1N04,
+  MaxRSS 337 MB. Queue empty. Logs and the three smoke run directories
+  copied back (110 files, 0.67 MB).
+  1. **Test suite on the node: all self-tests passed** (396 `ok` lines: the
+     391 + the SIGUSR1 checks that skip on Windows), commit `eda6324`.
+  2. **ls20 and ft09: smoke test PASSED**, every check: game steps; model
+     from TC1N04 (flash HTTP 500 → 27B for player and Meta); 5 seeds started
+     at once; stop, checkpoint (`paused`, seeds done [1, 4] / [1]), resume
+     replayed exactly the cut seeds, lock gone; action record in every turn
+     message and on every action; `action_log`; state-change check (ls20: 5
+     env steps with the new move skill, every-step = the step counter row
+     61–62 and `moves_left`); repeat check; **player and Meta tokens apart**
+     (ls20: 75,974 player tokens over 5 episodes, Meta 0 in round 0; one real
+     27B Meta call 12,401 in + 1,894 out in 44 s; ft09: 55,633; 11,578 + 496
+     in 19 s); leak scan of the real Meta input: none (34,414 / 33,447
+     chars). vc33 passed every check but the last.
+  3. Earlier runs' directories (`~/evo-harness/runs/{v3,ft09,vc33}`,
+     `~/evo-harness-16/runs/{ft09,vc33}-v4`, `~/evo-harness-17/runs/ft09-v5`):
+     0 files changed.
+- **The failure**: vc33, "leak scan of the real Meta LLM input" found
+  `solution: '(61,33)'` (the vc33 pattern for the winning button). Rebuilt
+  that input locally from the copied-back run (32,802 chars, the length the
+  job logged): the string is in **the player's own `final_notes`**: "Now
+  testing: lime(38,29) size8, maroon(61,25) size16, maroon(61,33) size16"
+  — object positions from the object list the player is shown each turn.
+  The player's notes have gone to the Meta LLM verbatim since #12. So it is
+  not game knowledge from the harness: the check was too blunt. The leak
+  patterns were made for scripted runs, where nothing but a leak can produce
+  such text; a real input carries the player's notes, replies and the frame
+  evidence of its own clicks.
+- **Fix** (`evolve/smoke.py` `split_leaks`): each hit of a real Meta input is
+  "an observation" when its matched text is in the player's own text
+  (`reply`, `code`, `stdout`, `notes`, `error`) or the frame evidence, and
+  "a leak" otherwise; the check fails only on leaks and lists the
+  observations. On the three copied-back inputs: ls20 and ft09 nothing;
+  vc33 `(61,33)` an observation, no leak; a fact injected into the
+  harness's text is still a leak. New test in `scorer/tests18.py`; the #18
+  tests pass (79 s). The scripted leak tests are unchanged and strict.
+- As the issue says (a failed check: stop and report), **part 1 is not
+  submitted**; reported to the user and on the issue.
+
 ## Open questions / risks
 
 - Both model backends are down at the start (2026-12-08 21:30, again 22:50).

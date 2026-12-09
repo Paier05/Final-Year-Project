@@ -351,6 +351,16 @@ def leak_checks(run: dict[str, Any]) -> None:
         check(leaks(game, full) == [] and SCORE_UNDISCLOSED in full and "LEARNED SKILL LIBRARY" not in full,
               f"{game}: a full Meta LLM input under config_evolve_18: none, the neutral score paragraph")
     check(set(GAMES) <= set(LEAK_PATTERNS), "all three games' notes are scanned")
+    from evolve.smoke import split_leaks
+
+    # Smoke job 75833: vc33's real Meta input held "maroon(61,33)" from the
+    # player's own notes (its object list); that is an observation, a fact in
+    # the harness's text is a leak.
+    ours, theirs = split_leaks("vc33", "final_notes: Now testing maroon(61,33) size16\nHINT: press button (30, 16)",
+                               "Now testing: maroon(61,33) size16")
+    check(ours == ["solution: 'button (30, 16'"] and theirs == ["solution: '(61,33)'"],
+          "smoke's scan of a real Meta input: a fact only in the player's own text is an observation, "
+          "one in the harness's text is still a leak")
 
 
 # ---------------------------------------------------------------------------
