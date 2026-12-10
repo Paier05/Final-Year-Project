@@ -265,6 +265,33 @@ Decisions from the user (in chat, 2026-12-08, before any code):
   cluster/job_smoke_v6.sh` from `~/evo-harness-18`, one check after ~15 min,
   then `sbatch cluster/job_v6.sh` if every check passes.
 
+### 2026-12-10 10:46 — Model back; smoke check rerun PASSED (75889); part 1 submitted (75890)
+
+- The user said the model is back. Local preflight 10:36: 27B OK for player
+  and Meta (flash still HTTP 500), so 27B for both roles, as #16.
+- TC1: queue empty; `COMMIT` = `1b8d0c5`; `~/.evo_harness_env` mode 600.
+  **Smoke check rerun: job 75889, COMPLETED 0:0**, 10:37:19–10:44:42
+  (7 min 23 s), TC1N04, MaxRSS 341 MB, 0 FAIL lines.
+  1. Test suite on the node: all self-tests passed (397 `ok` lines).
+  2. **ls20, ft09, vc33: smoke test PASSED**, every check (as 75833, now
+     with the fixed scan). Player / Meta tokens in round 0: ls20 75,511 /
+     0, then one Meta call 12,424 in + 1,015 out (25 s); ft09 66,449,
+     11,519 + 402 (15 s); vc33 61,263, 11,991 + 624 (24 s). Leak scan of the
+     real Meta inputs (34,434 / 33,071 / 33,863 chars): nothing in text the
+     harness wrote; vc33 `(61,33)` and `(61, 33)` only in the player's own
+     text / the frame evidence of its clicks (listed as observations).
+  3. Earlier runs' directories: 0 files changed.
+  The stderr line ("... already holds a final check") is the #18 test of
+  that refusal, printed by the suite.
+- **Part 1: `sbatch cluster/job_v6.sh` → job 75890** (ls20, ft09, vc33 in
+  one job, 18 CPUs / 60 GB, 6 h, `--rounds 10 --resume`, run dirs
+  `runs/<game>-v6`, new), pending at 10:46. Nothing else queued.
+- 10:49, one check: **75890 RUNNING on TC1N04**; all three runners passed
+  the preflight (27B for both roles) and started round 0 (v0, seeds 1–5 in
+  parallel); config hashes ls20 `e8c44bada56930c6`, ft09 `c1c719048f7d7fd2`,
+  vc33 `f54f5ef22d129e98`; error log empty. Disconnected. Posted on the
+  issue. Next, on "continue": the issue's step 5.
+
 ## Open questions / risks
 
 - Both model backends are down at the start (2026-12-08 21:30, again 22:50).
