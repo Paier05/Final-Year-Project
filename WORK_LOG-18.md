@@ -330,6 +330,15 @@ Decisions from the user (in chat, 2026-12-08, before any code):
   copy equals the record (fails on the old order, passes now). Code only:
   config hashes unchanged, so `--resume` continues; the next refresh
   rewrites ls20's summary with best@r5.
+- Full suite locally: all self-tests passed (393 `ok` lines). Fix `849e527`,
+  log `13b91c8`, pushed. Local preflight 16:39: 27B OK (flash HTTP 500).
+  Uploaded `13b91c8`; `file`: no CRLF; secrets file mode 600; queue empty.
+- **Part 2: `sbatch cluster/job_v6.sh` → job 75899** (all three: none
+  finished, none failed), started 16:40:29 on TC1N03 (stop by 22:20). One
+  check: all three passed the preflight on 27B and resumed as saved: ls20
+  evaluating v6 (round 6), ft09 v2 (round 2), vc33 v5 (round 5). Error log
+  empty. Disconnected. Posted the part-1 comment (one section per game).
+  Next, on "continue": step 5 again for 75899.
 
 ## Open questions / risks
 
