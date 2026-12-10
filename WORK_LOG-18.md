@@ -377,6 +377,37 @@ Decisions from the user (in chat, 2026-12-08, before any code):
   3–4, ft09 parts 3–6. Next, on "continue": step 5 for 75911 (GAMES= the
   unfinished ones).
 
+### 2026-12-11 01:40 — Part 3 (75911): ls20 finished; ft09 stopped by HTTP 502s; model down; watcher
+
+- The user asked (01:18) to stop and restart the job so it runs a full 6 h
+  overnight. It had already ended: **75911 COMPLETED 0:0**, 21:15:32–
+  23:46:25 (2 h 30 min 53 s), TC1N03; `seff` CPU 0.14 %, memory 280 MB.
+  Error log empty, no locks. Disk 30 / 28 / 25 MB, logs 611 KB, home
+  4.7 GB. Fetched (79 files, 12.3 MB).
+- **ls20 finished** (8.93 h over 3 parts): v8 rejected; rounds 9 and 10 no
+  child. No child accepted in 10 rounds: **best@r5 = best@r10 = v0**
+  (0.749, 1/5). Player 23.90 M, Meta 0.40 M. Summary copy lists both.
+- **ft09**: v4 rejected (gate −0.015) though seed 5 cleared; round 5, v5
+  (Meta skill `apply_pattern`): seeds 4 (cleared, 72 actions), 1, 5, 3 done
+  with 0 fallback turns; during seed 2 (~23:46) **5 model calls failed in a
+  row (HTTP 502)** and the run's guard stopped it: status `failed`, round 5,
+  stage evaluate, seeds done [1, 3, 4, 5]. `--resume` refuses only a
+  finished run or a changed config; `evaluate` moves seed 2's files to
+  `partial/` and replays it. 9.12 h used.
+- Local preflight 01:18 and 01:19: **HTTP 530** (origin unreachable): the
+  model is down. A failure other than the time limit; as #17 (75553) and on
+  the user's request, ft09 goes back on once 27B answers for both roles.
+  **Watcher** (scratchpad `wait_and_submit_ft09.sh`, credentials from the
+  calling command's environment only): model check from here every 10 min
+  until 08:00; when 27B is OK for player and Meta, `sbatch
+  --export=ALL,GAMES=ft09 cluster/job_v6.sh` once (only if nothing of mine
+  is queued), one check of the resume after 3 min. Posted the part-3
+  comment. A background task can be killed when the machine is low on
+  memory; if so, nothing is submitted.
+- (A PowerShell call with nested double quotes was split into separate
+  shell words on TC1 and left a `grep` waiting on stdin; stopped. Cluster
+  commands with quotes go through bash from now on.)
+
 ## Open questions / risks
 
 - Both model backends are down at the start (2026-12-08 21:30, again 22:50).
