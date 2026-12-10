@@ -260,6 +260,8 @@ def ls20_run() -> dict[str, Any]:
     check(snaps["best@r2"]["version"] == rows[2]["parent_after"] and snaps["best@r3"]["version"] == rows[3]["parent_after"],
           f"snapshots: best@r2 = {snaps['best@r2']['version']}, best@r3 = {snaps['best@r3']['version']} "
           "(the parent after each round's gate)")
+    check(archive["summary"]["snapshots"] == snaps,
+          "the run summary's copy of the snapshots includes the one taken at the last round")
     r1 = rows[1]["measures"]
     attempts1 = read_json(os.path.join(root, "reports", "round_1", "attempts.json"))
     proposed1 = sum(len(a["rules"]) + len(a["meta"]["edits"]) + len(a["meta"].get("over_cap") or []) for a in attempts1)

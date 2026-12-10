@@ -462,10 +462,10 @@ def run(
         """#18: measures and snapshots into archive.json (deterministic)."""
         if not cfg.get("measures") or not archive["rounds"]:
             return
-        measures_mod.refresh(archive, paths.root, cfg, ckpt.state)
         for label in measures_mod.record_snapshots(archive, snapshot_rounds):
             snap = archive["snapshots"][label]
             log(f"  snapshot {label}: {snap['version']} (progress {snap['score_mean']})")
+        measures_mod.refresh(archive, paths.root, cfg, ckpt.state)  # after: the summary copies the snapshots
         save_archive(paths, archive)
 
     def sync_store() -> None:
