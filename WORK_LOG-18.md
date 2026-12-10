@@ -292,6 +292,45 @@ Decisions from the user (in chat, 2026-12-08, before any code):
   vc33 `f54f5ef22d129e98`; error log empty. Disconnected. Posted on the
   issue. Next, on "continue": the issue's step 5.
 
+### 2026-12-10 16:40 — Part 1 (75890) done: all three paused by the time guard; summary fix; part 2
+
+- The user asked to check and continue. 15:27: 75890 still running (only
+  vc33 playing); one background check at 16:29: **COMPLETED 0:0**, 10:46:47–
+  15:31:40 (4 h 44 min 53 s), TC1N04, MaxRSS 471 MB. `seff`: CPU 0.20 %
+  (10 min of 18 cores: the players wait on the model), memory 460 MB (seff
+  prints the request as "16.00 B"). No run.lock left; error log empty.
+  Disk: run dirs 15 / 10 / 19 MB, logs 450 KB; home 4.7 GB; `/tc1home/FYP`
+  13 % used, 78 T free. Fetched `runs/{ls20,ft09,vc33}-v6` and `logs`
+  (321 files, 37.4 MB).
+- Each game stopped on the **time guard** (not starting a 5-seed batch that
+  would not finish by the 340-min stop time; #16's rule, unchanged), state
+  "stage evaluate, seeds done []", 27B for both roles:
+  - **ls20**: rounds 0–5 done; v6 written (round 6), stopped 15:25 (needs
+    ~151 min, 61 left). v1 rejected (progress −0.114, cost +0.19), rounds 2–4
+    no child (15 edits proposed in rounds 1–5, 12 dropped: skill-name 4,
+    fact-check 3, repeat 3, skill test 2), v5 rejected (progress −0.274).
+    **best@r5 = v0** (0.7486, 1/5 clear: seed 3 in 33 actions, 90,762
+    tokens; tokens per clear 2,686,026). Player 11.57 M tokens, Meta 0.20 M.
+  - **ft09**: rounds 0–1 done; v2 written (round 2, 6 edits), stopped 14:24
+    (needs ~181 min, 122 left). v1 accepted (0.45 → 0.75; tiles 0.75 on all
+    5 seeds), no clears. Player 6.88 M, Meta 0.02 M.
+  - **vc33**: rounds 0–4 done; v5 written (round 5), stopped 15:31 (needs
+    ~101 min, 55 left). v1 accepted (tie, cheaper), v2 accepted (0 → 0.133),
+    v3 rejected, **v4 accepted (0.2: seed 5 cleared in 138 actions, 273,911
+    tokens)**. Player 10.55 M, Meta 0.07 M.
+  - No model errors in part 1 (no 500s or skipped turns in the logs).
+- Estimate: ft09 fits ~2 rounds a part (2-h batches), so ~5 more parts;
+  ls20 2–3, vc33 ~2. ft09 runs alone after that.
+- **Found:** `archive["summary"]["snapshots"]` lagged one refresh (ls20's
+  summary showed `{}` while `archive["snapshots"]` had best@r5 = v0): the
+  loop refreshed the measures before recording the snapshot, so after round
+  10 the summary would miss best@r10. The final check reads
+  `archive["snapshots"]`, so nothing used the copy. Fix: record snapshots
+  first, then refresh (`evolve/loop.py`); tests18 checks that the summary's
+  copy equals the record (fails on the old order, passes now). Code only:
+  config hashes unchanged, so `--resume` continues; the next refresh
+  rewrites ls20's summary with best@r5.
+
 ## Open questions / risks
 
 - Both model backends are down at the start (2026-12-08 21:30, again 22:50).
