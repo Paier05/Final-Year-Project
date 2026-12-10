@@ -340,6 +340,43 @@ Decisions from the user (in chat, 2026-12-08, before any code):
   empty. Disconnected. Posted the part-1 comment (one section per game).
   Next, on "continue": step 5 again for 75899.
 
+### 2026-12-10 21:20 — Part 2 (75899) done: vc33 finished; part 3 (75911) for ls20 and ft09
+
+- The background check at 22:25 was stopped by Claude Code (machine low on
+  memory); the user asked at 21:13. `sacct`: **75899 COMPLETED 0:0**,
+  16:40:28–19:50:24 (3 h 9 min 56 s), TC1N03, MaxRSS 396 MB; `seff` CPU
+  0.14 %, memory 387 MB. It ended early because all three runners exited:
+  vc33 finished 17:53; ft09 paused 19:39 (needs 181 min, 161 left); ls20
+  paused 19:50 (needs 151, 150 left). Error log empty, no locks, no model
+  errors. Disk: 25 / 20 / 25 MB, logs 546 KB, home 4.7 GB. Fetched (271
+  files, 22.4 MB). ft09's log has numpy "Mean of empty slice" warnings from
+  a player's code cell (turn 90) replayed in Analyze/Validate: harmless.
+- **vc33 finished** (10 rounds, 5.96 h over 2 parts): v5 accepted (0.867,
+  4/5) = **best@r5**; v6 rejected; v7 accepted (1.0, 5/5, 3 actions,
+  ~2,900 tokens); v8 accepted; v9 rejected; v10 accepted = **best@r10**
+  (1.0, 5/5, tokens per clear 2,468). Rounds 1–5 gain +0.867; rounds 6–10
+  gain +0.133, tokens per clear 306,144 → 2,468. Player 12.75 M, Meta
+  0.21 M. v7's Meta skill `fill_bar` clicks (x=61, y=33) while it is
+  maroon; the Meta LLM cites the player's notes ("(33,61) adds yellow"); 6
+  claims unverifiable. The coordinate reached Meta only via the player's
+  own text and frame evidence (smoke check), so it was learned from play.
+- The summary fix works: vc33's summary lists best@r5 and best@r10.
+- **Seeds:** the seed goes to `Arcade.make(game, seed=...)` and the model
+  client, but none of the three games uses it: start frames identical for
+  seeds 1–10 in each game (checked locally); `vc33.py` has no seed/random.
+  So the final check's seeds 6–10 replay the same levels with different
+  model sampling (noted on the issue).
+- ls20: v6, v7 rejected (progress −0.114 each); best v0; round 8, v8
+  written. ft09: v2 accepted (0.80, first clear: seed 3, 172 actions), v3
+  rejected on worst-episode drop (+0.135 > 0.1) though it cleared seed 4 in
+  30 actions; round 4, v4 written.
+- Local preflight 21:15: 27B OK. **Part 3: `sbatch --export=ALL,GAMES=
+  ls20:ft09 cluster/job_v6.sh` → job 75911**, started 21:15:35 on TC1N03
+  (stop by 02:55). Both resumed on 27B: ls20 evaluating v8, ft09 v4. Error
+  log empty. Disconnected. Posted the part-2 comment. Estimate: ls20 parts
+  3–4, ft09 parts 3–6. Next, on "continue": step 5 for 75911 (GAMES= the
+  unfinished ones).
+
 ## Open questions / risks
 
 - Both model backends are down at the start (2026-12-08 21:30, again 22:50).
