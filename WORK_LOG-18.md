@@ -408,6 +408,21 @@ Decisions from the user (in chat, 2026-12-08, before any code):
   shell words on TC1 and left a `grep` waiting on stdin; stopped. Cluster
   commands with quotes go through bash from now on.)
 
+### 2026-12-11 11:20 — Model still down; nothing submitted overnight
+
+- The watcher checked at 01:25, 01:36, 01:46 and 01:56 (27B OK for 0 of 2
+  roles each time), then stopped when the session ended. Nothing was
+  submitted: `squeue` empty, no job since 75911.
+- 11:17 from here: `GET /models` and chat calls to both models return
+  **HTTP 530, Cloudflare "error code: 1033"** in 0.1 s: the Cloudflare
+  tunnel to the model server is down, so the whole endpoint is offline
+  (not the key, not one model). Only whoever runs the server can bring it
+  back.
+- ft09 is still at round 5 (status `failed`, seeds 1, 3, 4, 5 done; seed 2
+  replays). Next, when the model answers here on 27B for both roles:
+  `sbatch --export=ALL,GAMES=ft09 cluster/job_v6.sh`, one check of the
+  resume.
+
 ## Open questions / risks
 
 - Both model backends are down at the start (2026-12-08 21:30, again 22:50).
