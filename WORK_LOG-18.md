@@ -423,6 +423,20 @@ Decisions from the user (in chat, 2026-12-08, before any code):
   `sbatch --export=ALL,GAMES=ft09 cluster/job_v6.sh`, one check of the
   resume.
 
+### 2026-12-14 14:20 — Model back; part 4 (76208) for ft09
+
+- The user said the model is back. 14:14 from here: 27B OK for player and
+  Meta (flash HTTP 500). TC1 first timed out (VPN off); after the user
+  reconnected: queue empty, no job since 75911; `COMMIT` 13b91c8; secrets
+  file mode 600; ft09 `run_state.json` unchanged (11,710 bytes, 10 Dec
+  23:46, as copied back), `failed`, round 5, no lock.
+- **Part 4: `sbatch --export=ALL,GAMES=ft09 cluster/job_v6.sh` → job
+  76208**, started 14:16:39 on TC1N03 (stop by 19:56). ft09 passed the
+  preflight on 27B and resumed: round 5, v5; "[v5 seed2] was cut off: kept
+  in runs/ft09-v6/partial/round_5, replaying"; seeds 1, 3, 4, 5 kept. Error
+  log empty. Disconnected. Posted on the issue. Next, on "continue": step 5
+  for ft09 (GAMES=ft09).
+
 ## Open questions / risks
 
 - Both model backends are down at the start (2026-12-08 21:30, again 22:50).
