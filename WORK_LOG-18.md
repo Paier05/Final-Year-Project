@@ -463,6 +463,26 @@ Decisions from the user (in chat, 2026-12-08, before any code):
   the issue. Expect rounds 8–9 in part 5, round 10 in part 6, then the
   final check. Next, on "continue": step 5 for ft09 (GAMES=ft09).
 
+### 2026-12-15 00:15 — Part 5 (76227): v8 5/5; stopped by model errors in round 9; watcher
+
+- The user asked to resubmit so the run goes on until the morning. It had
+  already ended: **76227 COMPLETED 0:0**, 21:37:09–22:33:30 (56 min),
+  TC1N06. Error log empty, no lock. Fetched (52 files, 2.8 MB).
+- **ft09**: round 8, **v8 accepted** (edit skill `check_blocks`): **5/5**
+  cleared (21 / 47 / 51 / 92 / 105 actions), progress 1.00, tokens per
+  clear 372,731. Round 9: v9 (rule skills `to_8`, `get_3x3_blocks` +
+  strategy prompt edit); seed 1 cleared (10 actions, 54,806 tokens); then
+  **5 model calls in a row failed, HTTP 500 "dial tcp 127.0.0.1:1086:
+  connection refused"** (gateway up, model server down) and the guard
+  stopped the run: `failed`, round 9, stage evaluate, seed 1 done.
+- 00:08 from here: both models HTTP 500 (connection refused at the server).
+  On the user's request (as part 3 and #17's 75553), the scratchpad watcher
+  `wait_and_submit_ft09.sh` runs again (credentials from the calling
+  command only): model check every 10 min until 08:00; when 27B is OK for
+  both roles, one `sbatch --export=ALL,GAMES=ft09 cluster/job_v6.sh` (only
+  if nothing is queued), one check of the resume. It dies if the session
+  ends or the machine sleeps. Posted on the issue.
+
 ## Open questions / risks
 
 - Both model backends are down at the start (2026-12-08 21:30, again 22:50).
