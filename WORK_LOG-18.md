@@ -437,6 +437,32 @@ Decisions from the user (in chat, 2026-12-08, before any code):
   log empty. Disconnected. Posted on the issue. Next, on "continue": step 5
   for ft09 (GAMES=ft09).
 
+### 2026-12-14 21:45 — Part 4 (76208) done: ft09 at round 8; part 5 (76227)
+
+- **76208 COMPLETED 0:0**, 14:16:36–17:06:45 (2 h 50 min 9 s), TC1N03;
+  `seff` CPU 0.03 %, memory 151 MB. Error log empty, no model errors, no
+  lock. Paused on the time guard at 17:06: v8's batch needs ~181 min
+  (longest episode 121 min × 1.5), 170 left. State `paused`, round 8,
+  stage evaluate. Disk 30 / 38 / 25 MB, logs 619 KB, home 4.7 GB,
+  `/tc1home/FYP` 12 %. Fetched ft09 and logs (92 files, 9.6 MB).
+- **ft09**: round 5 seed 2 replayed (not cleared, 0.75); v5 accepted on a
+  tie with v2 (cost −0.196): **best@r5 = v5** (0.80, 1/5, seed 4 in 72
+  actions; tokens per clear 2,618,651). Round 6: **v6 accepted** (Meta
+  skill `get_reference_pattern` + strategy prompt edit): 0.95, **4/5**
+  (13 / 34 / 81 / 192 actions; seed 1 out of token budget), tokens per
+  clear 802,891. Round 7: v7 rejected (0.90, 3/5; tie, cost +0.088).
+  Round 8: attempt 1 dropped all 5 edits (4 repeats, 1 names a missing
+  skill `current_grid`); attempt 2 passed 1 (edit skill `check_blocks`);
+  v8 written. Rounds 1–5 gain +0.35. Player 26.76 M, Meta 0.18 M,
+  11.96 h. A `SyntaxWarning` at turn 87 comes from a player code cell
+  (harmless).
+- 21:37 from here: 27B OK for both roles (flash HTTP 500). **Part 5:
+  `sbatch --export=ALL,GAMES=ft09 cluster/job_v6.sh` → job 76227**,
+  started 21:37:09 on TC1N06 (stop by 03:17); preflight 27B OK, resumed at
+  round 8 playing v8 on seeds 1–5; error log empty. Disconnected. Posted on
+  the issue. Expect rounds 8–9 in part 5, round 10 in part 6, then the
+  final check. Next, on "continue": step 5 for ft09 (GAMES=ft09).
+
 ## Open questions / risks
 
 - Both model backends are down at the start (2026-12-08 21:30, again 22:50).
