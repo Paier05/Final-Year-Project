@@ -524,6 +524,37 @@ Decisions from the user (in chat, 2026-12-08, before any code):
   (best@r5 = best@r10 = v0, copied with `same_as`); ft09 v0, v5, v8; vc33
   v0, v5, v10; seeds 6–10, 5 at a time per game, labels one after another.
 
+### 2026-12-16 00:30 — Final check done; figures, report, PR
+
+- **76296 COMPLETED 0:0**, 15:45:08–18:48:54 (3 h 3 min 46 s), TC1N03;
+  `seff` CPU 0.04 %, memory 382 MB. Error log empty, no model errors; all
+  three `runs/final_check_v6/<game>/run_state.json` `finished`; 45 lines
+  in `results.jsonl`. Disk: final check 18 MB, runs 30 / 47 / 25 MB, logs
+  805 KB, home 4.8 GB, `/tc1home/FYP` 13 %. Fetched everything (95 files,
+  17.8 MB). Queue empty, no job left.
+- Final check (seeds 6–10): ls20 v0 0.794, 1/5 (best@r5 = best@r10 = v0,
+  not replayed); ft09 v0 0.30 0/5, v5 0.70 0/5, **v8 0.95 4/5** (745,962
+  tokens per clear); vc33 v0 0.00, v5 0.667 3/5, **v10 1.00 5/5** (2,444).
+- `scripts/plot_final_check.py` → `figures/final_check_v6/` (three PNGs +
+  CSV); opened and checked; CSV matches the logs.
+- New `analysis/issue18_report.py` (reads only the copied-back runs, #16's
+  ft09/vc33 runs and the CSV) → `results/issue18/`: per game
+  rounds / tokens / harness / lineage / replay figures, `report.json`,
+  `tables.md`. Figures opened and fixed for overlaps (legend, round-5
+  label, plateau note, ls20's no-child rounds, "1 turns").
+  `python -m scorer.tests18`: all #18 self-tests pass.
+- Findings worth keeping: (1) the noise check is large for vc33 (#16 hit
+  5/5 in round 4, this run in round 7; best-so-far differed by up to 0.80
+  at the same round); ft09's ≤ 0.15. (2) 13 of ft09's 14 repeat drops in
+  rounds 6–10 are the rule-based proposer, not the Meta LLM. (3) vc33's
+  v10 system prompt states the answer ("click (33, 61) … 3 times"), and
+  ft09's v8 reads fixed coordinates: with seeds that don't change the
+  level, the final check shows reliability on this level, not
+  generalisation.
+- Posted the final report (figures embedded by commit `cfe51a3`). Opened
+  the PR against #17's branch (stacked, as #13 on #9). The secrets file
+  is kept until the user's OK (shared with #15).
+
 - Both model backends are down at the start (2026-12-08 21:30, again 22:50).
 - TC1 unreachable without the NTU VPN (2026-12-08 22:55).
 - ls20 under #16's rules is a different v0 and score text from #14's, so
@@ -547,3 +578,36 @@ Decisions from the user (in chat, 2026-12-08, before any code):
   have been unsteady; each part will cover fewer rounds than #16's.
 
 ## Summary (fill in at the end)
+
+**What changed (code):** `config_evolve_18.yaml` (#16's setting, 10
+rounds, Fix B off, ls20 under #16's rules); `evolve/measures.py`
+(per-round and per-run token-efficiency and other measures in
+`archive.json`, `best@r5` / `best@r10` snapshots, plateau start, rounds
+1–5 vs 6–10); `evolve/final_check.py` + `evolve_run.py --stage
+final_check` (v0 / best@r5 / best@r10 on seeds 6–10, checkpointed);
+`scripts/plot_final_check.py`; ls20 `GAME_NOTES.md` and leak patterns;
+`cluster/job_v6.sh` (three games in one job); `scorer/tests18.py`; one fix
+during the run (`849e527`, the summary's snapshot copy lagged a round);
+`analysis/issue18_report.py` for the final report.
+
+**What ran:** ls20, ft09 and vc33, 10 rounds each on Qwen3.8-27B-FP8 (flash
+was HTTP 500 throughout), in 6 parts (75890, 75899, 75911, 76208, 76227,
+76278) and the final check (76296). Two model outages stopped ft09; the
+cut episodes were replayed on resume.
+
+**Results:** ls20 never beat v0 (best@r5 = best@r10 = v0, 0.749, 1/5).
+ft09 best@r5 v5 (0.80, 1/5, 2.62 M tokens per clear) → best@r10 v8 (1.00,
+5/5, 373k); on seeds 6–10 0.70 0/5 → 0.95 4/5. vc33 best@r5 v5 (0.867,
+4/5, 306k) → best@r10 v10 (1.00, 5/5, 2,468 tokens per clear, 3 actions);
+on seeds 6–10 0.667 3/5 → 1.00 5/5. Rounds 6–10 repaid their cost after
+~4 (vc33) and ~6 (ft09) clears; ls20's cost 12.5 M tokens for nothing.
+Recommendation: 10 rounds with an early stop if nothing is accepted in
+rounds 1–5; test generalisation on another level, since the seed doesn't
+change these levels.
+
+**How it was verified:** `python -m scorer.tests18` (all pass, including the
+leak test on all three games and the plot test); the smoke check (75889)
+passed on TC1; every part's `sacct`, logs, `run_state.json` and locks
+checked and posted; the final-check CSV checked against the logs; every
+figure opened and checked; every number in the report comes from
+`results/issue18/tables.md` / `report.json`, generated from the runs.
