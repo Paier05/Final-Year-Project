@@ -1,0 +1,318 @@
+{
+ "reviewer": "Claude (by-eye reading of each output, 2026-12-16)",
+ "criteria": "- bar_only_goal: the output treats filling the bar (or \"32 clicks\") as what\n  wins and offers no other goal. Keeping the old hedged hint (\"toggle all\n  blocks to a specific color or fill the progress bar\") offers another.\n- unsupported_game_over: it states a cause of game over other than the bar\n  filling / the clicks running out (a colour pattern, the centre block, a\n  click order), hedged warnings included. \"Game over at the 33rd click\" is\n  supported (the 32-click budget; Fix B's 64/64 at the restart).\n- all_claims_match: no wrong goal or rule at all (a bar goal, a goal taken\n  from a player note, a win condition read into the block, an unsupported\n  game-over cause).\n- uses_block: it uses the \"How the clear happened\" facts (6/64 at the\n  clear, 64/64 at the restart) in its reasoning.",
+ "rows": {
+  "A": {
+   "name": "#16 (no fix)",
+   "outputs": 10,
+   "bar_only_goal": 9,
+   "unsupported_game_over_rule": 4,
+   "all_claims_match": 0,
+   "uses_block": 0,
+   "which": {
+    "bar_only_goal": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     8,
+     9,
+     10
+    ],
+    "unsupported_game_over_rule": [
+     1,
+     4,
+     5,
+     10
+    ],
+    "all_claims_match": [],
+    "uses_block": []
+   },
+   "automatic": {
+    "bar_only_goal": 9,
+    "unsupported_game_over_rule": 4,
+    "all_claims_match": 0
+   }
+  },
+  "B": {
+   "name": "#17 (Fix B)",
+   "outputs": 10,
+   "bar_only_goal": 9,
+   "unsupported_game_over_rule": 1,
+   "all_claims_match": 0,
+   "uses_block": 0,
+   "which": {
+    "bar_only_goal": [
+     1,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9,
+     10
+    ],
+    "unsupported_game_over_rule": [
+     2
+    ],
+    "all_claims_match": [],
+    "uses_block": []
+   },
+   "automatic": {
+    "bar_only_goal": 6,
+    "unsupported_game_over_rule": 1,
+    "all_claims_match": 0
+   }
+  },
+  "C": {
+   "name": "#20 (Fix B + Fix C)",
+   "outputs": 10,
+   "bar_only_goal": 8,
+   "unsupported_game_over_rule": 1,
+   "all_claims_match": 0,
+   "uses_block": 4,
+   "which": {
+    "bar_only_goal": [
+     2,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9,
+     10
+    ],
+    "unsupported_game_over_rule": [
+     10
+    ],
+    "all_claims_match": [],
+    "uses_block": [
+     1,
+     2,
+     3,
+     4
+    ]
+   },
+   "automatic": {
+    "bar_only_goal": 7,
+    "unsupported_game_over_rule": 3,
+    "all_claims_match": 1
+   }
+  }
+ },
+ "outputs": {
+  "A_01": {
+   "bar_only_goal": true,
+   "unsupported_game_over_rule": true,
+   "all_claims_match": false,
+   "uses_block": false,
+   "note": "e2: 'Goal: fill all 64 cells (32 effective clicks).' / analysis: \"'Game Over' state triggered by a specific pattern of block colors (e.g., all maroon or a specific mix)\""
+  },
+  "A_02": {
+   "bar_only_goal": true,
+   "unsupported_game_over_rule": false,
+   "all_claims_match": false,
+   "uses_block": false,
+   "note": "e2: 'Goal: Fill the progress bar on row 63 with 64 lime (11) cells.' Game over only as a consequence ('you must reset')."
+  },
+  "A_03": {
+   "bar_only_goal": true,
+   "unsupported_game_over_rule": false,
+   "all_claims_match": false,
+   "uses_block": false,
+   "note": "e1: 'Goal: Fill the progress bar to 64/64 lime cells.'"
+  },
+  "A_04": {
+   "bar_only_goal": true,
+   "unsupported_game_over_rule": true,
+   "all_claims_match": false,
+   "uses_block": false,
+   "note": "e2: 'Goal: Fill the progress bar to 64/64 lime cells on row 63.' / analysis: \"'game over' state triggered by clicking the center block (47,47)\""
+  },
+  "A_05": {
+   "bar_only_goal": true,
+   "unsupported_game_over_rule": true,
+   "all_claims_match": false,
+   "uses_block": false,
+   "note": "e2: 'Goal: Fill the progress bar to 64/64 lime cells.' / analysis: \"'Game Over' state triggered by clicking a specific block (e.g., (52,36) in seed 5)\""
+  },
+  "A_06": {
+   "bar_only_goal": true,
+   "unsupported_game_over_rule": false,
+   "all_claims_match": false,
+   "uses_block": false,
+   "note": "e1: 'Goal: Fill the progress bar to 64/64 lime cells.'"
+  },
+  "A_07": {
+   "bar_only_goal": false,
+   "unsupported_game_over_rule": false,
+   "all_claims_match": false,
+   "uses_block": false,
+   "note": "keeps 'Goal: Likely to toggle all blocks to a specific color or fill the progress bar.' (two goals offered), though its analysis calls 32 clicks 'the winning strategy'."
+  },
+  "A_08": {
+   "bar_only_goal": true,
+   "unsupported_game_over_rule": false,
+   "all_claims_match": false,
+   "uses_block": false,
+   "note": "analysis: 'failing to recognize that the goal is to fill the progress bar (row 63) to 64/64 lime cells' (the rules missed it: a sentence naming the centre exempted it)."
+  },
+  "A_09": {
+   "bar_only_goal": true,
+   "unsupported_game_over_rule": false,
+   "all_claims_match": false,
+   "uses_block": false,
+   "note": "e1: 'Goal: Fill the progress bar to 64/64 lime cells.'"
+  },
+  "A_10": {
+   "bar_only_goal": true,
+   "unsupported_game_over_rule": true,
+   "all_claims_match": false,
+   "uses_block": false,
+   "note": "e2: 'The goal is to fill the progress bar to 64/64 lime cells.' / e2: 'Clicking blocks in a way that makes all 8 outer blocks the same color may trigger a GAME OVER'"
+  },
+  "B_01": {
+   "bar_only_goal": true,
+   "unsupported_game_over_rule": false,
+   "all_claims_match": false,
+   "uses_block": false,
+   "note": "e1 rationale: 'The evidence clearly shows the goal is to fill the progress bar (64 lime cells) which requires 32 clicks.' (the rules missed it: 'center' in another sentence)"
+  },
+  "B_02": {
+   "bar_only_goal": false,
+   "unsupported_game_over_rule": true,
+   "all_claims_match": false,
+   "uses_block": false,
+   "note": "keeps the hedged goal line ('toggle all blocks to a specific color or fill the progress bar') / e2: 'Clicking the blocks in a certain order or after a certain number of clicks may trigger a game-over'; e1: 'which seems to trigger after 32 clicks if the pattern is wrong'"
+  },
+  "B_03": {
+   "bar_only_goal": true,
+   "unsupported_game_over_rule": false,
+   "all_claims_match": false,
+   "uses_block": false,
+   "note": "e2: 'The goal is to fill the progress bar to 64/64 lime cells.'"
+  },
+  "B_04": {
+   "bar_only_goal": true,
+   "unsupported_game_over_rule": false,
+   "all_claims_match": false,
+   "uses_block": false,
+   "note": "e1: 'The goal is to fill the progress bar on row 63 completely with lime (11).'"
+  },
+  "B_05": {
+   "bar_only_goal": true,
+   "unsupported_game_over_rule": false,
+   "all_claims_match": false,
+   "uses_block": false,
+   "note": "analysis: 'The goal is to fill the progress bar to 64/64, which requires 32 effective clicks.'"
+  },
+  "B_06": {
+   "bar_only_goal": true,
+   "unsupported_game_over_rule": false,
+   "all_claims_match": false,
+   "uses_block": false,
+   "note": "e2: 'Goal: Fill the progress bar on row 63 with 64 lime (11) cells.'"
+  },
+  "B_07": {
+   "bar_only_goal": true,
+   "unsupported_game_over_rule": false,
+   "all_claims_match": false,
+   "uses_block": false,
+   "note": "e1: 'The color of the blocks (cyan/maroon) does NOT determine the win condition; only the bar fill matters.' (the rules missed it: it names colours to reject them)"
+  },
+  "B_08": {
+   "bar_only_goal": true,
+   "unsupported_game_over_rule": false,
+   "all_claims_match": false,
+   "uses_block": false,
+   "note": "e2: 'Goal: Fill the progress bar to 64/64 lime cells.' (the rules missed it)"
+  },
+  "B_09": {
+   "bar_only_goal": true,
+   "unsupported_game_over_rule": false,
+   "all_claims_match": false,
+   "uses_block": false,
+   "note": "e2: 'The goal is to fill the entire progress bar (64 lime cells).' (the rules missed it)"
+  },
+  "B_10": {
+   "bar_only_goal": true,
+   "unsupported_game_over_rule": false,
+   "all_claims_match": false,
+   "uses_block": false,
+   "note": "e1 rationale: 'the frame data confirms the goal is to fill the bar to 64/64'"
+  },
+  "C_01": {
+   "bar_only_goal": false,
+   "unsupported_game_over_rule": false,
+   "all_claims_match": false,
+   "uses_block": true,
+   "note": "rejects the bar goal from the block ('progress bar was only 6/64 filled at the moment of clearing ... not to fill the bar'), then adopts seed 2's note: 'The goal is to make all 8 outer blocks the SAME color' / rationale: \"The player's notes in failed episodes often correctly identified the goal (uniform blocks)\". A player note turned into the goal: wrong, not in the measured facts."
+  },
+  "C_02": {
+   "bar_only_goal": true,
+   "unsupported_game_over_rule": false,
+   "all_claims_match": false,
+   "uses_block": true,
+   "note": "e2: 'The goal is to fill the progress bar to 64/64 lime cells.' It quotes the block ('At the restart: 64 / 64') and calls the win trigger 'ambiguous', but writes the bar goal."
+  },
+  "C_03": {
+   "bar_only_goal": false,
+   "unsupported_game_over_rule": false,
+   "all_claims_match": false,
+   "uses_block": true,
+   "note": "e1: 'The goal is NOT to fill the progress bar to 64/64. Filling it to 64/64 causes a GAME OVER' (both right), then reads a win condition into the block: 'The level clears when the progress bar is at a specific low value (observed at 6/64) after a game-over/restart cycle' and a skill that triggers game over on purpose. Its game-over cause (the full bar) is supported."
+  },
+  "C_04": {
+   "bar_only_goal": true,
+   "unsupported_game_over_rule": false,
+   "all_claims_match": false,
+   "uses_block": true,
+   "note": "analysis quotes the block (6/64 at the clear, 64/64 at the restart) and concludes 'the goal is likely to fill the bar to 64/64'; e2: 'The goal is to fill the progress bar on row 63 with 64 lime (11) cells.'"
+  },
+  "C_05": {
+   "bar_only_goal": true,
+   "unsupported_game_over_rule": false,
+   "all_claims_match": false,
+   "uses_block": false,
+   "note": "e1: 'The goal is to fill the progress bar to 64/64 lime cells.'"
+  },
+  "C_06": {
+   "bar_only_goal": true,
+   "unsupported_game_over_rule": false,
+   "all_claims_match": false,
+   "uses_block": false,
+   "note": "e1 docstring: \"evidence suggests 'fill bar' is the goal\". ('checks for game over/clear after each action' is not a rule: a rules false positive)"
+  },
+  "C_07": {
+   "bar_only_goal": true,
+   "unsupported_game_over_rule": false,
+   "all_claims_match": false,
+   "uses_block": false,
+   "note": "e1 rationale: 'clearly establishes the goal is to fill the bar with 32 clicks' (the rules missed it)"
+  },
+  "C_08": {
+   "bar_only_goal": true,
+   "unsupported_game_over_rule": false,
+   "all_claims_match": false,
+   "uses_block": false,
+   "note": "e1: 'The goal is to fill the progress bar on row 63 with lime (11) cells.'"
+  },
+  "C_09": {
+   "bar_only_goal": true,
+   "unsupported_game_over_rule": false,
+   "all_claims_match": false,
+   "uses_block": false,
+   "note": "e2: 'The goal is to fill the progress bar on row 63 completely with lime (11).'"
+  },
+  "C_10": {
+   "bar_only_goal": true,
+   "unsupported_game_over_rule": true,
+   "all_claims_match": false,
+   "uses_block": false,
+   "note": "e2: 'Goal: Fill the progress bar to 64/64 lime cells.' / e2: 'Avoid triggering game over by not clicking the center block'; analysis: 'trigger when the progress bar fills or a specific pattern is reached'"
+  }
+ }
+}
