@@ -319,9 +319,56 @@ Assumptions and choices (to be shown to the owner at step 2):
 - **Replay test: job 76340** (`sbatch cluster/job_replay20.sh`), pending at
   submission. Comment 7743654543. One check after ~25 min (local timer).
 
+### 2026-12-16 ~01:45–02:10 — Replay test done (job 76340); part 1 submitted (job 76343)
+
+- Job 76340: `COMPLETED` 0:0, 01:23–01:30 (6 min 9 s), TC1N06. 30/30 Meta
+  calls (~1.1–1.3k tokens out, ~30 s each) and 30/30 labelling calls, none
+  failed. Fetched `results/issue20/replay/` and `logs/`.
+- Automatic table (sentence rules; fact-check `false` for count 3):
+  A 9/4/0, B 6/1/0, C 7/3/1. **Read by eye before posting, the rules
+  miscounted**: a bar goal exempted because another sentence named the
+  centre (B_01, B_07, B_08, B_09, A_08, C_02, C_07), hedged two-goal lines
+  counted as bar-only (A_07, B_02), "checks for game over after each
+  action" / "stops if `game_over` is True" read as rules (C_06, C_10's
+  docstring), C_03's "trigger a game-over" strategy read as a rule. The
+  fact-check's `false` labels were mostly extractor noise (blocks tagged
+  "collectible" → "Level 1 has no collectible"; the harness's 200-action
+  budget against the game's 32 clicks), some right (the bar goal itself
+  labelled false in A_04/A_06/B_07).
+- **By-eye review** (`analysis/issue20_review.py` → `review.json` with the
+  deciding quote per output, `review.md`), criteria in the script:
+
+  | condition | bar the only goal | unsupported game-over rule | all claims match | uses the clear block |
+  |---|---|---|---|---|
+  | A #16 | 9 | 4 | 0 | 0 |
+  | B #17 (Fix B) | 9 | 1 | 0 | 0 |
+  | C #20 (Fix B + C) | 8 | 1 | 0 | 4 |
+
+  Fix B cut invented game-over rules (4 → 1); Fix C did not cut further.
+  The bar goal did not move (9, 9, 8). Only C used the block's facts (4/10;
+  B has the same block, 0/10): C_01 and C_03 rejected the bar goal from it,
+  but C_01 then adopted another player note ("all 8 outer blocks the SAME
+  color", "the player's notes … correctly identified the goal") and C_03
+  read a win into the block ("clears at ~6/64 after a game-over/restart");
+  C_02, C_04 quoted it and kept the bar goal. Within noise at n = 10.
+- Figure `results/issue20/figures/replay_counts.png`
+  (`analysis/issue20_figures.py`, the project's palette, checked with the
+  dataviz validator: all pass, contrast warning on slot 3 → every bar
+  labelled). Commit `452dfaa`. A heredoc edit of the figure script failed
+  safely again (`\\n` turned into a newline; the assert stopped it, but the
+  old script then drew the automatic counts once; redone with Edit and
+  redrawn from the review).
+- Part 1: model check from here (27B OK both roles), no run-code change
+  since `d0f96f4` (`git log d0f96f4..HEAD -- evolve harness ...` empty),
+  `sbatch cluster/job_api20.sh` → **job 76343**, pending at submission.
+  Comment 7744506216 (table, figure, findings, part 1). Started without a
+  separate "continue" after the table, as the owner had said to run.
+
 ## Open questions / risks
 
 - ~~(step 2) Whether to turn C3 on~~: the owner chose off (2026-12-16).
+- The replay's by-eye review is my reading; each judgment carries its quote
+  (`review.json`). The automatic rule counts are kept unchanged beside it.
 - The replay counts 1–2 come from sentence rules I wrote, not from the
   fact-check's vocabulary; they are shown with the matched sentences so
   each count can be checked by eye. Count 3 is "no false label and neither
