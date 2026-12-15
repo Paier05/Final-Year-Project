@@ -221,6 +221,10 @@ Assumptions and choices (to be shown to the owner at step 2):
   measures C1 + C2 like the replay test, and no extractor misread drops an
   edit); the full input in a second, collapsed comment (53.8k chars, under
   GitHub's 65,536 limit).
+- Posted: commits `a71f39b` (Fix C), `ad46eab` (tests), `8be956d` (config,
+  jobs), `bce827e` (step-2 data), branch pushed; summary + C3 question
+  (issue comment 7742611980) and the full input (comment 7742612817).
+  **Waiting for the owner's answer on C3** before any cluster work.
 - The user gave the cluster login and the model URL/key in chat with the
   start request. Not used before the owner's answer (the issue's step 2 says
   wait); stored nowhere.
