@@ -107,8 +107,144 @@ Assumptions and choices (to be shown to the owner at step 2):
     kind (`goal_requirement`, `move`, `colour_role`, ...). C3 reads those.
 - Next: implement C1–C3 and the tests.
 
+### 2026-12-16 00:45 — Fix C implemented (step 1)
+
+- Baseline before any change: `python -m evolve.selftest` on this branch,
+  322 checks pass (2 min 14 s).
+- **`evolve/fix_c.py`** (new): the flags (`fix_c.precedence / labels /
+  cite_check`), the precedence paragraph read once from
+  **`evolve/prompts/precedence.md`** (the issue's text, compared byte for
+  byte with the issue body), the two fixed labels, the episode-section
+  renderer, and the `CiteChecker` (C3).
+- **C1** (`evolve/propose.py`): the paragraph appended at the end of the Meta
+  system prompt (after GUIDANCE, one blank line before it). With #20's
+  config the system prompt is exactly #17's + "\n" + paragraph + "\n".
+- **C2** (`evolve/analyze.py`, `labels`): the digests lose `final_notes` and
+  `how_the_clear_happened`; `report["episode_sections"]` = per version
+  (parent, then the latest rejected child) one entry per episode: the Fix B
+  lines, then the seed's part-A lines, then the notes (#17's 800-char cut,
+  verbatim). `evolve/frame_evidence.py`: part A's per-episode lines now come
+  from one helper used by `render()` and by the new `episode_lines(evidence,
+  seed)`, so the lines in the sections are the same strings as in FRAME
+  EVIDENCE (and #14–#17's rendered text is unchanged: checked below).
+  Propose puts the section text after FRAME EVIDENCE, before "Rejected since
+  current parent". Rendered as:
+
+  ```
+  EPISODES OF v4: for each episode, the measured facts, then the player's notes.
+
+  ## v4, seed 5
+  ### Measured facts (from game data)
+  How the clear happened (seed 5, round 4, v4)
+  - Cleared at step 37.
+  ...
+  - seed 5: 37 steps: 36 clicks (...); level cleared at step 37
+      clicks in order: ...
+  ### Player notes (unverified, written by the player)
+  Game dynamics: ...
+  ```
+- **C3** (`evolve/validate.py`, `evolve/loop.py`, `evolve/rejected.py`), on
+  only with `fix_c.cite_check: true`: right after the fact-check, a Meta
+  LLM edit whose extracted claims include a goal or rule kind
+  (`goal_requirement`, `move`, `rotation_cause`, `count`, `colour_role`,
+  `other`; not `location` or `skill_output`) must cite, in its rationale,
+  "seed S step T" with T within that seed's steps (up to the clearing step
+  for a cleared episode: part A leaves that step out, the block names it),
+  or a line of the measured facts / frame evidence quoted exactly (straight,
+  curly or back quotes, at least 20 characters). Otherwise the stage is
+  `cite-check`, the reason starts `uncited_claim:`, and the
+  `rejected_edits.jsonl` entry gets `"reason": "uncited_claim"`. Rule-based
+  edits, edits with no goal/rule claim and edits whose claims could not be
+  extracted are not dropped. One bullet (`CITE_TEXT`) tells the Meta LLM how
+  to cite, only when C3 is on. No new model call: it reads the fact-check's
+  existing extraction.
+- **`config_evolve_20.yaml`**: #17's + `fix_c` (C1, C2 on, C3 off), player
+  and Meta on `Qwen/Qwen3.8-27B-FP8` with `fallback_model: null`, run dir
+  `runs/ft09-v6c`. Job scripts `cluster/job_api20.sh`,
+  `cluster/job_smoke20.sh` (remote `~/evo-harness-20`; the smoke checks
+  #16's, #17's and #18's run directories are untouched).
+- First try at editing `propose.py` with a heredoc script failed safely: the
+  shell turned `\\n` into a newline, the script's own assert stopped it
+  before writing. Redone with the Edit tool.
+- **Tests `scorer/tests20.py`** (in `python -m evolve.selftest`), on #16's
+  saved runs (#17's fixtures, unpacked to a temp dir) and a scripted
+  2-round loop run: all pass (55 s). They cover the issue's list:
+  - precedence: verbatim from the file, once in the system prompt, not in
+    the user message, byte-identical across rounds (fixture rounds 4 and 5,
+    and every Meta call of the loop run);
+  - #16 round 5 with Fix C: measured facts before notes for every episode,
+    seed 5's Fix B block opening its measured facts, notes equal to the
+    trajectory's and to #17's JSON value (verbatim), the no-clear seeds
+    carry their part-A lines and no block, the JSON has no notes/block;
+  - nothing else changes: config 17 still rebuilds
+    `results/issue17/meta_input_ft09_round5.txt` byte for byte; the Fix C
+    user message minus the sections equals #17's minus the two JSON keys;
+  - a rejected child (#16 round 4: parent v1, child v3 cleared seed 4): its
+    own section, its block + part-A lines + notes, the clear only as "level
+    cleared at step N" (Fix B's leak check on the entry);
+  - no notes → measured facts only (loop run: two scripted players write
+    no notes);
+  - determinism (rounds 4 and 5 built twice, same bytes; the loop's round-1
+    sections rebuilt from the run equal the saved ones);
+  - leaks: the paragraph, labels, titles and C3's line have no game notes,
+    game names, colour names, digits or "bar"; `fix_c.py` source clean; Fix
+    B's leak test still passes on both games' round-5 inputs with the block
+    moved; every line of the sections is a fixed string, a block line, a
+    line of FRAME EVIDENCE or the player's notes;
+  - C3 (loop run with C3 on, a stub claim extractor): no citation →
+    dropped `uncited_claim`; a real step → passes; a step that does not
+    exist → dropped; no goal/rule claim → no citation needed; a quoted real
+    line → passes; a quoted line not in the measured facts → dropped; the
+    three logged in `rejected_edits.jsonl` with `reason: uncited_claim`;
+  - config 20 = config 17 except `experiment`, the models and `fix_c`.
+- **Smoke check** (`evolve/smoke.py`): with `fix_c` on, a 4th check builds
+  (does not send) round 1's Meta input from the smoke run's own episodes
+  with the real config and checks the paragraph is there once, each episode
+  has its measured section before its notes, the notes count matches, no
+  notes in the JSON, the cite bullet present iff C3 is on; saved as
+  `smoke_meta_input.txt`. Tested on the scripted loop run in `tests20.py`.
+- Full suite `python -m evolve.selftest`: **398 checks pass, 0 fail**
+  (322 before + #20's), 3 min 18 s; after the smoke change: **399 pass, 0 fail**.
+
+### 2026-12-16 00:46 — Step 2: the Fix C input on #16's round-5 data
+
+- `python -m analysis.issue20_from16` (no new play, fixtures unpacked to a
+  temp dir) → `results/issue20/meta_input_ft09_round5_fixc.txt` (53,297
+  chars; condition C of the replay test; A = #17's `..._issue16.txt` 48,489,
+  B = #17's `meta_input_ft09_round5.txt` 48,891), `..._round4_fixc.txt`
+  (60,295; #16's round 4 with the rejected child v3 and its seed-4 clear)
+  and `from16.json`. The +4.4k over B: the paragraph (~0.5k) and each seed's
+  part-A lines repeated in its section.
+- Secret scan of everything to be committed or posted: no URL, key or login.
+- To post: the summary with the precedence text, the seed-5 section, the
+  choices above, and the C3 question (recommendation: off, so the live run
+  measures C1 + C2 like the replay test, and no extractor misread drops an
+  edit); the full input in a second, collapsed comment (53.8k chars, under
+  GitHub's 65,536 limit).
+- The user gave the cluster login and the model URL/key in chat with the
+  start request. Not used before the owner's answer (the issue's step 2 says
+  wait); stored nowhere.
+
 ## Open questions / risks
 
-- (step 2) Whether to turn C3 on: the owner's decision.
+- **(step 2, waiting) Whether to turn C3 on**: the owner's decision.
+- C2 layout is my reading of "for each episode: measured facts (block, then
+  frame evidence), then notes": the notes and the block move out of the JSON
+  into a section after FRAME EVIDENCE; each episode's frame evidence there
+  is its part-A lines (parts B–C pool the episodes and stay shared). Shown to
+  the owner with the full input.
+- The rejected child's sections carry part-A lines computed from its own
+  frames, which #17's input did not show. Measured, but new to the input.
+- #17's CLEAR_TEXT paragraph still says the block is in "the analysis",
+  "right before that episode's final notes". The second half is still true;
+  the block is now in the episode section, not the JSON. Left as is (the
+  issue: Fix B unchanged).
+- The excerpts (best/worst episode) in the JSON carry the player's replies:
+  player text too, not labelled (the issue scopes C2 to the notes).
+- Notes are inserted as raw text under their label. A note line that itself
+  reads "### Measured facts ..." would blur the sections; not seen in any
+  run so far (the notes come from the player's `notes` variable).
+- C3, if turned on, relies on the fact-check extractor's claim kinds (an
+  existing model step) to decide which edits state a goal or rule.
 
 ## Summary (fill in at the end)
