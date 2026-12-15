@@ -5,6 +5,7 @@
     python evolve_run.py --run-dir runs/v3 --resume    # the run, in as many jobs as it takes
     python evolve_run.py --stage status --run-dir runs/v3   # where a run is; consistency check
     python evolve_run.py --stage smoke --run-dir DIR   # cluster preflight: game, model, checkpoint
+    python evolve_run.py --stage final_check --game G --run-dir runs/G-v6 --resume   # #18: new seeds
     python evolve_run.py --stage figures               # figures from archive.json
     python evolve_run.py --stage rescore9              # #9's episodes on #12's score
     python evolve_run.py --stub --rounds 2 --run-dir DIR   # offline self-test, no model
@@ -151,6 +152,9 @@ def apply_game(cfg: dict, name: str) -> None:
     by_game = (cfg.get("score") or {}).get("by_game") or {}
     if short in by_game:
         cfg["score"] = {"weights": dict(by_game[short]["weights"])}
+        # #18: ls20's parts hidden from the Meta LLM (scorer.parts_disclosed).
+        if "disclose_parts" in by_game[short]:
+            cfg["score"]["disclose_parts"] = bool(by_game[short]["disclose_parts"])
     cfg["experiment"] = str(cfg.get("experiment", "")).replace("{game}", short)
 
 
@@ -204,6 +208,109 @@ def stage_baseline(cfg: dict, root: str, harness_dir: str, stub: bool = False) -
             f"{entry['cost_mean']}, gate {entry['gate_mean']}, clears {entry['n_clears']}/{entry['n_episodes']}")
         return 0
     finally:
+        lock.release()
+
+
+def job_limits(cfg: dict, time_limit_min: float | None, elapsed_min: float) -> tuple[float | None, float | None]:
+    """This process's time limit and stop time in minutes: --time-limit-min,
+    else the config's under SLURM, else none (#14); less the minutes another
+    step of the same job used first (#15)."""
+    guard = cfg.get("checkpoint") or {}
+    limit_min = time_limit_min
+    if limit_min is None and os.environ.get("SLURM_JOB_ID"):
+        limit_min = guard.get("job_time_limit_min")
+    stop_by_min = None
+    if limit_min is not None:
+        stop_by_min = min(float(guard.get("stop_by_min", limit_min)), float(limit_min))
+        limit_min = float(limit_min) - elapsed_min
+        stop_by_min -= elapsed_min
+    return limit_min, stop_by_min
+
+
+def stage_final_check(cfg: dict, run_dir: str, args: argparse.Namespace) -> int:
+    """#18: v0, best@r5 and best@r10 of this game's run on the final-check
+    seeds, no evolution (evolve/final_check.py). Resumable like the run; a
+    finished check resumes to nothing. Exit codes as the run's."""
+    from evolve import final_check
+    from scorer import short_name
+
+    global EVENT_LOG
+    check_cfg = final_check.check_cfg(cfg)
+    out_root = final_check.settings(cfg)["root"]
+    root = os.path.join(out_root, short_name(cfg["game"]))
+    state = read_json(os.path.join(root, STATE_FILE))
+    if state is not None and not args.resume:
+        print(f"*** {root} already holds a final check. Pass --resume to continue it.", file=sys.stderr)
+        return 3
+    if state is not None and state.get("status") == "finished":
+        print(f"{root}: the final check is finished. Nothing to do.")
+        return 0
+    digest = config_hash(check_cfg)
+    if state is not None and state["config_hash"] != digest:
+        print(f"*** {root} was started with a different config. Refusing to resume.", file=sys.stderr)
+        return 3
+    # The versions are compared on the model their run used (its run_state.json).
+    run_state = read_json(os.path.join(run_dir, STATE_FILE)) or {}
+    for section, pinned in ((state or {}).get("models") or run_state.get("models") or {}).items():
+        if pinned and pinned != check_cfg[section]["model"]:
+            check_cfg[section]["fallback_model"], check_cfg[section]["model"] = check_cfg[section]["model"], pinned
+    os.makedirs(root, exist_ok=True)
+    lock = RunLock(root)
+    try:
+        note = lock.acquire(force=args.break_lock)
+    except LockError as error:
+        print(f"*** {error}", file=sys.stderr)
+        return 3
+    EVENT_LOG = os.path.join(root, "events.log")
+    ckpt = None
+    try:
+        if note:
+            log(f"*** {note}")
+        if args.stub:
+            from evolve.stub import StubPlayer
+
+            factory = lambda seed: StubPlayer(seed=seed)  # noqa: E731
+            print("*** STUB MODE: stub player, no model calls. Not a result. ***")
+        else:
+            try:
+                stage_preflight(check_cfg)
+            except AbortExperiment as error:
+                print(f"*** PREFLIGHT FAILED: {error}", file=sys.stderr)
+                return 2
+            factory = lambda seed: loop.make_client(check_cfg, "player", seed=seed)  # noqa: E731
+        limit_min, stop_by_min = job_limits(cfg, args.time_limit_min, args.elapsed_min)
+        guard = cfg.get("checkpoint") or {}
+        ckpt = Checkpoint(root, check_cfg, time_limit_s=None if limit_min is None else limit_min * 60,
+                          stop_by_s=None if stop_by_min is None else stop_by_min * 60,
+                          factor=float(guard.get("factor", 1.5)), log=log)
+        ckpt.state["config_hash"] = digest
+        if not args.stub:
+            ckpt.state.setdefault("models", {s: check_cfg[s]["model"] for s in ("player", "meta")})
+        ckpt.on_forced_exit = lock.release
+        ckpt.arm(usr1_grace_s=float(guard.get("signal_grace_s", 10)),
+                 guard_grace_s=float(guard.get("stop_grace_s", 120)))
+        ckpt.save()
+        log(f"--- final check {'resumed' if ckpt.resumed else 'started'}: {cfg['game']} from {run_dir}, out {root}, "
+            f"commit={ckpt.state['git_commit']}, job={os.environ.get('SLURM_JOB_ID')}, time limit={limit_min} min")
+        try:
+            lines = final_check.run(check_cfg, run_dir, out_root, factory, log, ckpt)
+        except StopRun as stop:
+            ckpt.finish("paused", stop.reason)
+            log(f"*** FINAL CHECK PAUSED: {stop.reason}. Resume with --resume.")
+            return 0
+        except (AbortExperiment, ValueError) as error:
+            ckpt.finish("failed", redact(str(error))[:500])
+            print(f"\n*** FINAL CHECK STOPPED: {redact(str(error))}", file=sys.stderr)
+            return 2
+        except BaseException as error:
+            ckpt.finish("failed", f"{type(error).__name__}: {redact(str(error))[:500]}")
+            raise
+        ckpt.finish("finished", "all labels played")
+        log(f"--- final check finished: {len(lines)} lines in {os.path.join(root, 'results.jsonl')}")
+        return 0
+    finally:
+        if ckpt is not None:
+            ckpt.disarm()
         lock.release()
 
 
@@ -270,7 +377,7 @@ def run_status(root: str, cfg: dict) -> dict:
 def main() -> None:
     parser = argparse.ArgumentParser(description="evo-harness run (#9, #12, #14)")
     parser.add_argument("--stage", choices=["preflight", "pilot", "figures", "rescore9", "status", "smoke",
-                                            "baseline"])
+                                            "baseline", "final_check"])
     parser.add_argument("--rounds", type=int, default=None)
     parser.add_argument("--config", default="config_evolve.yaml")
     parser.add_argument("--game", default=None,
@@ -341,6 +448,10 @@ def main() -> None:
         if not args.harness or not args.root:
             parser.error("--stage baseline needs --harness and --run-dir")
         raise SystemExit(stage_baseline(cfg, args.root, args.harness, stub=args.stub))
+    if args.stage == "final_check":
+        if not args.root:
+            parser.error("--stage final_check needs --run-dir (the game's run)")
+        raise SystemExit(stage_final_check(cfg, args.root, args))
 
     rounds = args.rounds if args.rounds is not None else int(cfg["rounds"])
     if args.stub:
@@ -413,16 +524,9 @@ def main() -> None:
             fact_factory = lambda: loop.make_client(cfg, "meta")  # noqa: E731
 
         guard = cfg.get("checkpoint") or {}
-        limit_min = args.time_limit_min
-        if limit_min is None and os.environ.get("SLURM_JOB_ID"):
-            limit_min = guard.get("job_time_limit_min")
-        stop_by_min = None
-        if limit_min is not None:
-            stop_by_min = min(float(guard.get("stop_by_min", limit_min)), float(limit_min))
-            # Another step of the same job ran first (#15: baseline B before
-            # part 1): both limits move back by the time it used.
-            limit_min = float(limit_min) - args.elapsed_min
-            stop_by_min -= args.elapsed_min
+        # Another step of the same job may have run first (#15: baseline B
+        # before part 1): both limits move back by the time it used.
+        limit_min, stop_by_min = job_limits(cfg, args.time_limit_min, args.elapsed_min)
         ckpt = Checkpoint(
             root, cfg,
             time_limit_s=None if limit_min is None else float(limit_min) * 60,
