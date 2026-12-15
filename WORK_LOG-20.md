@@ -269,6 +269,38 @@ Assumptions and choices (to be shown to the owner at step 2):
     sentences that must not count, and the script end to end with a stub
     model (outputs saved, labels, table, a rerun requests nothing).
 
+### 2026-12-16 — Steps 3–4: TC1 set up, smoke check submitted (job 76339)
+
+- Before uploading, the upload tree was rebuilt locally the way
+  `tc1.py upload` builds it (`git archive HEAD` without `results/`,
+  `Documentation_Generated/`, `data/`, plus the three games) and the full
+  suite run inside it: **404 checks pass, 0 fail** (the #17 comparison
+  there runs on the hash only: "not here").
+- Model preflight from here (`--stage preflight`, config 20):
+  `Qwen/Qwen3.8-27B-FP8` OK for player and Meta (no fallback configured).
+  The URL and key given in chat equal the local `.env` (compared without
+  printing).
+- TC1 (credentials from chat as environment variables per call, stored
+  nowhere): `MyTCinfo` QoS `normal`, cpu=20, gpu=1, mem=64G, MaxSubmit 2,
+  MaxWall 6 h, partition `UGGPU-TC1`; no jobs of mine; `~/evo-harness`,
+  `-16`, `-17`, `-18` there (79, 46, 41, 134 MB), not touched.
+- `tc1.py upload` with `TC1_REMOTE_DIR=evo-harness-20`: commit `d0f96f4`
+  → `~/evo-harness-20`; `file cluster/*.sh` all plain shell (Unix
+  endings); fixtures' SHA-1 equal to local; conda env `evo-harness`
+  reused; `put-env` rewrote `~/.evo_harness_env` (mode 600, same values).
+- `precedence.md` hashes differently on TC1 (`3daa8f…` vs the blob's
+  `2599…`): `git archive` on this Windows checkout (`core.autocrlf=true`)
+  writes CRLF for files `.gitattributes` does not pin to LF, as for every
+  `.py`/`.yaml` uploaded since #14. Checked: the blob with CRLF added
+  hashes to `3daa8f…`. Python reads it with universal newlines and strips
+  it, so the paragraph is the same text (the tests on the node check it).
+- **Smoke check: job 76339** (`sbatch cluster/job_smoke20.sh`), pending at
+  submission. Progress comment 7743214977. One check after its 15-minute
+  limit (local timer, no polling).
+- Reading of "put it into the cluster and run": steps 3–5 in the issue's
+  order (smoke → replay job → table), then part 1 of the live run, the
+  owner's "run" taken as the go-ahead the issue's step 5 waits for.
+
 ## Open questions / risks
 
 - ~~(step 2) Whether to turn C3 on~~: the owner chose off (2026-12-16).
