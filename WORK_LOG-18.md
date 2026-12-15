@@ -483,6 +483,18 @@ Decisions from the user (in chat, 2026-12-08, before any code):
   if nothing is queued), one check of the resume. It dies if the session
   ends or the machine sleeps. Posted on the issue.
 
+### 2026-12-15 11:20 — Model back; part 6 (76278) for ft09
+
+- The watcher checked at 00:08, 00:19, 00:29 and 00:39 (27B OK for 0 of 2
+  roles each time); then Claude Code stopped it because the machine was
+  low on memory. Nothing was submitted. 09:26 from here: still HTTP 500
+  (connection refused at the server); TC1 queue empty, ft09 `failed`,
+  round 9, no lock.
+- The user said the server is back. 11:16 from here: 27B OK for player and
+  Meta (flash HTTP 500). Queue empty, secrets file mode 600, `COMMIT`
+  13b91c8, no lock. **Part 6: `sbatch --export=ALL,GAMES=ft09
+  cluster/job_v6.sh` → job 76278** (pending on priority at submission).
+
 ## Open questions / risks
 
 - Both model backends are down at the start (2026-12-08 21:30, again 22:50).
