@@ -611,3 +611,7 @@ passed on TC1; every part's `sacct`, logs, `run_state.json` and locks
 checked and posted; the final-check CSV checked against the logs; every
 figure opened and checked; every number in the report comes from
 `results/issue18/tables.md` / `report.json`, generated from the runs.
+
+- 2026-12-16: the user chose to keep `~/.evo_harness_env` on TC1 (mode 600)
+  until #15 is finished, since #15 still needs it; delete it then. No job
+  running.
