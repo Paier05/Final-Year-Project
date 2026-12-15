@@ -229,9 +229,54 @@ Assumptions and choices (to be shown to the owner at step 2):
   start request. Not used before the owner's answer (the issue's step 2 says
   wait); stored nowhere.
 
+### 2026-12-16 — The owner's answer: C3 off; the replay test written (step 5 prep)
+
+- **The user (owner) answered in chat: keep C3 off for this run, put it on
+  the cluster and run.** `config_evolve_20.yaml` already has
+  `cite_check: false`; no change. Condition C of the replay test therefore
+  has no citation bullet (its input is the posted one).
+- **`analysis/issue20_replay.py`** (step 5), job `cluster/job_replay20.sh`:
+  - A/B/C = #16's round-5 Meta input as #16, #17 and #20 build it, 10 calls
+    each, the live run's Meta settings (27B, temperature 0.3, top_p 0.9,
+    8000 tokens), 5 at a time, interleaved A, B, C, A, ...; resumable.
+  - Found while writing it: `cluster/tc1.py upload` leaves `results/` out,
+    so on TC1 neither the saved inputs nor the file #20's test compared
+    with exist. The job **rebuilds** A, B and C from `scorer/fixtures17`
+    with configs 16 / 17 / 20 and stops unless each hashes (SHA-1) to the
+    saved file; all three rebuild byte for byte (A = 48,459 chars, exactly
+    the `prompt_chars` #16 logged). The test's #17 comparison uses the same
+    hash (and the file too where it exists).
+  - Labels, scorer side only: the existing fact-check (extractor call +
+    `check_claim` on ft09's ground truth) on the analysis, each edit's
+    content and rationale; plus fixed sentence rules for the issue's counts,
+    because the fact-check labels both of #16's mistakes "unverifiable" (no
+    bar, no game-over in its vocabulary; see #17's report):
+    1. bar-only goal: a goal sentence about the bar and none about a
+       pattern / match / centre ("goal-progress score" excluded);
+    2. unsupported game-over rule: a sentence giving a cause of game over
+       ("game over ... when/if/after/triggered by", "triggers game over")
+       that names neither the bar nor running out of clicks (in ft09 every
+       game over comes with the bar full: GAME_NOTES, Fix B's 64/64);
+    3. all claims match: no fact-check `false`, and neither 1 nor 2.
+    Matched sentences are saved with each output.
+  - Checked on #16's real round-5 Meta output (fixture `attempts.json`):
+    both 1 and 2 fire, on its "Goal: Fill the progress bar to 64/64" line
+    and on 7 game-over sentences (all 8 blocks matching the centre, the
+    "'game over' state triggered by a specific block configuration", ...).
+    A first version missed that last one ("4 out of 5 episodes" matched the
+    budget words); "out of" now needs clicks/actions/moves/budget after it.
+  - Tests (in `scorer/tests20.py`): the rules on #16's output and on
+    sentences that must not count, and the script end to end with a stub
+    model (outputs saved, labels, table, a rerun requests nothing).
+
 ## Open questions / risks
 
-- **(step 2, waiting) Whether to turn C3 on**: the owner's decision.
+- ~~(step 2) Whether to turn C3 on~~: the owner chose off (2026-12-16).
+- The replay counts 1–2 come from sentence rules I wrote, not from the
+  fact-check's vocabulary; they are shown with the matched sentences so
+  each count can be checked by eye. Count 3 is "no false label and neither
+  1 nor 2", not "every claim verified true" (most claims about this game
+  are unverifiable to the fact-check).
 - C2 layout is my reading of "for each episode: measured facts (block, then
   frame evidence), then notes": the notes and the block move out of the JSON
   into a section after FRAME EVIDENCE; each episode's frame evidence there
