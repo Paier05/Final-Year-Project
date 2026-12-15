@@ -364,6 +364,15 @@ Assumptions and choices (to be shown to the owner at step 2):
   Comment 7744506216 (table, figure, findings, part 1). Started without a
   separate "continue" after the table, as the owner had said to run.
 
+### 2026-12-16 01:56 — No checks until the owner looks in the morning
+
+- The user: "just let it run, no need checking"; they will check the
+  result the next morning. The 10-minute start-check timer was cancelled;
+  no further connection to TC1 tonight. Part 1 (job 76343) runs on its own
+  (6 h limit, the run's time guard pauses it cleanly by 5 h 40 min if
+  needed). Next, when asked: step 7 (sacct + log, run_state.json and lock,
+  fetch `runs/ft09-v6c` and `logs`, progress comment, resubmit if needed).
+
 ## Open questions / risks
 
 - ~~(step 2) Whether to turn C3 on~~: the owner chose off (2026-12-16).
