@@ -494,6 +494,25 @@ Decisions from the user (in chat, 2026-12-08, before any code):
   Meta (flash HTTP 500). Queue empty, secrets file mode 600, `COMMIT`
   13b91c8, no lock. **Part 6: `sbatch --export=ALL,GAMES=ft09
   cluster/job_v6.sh` → job 76278** (pending on priority at submission).
+  Started 11:16:33 on TC1N07; resumed round 9, replaying v9 seeds 2–5.
+
+### 2026-12-15 15:45 — Part 6 (76278) done: ft09 finished; all three games finished
+
+- **76278 COMPLETED 0:0**, 11:16:33–13:06:28 (1 h 49 min 55 s), TC1N07;
+  `seff` CPU 0.02 %, memory 125 MB. Error log empty, 0 model errors, no
+  lock. Disk 30 / 45 / 25 MB, logs 708 KB, home 4.7 GB, `/tc1home/FYP`
+  13 %. Fetched (57 files, 5.6 MB). Queue empty.
+- **ft09 finished** (14.72 h over 6 parts): v9 rejected (0.95, 4/5; gate
+  −0.053); round 10: 4 rule edits dropped as repeats, v10 (Meta skill
+  `solve_level` + strategy prompt edit) rejected (0.90, 3/5; gate −0.144).
+  **best@r5 = v5** (0.80, 1/5), **best@r10 = v8** (1.00, 5/5, tokens per
+  clear 372,731). Rounds 1–5 gain +0.35 (17.27 M player tokens); rounds
+  6–10 gain +0.20, tokens per clear 2,618,651 → 372,731 (13.63 M). Player
+  33.58 M, Meta 0.28 M. Last accepted round 8; no plateau start (the
+  window after it runs past round 10).
+- 15:41 from here: 27B OK for both roles (flash HTTP 500). Posted on the
+  issue. Next, on "continue": the final check job (`sbatch
+  --export=ALL,MODE=final_check cluster/job_v6.sh`).
 
 ## Open questions / risks
 
