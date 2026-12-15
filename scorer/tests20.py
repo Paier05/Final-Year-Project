@@ -15,6 +15,7 @@ Run with `python -m scorer.tests20` or through `python -m evolve.selftest`.
 from __future__ import annotations
 
 import copy
+import hashlib
 import inspect
 import json
 import os
@@ -147,9 +148,11 @@ def labels_checks(runs: dict[str, Any]) -> None:
           "the section comes after the frame evidence and before \"Rejected since current parent\"")
     bodies = entries_text(user)
     check(sorted(bodies) == [("v4", s) for s in range(1, 6)], f"an entry per episode: {sorted(bodies)}")
-    with open(ISSUE17_INPUT, encoding="utf-8") as handle:
-        issue17 = handle.read()
-    notes17 = {e["seed"]: e["final_notes"] for e in analysis_json(issue17.split("=== USER ===\n", 1)[1])["episodes"]}
+    # #17's input as config_evolve_17.yaml builds it; that it is #17's saved
+    # file is checked below (by its SHA-1: results/ is not uploaded to TC1).
+    report17, messages17, _parent = round_input("ft09", run, archive, 5, "config_evolve_17.yaml", True, False)
+    issue17 = text(messages17)
+    notes17 = {e["seed"]: e["final_notes"] for e in analysis_json(messages17[1]["content"])["episodes"]}
     v4 = entry(archive, "v4")
     for seed in range(1, 6):
         measured, notes = split_entry(bodies[("v4", seed)])
@@ -179,9 +182,16 @@ def labels_checks(runs: dict[str, Any]) -> None:
           "each label appears once per episode")
 
     print("C2: nothing else in the input changes")
-    report17, messages17, _parent = round_input("ft09", run, archive, 5, "config_evolve_17.yaml", True, False)
-    check(text(messages17) == issue17, f"config_evolve_17.yaml still builds #17's saved input byte for byte "
-                                       f"({ISSUE17_INPUT})")
+    from analysis.issue20_replay import BUILD
+
+    digest = hashlib.sha1(issue17.encode("utf-8")).hexdigest()
+    on_disk = None
+    if os.path.exists(ISSUE17_INPUT):  # here, not on TC1
+        with open(ISSUE17_INPUT, encoding="utf-8") as handle:
+            on_disk = handle.read()
+    check(digest == BUILD["B"][3] and on_disk in (None, issue17),
+          f"config_evolve_17.yaml still builds #17's saved input byte for byte (SHA-1 {digest[:12]}; "
+          f"{ISSUE17_INPUT} {'compared too' if on_disk is not None else 'not here'})")
     stripped = copy.deepcopy(report17)
     for digest in stripped["episodes"] + [e for c in stripped["recent_rejected_children"] for e in c["episodes"]]:
         digest.pop("final_notes", None)
@@ -438,6 +448,61 @@ def citation_checks() -> None:
           "dropped")
 
 
+@dataclass
+class ReplayStub:
+    """The replay test's model stand-in: the Meta LLM answers with #16's real
+    round-5 reply; the fact-check extractor finds one goal claim per output."""
+
+    reply: str
+    model: str = "replay-stub"
+    usage: Usage = field(default_factory=Usage)
+
+    def complete(self, messages, max_tokens=None) -> ModelResponse:
+        if messages[0]["content"].startswith("You extract checkable factual claims"):
+            text = json.dumps({"claims": [{"edit": "e2", "quote": "Goal: Fill the progress bar to 64/64 lime cells",
+                                           "kind": "goal_requirement", "requires": ["other"]}]})
+        else:
+            text = self.reply
+        return ModelResponse(text=text, tokens_in=10, tokens_out=10, latency_ms=1)
+
+
+def replay_checks(runs: dict[str, Any]) -> None:
+    print("offline replay test: the scorer-side labels, on #16's real round-5 Meta output")
+    from analysis import issue20_replay as replay
+
+    run, _archive = runs["ft09"]
+    meta = saved(run, "attempts.json")[0]["meta"]
+    flags = replay.sentence_flags(meta["analysis"], meta["edits"])
+    over = [s["sentence"] for s in flags["sentences"]["unsupported_game_over"]]
+    check(flags["bar_only_goal"] and [s["sentence"] for s in flags["sentences"]["bar_goal"]]
+          == ["- Goal: Fill the progress bar to 64/64 lime cells (32 effective clicks needed)."],
+          "#16's output makes \"fill the bar\" the only goal (its goal line), as the issue says")
+    check(flags["unsupported_game_over_rule"] and any("all 8 outer blocks have the same color" in s for s in over)
+          and any("'game over' state triggered by a specific block configuration" in s for s in over),
+          f"#16's output states a game-over rule the frames do not support ({len(over)} sentences, e.g. \"all 8 "
+          f"outer blocks have the same color as the center\")")
+    good = replay.sentence_flags(
+        "The goal-progress score is stuck at 0.75. The goal is to make the tiles match the pattern. Game over came "
+        "when the bar was full (64/64). It stops if the level is cleared or game over occurs.",
+        [{"op": "add", "target": "prompt", "name": "x", "rationale": "seed 5 step 33",
+          "content": "- Game over happens when the bar fills.\n- Goal: fill the bar."}])
+    check(not good["bar_only_goal"] and not good["unsupported_game_over_rule"],
+          "not counted: a goal-progress score, a bar goal next to a pattern goal, a game over when the bar is "
+          "full, a game over as a condition only")
+    out = tempfile.mkdtemp(prefix="replay20_")
+    code = replay.main(["--n", "1", "--workers", "2", "--out", out], client_factory=lambda _cfg: ReplayStub(meta["reply"]))
+    table = json.load(open(os.path.join(out, "table.json"), encoding="utf-8"))
+    saved_output = json.load(open(os.path.join(out, "C_01.json"), encoding="utf-8"))
+    check(code == 0 and all(r["outputs"] == 1 and r["bar_only_goal"] == 1 and r["unsupported_game_over_rule"] == 1
+                            and r["all_claims_match"] == 0 for r in table["rows"].values())
+          and saved_output["labels"]["claims"][0]["label"] == "unverifiable"
+          and os.path.exists(os.path.join(out, "table.md")),
+          "the replay script end to end (stub model, 1 output per condition): outputs saved, claims labelled by "
+          "the fact-check, the 3 x 3 table written")
+    again = replay.main(["--n", "1", "--out", out], client_factory=lambda _cfg: None)
+    check(again == 0, "a rerun requests nothing already saved or labelled (resumable)")
+
+
 def config_checks() -> None:
     print("config_evolve_20.yaml: #17's, plus Fix C and the model #17's run used")
     with open("config_evolve_17.yaml", encoding="utf-8") as handle:
@@ -466,6 +531,7 @@ def main() -> None:
     labels_checks(runs)
     leak_checks(runs)
     citation_checks()
+    replay_checks(runs)
     loop_checks()
 
 
