@@ -39,6 +39,14 @@ And nothing in the report shows the board of the attempt that cleared: the
 frame evidence leaves out the clearing step and the cell values after the
 last restart, and an excerpt of a cleared episode leaves out the player's
 reply and output from that attempt. Without `clear_block` the report is #16's.
+
+Issue #20 (Fix C, C2), with `labels`: the episodes' notes and "How the clear
+happened" blocks leave the episode digests. They go to `episode_sections`
+(evolve/fix_c.py): per episode, the measured facts (the block, then the
+episode's part-A lines of the frame evidence) under one fixed label, then the
+notes, verbatim, under another. The latest rejected child's episodes get
+their part-A lines from their own frames. Without `labels` the report is
+#17's.
 """
 
 from __future__ import annotations
@@ -52,6 +60,7 @@ from typing import Any
 import numpy as np
 
 from evolve import clear_block as clear_mod
+from evolve import fix_c
 from evolve import frame_evidence
 from evolve.action_loop import load_frames, read_records
 from evolve.goal_score import PARTS, describe_failure
@@ -211,7 +220,7 @@ def _run_length(actions: list[str]) -> str:
 
 
 def episode_digest(episode: dict[str, Any], disclose_parts: bool = True,
-                   clear_lines: list[str] | None = None) -> dict[str, Any]:
+                   clear_lines: list[str] | None = None, labelled: bool = False) -> dict[str, Any]:
     records = tool_calls(episode["records"])
     actions = [a["action"] for r in records for a in (r.get("actions") or [])]
     zero_action_turns = sum(1 for r in records if not r.get("actions"))
@@ -239,8 +248,11 @@ def episode_digest(episode: dict[str, Any], disclose_parts: bool = True,
         "parse_failures": sum(1 for r in records if r.get("parse_failure")),
         "action_counts": dict(sorted(counts.items())),
         "action_sequence": _run_length(actions)[:600],
-        "final_notes": (records[-1].get("notes") if records else "")[:800],
+        "final_notes": fix_c.final_notes(records),
     }
+    if labelled:  # #20: the notes and the block are in the episode sections
+        del digest["final_notes"]
+        return digest
     if clear_lines is not None:  # #17: right before the notes
         notes = digest.pop("final_notes")
         digest["how_the_clear_happened"] = clear_lines
@@ -347,6 +359,32 @@ def _excerpt(episode: dict[str, Any], blocks: dict[Any, dict[str, Any]]) -> list
     return clear_mod.hide_excerpt(turns, episode["records"], made["facts"]) if made else turns
 
 
+def _section_entries(version: str, episodes: list[dict[str, Any]], blocks: dict[Any, dict[str, Any]],
+                     evidence: dict[str, Any]) -> list[dict[str, Any]]:
+    """#20: each episode's measured facts and notes, for the episode sections."""
+    out = []
+    for episode in episodes:
+        lines, steps = frame_evidence.episode_lines(evidence, episode.get("seed", episode["episode"]))
+        made = blocks.get(episode["episode"])
+        if made:  # the clearing step is left out of part A, but the block names it
+            steps = max(steps, int(made["facts"]["clear_step"]))
+        out.append(fix_c.entry(version, episode, (made or {}).get("lines"), lines, steps,
+                               fix_c.final_notes(tool_calls(episode["records"]))))
+    return out
+
+
+def _child_evidence(episodes: list[dict[str, Any]], blocks: dict[Any, dict[str, Any]]) -> dict[str, Any]:
+    """#20: the frame evidence of a rejected child's episodes (its part A is
+    what the episode sections use), with #17's handling of the clears."""
+    return frame_evidence.build([
+        {"seed": e.get("seed", e["episode"]), "records": e["records"], "frames": load_frames(e["frames"]),
+         **({"clear": {"step": blocks[e["episode"]]["facts"]["clear_step"],
+                       "after": blocks[e["episode"]]["facts"]["final_attempt"][0]}}
+            if e["episode"] in blocks else {})}
+        for e in episodes
+    ])
+
+
 def _block_rows(entry: dict[str, Any], episodes: list[dict[str, Any]],
                 blocks: dict[Any, dict[str, Any]]) -> list[dict[str, Any]]:
     seeds = {e["episode"]: e.get("seed") for e in episodes}
@@ -357,12 +395,13 @@ def _block_rows(entry: dict[str, Any], episodes: list[dict[str, Any]],
 def analyze(
     parent: Harness, parent_entry: dict[str, Any], archive: list[dict[str, Any]],
     extra_entries: list[dict[str, Any]] | None = None, game: str | None = None,
-    clear_block: bool = False,
+    clear_block: bool = False, labels: bool = False,
 ) -> dict[str, Any]:
     """Build the round's report. `extra_entries` = recent rejected children,
     whose episodes are summarised (not mined) so Propose sees what failed.
     `game` picks whether goal parts may be shown (#15; None = ls20's rule).
-    `clear_block` adds #17's "How the clear happened" blocks."""
+    `clear_block` adds #17's "How the clear happened" blocks. `labels` (#20)
+    moves the notes and the blocks into per-episode sections."""
     disclose = discloses_parts(game)
     episodes = load_episodes(parent_entry)
     ranked = sorted(episodes, key=lambda e: e["score"])
@@ -399,6 +438,7 @@ def analyze(
         for e in archive
     ]
     rejected = []
+    groups = []
     for entry in extra_entries or []:
         child = load_episodes(entry)
         child_blocks = clear_blocks(entry, child, bars) if clear_block else {}
@@ -408,22 +448,28 @@ def analyze(
                 "version": entry["version"],
                 "score_mean": entry.get("score_mean"),
                 "gate": entry.get("gate"),
-                "episodes": [episode_digest(e, disclose, (child_blocks.get(e["episode"]) or {}).get("lines"))
+                "episodes": [episode_digest(e, disclose, (child_blocks.get(e["episode"]) or {}).get("lines"),
+                                            labels)
                              for e in child],
             }
         )
+        if labels:
+            groups.append({"version": entry["version"], "rejected": True, "entries": _section_entries(
+                entry["version"], child, child_blocks, _child_evidence(child, child_blocks))})
+    evidence = frame_evidence_section(parent.version, episodes, clears)
     report = {
         "version": parent.version,
         "summary": {k: parent_entry.get(k) for k in
                     ("score_mean", "score_worst", "score_std", "cost_mean", "gate_mean", "gate_worst",
                      "clear_rate", "avg_steps", "avg_steps_to_clear", "tokens_mean", "llm_calls_mean")},
         "goal_parts": goal_parts_summary(episodes) if disclose else {},
-        "episodes": [episode_digest(e, disclose, (blocks.get(e["episode"]) or {}).get("lines")) for e in episodes],
+        "episodes": [episode_digest(e, disclose, (blocks.get(e["episode"]) or {}).get("lines"), labels)
+                     for e in episodes],
         "skill_stats": skill_stats(parent, episodes, archive),
         "inline_helpers": inline_helpers(parent, episodes),
         "action_effects": action_effects(episodes),
         "common_errors": common_errors(episodes),
-        "frame_evidence": frame_evidence_section(parent.version, episodes, clears),
+        "frame_evidence": evidence,
         "excerpts": {
             "best_episode": _excerpt(ranked[-1], blocks) if ranked else [],
             "worst_episode": _excerpt(ranked[0], blocks) if ranked else [],
@@ -431,6 +477,12 @@ def analyze(
         "history": history,
         "recent_rejected_children": rejected,
     }
+    if labels:
+        # The parent's episodes first, then the rejected child's, as in the
+        # JSON above. Propose puts the text after the frame evidence.
+        groups.insert(0, {"version": parent.version, "rejected": False,
+                          "entries": _section_entries(parent.version, episodes, blocks, evidence)})
+        report["episode_sections"] = {"groups": groups, "text": fix_c.render(groups)}
     if clear_block:
         # The blocks as data, for the run's reports (Propose leaves this key
         # out of the Meta input: the digests above carry the text).

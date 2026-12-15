@@ -44,6 +44,11 @@ passed. An edit is kept only if every check that applies to it passes:
    actions change nothing from any restored state of the parent's episodes
    is dropped; if no state could be checked it is kept and flagged
    (evolve/state_change.py).
+10. **cite check** (#20, C3, only if the config turns it on) -- right after
+   the fact-check: a Meta LLM edit whose extracted claims state a game goal
+   or rule must cite, in its rationale, a step or a line of the measured
+   facts the Meta LLM was shown; one that cites nothing that exists is
+   dropped as `uncited_claim` (evolve/fix_c.py).
 """
 
 from __future__ import annotations
@@ -54,6 +59,7 @@ from typing import Any, Callable
 from evolve.action_loop import action_record_cfg, build_sandbox
 from evolve.edits import EditError, Workspace, apply_edit, describe, normalise
 from evolve.factcheck import FactChecker, meta_facing_reason
+from evolve.fix_c import CiteChecker
 from evolve.harness import Harness
 from evolve.rejected import DEFAULT_SIMILARITY, RejectedStore
 from evolve.replay import ReplayResult, api_at_state, replay, states_along
@@ -254,6 +260,7 @@ def validate(
     factchecker: FactChecker | None = None,
     rejected: RejectedStore | None = None,
     state_checker: StateChangeChecker | None = None,
+    cite_checker: CiteChecker | None = None,
 ) -> tuple[Harness, list[dict[str, Any]], list[dict[str, Any]], dict[str, Any]]:
     ws = Workspace.from_parent(parent, version, round_index)
     threshold = float((cfg.get("rules") or {}).get("reject_similarity", DEFAULT_SIMILARITY))
@@ -357,6 +364,12 @@ def validate(
             checks.append({"check": "fact-check", "result": facts["summary"]})
             if facts["verdict"] == "false":
                 return fail("fact-check", meta_facing_reason(facts))
+        if cite_checker is not None:
+            cited = cite_checker.check(edit, out["facts"])
+            out["cite"] = cited
+            checks.append({"check": "cite-check", "result": cited["summary"]})
+            if cited["verdict"] == "uncited":
+                return fail("cite-check", cited["reason"])
         if state_checker is not None and applies_to(edit, trial.harness):
             outcome = state_checker.check(edit, trial.harness)
             out["state_change"] = outcome
@@ -375,7 +388,8 @@ def validate(
             passed.append({"id": edit_id, "source": source, "what": what, "edit": edit,
                            "rationale": edit.get("rationale", ""), "checks": result["checks"],
                            "replay_detail": result["detail"], "factcheck": facts,
-                           **({"state_change": result["state_change"]} if result.get("state_change") else {})})
+                           **({"state_change": result["state_change"]} if result.get("state_change") else {}),
+                           **({"cite_check": result["cite"]} if result.get("cite") else {})})
             return
         log(f"    drop {edit_id} [{source}] {what}: {result['reason']}")
         item = {"id": edit_id, "source": source, "what": what, "stage": result["stage"],
@@ -384,6 +398,8 @@ def validate(
             item["factcheck"] = result["facts"]
         if result.get("state_change"):
             item["state_change"] = result["state_change"]
+        if result.get("cite"):
+            item["cite_check"] = result["cite"]
         if result["stage"] == "skill-name check":
             item["missing_names"] = result["missing"]
             names_rejected.append({"id": edit_id, "source": source, "what": what,
@@ -445,4 +461,6 @@ def validate(
                           "edits_dropped": len(repeats), "repeats": repeats}
     if state_checker is not None:
         info["state_change"] = state_checker.info()
+    if cite_checker is not None:
+        info["cite_check"] = cite_checker.info()
     return child, passed, dropped, info

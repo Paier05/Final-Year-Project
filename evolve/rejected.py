@@ -312,7 +312,9 @@ def sync(store: RejectedStore, root: str, archive: dict[str, Any], load_parent: 
                 added += store.add(make_entry(
                     f"r{round_index}-a{attempt['attempt']}-e{index}", round_index, version, edit, parent,
                     f"validate: {item['stage']}", attempt=attempt["attempt"], edit_id=item["id"],
-                    what=item.get("what"), **({"repeat_of": item["repeat_of"]} if item.get("repeat_of") else {})))
+                    what=item.get("what"), **({"repeat_of": item["repeat_of"]} if item.get("repeat_of") else {}),
+                    # #20, C3: the issue's reason name for an edit without a citation
+                    **({"reason": "uncited_claim"} if item.get("stage") == "cite-check" else {})))
         if decision and decision.get("decision") == "rejected" and attempts:
             final = attempts[-1]
             entry = next((v for v in archive["versions"] if v["version"] == decision["child"]), None)
@@ -337,7 +339,7 @@ def _canonical(edit: Any) -> bool:
 CHECK_NAMES = {
     "applies": "tests", "static tests": "tests", "load test": "tests", "skill test": "tests",
     "replay": "replay", "fact-check": "fact-check", "skill-name check": "skill-name",
-    "state-change": "state-change", "repeat": "repeat",
+    "state-change": "state-change", "repeat": "repeat", "cite-check": "uncited_claim",
 }
 
 
