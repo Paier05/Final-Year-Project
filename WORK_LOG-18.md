@@ -514,7 +514,15 @@ Decisions from the user (in chat, 2026-12-08, before any code):
   issue. Next, on "continue": the final check job (`sbatch
   --export=ALL,MODE=final_check cluster/job_v6.sh`).
 
-## Open questions / risks
+### 2026-12-15 15:50 — Final check submitted (76296)
+
+- The user said continue. Queue empty, all three `run_state.json`
+  `finished`, no `runs/final_check_v6` yet, secrets file mode 600.
+  **`sbatch --export=ALL,MODE=final_check cluster/job_v6.sh` → job
+  76296**, started 15:45:08 on TC1N03 (6 h limit: 21:45). Each game passed
+  the preflight on 27B. Plan (`evolve/final_check.py`): ls20 v0 only
+  (best@r5 = best@r10 = v0, copied with `same_as`); ft09 v0, v5, v8; vc33
+  v0, v5, v10; seeds 6–10, 5 at a time per game, labels one after another.
 
 - Both model backends are down at the start (2026-12-08 21:30, again 22:50).
 - TC1 unreachable without the NTU VPN (2026-12-08 22:55).
