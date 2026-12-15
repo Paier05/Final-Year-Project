@@ -301,6 +301,24 @@ Assumptions and choices (to be shown to the owner at step 2):
   order (smoke → replay job → table), then part 1 of the live run, the
   owner's "run" taken as the go-ahead the issue's step 5 waits for.
 
+### 2026-12-16 01:20 — Smoke passed (76339); replay test submitted (job 76340)
+
+- Job 76339: `COMPLETED` 0:0, 01:09–01:14 (5 min 34 s), TC1N06, MaxRSS
+  164 MB, stderr empty. Suite on the node: all passed (409 `ok`; the
+  SIGUSR1 checks run on Linux). Preflight `PASSED`: game, model (27B both
+  roles), 5 seeds at once, stop + checkpoint (`paused`, seeds done
+  [1, 5]), resume (seeds 2–4 replayed, lock gone), action record,
+  `action_log`, state-change and repeat checks, and **Fix C in the Meta
+  input**: paragraph x1, measured label x5 (each after its heading, before
+  its notes), notes label x5, cite check off, 35,933 chars. #16's, #17's
+  and #18's run dirs: 0 files changed.
+- Fetched `logs/` and `runs/smoke_ft09-v6c_76339/` (37 files). The node's
+  `smoke_meta_input.txt` reads as intended; e.g. seed 1's measured facts
+  "12 clicks (0 changed the screen, 12 changed nothing)" above its notes'
+  guesses about what the goal might be.
+- **Replay test: job 76340** (`sbatch cluster/job_replay20.sh`), pending at
+  submission. Comment 7743654543. One check after ~25 min (local timer).
+
 ## Open questions / risks
 
 - ~~(step 2) Whether to turn C3 on~~: the owner chose off (2026-12-16).
