@@ -1,0 +1,614 @@
+{
+ "sources": {
+  "ft09v4_round5": "scorer/fixtures17/ft09-v4.tgz (#16's ft09-v4)",
+  "ft09v6c_round3": "scorer/fixtures22/ft09-v6c.tgz (#20's ft09-v6c)"
+ },
+ "configs": {
+  "C": "config_evolve_20.yaml",
+  "D": "config_evolve_22.yaml"
+ },
+ "texts": {
+  "region_sentence (D1c)": "A region that changes on every action, by the same amount whatever the action, behaves like a counter of actions or time. Whether reaching some value of it completes the level, or ends the game, must be shown by the measured facts above (for example, its value at clears and at game overs), not assumed.",
+  "review (D2b)": "Text under \"Written by earlier Meta LLM rounds\" is earlier guesses, even when it says ESTABLISHED. Before proposing edits, list each claim about the game in it in a \"claims_review\" field: the claim quoted exactly, and \"keep\", \"fix\" or \"delete\", with the measured fact that decides it. A claim you mark fix or delete must not stay in the harness after your edits.",
+  "header (D2a)": "### Written by earlier Meta LLM rounds (unverified guesses, not measured)",
+  "pointer (D2a)": "(shown below, under \"Written by earlier Meta LLM rounds\")",
+  "reply-format line (D2b)": " \"claims_review\": [{\"claim\": \"<quoted exactly>\", \"decision\": \"keep\" | \"fix\" | \"delete\", \"fact\": \"<the measured fact that decides it>\"}],\n"
+ },
+ "inputs": {
+  "ft09v4_round5": {
+   "what": "#16's round 5 (parent v4; seed 5 cleared in round 4)",
+   "parent": "v4",
+   "files": {
+    "C": {
+     "file": "results/issue22/meta_input_ft09v4_round5_C.txt",
+     "chars": 53297,
+     "sha1": "272f6c1a4ce0fc824fdb8df5790cccb68ff51005",
+     "prompt_chars": 53267
+    },
+    "D": {
+     "file": "results/issue22/meta_input_ft09v4_round5_D.txt",
+     "chars": 55014,
+     "sha1": "4dd829ed0f6c3957cd3d9b47c31fb00ca46cdae2",
+     "prompt_chars": 54984
+    }
+   },
+   "d1_lines": [
+    "- regular: rows 63-63, cols 0-63 changed on 742 of 742 steps that changed anything (100%); usually 2 cells at a time",
+    "    - does not depend on the action: changed by 2 cells after every screen-changing click (721 of 721), on all 30 cells where a click changed the screen; the amount was the same whatever cell was clicked; the clicks that changed nothing on screen (115) did not change it either",
+    "    - on restarts: after LEVEL RESTART (by the harness, after game over) x21: 64 cells",
+    "    - at each of the 21 game overs: 64 / 64 differ from the start; after each of the 21 restarts: 0 / 64",
+    "    - at the clear (seed 5): 6 / 64 differ from the start, on the frame before the clearing action"
+   ],
+   "region_sentence_shown": true,
+   "d1_data": [
+    {
+     "region": "R9",
+     "rows": [
+      63,
+      63
+     ],
+     "cols": [
+      0,
+      63
+     ],
+     "cells": 64,
+     "steps": 721,
+     "click_steps": 721,
+     "same_amount": 2,
+     "actions": {
+      "ACTION6": {
+       "2": 721
+      }
+     },
+     "clicked_cells": [
+      {
+       "cell": [
+        39,
+        39
+       ],
+       "amounts": {
+        "2": 126
+       }
+      },
+      {
+       "cell": [
+        39,
+        47
+       ],
+       "amounts": {
+        "2": 99
+       }
+      },
+      {
+       "cell": [
+        39,
+        55
+       ],
+       "amounts": {
+        "2": 89
+       }
+      },
+      {
+       "cell": [
+        47,
+        55
+       ],
+       "amounts": {
+        "2": 87
+       }
+      },
+      {
+       "cell": [
+        47,
+        39
+       ],
+       "amounts": {
+        "2": 82
+       }
+      },
+      {
+       "cell": [
+        55,
+        39
+       ],
+       "amounts": {
+        "2": 74
+       }
+      },
+      {
+       "cell": [
+        55,
+        47
+       ],
+       "amounts": {
+        "2": 43
+       }
+      },
+      {
+       "cell": [
+        55,
+        55
+       ],
+       "amounts": {
+        "2": 30
+       }
+      },
+      {
+       "cell": [
+        38,
+        38
+       ],
+       "amounts": {
+        "2": 9
+       }
+      },
+      {
+       "cell": [
+        38,
+        46
+       ],
+       "amounts": {
+        "2": 7
+       }
+      },
+      {
+       "cell": [
+        36,
+        36
+       ],
+       "amounts": {
+        "2": 6
+       }
+      },
+      {
+       "cell": [
+        44,
+        36
+       ],
+       "amounts": {
+        "2": 6
+       }
+      },
+      {
+       "cell": [
+        52,
+        36
+       ],
+       "amounts": {
+        "2": 6
+       }
+      },
+      {
+       "cell": [
+        54,
+        46
+       ],
+       "amounts": {
+        "2": 6
+       }
+      },
+      {
+       "cell": [
+        36,
+        44
+       ],
+       "amounts": {
+        "2": 5
+       }
+      },
+      {
+       "cell": [
+        36,
+        52
+       ],
+       "amounts": {
+        "2": 5
+       }
+      },
+      {
+       "cell": [
+        38,
+        54
+       ],
+       "amounts": {
+        "2": 4
+       }
+      },
+      {
+       "cell": [
+        44,
+        52
+       ],
+       "amounts": {
+        "2": 4
+       }
+      },
+      {
+       "cell": [
+        46,
+        54
+       ],
+       "amounts": {
+        "2": 4
+       }
+      },
+      {
+       "cell": [
+        54,
+        38
+       ],
+       "amounts": {
+        "2": 4
+       }
+      },
+      {
+       "cell": [
+        54,
+        54
+       ],
+       "amounts": {
+        "2": 4
+       }
+      },
+      {
+       "cell": [
+        38,
+        47
+       ],
+       "amounts": {
+        "2": 3
+       }
+      },
+      {
+       "cell": [
+        46,
+        38
+       ],
+       "amounts": {
+        "2": 3
+       }
+      },
+      {
+       "cell": [
+        47,
+        38
+       ],
+       "amounts": {
+        "2": 3
+       }
+      },
+      {
+       "cell": [
+        52,
+        44
+       ],
+       "amounts": {
+        "2": 3
+       }
+      },
+      {
+       "cell": [
+        55,
+        38
+       ],
+       "amounts": {
+        "2": 3
+       }
+      },
+      {
+       "cell": [
+        38,
+        55
+       ],
+       "amounts": {
+        "2": 2
+       }
+      },
+      {
+       "cell": [
+        52,
+        52
+       ],
+       "amounts": {
+        "2": 2
+       }
+      },
+      {
+       "cell": [
+        52,
+        55
+       ],
+       "amounts": {
+        "2": 1
+       }
+      },
+      {
+       "cell": [
+        56,
+        56
+       ],
+       "amounts": {
+        "2": 1
+       }
+      }
+     ],
+     "unchanged": {
+      "ACTION6": 115
+     },
+     "restarts": {
+      "LEVEL RESTART (by the harness, after game over)": {
+       "64": 21
+      }
+     },
+     "game_overs": {
+      "64": 21
+     },
+     "after_restarts": {
+      "0": 21
+     },
+     "restart_kinds": {
+      "after a game over": 21
+     },
+     "clears": [
+      {
+       "seed": 5,
+       "filled": 6
+      }
+     ]
+    }
+   ],
+   "under_header": {
+    "prompts": [
+     "game_hints"
+    ],
+    "steps": [],
+    "skills": [
+     "auto_solve",
+     "find_interactive_blocks"
+    ]
+   }
+  },
+  "ft09v6c_round3": {
+   "what": "#20's round 3 (parent v2; the round that wrote v3)",
+   "parent": "v2",
+   "files": {
+    "C": {
+     "file": "results/issue22/meta_input_ft09v6c_round3_C.txt",
+     "chars": 48670,
+     "sha1": "503cff909c3294b8074de96839ffd2faa65df4b6",
+     "prompt_chars": 48640
+    },
+    "D": {
+     "file": "results/issue22/meta_input_ft09v6c_round3_D.txt",
+     "chars": 50272,
+     "sha1": "34a1c4f7523d769b3e4d8d9ed006f732708adf44",
+     "prompt_chars": 50242
+    }
+   },
+   "d1_lines": [
+    "- regular: rows 63-63, cols 0-63 changed on 916 of 916 steps that changed anything (100%); usually 2 cells at a time",
+    "    - does not depend on the action: changed by 2 cells after every screen-changing click (890 of 890), on all 18 cells where a click changed the screen; the amount was the same whatever cell was clicked; the clicks that changed nothing on screen (109) did not change it either",
+    "    - on restarts: after LEVEL RESTART (by the harness, after game over) x25: 64 cells; after RESET x1: 20 cells",
+    "    - at each of the 25 game overs: 64 / 64 differ from the start; after each of the 26 restarts (25 after a game over, 1 RESET by the player): 0 / 64"
+   ],
+   "region_sentence_shown": true,
+   "d1_data": [
+    {
+     "region": "R9",
+     "rows": [
+      63,
+      63
+     ],
+     "cols": [
+      0,
+      63
+     ],
+     "cells": 64,
+     "steps": 890,
+     "click_steps": 890,
+     "same_amount": 2,
+     "actions": {
+      "ACTION6": {
+       "2": 890
+      }
+     },
+     "clicked_cells": [
+      {
+       "cell": [
+        39,
+        39
+       ],
+       "amounts": {
+        "2": 156
+       }
+      },
+      {
+       "cell": [
+        39,
+        47
+       ],
+       "amounts": {
+        "2": 144
+       }
+      },
+      {
+       "cell": [
+        47,
+        39
+       ],
+       "amounts": {
+        "2": 134
+       }
+      },
+      {
+       "cell": [
+        39,
+        55
+       ],
+       "amounts": {
+        "2": 130
+       }
+      },
+      {
+       "cell": [
+        47,
+        55
+       ],
+       "amounts": {
+        "2": 116
+       }
+      },
+      {
+       "cell": [
+        55,
+        39
+       ],
+       "amounts": {
+        "2": 106
+       }
+      },
+      {
+       "cell": [
+        55,
+        47
+       ],
+       "amounts": {
+        "2": 50
+       }
+      },
+      {
+       "cell": [
+        55,
+        55
+       ],
+       "amounts": {
+        "2": 31
+       }
+      },
+      {
+       "cell": [
+        36,
+        36
+       ],
+       "amounts": {
+        "2": 4
+       }
+      },
+      {
+       "cell": [
+        44,
+        36
+       ],
+       "amounts": {
+        "2": 4
+       }
+      },
+      {
+       "cell": [
+        36,
+        44
+       ],
+       "amounts": {
+        "2": 3
+       }
+      },
+      {
+       "cell": [
+        52,
+        44
+       ],
+       "amounts": {
+        "2": 3
+       }
+      },
+      {
+       "cell": [
+        36,
+        52
+       ],
+       "amounts": {
+        "2": 2
+       }
+      },
+      {
+       "cell": [
+        44,
+        52
+       ],
+       "amounts": {
+        "2": 2
+       }
+      },
+      {
+       "cell": [
+        52,
+        36
+       ],
+       "amounts": {
+        "2": 2
+       }
+      },
+      {
+       "cell": [
+        38,
+        46
+       ],
+       "amounts": {
+        "2": 1
+       }
+      },
+      {
+       "cell": [
+        46,
+        38
+       ],
+       "amounts": {
+        "2": 1
+       }
+      },
+      {
+       "cell": [
+        52,
+        52
+       ],
+       "amounts": {
+        "2": 1
+       }
+      }
+     ],
+     "unchanged": {
+      "ACTION6": 109
+     },
+     "restarts": {
+      "LEVEL RESTART (by the harness, after game over)": {
+       "64": 25
+      },
+      "RESET": {
+       "20": 1
+      }
+     },
+     "game_overs": {
+      "64": 25
+     },
+     "after_restarts": {
+      "0": 26
+     },
+     "restart_kinds": {
+      "RESET by the player": 1,
+      "after a game over": 25
+     },
+     "clears": []
+    }
+   ],
+   "under_header": {
+    "prompts": [
+     "strategy"
+    ],
+    "steps": [],
+    "skills": [
+     "find_clickable_blocks"
+    ]
+   }
+  }
+ }
+}
