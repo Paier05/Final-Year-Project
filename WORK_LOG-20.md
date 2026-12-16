@@ -434,6 +434,9 @@ Assumptions and choices (to be shown to the owner at step 2):
   bar level, lineage and edits, episode ends, replay test, Fix C in the
   live run (quotes), claims with labels, failure modes, comparison with
   #16/#17, output paths.
+- Posted the final report (comment 7762963888). **PR #21** opened against
+  #17's branch (stacked, as #19), `Closes #20`; PR link posted on the issue
+  (comment 7762975492). No job left on TC1; the secrets file kept.
 
 ## Open questions / risks
 
