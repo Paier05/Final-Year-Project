@@ -292,6 +292,59 @@ Assumptions and choices (to be shown to the owner at step 2):
 - **Replay test: job 76409** (`sbatch cluster/job_replay22.sh`), pending at
   submission. Comment 7778694055. One check after ~25 min (local timer).
 
+### 2026-12-17 00:56 — The user: "continue"
+
+- Read as the issue's step-5 go-ahead for the live runs (the word the issue
+  waits for), given before the replay tables exist; as in #20, where the
+  owner's "run" was taken as that go-ahead. The tables are still made and
+  posted; the hand review is done while the runs play.
+- TC1 allows 2 submitted jobs: the replay job holds one, so Run A and
+  Run B are submitted together when it ends.
+- Job 76409 RUNNING since 00:53 on TC1N04; on the node the four inputs
+  rebuilt and hashed to the step-2 files (1C 53,267, 1D 54,984, 2C
+  48,640, 2D 50,242 chars, without the `===` headers).
+
+### 2026-12-17 01:19 — Replay job cancelled (too slow), runs submitted (76410, 76411)
+
+- 01:18 check of job 76409: 24 outputs printed in 25 min; Meta calls took
+  60–370 s each (#20's replay: ~30 s); calls failing with HTTP 524 (the
+  endpoint's proxy timing out) after the client's 2 retries. At that rate
+  it would not finish inside its 2-hour limit, and it held one of the two
+  job slots the runs need.
+- Checked what a 524 does in a live run: `ModelClient` retries 5xx twice;
+  a player call that still fails ends that turn's model calls (the turn
+  takes no action, the episode goes on: `evolve/action_loop.py`); a Meta
+  call that still fails propagates out of Propose and stops the run as
+  `failed` (resumable with `--resume`, not resubmitted automatically).
+- Decision: `scancel 76409` (26 min; 33 of 120 outputs saved, 6 calls had
+  failed); **Run A job 76410** (`RUN=A`, v0, `runs/ft09-v7d`) and **Run B
+  job 76411** (`RUN=B`, `--start-harness baselines/issue16_ft09_v4`,
+  `runs/ft09-v7d-from16v4`) submitted at 01:19 from commit 281f7f7, both
+  pending. Fetched the 33 outputs; the replay resumes **locally** (same
+  script, model, settings; inputs rebuilt from the fixtures and
+  hash-checked; 3 workers instead of 5; the failed and missing ones are
+  requested again). This deviates from "submit the replay as its own job"
+  in where the remaining calls run, not in what they measure. Comment
+  7779461037.
+
+### 2026-12-17 01:30 — Both runs started; hand review under way
+
+- Jobs 76410 (Run A, TC1N04) and 76411 (Run B, TC1N06) RUNNING since
+  01:19:43; both preflights OK (27B both roles); Run B logged "v0 copied
+  from baselines/issue16_ft09_v4 (--start-harness)"; config hash
+  663d3595 for both; round 0 evaluating v0, 5 seeds each; stderr empty.
+  Next check: when part 1 ends (time guard pauses by 5 h 40 min, ~07:00).
+- Replay: 33 outputs from the cluster read by hand so far (1C 1–10,
+  1D 5/6/7/9/10, 2C 1–8/10, 2D 2–10), judgments with quotes in
+  `analysis/issue22_review.py`. First reading, input 2: C removed the
+  "fill the progress bar" line in 6 of 9 outputs, D in 8 of 9 (D marked
+  it fix in 8, keep in 1); but both put another wrong goal in its place
+  (all 8 blocks cyan, click each block once) and D often reads the game
+  over as coming after 8 clicks (5 of 9). Input 1: the bar goal stays
+  common in both (C 8/10, D 3/5 so far); D states "full bar = game over"
+  more often (C 2/10, D 3/5). Small numbers; the remaining calls run
+  locally.
+
 ## Open questions / risks
 
 - (step 2) Run B (start from #16's v4): the owner's call; asked.
