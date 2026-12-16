@@ -100,7 +100,7 @@ Assumptions and choices (to be shown to the owner at step 2):
     the tests and the replay job need a fixture of it, as #17 made for #16.
 - Next: implement D1, D2.
 
-### 2026-12-17 00:25 — Fix D implemented (step 1)
+### 2026-12-17 00:24 — Fix D implemented (step 1)
 
 - The 20-cell change in v2's seed 2 is the player's RESET (the region goes
   back to empty). So restarts are reported apart from actions, as planned.
@@ -208,7 +208,7 @@ Assumptions and choices (to be shown to the owner at step 2):
   (4 min 48 s; #20's last count was 399). Then a stub end-to-end test of the
   replay script was added to tests22 (74 checks, all pass).
 
-### 2026-12-17 00:45 — Step 2 posted; waiting for the owner on Run B
+### 2026-12-17 00:29 — Step 2 posted; waiting for the owner on Run B
 
 - `analysis/issue22_step2.py` (fixtures only, no play) →
   `results/issue22/`: the four replay inputs, `meta_input_<input>_<C|D>.txt`
@@ -238,6 +238,34 @@ Assumptions and choices (to be shown to the owner at step 2):
   cluster work.
 - The user gave the cluster login and the model URL/key in chat with the
   start request. Not used before the owner's answer; stored nowhere.
+
+### 2026-12-17 00:32 — The owner confirmed Run B; step 3 blocked on the VPN
+
+- **The user (owner) answered in chat: yes, run A and B.** Run B starts
+  from #16's v4 (`--start-harness baselines/issue16_ft09_v4`,
+  `runs/ft09-v7d-from16v4`).
+- Model URL and key given in chat = the local `.env` (compared without
+  printing). Local preflight with config 22: `Qwen/Qwen3.8-27B-FP8` OK for
+  player and Meta.
+- Upload tree rebuilt locally the way `tc1.py upload` builds it (HEAD
+  f16d42b, without results/, Documentation_Generated/, data/, plus the
+  three games); full suite running in it.
+- TC1 (10.96.189.11): **SSH connection timed out** (WinError 10060). In
+  #16–#20 this meant the NTU VPN was off. Told the user; nothing sent to
+  the cluster yet.
+- Correction: the two headings above first carried guessed times (00:45,
+  ~01:00); the commits and the comment's timestamp say 00:28–00:29 for
+  step 2, so the headings now say 00:29 and 00:32.
+
+### 2026-12-17 00:35 — VPN up (the user: "continue run it"); step 3
+
+- TC1 reachable. `MyTCinfo`: QoS `normal`, cpu=20, gpu=1, mem=64G,
+  MaxSubmit 2, MaxWall 6 h, partition `UGGPU-TC1`; no jobs of mine;
+  `~/evo-harness`, `-16`, `-17`, `-18`, `-20` there (79, 46, 41, 134,
+  34 MB), not touched; `~/.evo_harness_env` mode 600 (kept from #20);
+  conda env `evo-harness` there.
+- Full suite in the local copy of the upload tree (HEAD f16d42b): **478
+  checks pass, 0 fail** (no results/, no runs/ needed).
 
 ## Open questions / risks
 
