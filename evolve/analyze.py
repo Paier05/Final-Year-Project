@@ -47,6 +47,10 @@ episode's part-A lines of the frame evidence) under one fixed label, then the
 notes, verbatim, under another. The latest rejected child's episodes get
 their part-A lines from their own frames. Without `labels` the report is
 #17's.
+
+Issue #22 (Fix D, D1), with `region_dependence` / `region_sentence`: the
+frame evidence's regular regions get measured lines (evolve/frame_evidence.py)
+and the fixed D1c sentence. Without them the report is #20's.
 """
 
 from __future__ import annotations
@@ -60,7 +64,7 @@ from typing import Any
 import numpy as np
 
 from evolve import clear_block as clear_mod
-from evolve import fix_c
+from evolve import fix_c, fix_d
 from evolve import frame_evidence
 from evolve.action_loop import load_frames, read_records
 from evolve.goal_score import PARTS, describe_failure
@@ -308,17 +312,18 @@ def load_episodes(entry: dict[str, Any]) -> list[dict[str, Any]]:
 
 
 def frame_evidence_section(version: str, episodes: list[dict[str, Any]],
-                           clears: dict[Any, dict[str, Any]] | None = None) -> dict[str, Any]:
+                           clears: dict[Any, dict[str, Any]] | None = None,
+                           dependence: bool = False, sentence: bool = False) -> dict[str, Any]:
     """The Frame evidence section for one version's episodes: the rendered
     text the Meta LLM reads, the data behind it, and the per-step files.
     `clears` (#17): per seed, {"step": the clearing step, "after": the last
-    restart's step, or 0}."""
+    restart's step, or 0}. `dependence` and `sentence`: #22's D1 and D1c."""
     clears = clears or {}
     evidence = frame_evidence.build([
         {"seed": e.get("seed", e["episode"]), "records": e["records"], "frames": load_frames(e["frames"]),
          **({"clear": clears[e.get("seed", e["episode"])]} if e.get("seed", e["episode"]) in clears else {})}
         for e in episodes
-    ])
+    ], dependence=dependence, sentence=fix_d.REGION_SENTENCE if sentence else None)
     files = frame_evidence.write_per_step(
         evidence, {e.get("seed", e["episode"]): e["trajectory"] for e in episodes}
     )
@@ -396,12 +401,15 @@ def analyze(
     parent: Harness, parent_entry: dict[str, Any], archive: list[dict[str, Any]],
     extra_entries: list[dict[str, Any]] | None = None, game: str | None = None,
     clear_block: bool = False, labels: bool = False,
+    region_dependence: bool = False, region_sentence: bool = False,
 ) -> dict[str, Any]:
     """Build the round's report. `extra_entries` = recent rejected children,
     whose episodes are summarised (not mined) so Propose sees what failed.
     `game` picks whether goal parts may be shown (#15; None = ls20's rule).
     `clear_block` adds #17's "How the clear happened" blocks. `labels` (#20)
-    moves the notes and the blocks into per-episode sections."""
+    moves the notes and the blocks into per-episode sections.
+    `region_dependence` and `region_sentence` (#22, D1 and D1c) add the
+    measured lines under each regular region of the frame evidence."""
     disclose = discloses_parts(game)
     episodes = load_episodes(parent_entry)
     ranked = sorted(episodes, key=lambda e: e["score"])
@@ -456,7 +464,7 @@ def analyze(
         if labels:
             groups.append({"version": entry["version"], "rejected": True, "entries": _section_entries(
                 entry["version"], child, child_blocks, _child_evidence(child, child_blocks))})
-    evidence = frame_evidence_section(parent.version, episodes, clears)
+    evidence = frame_evidence_section(parent.version, episodes, clears, region_dependence, region_sentence)
     report = {
         "version": parent.version,
         "summary": {k: parent_entry.get(k) for k in

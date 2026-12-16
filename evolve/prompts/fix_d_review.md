@@ -1,0 +1,1 @@
+Text under "Written by earlier Meta LLM rounds" is earlier guesses, even when it says ESTABLISHED. Before proposing edits, list each claim about the game in it in a "claims_review" field: the claim quoted exactly, and "keep", "fix" or "delete", with the measured fact that decides it. A claim you mark fix or delete must not stay in the harness after your edits.

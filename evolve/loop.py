@@ -28,6 +28,13 @@ reports and the archive before every Validate and after every Gate (so a cut
 anywhere cannot lose a rejection); Validate's state-change check; and the
 "Rejected since current parent" section of the Meta LLM's input, built at
 Analyze and stored in analysis.json with the rest of the report.
+
+Issue #22 (Fix D, evolve/fix_d.py, by the config's `fix_d`): Analyze adds D1
+to the frame evidence; Propose's Meta reply carries a claims review, and a
+claim it marks fix or delete that its edits leave in the harness gets one
+retry per round, inside the Propose stage (attempts.json keeps both replies
+under "fix_d"). What is still left, and a reply with no review, go to
+rejected_edits.jsonl when the store is brought up to date.
 """
 
 from __future__ import annotations
@@ -45,7 +52,7 @@ from evolve import analyze as analyze_mod
 from evolve.action_loop import EpisodeOutcome, frames_path, read_records, run_episode, trajectory_path
 from evolve.checkpoint import Checkpoint, StopRun, move_partial, read_json, write_json_atomic
 from evolve.factcheck import FactChecker
-from evolve import fix_c
+from evolve import fix_c, fix_d
 from scorer import for_game
 from evolve.harness import Harness, load_harness
 from evolve.propose import clear_block_on, meta_edits, rule_edits
@@ -209,7 +216,10 @@ def _state_change_lines(item: dict[str, Any]) -> list[str]:
 
 def changelog_section(harness: Harness, passed: list[dict[str, Any]], dropped: list[dict[str, Any]]) -> str:
     lines = [f"## {harness.version} (parent {harness.parent or '-'}, round {harness.round_index}) — {_now()}"]
-    if harness.parent is None:
+    started = next((e for e in harness.edits if e.get("source") == "start-harness"), None)  # #22, Run B
+    if harness.parent is None and started:
+        lines.append(f"- start: {started['what']}, not the seed harness")
+    elif harness.parent is None:
         lines.append("- seed: issue #8's harness ported to code-acting (see evolve/seed_v0.py); same v0 as #9")
     lines.append(f"Accepted edits ({len(passed)}):")
     for p in passed:
@@ -453,7 +463,11 @@ def run(
     fix = fix_c.flags(cfg)  # #20
     if fix["cite_check"] and not use_factcheck:
         log("warning: fix_c.cite_check needs the fact-check's claims; with the fact-check off no edit is checked")
+    fixd = fix_d.flags(cfg)  # #22
     store = RejectedStore(os.path.join(paths.root, STORE_FILE)) if validate_cfg.get("repeat_check") else None
+    if fixd["claims_review"] and store is None:
+        log("warning: fix_d.claims_review logs to rejected_edits.jsonl, which only the repeat check keeps; "
+            "with it off, stale_claim_kept and no_claims_review are only in attempts.json")
 
     def sync_store() -> None:
         if store is not None:
@@ -540,7 +554,8 @@ def run(
             def do_analyze() -> dict[str, Any]:
                 built = analyze_mod.analyze(parent, parent_entry, archive["versions"], rejected_since,
                                             game=cfg["game"], clear_block=clear_block_on(cfg),
-                                            labels=fix["labels"])
+                                            labels=fix["labels"], region_dependence=fixd["region_dependence"],
+                                            region_sentence=fixd["region_sentence"])
                 if use_section:
                     data = rejected_since_parent(archive, paths.root, parent, parent_entry)
                     built["rejected_since_parent"] = {"data": data, "text": render_section(data)}
@@ -580,17 +595,30 @@ def run(
                     def do_propose() -> dict[str, Any]:
                         rules = rule_edits(report, parent, cfg) if number == 1 else []
                         meta = None
+                        review = None
                         if meta_factory is not None:
-                            meta = meta_edits(report, parent, cfg, meta_factory(), feedback=feedback)
-                        attempts.append({"attempt": number, "rules": rules, "meta": meta})
+                            def ask(text: str | None) -> dict[str, Any]:
+                                return meta_edits(report, parent, cfg, meta_factory(), feedback=text)
+
+                            meta = ask(feedback)
+                            if fixd["claims_review"]:  # #22, D2c: one retry per round at most
+                                used = any((a.get("fix_d") or {}).get("retried") for a in attempts)
+                                meta, review = fix_d.review(meta, rules, parent, ask, feedback, retry=not used)
+                        attempts.append({"attempt": number, "rules": rules, "meta": meta,
+                                         **({"fix_d": review} if review is not None else {})})
                         _write_json(attempts_path, attempts)
                         return attempts[-1]
 
                     made = stage(round_index, f"propose.{number}", parent_name, do_propose)
                     meta = made["meta"]
+                    review = made.get("fix_d")
                     log(f"  2 propose (attempt {number}): {len(made['rules'])} rule-based, "
                         f"{len(meta['edits']) if meta else 0} from the Meta LLM"
-                        + (f" (parse error: {meta['parse_error']})" if meta and meta.get("parse_error") else ""))
+                        + (f" (parse error: {meta['parse_error']})" if meta and meta.get("parse_error") else "")
+                        + (f"; claims review: {len(review['calls'][0].get('items') or [])} claims, retried "
+                           f"{'yes' if review['retried'] else 'no'}, {len(review['stale_claim_kept'])} "
+                           f"stale_claim_kept, {len(review['no_claims_review'])} no_claims_review"
+                           if review and review["calls"] else ""))
                     continue
 
                 def do_validate() -> dict[str, Any]:
@@ -654,7 +682,9 @@ def run(
                 archive["rounds"].append({"round": round_index, "parent_before": parent_name, "child": None,
                                           "decision": "no valid edits", "parent_after": parent_name,
                                           "edits_dropped": _slim(all_dropped), "factcheck": facts,
-                                          "skill_names": names, **checks16})
+                                          "skill_names": names, **checks16,
+                                          **({"fix_d": fix_d.round_record(validation["attempts"])}
+                                             if fixd["claims_review"] else {})})
                 save_archive(paths, archive)
                 append_changelog(paths, f"## round {round_index}: no child (parent {parent_name})\n"
                                  f"Every proposed edit was dropped at Validate ({len(all_dropped)}).\n"
@@ -695,9 +725,8 @@ def run(
                       "gate": decision, "accepted": decision["decision"] == "accepted",
                       "factcheck": facts, "skill_names": names, **checks16,
                       "meta_analysis": [((a.get("meta") or {}).get("analysis")) for a in validation["attempts"]],
-                      "meta_tokens": sum(int((a.get("meta") or {}).get("tokens_in") or 0)
-                                         + int((a.get("meta") or {}).get("tokens_out") or 0)
-                                         for a in validation["attempts"]) + facts["extraction_tokens"]}
+                      "meta_tokens": sum(_meta_tokens(a) for a in validation["attempts"]) + facts["extraction_tokens"],
+                      **({"fix_d": fix_d.round_record(validation["attempts"])} if fixd["claims_review"] else {})}
             archive["versions"].append(entry)
             after = version if entry["accepted"] else parent_name
             archive["rounds"].append({"round": round_index, "parent_before": parent_name, "child": version,
@@ -733,6 +762,14 @@ def _rebuild_child(parent: Harness, final: dict[str, Any], cfg: dict[str, Any], 
         for p in final["passed"]
     ]
     return ws.harness, ws
+
+
+def _meta_tokens(attempt: dict[str, Any]) -> int:
+    """The Meta LLM's tokens of one attempt, #22's D2c retry included (the
+    reply it replaced, or a retry reply that could not be parsed)."""
+    fix = attempt.get("fix_d") or {}
+    replies = [attempt.get("meta"), fix.get("first_meta"), fix.get("unused_retry_meta")]
+    return sum(int((r or {}).get("tokens_in") or 0) + int((r or {}).get("tokens_out") or 0) for r in replies)
 
 
 def _slim(items: list[dict[str, Any]]) -> list[dict[str, Any]]:

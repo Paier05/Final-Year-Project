@@ -45,6 +45,15 @@ Issue #17 (Fix B), for an episode that cleared the level (passed in as
 show the board at the clear), and changes between the last restart and the
 clear are listed without their cell values (they are the board's way from
 the restart to the clear). Without "clear" the evidence is #16's.
+
+Issue #22 (Fix D, D1), with `dependence`: each regular region of part B gets
+measured lines under its own line: what its change depends on (after which
+actions it changed, by how many cells, and whether that amount differed by
+action or by clicked cell; restarts apart), and how many of its cells differ
+from the episode's first frame at every game over, after every restart and
+at every clear (Fix B's count, evolve/clear_block.py). Counts only: no role,
+no name, no colour. With `sentence` (D1c), one fixed sentence follows the
+regular regions, only when there is one. Without both the evidence is #20's.
 """
 
 from __future__ import annotations
@@ -56,6 +65,7 @@ from typing import Any
 
 import numpy as np
 
+from evolve.clear_block import filled
 # #16: the change regions and the moved-patch test are shared with the action
 # record and the state-change check (one frame-diff code for all three).
 from evolve.frame_diff import MIN_BLOCK_CELLS, REGION_GAP, SEARCH  # noqa: F401 - re-exported
@@ -69,6 +79,9 @@ MAX_EVENTS_SHOWN = 12  # rare events printed in the report (all are in the data)
 MAX_PATH_POINTS = 40   # path waypoints printed per episode (all are in the per-step file)
 CLICK_SHARE = 0.5      # #15: at least this share of actions are clicks -> report clicks, not a block
 MAX_CLICK_CELLS = 30   # clicked cells printed across episodes (all are in the data)
+HARNESS_RESTART = "LEVEL RESTART (by the harness, after game over)"
+GAME_OVER_RESTART = "after a game over"   # #22: the two kinds of restart D1 counts
+PLAYER_RESET = "RESET by the player"
 
 
 # ---------------------------------------------------------------------------
@@ -153,7 +166,7 @@ def load_transitions(records: list[dict[str, Any]], frames: Any, clear_step: int
             if item.get("auto_reset_frame") is not None:
                 out.append({
                     "step": int(item["action_index"]), "turn": int(item.get("turn", record.get("turn", 0))),
-                    "action": "LEVEL RESTART (by the harness, after game over)", "click": None,
+                    "action": HARNESS_RESTART, "click": None,
                     "before": np.asarray(frames[item["frame_after"]]),
                     "after": np.asarray(frames[item["auto_reset_frame"]]),
                 })
@@ -244,13 +257,26 @@ def _pos(point: Any) -> list[int] | None:
     return None if point is None else [int(point[0]), int(point[1])]
 
 
-def build(episodes: list[dict[str, Any]]) -> dict[str, Any]:
+def build(episodes: list[dict[str, Any]], dependence: bool = False, sentence: str | None = None) -> dict[str, Any]:
     """Frame evidence for one version.
 
     `episodes`: [{"seed", "records", "frames"}], `frames` being the array (or
     list) of the episode's frames in the order the trajectory indexes them.
     Returns the evidence as plain data; `per_step` holds the full table.
+    #22: `dependence` adds D1's measured lines for the regular regions;
+    `sentence` (D1c) is shown after them when there is a regular region.
     """
+    evidence = _build(episodes)
+    regular = [r for r in evidence.get("regions") or [] if r["kind"] == "regular"]
+    if dependence and regular:
+        evidence["region_dependence"] = region_dependence(episodes, evidence, regular)
+    if sentence and regular:
+        evidence["region_sentence"] = sentence
+    evidence.pop("_tracked", None)
+    return evidence
+
+
+def _build(episodes: list[dict[str, Any]]) -> dict[str, Any]:
     loaded = []
     clears = {e["seed"]: e["clear"] for e in episodes if e.get("clear")}  # #17
     for episode in episodes:
@@ -295,6 +321,7 @@ def build(episodes: list[dict[str, Any]]) -> dict[str, Any]:
     changing_steps, boxes, hits, regions = _change_regions(tracked)
     evidence["changing_steps"] = changing_steps
     evidence["regions"] = regions
+    evidence["_tracked"] = tracked  # #22: D1 reads the rows; build() drops them
 
     # ---- B + C: one event per rare change, with what the block was doing -----
     entries: Counter = Counter()  # times the block moved onto each cell
@@ -476,6 +503,222 @@ def _change_regions(tracked: dict[int, list[dict[str, Any]]]) -> tuple[int, list
     return changing_steps, boxes, hits, regions
 
 
+# ---------------------------------------------------------------------------
+# #22 (Fix D, D1): what a regular region's change depends on
+# ---------------------------------------------------------------------------
+
+
+def _counts(counter: Counter) -> dict[str, int]:
+    """A Counter as JSON-safe data, most common first."""
+    return {str(k): int(n) for k, n in sorted(counter.items(), key=lambda kv: (-kv[1], kv[0]))}
+
+
+def region_dependence(episodes: list[dict[str, Any]], evidence: dict[str, Any],
+                      regular: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """D1's data for each regular region, pooled over the episodes as the
+    region is: per game action (ACTION1-7) on the steps that changed the
+    screen, how many of the region's cells changed (0: it did not); for a
+    click, the same per clicked cell; the restarts (the player's RESET, the
+    harness's restart after a game over) apart; and how many of its cells
+    differ from the episode's first frame on the step of every game over, on
+    the first frame after every restart and on the frame before every
+    clearing action (Fix B's count)."""
+    tracked = evidence["_tracked"]
+    clears = {e["seed"]: e["clear"] for e in episodes if e.get("clear")}
+    out = []
+    for region in regular:
+        box = (region["rows"][0], region["cols"][0], region["rows"][1], region["cols"][1])
+        actions: dict[str, Counter] = defaultdict(Counter)
+        cells: dict[tuple[int, int], Counter] = defaultdict(Counter)
+        restarts: dict[str, Counter] = defaultdict(Counter)
+        unchanged: Counter = Counter()  # game actions that changed nothing on screen
+        clicks = 0
+        for rows in tracked.values():
+            for row in rows:
+                if row["n_changed"] is None:  # the frame changed size
+                    continue
+                amount = int(len(_in_box(row["other"], box)))
+                if not row["action"].startswith("ACTION"):
+                    if row["n_changed"]:
+                        restarts[row["action"]][amount] += 1
+                    continue
+                if not row["n_changed"]:
+                    unchanged[row["action"]] += 1
+                    continue
+                actions[row["action"]][amount] += 1
+                if row.get("click") is not None:
+                    cells[row["click"]][amount] += 1
+                    clicks += 1
+
+        game_overs: Counter = Counter()
+        after: Counter = Counter()
+        kinds: Counter = Counter()
+        at_clears = []
+        for episode in episodes:
+            frames = episode["frames"]
+            first = np.asarray(frames[0])
+            clear = clears.get(episode["seed"])
+
+            def fill(index: int) -> int | None:
+                frame = np.asarray(frames[index])
+                return filled(frame, first, box) if frame.shape == first.shape else None
+
+            for record in episode["records"]:
+                if record.get("type") != "tool_call":
+                    continue
+                for item in record.get("actions") or []:
+                    if clear and int(item["action_index"]) == clear["step"]:
+                        value = fill(item["frame_before"])
+                        if value is not None:
+                            at_clears.append({"seed": episode["seed"], "filled": value})
+                        continue
+                    restart = None
+                    if item["action"] == "RESET":
+                        restart = (PLAYER_RESET, item["frame_after"])
+                    elif item.get("state") == "GAME_OVER":
+                        value = fill(item["frame_after"])
+                        if value is not None:
+                            game_overs[value] += 1
+                        if item.get("auto_reset_frame") is not None:
+                            restart = (GAME_OVER_RESTART, item["auto_reset_frame"])
+                    if restart is not None:
+                        value = fill(restart[1])
+                        if value is not None:
+                            after[value] += 1
+                            kinds[restart[0]] += 1
+        steps = sum(sum(c.values()) for c in actions.values())
+        amounts = Counter()
+        for counter in actions.values():
+            amounts.update(counter)
+        out.append({
+            "region": region["id"], "rows": region["rows"], "cols": region["cols"],
+            "cells": (box[2] - box[0] + 1) * (box[3] - box[1] + 1),
+            "steps": steps, "click_steps": clicks,
+            "same_amount": int(next(iter(amounts))) if len(amounts) == 1 and next(iter(amounts)) > 0 else None,
+            "actions": {a: _counts(c) for a, c in sorted(actions.items())},
+            "clicked_cells": [{"cell": list(cell), "amounts": _counts(c)}
+                              for cell, c in sorted(cells.items(), key=lambda kv: (-sum(kv[1].values()), kv[0]))],
+            "unchanged": dict(sorted(unchanged.items())),
+            "restarts": {a: _counts(c) for a, c in sorted(restarts.items())},
+            "game_overs": _counts(game_overs), "after_restarts": _counts(after),
+            "restart_kinds": dict(sorted(kinds.items())), "clears": at_clears,
+        })
+    return out
+
+
+def _cells(n: int) -> str:
+    return f"{n} cell{'' if n == 1 else 's'}"
+
+
+def _spread(amounts: dict[str, int]) -> str:
+    """"2 cells" when every step had the same amount, else "2 cells x880, 0 cells x10"."""
+    if len(amounts) == 1:
+        return _cells(int(next(iter(amounts))))
+    return ", ".join(f"{_cells(int(a))} x{n}" for a, n in amounts.items())
+
+
+def _times(items: dict[str, int]) -> str:
+    return ", ".join(f"{a} x{n}" for a, n in items.items())
+
+
+def _fill_text(fills: dict[str, int], total: int) -> str:
+    """"64 / 64" when all agree, else "64 / 64 at 24, 63 / 64 at 1"."""
+    if len(fills) == 1:
+        return f"{next(iter(fills))} / {total}"
+    return ", ".join(f"{v} / {total} at {n}" for v, n in fills.items())
+
+
+def dependence_lines(item: dict[str, Any]) -> list[str]:
+    """D1's lines for one regular region, as part B prints them under it."""
+    total, steps, clicks = item["cells"], item["steps"], item["click_steps"]
+    noun = "click" if steps and clicks == steps else "action"
+    n_cells = len(item["clicked_cells"])
+    lines = []
+    if not steps:
+        lines.append("    - no game action changed the screen")
+    elif item["same_amount"] is not None:
+        if noun == "click":
+            text = (f"changed by {_cells(item['same_amount'])} after every screen-changing click ({steps} of "
+                    f"{steps}), on all {n_cells} cells where a click changed the screen; the amount was the same "
+                    "whatever cell was clicked")
+        else:
+            taken = _times({a: sum(c.values()) for a, c in item["actions"].items()})
+            text = (f"changed by {_cells(item['same_amount'])} after every screen-changing action ({steps} of "
+                    f"{steps}: {taken}" + (f"; the clicks on {n_cells} cells" if clicks else "") + "); the amount "
+                    "was the same whatever the action" + (" and whatever cell was clicked" if clicks else ""))
+        lines.append("    - does not depend on the action: " + text)
+    else:
+        groups = [frozenset(c) for c in item["actions"].values()]
+        groups += [frozenset(c["amounts"]) for c in item["clicked_cells"]]
+        changed = steps - sum(int(c.get("0", 0)) for c in item["actions"].values())
+        head = ("depends on the action" if len(set(groups)) > 1
+                else "the amount varied, the same way after every action and on every clicked cell")
+        lines.append(f"    - {head}: changed after {changed} of the {steps} screen-changing {noun}s; by action: "
+                     + "; ".join(f"{a} x{sum(c.values())}: {_spread(c)}" for a, c in item["actions"].items()))
+        if item["clicked_cells"]:
+            shown = item["clicked_cells"][:MAX_CLICK_CELLS]
+            text = "; ".join(f"({c['cell'][0]},{c['cell'][1]}) x{sum(c['amounts'].values())}: {_spread(c['amounts'])}"
+                             for c in shown)
+            if len(item["clicked_cells"]) > len(shown):
+                text += f"; ... {len(item['clicked_cells']) - len(shown)} more cells"
+            lines.append(f"      by clicked cell: {text}")
+    if item["unchanged"]:
+        # The count after the noun: "the <n> clicks" reads as a game fact to
+        # the leak scanner for one value of n, whatever the count measures.
+        n = sum(item["unchanged"].values())
+        what = (f"clicks that changed nothing on screen ({n})"
+                if noun == "click" and set(item["unchanged"]) <= set(item["actions"])
+                else f"actions that changed nothing on screen ({_times(item['unchanged'])})")
+        lines[-1] += f"; the {what} did not change it either"
+    if item["restarts"]:
+        lines.append("    - on restarts: " + "; ".join(
+            f"after {a} x{sum(c.values())}: {_spread(c)}" for a, c in item["restarts"].items()))
+    overs = sum(item["game_overs"].values())
+    restarts = sum(item["after_restarts"].values())
+    if overs:
+        text = (f"at the {overs} game over: " if overs == 1 else f"at each of the {overs} game overs: "
+                if len(item["game_overs"]) == 1 else f"at the {overs} game overs: ")
+        text += f"{_fill_text(item['game_overs'], total)} differ from the start"
+    else:
+        text = "no game over in these episodes"
+    if restarts:
+        kinds = item["restart_kinds"]
+        how = "" if set(kinds) <= {GAME_OVER_RESTART} else " (" + ", ".join(
+            f"{kinds[k]} {k}" for k in (GAME_OVER_RESTART, PLAYER_RESET) if k in kinds) + ")"
+        text += ((f"; after the {restarts} restart{how}: " if restarts == 1
+                  else f"; after each of the {restarts} restarts{how}: " if len(item["after_restarts"]) == 1
+                  else f"; after the {restarts} restarts{how}: ") + _fill_text(item["after_restarts"], total))
+    lines.append("    - " + text)
+    if item["clears"]:
+        fills = _counts(Counter(c["filled"] for c in item["clears"]))
+        seeds = ", ".join(str(c["seed"]) for c in item["clears"])
+        n = len(item["clears"])
+        lines.append(f"    - at {'the clear' if n == 1 else f'the {n} clears'} (seed{'s' if n > 1 else ''} {seeds}): "
+                     f"{_fill_text(fills, total)} differ from the start, on the frame before the clearing action")
+    return lines
+
+
+def _regular_lines(evidence: dict[str, Any], regular: list[dict[str, Any]]) -> list[str]:
+    """Part B's regular-region lines (#14-#20's text), each followed by D1's
+    lines (#22), and D1c's sentence after them."""
+    dependence = {d["region"]: d for d in evidence.get("region_dependence") or []}
+    lines = []
+    for region in regular:
+        lines.append(
+            f"- regular: rows {region['rows'][0]}-{region['rows'][1]}, cols {region['cols'][0]}-"
+            f"{region['cols'][1]} changed on {region['steps_changed']} of {evidence['changing_steps']} steps "
+            f"that changed anything ({region['share_of_changing_steps']:.0%}); usually "
+            f"{region['typical_cells_per_change']} cells at a time"
+        )
+        if region["id"] in dependence:
+            lines += dependence_lines(dependence[region["id"]])
+    if not regular:
+        lines.append("- regular: none")
+    elif evidence.get("region_sentence"):
+        lines.append(evidence["region_sentence"])
+    return lines
+
+
 def _build_clicks(loaded: list[dict[str, Any]], evidence: dict[str, Any], why: str) -> dict[str, Any]:
     """Frame evidence with no block (#15): A = actions and where they landed,
     B = regions of every changed cell, C = rare changes against the clicks."""
@@ -498,6 +741,7 @@ def _build_clicks(loaded: list[dict[str, Any]], evidence: dict[str, Any], why: s
     changing_steps, boxes, hits, regions = _change_regions(tracked)
     evidence["changing_steps"] = changing_steps
     evidence["regions"] = regions
+    evidence["_tracked"] = tracked  # #22: D1 reads the rows; build() drops them
 
     clicked: Counter = Counter()          # cell -> times clicked, all episodes
     clicked_changed: Counter = Counter()  # cell -> clicks there that changed the screen
@@ -645,15 +889,7 @@ def render(evidence: dict[str, Any], version: str = "") -> str:
     lines += ["", "B. OTHER ON-SCREEN CHANGES (cells that changed and are not the block's old or new position)"]
     regular = [r for r in evidence["regions"] if r["kind"] == "regular"]
     rare = [r for r in evidence["regions"] if r["kind"] == "rare"]
-    for region in regular:
-        lines.append(
-            f"- regular: rows {region['rows'][0]}-{region['rows'][1]}, cols {region['cols'][0]}-"
-            f"{region['cols'][1]} changed on {region['steps_changed']} of {evidence['changing_steps']} steps "
-            f"that changed anything ({region['share_of_changing_steps']:.0%}); usually "
-            f"{region['typical_cells_per_change']} cells at a time"
-        )
-    if not regular:
-        lines.append("- regular: none")
+    lines += _regular_lines(evidence, regular)
     events = evidence["rare_events"]
     if not events:
         lines.append("- rare: none")
@@ -779,15 +1015,7 @@ def _render_clicks(evidence: dict[str, Any], head: str) -> str:
     lines += ["", "B. ON-SCREEN CHANGES (every changed cell; there is no block to set apart)"]
     regular = [r for r in evidence["regions"] if r["kind"] == "regular"]
     rare = [r for r in evidence["regions"] if r["kind"] == "rare"]
-    for region in regular:
-        lines.append(
-            f"- regular: rows {region['rows'][0]}-{region['rows'][1]}, cols {region['cols'][0]}-"
-            f"{region['cols'][1]} changed on {region['steps_changed']} of {evidence['changing_steps']} steps "
-            f"that changed anything ({region['share_of_changing_steps']:.0%}); usually "
-            f"{region['typical_cells_per_change']} cells at a time"
-        )
-    if not regular:
-        lines.append("- regular: none")
+    lines += _regular_lines(evidence, regular)
     events = evidence["rare_events"]
     if not events:
         lines.append("- rare: none")

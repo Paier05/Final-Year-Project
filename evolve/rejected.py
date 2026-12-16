@@ -30,6 +30,11 @@ the edits dropped at Validate in those rounds. It starts over when a new
 parent is accepted. Scores and costs only; a fact-check drop shows its label,
 never the evidence.
 
+Issue #22 (Fix D, D2c): the store also keeps `stale_claim_kept` (a claim
+the Meta LLM marked fix or delete and left in the harness) and
+`no_claims_review` lines, read from each attempt's "fix_d" record. Their
+types match no edit type, so the repeat check never compares edits with them.
+
 Deterministic, no model.
 """
 
@@ -42,6 +47,7 @@ import os
 import re
 from typing import Any
 
+from evolve import fix_d
 from evolve.harness import Harness
 
 STORE_FILE = "rejected_edits.jsonl"
@@ -302,6 +308,8 @@ def sync(store: RejectedStore, root: str, archive: dict[str, Any], load_parent: 
             parent_name = last.get("parent_after")
         parent = parent_of(parent_name)
         for attempt in attempts:
+            for line in fix_d.store_entries(round_index, version, attempt):  # #22, D2c: from Propose on
+                added += store.add(line)
             if "dropped" not in attempt:
                 continue
             for item in attempt["dropped"]:

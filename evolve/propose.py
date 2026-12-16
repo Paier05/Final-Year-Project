@@ -22,10 +22,10 @@ import json
 import re
 from typing import Any
 
-from evolve import fix_c
+from evolve import fix_c, fix_d
 from evolve.edits import RESERVED_NAMES
 from evolve.action_loop import action_record_cfg
-from evolve.harness import CORE_PROMPTS, Harness, api_doc
+from evolve.harness import Harness, api_doc
 from evolve.sandbox import ALLOWED_IMPORTS, function_key
 from scorer import discloses_parts
 
@@ -196,7 +196,7 @@ VALIDATION (edits that fail are dropped)
 EDIT FORMAT
 Reply with one JSON object and nothing else:
 {{"analysis": "<2-4 sentences: what is limiting the score, citing evidence>",
- "edits": [<at most {max_edits} edits>]}}
+{claims_line} "edits": [<at most {max_edits} edits>]}}
 Each edit is one of:
  {{"op":"add","target":"skill","name":N,"content":SOURCE,"test":CODE,"rationale":R}}
  {{"op":"edit","target":"skill","name":N,"content":SOURCE,"test":CODE,"rationale":R}}
@@ -332,6 +332,7 @@ def _compact_report(report: dict[str, Any]) -> dict[str, Any]:
 
 def meta_messages(report: dict[str, Any], parent: Harness, cfg: dict[str, Any]) -> list[dict[str, str]]:
     budget, limits, meta = cfg["budget"], cfg["validate"], cfg["meta"]
+    review = fix_d.flags(cfg)["claims_review"]
     system = META_SYSTEM.format(
         cap=budget["actions_per_turn"],
         max_actions=budget["max_actions"],
@@ -351,21 +352,19 @@ def meta_messages(report: dict[str, Any], parent: Harness, cfg: dict[str, Any]) 
         max_system_chars=limits["max_system_chars"],
         max_step_chars=limits["max_step_chars"],
         max_edits=meta["max_edits"],
+        claims_line=fix_d.FORMAT_LINE.format() if review else "",
         **issue16_texts(cfg),
     )
     if fix_c.flags(cfg)["precedence"]:  # #20, C1: the same paragraph every round
         system += "\n" + fix_c.PRECEDENCE + "\n"
-    steps ="\n".join(f"{i}. {s}" for i, s in enumerate(parent.steps, start=1))
-    prompts = "\n\n".join(
-        f'--- prompt "{key}"{" (core)" if key in CORE_PROMPTS else ""} ---\n{text}'
-        for key, text in parent.prompts.items()
-    )
-    skills = "\n\n".join(
-        f"--- skill {name} ---\n{source.rstrip()}" for name, source in sorted(parent.skills.items())
-    )
+    if review:  # #22, D2b: right after C1's paragraph, the same text every round
+        system += "\n" + fix_d.REVIEW + "\n"
+    # #22, D2a: what is not in the seed v0 is shown under the "unverified"
+    # header; without it the section is #20's text.
+    reference = fix_d.reference_v0(cfg) if fix_d.flags(cfg)["harness_labels"] else None
     user = (
         f"CURRENT HARNESS {parent.version}\n\n"
-        f"PROMPTS\n{prompts}\n\nSTEPS\n{steps}\n\nSKILLS\n{skills or '(none)'}\n\n"
+        f"{fix_d.harness_section(parent, reference)}\n\n"
         f"ANALYSIS OF {parent.version}'s EPISODES (JSON)\n"
         f"{json.dumps(_compact_report(report), indent=1, ensure_ascii=False)}\n\n"
         f"{(report.get('frame_evidence') or {}).get('text') or 'FRAME EVIDENCE: not available.'}\n\n"
@@ -378,6 +377,12 @@ def meta_messages(report: dict[str, Any], parent: Harness, cfg: dict[str, Any]) 
 
 def parse_meta_reply(text: str) -> tuple[str, list[Any]]:
     """(analysis, raw edits) from the Meta LLM's reply. Raises ValueError."""
+    payload = parse_meta_payload(text)
+    return str(payload.get("analysis", "")), payload["edits"]
+
+
+def parse_meta_payload(text: str) -> dict[str, Any]:
+    """The reply's JSON object (one with an "edits" list). Raises ValueError."""
     cleaned = re.sub(r"<think>.*?</think>", "", text or "", flags=re.DOTALL).strip()
     fenced = re.findall(r"```(?:json)?\s*\n(.*?)```", cleaned, flags=re.DOTALL)
     candidates = fenced + [cleaned]
@@ -390,7 +395,7 @@ def parse_meta_reply(text: str) -> tuple[str, list[Any]]:
         except json.JSONDecodeError:
             continue
         if isinstance(payload, dict) and isinstance(payload.get("edits"), list):
-            return str(payload.get("analysis", "")), payload["edits"]
+            return payload
     raise ValueError("no JSON object with an 'edits' list in the Meta LLM reply")
 
 
@@ -410,10 +415,13 @@ def meta_edits(
         "prompt_chars": sum(len(m["content"]) for m in messages),
     }
     try:
-        analysis, edits = parse_meta_reply(response.text)
+        payload = parse_meta_payload(response.text)
     except ValueError as error:
         out.update(analysis="", edits=[], parse_error=str(error))
         return out
+    analysis, edits = str(payload.get("analysis", "")), payload["edits"]
+    if fix_d.flags(cfg)["claims_review"]:  # #22: what D2c reads
+        out["claims_review_read"] = fix_d.read_review(payload)
     cap = int(cfg["meta"]["max_edits"])
     out["analysis"] = analysis
     out["edits"] = []

@@ -1,0 +1,1 @@
+A region that changes on every action, by the same amount whatever the action, behaves like a counter of actions or time. Whether reaching some value of it completes the level, or ends the game, must be shown by the measured facts above (for example, its value at clears and at game overs), not assumed.

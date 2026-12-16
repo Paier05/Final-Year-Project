@@ -103,6 +103,13 @@ def merge_boxes(boxes: list[Box]) -> list[Box]:
     return sorted(merged)
 
 
+def filled(frame: np.ndarray, first: np.ndarray, box: Box) -> int:
+    """Cells of `box` in `frame` that differ from the episode's first frame
+    (#22: also D1's count at game overs, restarts and clears)."""
+    r0, c0, r1, c1 = box
+    return int((frame[r0:r1 + 1, c0:c1 + 1] != first[r0:r1 + 1, c0:c1 + 1]).sum())
+
+
 def bar_regions(episodes: list[dict[str, Any]]) -> list[Box]:
     """The bar(s) over `episodes` ([{"records", "frames"}], frames loaded or a
     path): each episode's every-step regions, merged. Analyze passes every
@@ -158,11 +165,11 @@ def facts(records: list[dict[str, Any]], frames: Any, bars: list[Box]) -> dict[s
     for r0, c0, r1, c1 in bars:
         if r1 >= first.shape[0] or c1 >= first.shape[1] or at_clear.shape != first.shape:
             continue
-        start = first[r0:r1 + 1, c0:c1 + 1]
-        bar = {"rows": [r0, r1], "cols": [c0, c1], "total": int(start.size),
-               "at_clear": int((at_clear[r0:r1 + 1, c0:c1 + 1] != start).sum()), "at_restart": None}
+        box = (r0, c0, r1, c1)
+        bar = {"rows": [r0, r1], "cols": [c0, c1], "total": (r1 - r0 + 1) * (c1 - c0 + 1),
+               "at_clear": filled(at_clear, first, box), "at_restart": None}
         if at_restart is not None and at_restart.shape == first.shape:
-            bar["at_restart"] = int((at_restart[r0:r1 + 1, c0:c1 + 1] != start).sum())
+            bar["at_restart"] = filled(at_restart, first, box)
         measured.append(bar)
     return {
         "clear_step": clear_step,
