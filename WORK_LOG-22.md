@@ -266,6 +266,31 @@ Assumptions and choices (to be shown to the owner at step 2):
   conda env `evo-harness` there.
 - Full suite in the local copy of the upload tree (HEAD f16d42b): **478
   checks pass, 0 fail** (no results/, no runs/ needed).
+- `tc1.py upload` (TC1_REMOTE_DIR=evo-harness-22): commit `281f7f7` →
+  `~/evo-harness-22`; `file cluster/*.sh` all plain shell; both fixtures'
+  SHA-1 equal to local; `put-env` rewrote `~/.evo_harness_env` (mode 600,
+  same values, shared with #15). Comment 7778261470.
+
+### 2026-12-17 00:48 — Smoke passed (job 76406); replay test submitted (job 76409)
+
+- Job 76406: `COMPLETED` 0:0, 00:38–00:47 (9 min 7 s), TC1N06, MaxRSS
+  235 MB, stderr empty. Suite on the node: all passed. Preflight all PASS,
+  including #22's three: D1 (the smoke's episodes clicked nothing that
+  changed the screen: no regular region, no lines, no sentence — as
+  specified; on #20's round-3 episodes from the fixture, rebuilt on the
+  node, the region and its line are there), D2a + D2b (paragraph once after
+  C1's, format line; v0 parent → no header; Run B's start harness → header
+  over `game_hints`, `auto_solve`, `find_interactive_blocks`), and one real
+  Meta reply: claims_review parsed, 5 claims, all delete, 5/5 quoted
+  exactly from the parent, 0 left in the child (4 edits). #16–#20's run
+  directories: 0 files changed. Fetched `logs/` and the smoke run.
+- Read the real reply: the smoke's input pairs #16's v4 harness with the
+  smoke's own no-change episodes ("60 clicks … 0 screen changes"), so the
+  Meta deleted every v4 claim, true ones too ("toggles their color").
+  D2b makes it delete what the shown evidence does not support; in Run B
+  the evidence is v4's own episodes. Logged as a risk.
+- **Replay test: job 76409** (`sbatch cluster/job_replay22.sh`), pending at
+  submission. Comment 7778694055. One check after ~25 min (local timer).
 
 ## Open questions / risks
 
@@ -283,5 +308,9 @@ Assumptions and choices (to be shown to the owner at step 2):
   accepted version too.
 - The replay test's automatic counts use sentence rules I wrote (as #20);
   the hand review, with a deciding quote per output, decides.
+- D2b can make the Meta delete true harness text when the evidence it is
+  shown does not support it (seen in the smoke, whose input mixed #16's v4
+  with no-change episodes). Run B is where this matters: v4's hints are
+  partly true.
 
 ## Summary (fill in at the end)
