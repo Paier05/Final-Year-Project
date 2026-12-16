@@ -267,6 +267,27 @@ def run_status(root: str, cfg: dict) -> dict:
     }
 
 
+def start_from(path: str, root: str) -> str:
+    """#22: v0 of the run in `root` is a copy of the harness in `path`
+    (prompts, steps, skills; version v0, no parent). A run that already has
+    a v0 is only checked against it."""
+    from evolve.harness import load_harness
+
+    path = os.path.normpath(path)
+    source = load_harness(os.path.basename(path), os.path.dirname(path) or ".")
+    harnesses = os.path.join(root, "harnesses")
+    if os.path.exists(os.path.join(harnesses, "v0", "manifest.json")):
+        v0 = load_harness("v0", harnesses)
+        if (v0.prompts, v0.steps, v0.skills) != (source.prompts, source.steps, source.skills):
+            raise SystemExit(f"*** {root}'s v0 is not the harness in {path}: refusing to resume with --start-harness")
+        return f"v0 is the harness in {path} (checked on resume)"
+    source.version, source.parent, source.round_index = "v0", None, 0
+    source.edits = [{"id": "start", "source": "start-harness", "what": f"v0 copied from {path}",
+                     "rationale": "the run starts from this harness (--start-harness)"}]
+    source.save(harnesses)
+    return f"v0 copied from {path} (--start-harness)"
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description="evo-harness run (#9, #12, #14)")
     parser.add_argument("--stage", choices=["preflight", "pilot", "figures", "rescore9", "status", "smoke",
@@ -290,6 +311,9 @@ def main() -> None:
                         help="take over a lock file left by a job that is gone")
     parser.add_argument("--stub", action="store_true",
                         help="offline self-test: stub player and stub Meta LLM, no model calls")
+    parser.add_argument("--start-harness", default=None,
+                        help="a harness version directory (e.g. runs/ft09-v4/harnesses/v4) copied in as v0 "
+                             "of a new run (#22, Run B); on --resume it must equal the run's v0")
     args = parser.parse_args()
     cfg = load_config(args.config)
     if args.game:
@@ -397,6 +421,9 @@ def main() -> None:
         if note:
             log(f"*** {note}")
         notes: list[str] = []
+        if args.start_harness:
+            notes.append(start_from(args.start_harness, root))
+            log(f"*** {notes[-1]}")
         if args.stub:
             player_factory = lambda k: StubPlayer(seed=k)  # noqa: E731
             meta_factory = StubMeta

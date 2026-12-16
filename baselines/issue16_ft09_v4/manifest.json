@@ -1,0 +1,27 @@
+{
+  "version": "v4",
+  "parent": "v1",
+  "round": 4,
+  "prompt_order": [
+    "system",
+    "format",
+    "game_hints"
+  ],
+  "skills": [
+    "auto_solve",
+    "bfs_to_target",
+    "find_interactive_blocks",
+    "grid_region",
+    "obstacle_map",
+    "player_detector"
+  ],
+  "n_steps": 6,
+  "edits": [
+    {
+      "id": "r4-e1",
+      "source": "meta",
+      "what": "add skill auto_solve",
+      "rationale": "This skill encapsulates the winning strategy: click valid blocks until the level is cleared. It prevents the player from wasting actions after a win (as seen in seed 3 where it kept clicking after the bar was full) and reduces the token cost by automating the repetitive clicking. The player can simply call this skill and check the result."
+    }
+  ]
+}
