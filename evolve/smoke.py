@@ -12,6 +12,10 @@ what the real run depends on there:
 4. (#20, with `fix_c` on) the Meta LLM input built from those episodes has
    the precedence paragraph once and each episode's labelled sections. It
    is built, not sent, and saved as <run dir>/smoke_meta_input.txt.
+5. (#22, with `fix_d` on) the same input has D1's lines and sentence (also
+   checked on #20's saved episodes), the claims-review paragraph, and, with
+   Run B's start harness as the parent, the "unverified" header; that input
+   is sent to the Meta LLM once and the reply's claims_review must parse.
 
 The GPU check of the issue applies "if the model runs on the node". It does
 not: the model is called over an API, so the job requests no GPU and the check
@@ -177,6 +181,7 @@ def main(cfg: dict[str, Any], root: str, log: Callable[[str], None], redact: Cal
         if issue16:
             _issue16_checks(small, root, archive, seen, check)
         _issue20_checks(cfg, root, paths, archive, check)
+        _issue22_checks(cfg, root, paths, archive, check, lambda: loop.make_client(cfg, "meta"))
     except Exception as error:  # noqa: BLE001 - a failed check, reported
         lock.release()
         check("short episode + checkpoint + resume", False, redact(f"{type(error).__name__}: {error}")[:300])
@@ -297,6 +302,99 @@ def _issue20_checks(cfg: dict[str, Any], root: str, paths: Any, archive: dict[st
           f"'{fix_c.NOTES_LABEL}' x{user.count(fix_c.NOTES_LABEL)} ({with_notes} episodes wrote notes); "
           f"cite check {'on' if flags['cite_check'] else 'off'}; {len(system) + len(user)} chars, saved to "
           f"smoke_meta_input.txt")
+
+
+START_HARNESS = os.path.join("baselines", "issue16_ft09_v4")  # #22, Run B's v0
+
+
+def _issue22_checks(cfg: dict[str, Any], root: str, paths: Any, archive: dict[str, Any],
+                    check: Callable[[str, bool | None, str], None], meta_client: Callable[[], Any] | None) -> None:
+    """#22 (Fix D), with the real config: round 1's Meta input from the
+    episodes this smoke run saved (D1 and D1c if they have a regular region,
+    D2b; v0 is the parent, so nothing is under D2a's header); the same input
+    with Run B's start harness as the parent (D2a's header); D1 on #20's
+    saved round-3 episodes (scorer/fixtures22), which have a region that
+    changes on every click; and one real Meta LLM call on the D2a input,
+    whose claims_review must parse (D2c is run on it, without its retry)."""
+    from evolve import analyze as analyze_mod
+    from evolve import fix_c, fix_d, frame_evidence
+    from evolve.harness import load_harness
+    from evolve.propose import clear_block_on, meta_edits, meta_messages
+
+    flags = fix_d.flags(cfg)
+    if not any(flags.values()):
+        return
+
+    def report_for(parent: Any, entry: dict[str, Any], versions: list[dict[str, Any]]) -> dict[str, Any]:
+        return analyze_mod.analyze(parent, entry, versions, game=cfg["game"], clear_block=clear_block_on(cfg),
+                                   labels=fix_c.flags(cfg)["labels"], region_dependence=flags["region_dependence"],
+                                   region_sentence=flags["region_sentence"])
+
+    def d1_text(report: dict[str, Any]) -> tuple[list[str], int]:
+        evidence = report["frame_evidence"]
+        lines = [line for d in evidence.get("region_dependence") or [] for line in frame_evidence.dependence_lines(d)]
+        return lines, sum(1 for r in evidence.get("regions") or [] if r["kind"] == "regular")
+
+    v0 = load_harness("v0", paths.harnesses)
+    report = report_for(v0, archive["versions"][0], archive["versions"])
+    system, user = (m["content"] for m in meta_messages(report, v0, cfg))
+    with open(os.path.join(root, "smoke_meta_input_fixd.txt"), "w", encoding="utf-8", newline="\n") as handle:
+        handle.write("=== SYSTEM ===\n" + system + "\n\n=== USER ===\n" + user)
+    lines, regular = d1_text(report)
+    sentence = fix_d.REGION_SENTENCE in user
+    ok = (all(line in user for line in lines) and (bool(lines) == bool(regular and flags["region_dependence"]))
+          and sentence == bool(regular and flags["region_sentence"]))
+
+    # #20's round-3 episodes (parent v2): a region that changes on every click.
+    from scorer.tests22 import CONFIG20_ROUND3_PARENT, unpack20
+
+    run, saved = unpack20()
+    parent = load_harness(CONFIG20_ROUND3_PARENT, os.path.join(run, "harnesses"))
+    entry = next(v for v in saved["versions"] if v["version"] == CONFIG20_ROUND3_PARENT)
+    fixture = report_for(parent, entry, [v for v in saved["versions"] if v["round"] < 3])
+    fixture_lines, fixture_regular = d1_text(fixture)
+    fixture_ok = (fixture_regular >= 1 and any("does not depend on the action" in line for line in fixture_lines)
+                  and fixture["frame_evidence"].get("region_sentence") == fix_d.REGION_SENTENCE)
+    check("Fix D, D1 in the Meta input", ok and fixture_ok,
+          f"this run's episodes: {regular} regular region(s), {len(lines)} D1 line(s) in the input, sentence "
+          f"{'in' if sentence else 'not in'} it; #20's round-3 episodes: {fixture_regular} regular region(s), "
+          f"D1: {' | '.join(line.strip() for line in fixture_lines[:2])[:300]}")
+
+    review_ok = (system.count(fix_d.REVIEW) == 1 and system.index(fix_c.PRECEDENCE) < system.index(fix_d.REVIEW)
+                 and fix_d.FORMAT_LINE.format() in system) if flags["claims_review"] else fix_d.REVIEW not in system
+    start = load_harness(os.path.basename(START_HARNESS), os.path.dirname(START_HARNESS))
+    start_system, start_user = (m["content"] for m in meta_messages(report, start, cfg))
+    moved = fix_d.unverified(start, fix_d.reference_v0(cfg))
+    head = start_user.find(fix_d.UNVERIFIED_HEADER)
+    own = fix_d.unverified(v0, fix_d.reference_v0(cfg))  # a run started from another harness has some
+    labels_ok = ((fix_d.UNVERIFIED_HEADER in user) == any(own.values())
+                 and start_user.count(fix_d.UNVERIFIED_HEADER) == 1
+                 and all(start_user.index(f'--- prompt "{k}"', head) > head for k in moved["prompts"])
+                 and all(start_user.index(f"--- skill {n} ---", head) > head for n in moved["skills"])
+                 and start_system == system) if flags["harness_labels"] else True
+    with open(os.path.join(root, "smoke_meta_input_fixd_start.txt"), "w", encoding="utf-8", newline="\n") as handle:
+        handle.write("=== SYSTEM ===\n" + start_system + "\n\n=== USER ===\n" + start_user)
+    check("Fix D, D2a header and D2b text in the Meta input", review_ok and labels_ok,
+          f"claims-review paragraph x{system.count(fix_d.REVIEW)} after the precedence paragraph, reply-format line "
+          f"{'in' if fix_d.FORMAT_LINE.format() in system else 'not in'} it; parent v0: header "
+          f"x{user.count(fix_d.UNVERIFIED_HEADER)} (its text not in the seed v0: {own}); parent "
+          f"{START_HARNESS}: header x{start_user.count(fix_d.UNVERIFIED_HEADER)} over prompts {moved['prompts']}, "
+          f"skills {moved['skills']}, steps {moved['steps']}; saved to smoke_meta_input_fixd*.txt")
+
+    if flags["claims_review"] and meta_client is not None:
+        reply = meta_edits(report, start, cfg, meta_client())
+        with open(os.path.join(root, "smoke_meta_reply_fixd.txt"), "w", encoding="utf-8", newline="\n") as handle:
+            handle.write(reply.get("reply") or "")
+        read = reply.get("claims_review_read") or {"present": False, "problem": reply.get("parse_error"), "items": []}
+        _meta, record = fix_d.review(reply, [], start, lambda _text: reply, None, retry=False)
+        checked = record["calls"][0].get("checked") or [] if record["calls"] else []
+        check("Fix D, claims_review parsed from a real Meta LLM reply", bool(read["present"] and read["items"]),
+              f"parse error: {reply.get('parse_error')}; claims_review "
+              f"{'present' if read['present'] else 'missing (' + str(read['problem']) + ')'}: {len(read['items'])} "
+              f"claim(s), decisions {[i['decision'] for i in read['items']]}; fix/delete in the parent "
+              f"{sum(1 for c in checked if c['in_parent'])}/{len(checked)}, left in the child "
+              f"{len(record['stale_claim_kept'])}; {len(reply.get('edits') or [])} edit(s); "
+              f"{reply.get('tokens_out')} tokens out; reply saved to smoke_meta_reply_fixd.txt")
 
 
 def _finish(root: str, checks: list[dict[str, Any]], log: Callable[[str], None]) -> int:

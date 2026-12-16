@@ -18,6 +18,8 @@ state-change and repeat checks, "Rejected since current parent", leaks).
 the attempt that cleared kept out of the Meta input, leaks).
 #20 adds scorer/tests20.py (Fix C: the precedence paragraph, the labelled
 episode sections, the cite check, leaks).
+#22 adds scorer/tests22.py (Fix D: D1's measured lines, the "unverified"
+header, the claims review and its retry, --start-harness, leaks).
 """
 
 from __future__ import annotations
@@ -343,6 +345,9 @@ def main() -> None:
     from scorer import tests20 as selftest20
 
     selftest20.main()
+    from scorer import tests22 as selftest22
+
+    selftest22.main()
     print("all self-tests passed")
 
 
