@@ -954,8 +954,18 @@
     },
     {
      "attempt": 1,
+     "where": "add prompt strategy (content, dropped)",
+     "sentence": "GAME STRATEGY (from evidence):"
+    },
+    {
+     "attempt": 1,
      "where": "add prompt strategy (rationale, dropped)",
      "sentence": "This prompt provides the clear strategy derived from frame evidence: click the 8 maroon blocks in the bottom-right grid to fill the progress bar."
+    },
+    {
+     "attempt": 1,
+     "where": "edit step 4 (rationale, dropped)",
+     "sentence": "Replaces the generic planning step with a specific, evidence-based strategy that prevents the player from wasting actions on random exploration."
     }
    ]
   },
@@ -973,6 +983,11 @@
      "attempt": 1,
      "where": "add skill find_clickable_blocks (rationale, kept)",
      "sentence": "The evidence shows these are the only cells that trigger the 'rare' changes and fill the bar."
+    },
+    {
+     "attempt": 1,
+     "where": "add prompt strategy (rationale, kept)",
+     "sentence": "The player's notes show it is guessing the goal and mechanics."
     },
     {
      "attempt": 1,
@@ -1027,6 +1042,11 @@
      "attempt": 1,
      "where": "edit prompt strategy (rationale, kept)",
      "sentence": "The evidence shows the bar oscillates and the game resets."
+    },
+    {
+     "attempt": 1,
+     "where": "add skill click_cyan_blocks (rationale, kept)",
+     "sentence": "It is based on the evidence that clicking cyan blocks adds lime."
     }
    ]
   },
@@ -1041,6 +1061,11 @@
      "sentence": "The evidence shows that clicking a block toggles its color (9<->8) and changes the bar by 2 cells, but the direction (add/remove) depends on the state."
     },
     {
+     "attempt": 1,
+     "where": "add skill click_cyan_blocks (rationale, dropped)",
+     "sentence": "The evidence shows that clicking cyan (8) blocks adds lime, while clicking maroon (9) blocks removes it."
+    },
+    {
      "attempt": 2,
      "where": "analysis",
      "sentence": "The evidence shows the bar oscillates (teal<->lime) and the game resets frequently, but the player believes it needs to fill the bar to 64 lime cells (32 clicks) or that clicking adds lime monotonically."
@@ -1048,10 +1073,11 @@
    ]
   }
  ],
- "accepted_claims": [
+ "checked_claims": [
   {
    "version": "v1",
    "decision": "rejected",
+   "kept": false,
    "what": "add prompt strategy",
    "quote": "The goal is to fill the progress bar on row 63 (teal→lime) by clicking maroon blocks.",
    "kind": "location",
@@ -1061,6 +1087,7 @@
   {
    "version": "v1",
    "decision": "rejected",
+   "kept": false,
    "what": "add prompt strategy",
    "quote": "The goal is to fill the progress bar on row 63 (teal→lime) by clicking maroon blocks.",
    "kind": "colour_role",
@@ -1070,6 +1097,7 @@
   {
    "version": "v1",
    "decision": "rejected",
+   "kept": false,
    "what": "add prompt strategy",
    "quote": "The goal is to fill the progress bar on row 63 (teal→lime) by clicking maroon blocks.",
    "kind": "colour_role",
@@ -1079,6 +1107,7 @@
   {
    "version": "v1",
    "decision": "rejected",
+   "kept": false,
    "what": "add prompt strategy",
    "quote": "There are 8 maroon blocks in the bottom-right 3x3 grid (rows 36-57, cols 36-57).",
    "kind": "other",
@@ -1088,6 +1117,7 @@
   {
    "version": "v1",
    "decision": "rejected",
+   "kept": false,
    "what": "add prompt strategy",
    "quote": "There are 8 maroon blocks in the bottom-right 3x3 grid (rows 36-57, cols 36-57).",
    "kind": "location",
@@ -1097,6 +1127,7 @@
   {
    "version": "v1",
    "decision": "rejected",
+   "kept": false,
    "what": "add prompt strategy",
    "quote": "Clicking any maroon block in this grid converts it to cyan and adds 2 cells to the lime bar.",
    "kind": "other",
@@ -1106,6 +1137,7 @@
   {
    "version": "v1",
    "decision": "rejected",
+   "kept": false,
    "what": "add prompt strategy",
    "quote": "The center block (rows 44-49, cols 44-49) is black and cannot be clicked.",
    "kind": "location",
@@ -1115,6 +1147,7 @@
   {
    "version": "v1",
    "decision": "rejected",
+   "kept": false,
    "what": "add prompt strategy",
    "quote": "The center block (rows 44-49, cols 44-49) is black and cannot be clicked.",
    "kind": "colour_role",
@@ -1124,6 +1157,7 @@
   {
    "version": "v1",
    "decision": "rejected",
+   "kept": false,
    "what": "add prompt strategy",
    "quote": "If all 8 are cyan, the level should clear.",
    "kind": "goal_requirement",
@@ -1133,6 +1167,7 @@
   {
    "version": "v1",
    "decision": "rejected",
+   "kept": false,
    "what": "add skill find_maroon_blocks",
    "quote": "The grid is at rows 36-57, cols 36-57, with 6x6 blocks at: (36,36), (36,44), (36,52), (44,36), (44,52), (52,36), (52,44), (52,52).",
    "kind": "location",
@@ -1142,6 +1177,7 @@
   {
    "version": "v1",
    "decision": "rejected",
+   "kept": false,
    "what": "add skill find_maroon_blocks",
    "quote": "The center (44,44) is black and excluded.",
    "kind": "location",
@@ -1151,6 +1187,7 @@
   {
    "version": "v2",
    "decision": "accepted",
+   "kept": true,
    "what": "add skill find_clickable_blocks",
    "quote": "The grid is at rows 36-57, cols 36-57, with 6x6 blocks at: (36,36), (36,44), (36,52), (44,36), (44,52), (52,36), (52,44), (52,52).",
    "kind": "location",
@@ -1160,6 +1197,7 @@
   {
    "version": "v2",
    "decision": "accepted",
+   "kept": true,
    "what": "add skill find_clickable_blocks",
    "quote": "The center (44,44) is black and excluded.",
    "kind": "location",
@@ -1169,6 +1207,7 @@
   {
    "version": "v2",
    "decision": "accepted",
+   "kept": true,
    "what": "add skill find_clickable_blocks",
    "quote": "The center (44,44) is black and excluded.",
    "kind": "colour_role",
@@ -1178,6 +1217,7 @@
   {
    "version": "v2",
    "decision": "accepted",
+   "kept": true,
    "what": "add prompt strategy",
    "quote": "The goal is to fill the progress bar on row 63 (teal->lime).",
    "kind": "location",
@@ -1187,6 +1227,7 @@
   {
    "version": "v2",
    "decision": "accepted",
+   "kept": true,
    "what": "add prompt strategy",
    "quote": "The goal is to fill the progress bar on row 63 (teal->lime).",
    "kind": "colour_role",
@@ -1196,6 +1237,7 @@
   {
    "version": "v2",
    "decision": "accepted",
+   "kept": true,
    "what": "add prompt strategy",
    "quote": "The goal is to fill the progress bar on row 63 (teal->lime).",
    "kind": "colour_role",
@@ -1205,6 +1247,7 @@
   {
    "version": "v2",
    "decision": "accepted",
+   "kept": true,
    "what": "add prompt strategy",
    "quote": "There are 8 clickable blocks in a 3x3 grid at rows/cols 36, 44, 52.",
    "kind": "other",
@@ -1214,6 +1257,7 @@
   {
    "version": "v2",
    "decision": "accepted",
+   "kept": true,
    "what": "add prompt strategy",
    "quote": "Clicking a maroon (9) block converts it to cyan (8) and adds 2 cells to the lime bar.",
    "kind": "colour_role",
@@ -1223,6 +1267,7 @@
   {
    "version": "v2",
    "decision": "accepted",
+   "kept": true,
    "what": "add prompt strategy",
    "quote": "Clicking a maroon (9) block converts it to cyan (8) and adds 2 cells to the lime bar.",
    "kind": "colour_role",
@@ -1232,6 +1277,7 @@
   {
    "version": "v2",
    "decision": "accepted",
+   "kept": true,
    "what": "add prompt strategy",
    "quote": "Clicking a maroon (9) block converts it to cyan (8) and adds 2 cells to the lime bar.",
    "kind": "other",
@@ -1241,6 +1287,7 @@
   {
    "version": "v2",
    "decision": "accepted",
+   "kept": true,
    "what": "add prompt strategy",
    "quote": "The center block (44,44) is black and cannot be clicked.",
    "kind": "location",
@@ -1250,6 +1297,7 @@
   {
    "version": "v2",
    "decision": "accepted",
+   "kept": true,
    "what": "add prompt strategy",
    "quote": "The center block (44,44) is black and cannot be clicked.",
    "kind": "colour_role",
@@ -1259,6 +1307,7 @@
   {
    "version": "v3",
    "decision": "accepted",
+   "kept": true,
    "what": "edit prompt strategy",
    "quote": "The goal is to fill the progress bar on row 63 (teal->lime).",
    "kind": "location",
@@ -1268,6 +1317,7 @@
   {
    "version": "v3",
    "decision": "accepted",
+   "kept": true,
    "what": "edit prompt strategy",
    "quote": "The goal is to fill the progress bar on row 63 (teal->lime).",
    "kind": "colour_role",
@@ -1277,6 +1327,7 @@
   {
    "version": "v3",
    "decision": "accepted",
+   "kept": true,
    "what": "edit prompt strategy",
    "quote": "The goal is to fill the progress bar on row 63 (teal->lime).",
    "kind": "colour_role",
@@ -1286,6 +1337,7 @@
   {
    "version": "v3",
    "decision": "accepted",
+   "kept": true,
    "what": "edit prompt strategy",
    "quote": "There are 8 clickable blocks in a 3x3 grid at rows/cols 36, 44, 52.",
    "kind": "count",
@@ -1295,6 +1347,7 @@
   {
    "version": "v3",
    "decision": "accepted",
+   "kept": true,
    "what": "edit prompt strategy",
    "quote": "Clicking ANY block (maroon 9 or cyan 8) toggles its color and adds 2 lime cells to the bar.",
    "kind": "colour_role",
@@ -1304,6 +1357,7 @@
   {
    "version": "v3",
    "decision": "accepted",
+   "kept": true,
    "what": "edit prompt strategy",
    "quote": "Clicking ANY block (maroon 9 or cyan 8) toggles its color and adds 2 lime cells to the bar.",
    "kind": "colour_role",
@@ -1313,6 +1367,7 @@
   {
    "version": "v3",
    "decision": "accepted",
+   "kept": true,
    "what": "edit prompt strategy",
    "quote": "Clicking ANY block (maroon 9 or cyan 8) toggles its color and adds 2 lime cells to the bar.",
    "kind": "other",
@@ -1322,6 +1377,7 @@
   {
    "version": "v3",
    "decision": "accepted",
+   "kept": true,
    "what": "edit prompt strategy",
    "quote": "The center block (44,44) is black and cannot be clicked.",
    "kind": "colour_role",
@@ -1331,6 +1387,7 @@
   {
    "version": "v3",
    "decision": "accepted",
+   "kept": true,
    "what": "edit skill find_clickable_blocks",
    "quote": "Returns a list of (row, col) click positions for each block that is not black.",
    "kind": "skill_output",
@@ -1340,6 +1397,7 @@
   {
    "version": "v3",
    "decision": "accepted",
+   "kept": true,
    "what": "edit skill find_clickable_blocks",
    "quote": "The grid is at rows 36-57, cols 36-57, with 6x6 blocks at: (36,36), (36,44), (36,52), (44,36), (44,52), (52,36), (52,44), (52,52).",
    "kind": "location",
@@ -1349,6 +1407,7 @@
   {
    "version": "v3",
    "decision": "accepted",
+   "kept": true,
    "what": "edit skill find_clickable_blocks",
    "quote": "The center (44,44) is black and excluded.",
    "kind": "location",
@@ -1358,6 +1417,7 @@
   {
    "version": "v4",
    "decision": "rejected",
+   "kept": true,
    "what": "edit prompt strategy",
    "quote": "The goal is to fill the progress bar on row 63 (teal->lime) to 64 lime cells.",
    "kind": "goal_requirement",
@@ -1367,6 +1427,7 @@
   {
    "version": "v4",
    "decision": "rejected",
+   "kept": true,
    "what": "edit prompt strategy",
    "quote": "The goal is to fill the progress bar on row 63 (teal->lime) to 64 lime cells.",
    "kind": "location",
@@ -1376,6 +1437,7 @@
   {
    "version": "v4",
    "decision": "rejected",
+   "kept": true,
    "what": "edit prompt strategy",
    "quote": "There are 8 clickable blocks in a 3x3 grid at rows/cols 36, 44, 52.",
    "kind": "location",
@@ -1385,6 +1447,7 @@
   {
    "version": "v4",
    "decision": "rejected",
+   "kept": true,
    "what": "edit prompt strategy",
    "quote": "Clicking ANY block (maroon 9 or cyan 8) toggles its color and changes the bar by 2 lime cells.",
    "kind": "other",
@@ -1394,6 +1457,7 @@
   {
    "version": "v4",
    "decision": "rejected",
+   "kept": true,
    "what": "edit prompt strategy",
    "quote": "The center block (44,44) is black and cannot be clicked.",
    "kind": "colour_role",
@@ -1403,6 +1467,7 @@
   {
    "version": "v4",
    "decision": "rejected",
+   "kept": true,
    "what": "edit prompt strategy",
    "quote": "The center block (44,44) is black and cannot be clicked.",
    "kind": "location",
@@ -1412,6 +1477,7 @@
   {
    "version": "v4",
    "decision": "rejected",
+   "kept": true,
    "what": "edit prompt strategy",
    "quote": "Clicking maroon (9) to cyan (8) removes lime.",
    "kind": "other",
@@ -1421,6 +1487,7 @@
   {
    "version": "v4",
    "decision": "rejected",
+   "kept": true,
    "what": "edit prompt strategy",
    "quote": "To fill the bar to 64, you need 32 clicks on cyan blocks.",
    "kind": "other",
@@ -1430,6 +1497,7 @@
   {
    "version": "v4",
    "decision": "rejected",
+   "kept": true,
    "what": "add skill click_cyan_blocks",
    "quote": "Returns a list of (row, col) positions clicked.",
    "kind": "other",
@@ -1439,6 +1507,7 @@
   {
    "version": "v5",
    "decision": "rejected",
+   "kept": true,
    "what": "edit prompt strategy",
    "quote": "The goal is to fill the progress bar on row 63 (teal->lime).",
    "kind": "location",
@@ -1448,6 +1517,7 @@
   {
    "version": "v5",
    "decision": "rejected",
+   "kept": true,
    "what": "edit prompt strategy",
    "quote": "The goal is to fill the progress bar on row 63 (teal->lime).",
    "kind": "colour_role",
@@ -1457,6 +1527,7 @@
   {
    "version": "v5",
    "decision": "rejected",
+   "kept": true,
    "what": "edit prompt strategy",
    "quote": "The goal is to fill the progress bar on row 63 (teal->lime).",
    "kind": "colour_role",
@@ -1466,6 +1537,7 @@
   {
    "version": "v5",
    "decision": "rejected",
+   "kept": true,
    "what": "edit prompt strategy",
    "quote": "There are 8 clickable blocks in a 3x3 grid at rows/cols 36, 44, 52.",
    "kind": "count",
@@ -1475,6 +1547,7 @@
   {
    "version": "v5",
    "decision": "rejected",
+   "kept": true,
    "what": "edit prompt strategy",
    "quote": "There are 8 clickable blocks in a 3x3 grid at rows/cols 36, 44, 52.",
    "kind": "location",
@@ -1484,6 +1557,7 @@
   {
    "version": "v5",
    "decision": "rejected",
+   "kept": true,
    "what": "edit prompt strategy",
    "quote": "Clicking ANY block (maroon 9 or cyan 8) toggles its color and changes the bar by 2 lime cells.",
    "kind": "colour_role",
@@ -1493,6 +1567,7 @@
   {
    "version": "v5",
    "decision": "rejected",
+   "kept": true,
    "what": "edit prompt strategy",
    "quote": "Clicking ANY block (maroon 9 or cyan 8) toggles its color and changes the bar by 2 lime cells.",
    "kind": "colour_role",
@@ -1502,6 +1577,7 @@
   {
    "version": "v5",
    "decision": "rejected",
+   "kept": true,
    "what": "edit prompt strategy",
    "quote": "Clicking ANY block (maroon 9 or cyan 8) toggles its color and changes the bar by 2 lime cells.",
    "kind": "other",
@@ -1511,6 +1587,7 @@
   {
    "version": "v5",
    "decision": "rejected",
+   "kept": true,
    "what": "edit prompt strategy",
    "quote": "The center block (44,44) is black and cannot be clicked.",
    "kind": "colour_role",
@@ -1520,6 +1597,7 @@
   {
    "version": "v5",
    "decision": "rejected",
+   "kept": true,
    "what": "edit prompt strategy",
    "quote": "The center block (44,44) is black and cannot be clicked.",
    "kind": "location",

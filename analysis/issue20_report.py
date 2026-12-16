@@ -49,6 +49,7 @@ from analysis import issue16_report as report16  # noqa: E402
 from analysis import issue17_report as report17  # noqa: E402
 from analysis.evolution import DECISION_STYLE, _save  # noqa: E402
 from analysis.figures import ROUND_COLOUR, SLOT3, SURFACE, TEXT_PRIMARY, TEXT_SECONDARY, _style  # noqa: E402
+from analysis.issue20_replay import sentences  # noqa: E402  (every sentence; #17's keeps only bar / game-over ones)
 from evolve import clear_block  # noqa: E402
 from evolve.action_loop import load_frames, read_records  # noqa: E402
 
@@ -79,7 +80,7 @@ def meta_sentences(root: str, archive: dict[str, Any], pattern: re.Pattern) -> l
             meta = attempt.get("meta") or {}
             passed = {p["edit"].get("name") or p["edit"].get("index") for p in attempt.get("passed") or []
                       if p.get("source") == "meta"}
-            for sentence in report17._sentences(meta.get("analysis") or ""):
+            for sentence in sentences(meta.get("analysis") or ""):
                 if pattern.search(sentence):
                     found.append({"attempt": attempt["attempt"], "where": "analysis", "sentence": sentence[:400]})
             for edit in meta.get("edits") or []:
@@ -87,7 +88,7 @@ def meta_sentences(root: str, archive: dict[str, Any], pattern: re.Pattern) -> l
                 where = f"{edit.get('op')} {edit.get('target')} {name}"
                 fate = "kept" if name in passed else "dropped"
                 for part in ("content", "rationale"):
-                    for sentence in report17._sentences(str(edit.get(part) or "")):
+                    for sentence in sentences(str(edit.get(part) or "")):
                         if pattern.search(sentence):
                             found.append({"attempt": attempt["attempt"], "where": f"{where} ({part}, {fate})",
                                           "sentence": sentence[:400]})
@@ -96,13 +97,16 @@ def meta_sentences(root: str, archive: dict[str, Any], pattern: re.Pattern) -> l
     return rows
 
 
-def accepted_claims(archive: dict[str, Any]) -> list[dict[str, Any]]:
-    """The fact-check labels of every claim in the edits each version kept."""
+def checked_claims(archive: dict[str, Any]) -> list[dict[str, Any]]:
+    """The fact-check labels of every claim checked in each round (a
+    version's record holds its round's dropped edits too: `kept` tells)."""
     out = []
     for entry in archive["versions"]:
+        kept = {x["what"] for x in entry.get("edits_accepted") or []}
         claims = (entry.get("factcheck") or {}).get("claims") or []
         for claim in claims:
             out.append({"version": entry["version"], "decision": (entry.get("gate") or {}).get("decision"),
+                        "kept": claim.get("what") in kept,
                         **{k: claim.get(k) for k in ("what", "quote", "kind", "label", "evidence")}})
     return out
 
@@ -314,7 +318,7 @@ def main() -> int:
         "clear_blocks": [],
         "meta_on_bar_and_game_over": meta_sentences(root, archive, report17.TOPIC),
         "meta_on_notes_and_evidence": meta_sentences(root, archive, NOTES),
-        "accepted_claims": accepted_claims(archive),
+        "checked_claims": checked_claims(archive),
         "comparison": {run: report16.comparison(rows[run], archives[run], edits[run], None) for run in ROOTS},
         "rounds_by_run": {run: [{k: r[k] for k in ("round", "version", "score_mean", "clears", "cost_mean",
                                                    "decision")} for r in rows[run]] for run in ROOTS},

@@ -402,6 +402,39 @@ Assumptions and choices (to be shown to the owner at step 2):
 - Progress comment 7762306900. Next: step 8 (final report with figures,
   WORK_LOG summary, PR); the secrets file is shared with #15 → ask.
 
+### 2026-12-16 15:36 — Step 8: final report (owner: go ahead; keep the secrets file)
+
+- The user: go ahead with the final report and PR; **keep
+  `~/.evo_harness_env` for now** (shared with #15). Not deleted.
+- `analysis/issue20_report.py` (reuses #16's and #17's report functions):
+  score per round with #16's and #17's means (grey, by marker: the
+  decision colours are taken), clear rate and episode endings for the three
+  runs (#16 blue, #17 orange, #20 green, as in the replay figure), the bar
+  over v3's five episodes (no clear, so the whole episode: 5–6 game overs
+  each, two player RESETs), seed scores, cost, lineage, frame evidence,
+  click map (v0 81 % no-effect clicks, v3 2 %), replay; `report.json`.
+  `analysis/issue20_gif.py`: the run-story GIF (68 frames, 56 s). Every
+  figure looked at before use. Commit `860bcaa`.
+- Two mistakes caught while checking the numbers: (1) the notes/evidence
+  sentences came from #17's `_sentences`, which keeps only bar / game-over
+  sentences, so round 2's "The player's notes show it is guessing…" was
+  missed: switched to the plain splitter; (2) the version-level fact-check
+  record holds the dropped edits' claims too: round 1's 11 claims (3 true,
+  3 false, 5 unverifiable) were all in dropped edits; the 42 in kept edits
+  (v2–v5) are all unverifiable. Report key renamed `checked_claims` with a
+  `kept` flag. Also: round 5's copy of "maroon removes lime" fell to the
+  skill-name check (it named the skill the repeat check had just dropped),
+  not to the repeat check as the progress comment said; corrected in the
+  report.
+- Finding while writing it: the fact-check never tested "The goal is to
+  fill the progress bar on row 63" as a goal: the extractor split it into a
+  location and colour roles (true in round 1; unverifiable in v2–v5), so
+  the wrong goal passed Validate every round.
+- `results/issue20/final_report.md`: summary, per-round table, clear rate,
+  bar level, lineage and edits, episode ends, replay test, Fix C in the
+  live run (quotes), claims with labels, failure modes, comparison with
+  #16/#17, output paths.
+
 ## Open questions / risks
 
 - ~~(step 2) Whether to turn C3 on~~: the owner chose off (2026-12-16).
@@ -430,5 +463,63 @@ Assumptions and choices (to be shown to the owner at step 2):
   run so far (the notes come from the player's `notes` variable).
 - C3, if turned on, relies on the fact-check extractor's claim kinds (an
   existing model step) to decide which edits state a goal or rule.
+- The live run had no clear, so Fix B's block and Fix C's ordering of it
+  were never tested on a live clear (as in #17).
+- The fact-check cannot test "the goal is to fill <on-screen element>" as a
+  goal (see 15:36); this, not the notes, carried the wrong goal this run.
+- `~/.evo_harness_env` is kept on TC1 at the owner's request (2026-12-16),
+  shared with #15; delete it when #15 is done.
 
-## Summary (fill in at the end)
+## Summary
+
+**What changed (code):** Fix C behind `fix_c` flags, every round, no new
+model call, no game knowledge.
+- C1 `evolve/prompts/precedence.md` + `evolve/propose.py`: the issue's
+  paragraph, verbatim, at the end of the Meta system prompt.
+- C2 `evolve/fix_c.py`, `evolve/analyze.py`, `evolve/frame_evidence.py`:
+  per episode `### Measured facts (from game data)` (Fix B block, then the
+  seed's part-A frame-evidence lines) before `### Player notes (unverified,
+  written by the player)` (verbatim), in a section after FRAME EVIDENCE;
+  the notes and the block left the analysis JSON. Nothing else changes:
+  config 17 still builds #17's input byte for byte.
+- C3 `evolve/fix_c.py` (`CiteChecker`), `evolve/validate.py`,
+  `evolve/loop.py`, `evolve/rejected.py`: the cite check and
+  `uncited_claim`, off (owner's choice).
+- `config_evolve_20.yaml` (27B both roles, no fallback), job scripts
+  (`job_smoke20`, `job_replay20`, `job_api20`), the smoke check of Fix C in
+  the Meta input, `analysis/issue20_*.py` (step-2 inputs, replay test and
+  its review, figures, report, GIF).
+
+**How it was verified:** `python -m evolve.selftest` 399 checks pass
+locally (322 before #20); 404 in a local copy of the upload tree (no
+`results/`), 409 on the TC1 node in the smoke job (SIGUSR1 checks there).
+`scorer/tests20.py` covers the issue's test list (precedence once and
+byte-identical, order and labels per episode, verbatim notes, no-notes,
+no-clear and rejected-child cases, determinism, leaks, C3 cases, the
+replay labelling on #16's real output, the smoke check). Smoke job 76339
+passed, including Fix C in the Meta input built on the node.
+
+**Results:**
+- Offline replay test (job 76340; reviewed by hand, quotes in
+  `review.json`): "fill the bar" the only goal A 9 / B 9 / C 8;
+  unsupported game-over rule 4 / 1 / 1; all claims match 0 / 0 / 0; uses
+  the clear block's facts 0 / 0 / 4. Fix B cut invented game-over rules;
+  Fix C made the Meta LLM read the measured clear facts but did not reduce
+  note-driven claims beyond Fix B (within noise at n = 10); where it
+  rejected the bar goal it built another wrong one.
+- Live run (job 76343, one part, 4 h 18 min): v0 0.55 → v3 0.75 (final
+  parent), v4/v5 rejected ties; 0/30 clears; all 30 episodes on the action
+  budget (#17: 15 token-cap endings). The Meta LLM ranked the frame
+  evidence over the notes (3 mentions of the notes, all as guesses or
+  confusion) but wrote "the goal is to fill the progress bar" into every
+  accepted version, from the frame evidence; the fact-check never tested
+  it as a goal. The player then fills its own click budget and hits game
+  over 5–6 times per episode.
+- Versus #16 (v0 0.30 → 0.80, 4 clears) and #17 (0.30 → 0.60, 0 clears):
+  v0 differs by noise (0.55 here, same harness), so the final level is not
+  credited to Fix C. Fix C's live effect on clears is untested (no clear).
+
+**Not done / left open:** `~/.evo_harness_env` kept (owner, shared with
+#15). Suggested next: a goal check in the fact-check for "the goal is to
+fill <on-screen element>", a run that clears to test Fix B/C live, more
+replay calls per condition.
