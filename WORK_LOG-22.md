@@ -204,11 +204,56 @@ Assumptions and choices (to be shown to the owner at step 2):
   alone. D1 reports on that region as found ("the amount varied …").
   Re-detecting regions is outside the issue ("reuses the region detection
   already there").
+- Full suite `python -m evolve.selftest`: **476 checks pass, 0 fail**
+  (4 min 48 s; #20's last count was 399). Then a stub end-to-end test of the
+  replay script was added to tests22 (74 checks, all pass).
+
+### 2026-12-17 00:45 — Step 2 posted; waiting for the owner on Run B
+
+- `analysis/issue22_step2.py` (fixtures only, no play) →
+  `results/issue22/`: the four replay inputs, `meta_input_<input>_<C|D>.txt`
+  (input 1 = #16's round 5, C 53,297 chars = #20's saved file byte for byte,
+  D 55,014; input 2 = #20's round 3, C 48,670 incl. headers = 48,640 as #20
+  sent, D 50,272) and `step2.json` (D1 lines, texts, D2a items, SHA-1s).
+- D1 on #20's round 3: "changed by 2 cells after every screen-changing click
+  (890 of 890), on all 18 cells …", restarts 64 cells (harness) / 20 (one
+  RESET), "at each of the 25 game overs: 64 / 64 …; after each of the 26
+  restarts …: 0 / 64". #16's round 5 adds "at the clear (seed 5): 6 / 64".
+- Read the rebuilt #20 round-3 input by eye: the reply-format line in EDIT
+  FORMAT, the D2b paragraph right after C1's, pointers for `strategy` and
+  `find_clickable_blocks`, the header after SKILLS with both texts.
+- `analysis/issue22_replay.py` and `cluster/job_replay22.sh` written for
+  step 5 (local work only). Its automatic counts are rough, like #20's:
+  on #20's 30 replay outputs the "region as a goal" rule also fires on
+  negated goal sentences, and "200-action budget" near "bar" read as a
+  counter until the rule excluded the harness's action budget. The hand
+  review decides, as in #20.
+- Commits `dd2bc64` (Fix D), `4eb8ab1` (--start-harness), `d428763`
+  (tests, smoke), `e993664` (config, jobs, replay script), `17f9ce7`
+  (step-2 data); branch pushed. Secret scan of both comments: clean.
+- Posted: summary with D1 lines, the two texts, D2a items, my six choices
+  and the Run B question (comment 7777969305); the full rebuilt #20
+  round-3 input, collapsed, `~~~~` fences (it contains ```) (comment
+  7777970327). **Waiting for the owner's answer on Run B** before any
+  cluster work.
+- The user gave the cluster login and the model URL/key in chat with the
+  start request. Not used before the owner's answer; stored nowhere.
 
 ## Open questions / risks
 
+- (step 2) Run B (start from #16's v4): the owner's call; asked.
 - D2a marks everything not in v0, as the issue says. A skill promoted by
   the rules from the player's own helper is not Meta LLM text, but it would
   sit under the "Written by earlier Meta LLM rounds" header too.
+- D1's region is part B's pooled region. On ft09 that is exactly row 63;
+  on vc33 it mixes row 0 with the columns below (rows 0-27 / 0-63), so D1
+  there reports "depends on the action" for the mixture.
+- D2c's "child" is the parent plus the reply's edits before Validate. An
+  edit that removes the claim but is then dropped at Validate leaves the
+  claim in the real child without a log line (the reply did remove it).
+  The progress comments should report the claim's presence in each
+  accepted version too.
+- The replay test's automatic counts use sentence rules I wrote (as #20);
+  the hand review, with a deciding quote per output, decides.
 
 ## Summary (fill in at the end)
