@@ -1,0 +1,161 @@
+{
+ "source": "scorer/fixtures17 (#16's ft09-v4, rounds 0-4)",
+ "config": "config_evolve_20.yaml",
+ "precedence": "The input has two kinds of information. **Measured facts** (the \"How the clear happened\" block, frame evidence, scores, action records) are computed from the game by code. **Player notes** are the player model's own beliefs. They may be wrong, guessed, or out of date (for example, written before a game over or restart). When a player note and a measured fact disagree, trust the measured fact. Do not turn a player note into a goal, rule or skill unless the measured facts support it.",
+ "labels": {
+  "measured": "### Measured facts (from game data)",
+  "notes": "### Player notes (unverified, written by the player)"
+ },
+ "rounds": {
+  "5": {
+   "file": "results/issue20/meta_input_ft09_round5_fixc.txt",
+   "parent": "v4",
+   "chars": {
+    "system": 9948,
+    "user": 43319,
+    "episode_sections": 6101
+   },
+   "groups": [
+    {
+     "version": "v4",
+     "rejected": false,
+     "entries": [
+      {
+       "seed": 1,
+       "steps": 205,
+       "measured_lines": 3,
+       "fix_b_block": false,
+       "notes_chars": 107
+      },
+      {
+       "seed": 2,
+       "steps": 205,
+       "measured_lines": 3,
+       "fix_b_block": false,
+       "notes_chars": 407
+      },
+      {
+       "seed": 3,
+       "steps": 204,
+       "measured_lines": 3,
+       "fix_b_block": false,
+       "notes_chars": 262
+      },
+      {
+       "seed": 4,
+       "steps": 206,
+       "measured_lines": 3,
+       "fix_b_block": false,
+       "notes_chars": 216
+      },
+      {
+       "seed": 5,
+       "steps": 37,
+       "measured_lines": 10,
+       "fix_b_block": true,
+       "notes_chars": 538
+      }
+     ]
+    }
+   ]
+  },
+  "4": {
+   "file": "results/issue20/meta_input_ft09_round4_fixc.txt",
+   "parent": "v1",
+   "chars": {
+    "system": 9948,
+    "user": 50317,
+    "episode_sections": 13356
+   },
+   "groups": [
+    {
+     "version": "v1",
+     "rejected": false,
+     "entries": [
+      {
+       "seed": 1,
+       "steps": 64,
+       "measured_lines": 8,
+       "fix_b_block": true,
+       "notes_chars": 508
+      },
+      {
+       "seed": 2,
+       "steps": 204,
+       "measured_lines": 3,
+       "fix_b_block": false,
+       "notes_chars": 614
+      },
+      {
+       "seed": 3,
+       "steps": 203,
+       "measured_lines": 3,
+       "fix_b_block": false,
+       "notes_chars": 503
+      },
+      {
+       "seed": 4,
+       "steps": 205,
+       "measured_lines": 3,
+       "fix_b_block": false,
+       "notes_chars": 508
+      },
+      {
+       "seed": 5,
+       "steps": 78,
+       "measured_lines": 8,
+       "fix_b_block": true,
+       "notes_chars": 522
+      }
+     ]
+    },
+    {
+     "version": "v3",
+     "rejected": true,
+     "entries": [
+      {
+       "seed": 1,
+       "steps": 206,
+       "measured_lines": 3,
+       "fix_b_block": false,
+       "notes_chars": 800
+      },
+      {
+       "seed": 2,
+       "steps": 206,
+       "measured_lines": 3,
+       "fix_b_block": false,
+       "notes_chars": 140
+      },
+      {
+       "seed": 3,
+       "steps": 206,
+       "measured_lines": 3,
+       "fix_b_block": false,
+       "notes_chars": 133
+      },
+      {
+       "seed": 4,
+       "steps": 186,
+       "measured_lines": 8,
+       "fix_b_block": true,
+       "notes_chars": 194
+      },
+      {
+       "seed": 5,
+       "steps": 206,
+       "measured_lines": 3,
+       "fix_b_block": false,
+       "notes_chars": 226
+      }
+     ]
+    }
+   ]
+  }
+ },
+ "replay_inputs_chars": {
+  "A_issue16": 48489,
+  "B_issue17": 48891,
+  "C_issue20": 53297
+ }
+}

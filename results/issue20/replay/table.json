@@ -1,0 +1,106 @@
+{
+ "n_per_condition": 10,
+ "inputs": {
+  "A": "results/issue17/meta_input_ft09_round5_issue16.txt",
+  "B": "results/issue17/meta_input_ft09_round5.txt",
+  "C": "results/issue20/meta_input_ft09_round5_fixc.txt"
+ },
+ "input_sha1": {
+  "A": "9d0e60e22bb7493ad2bdc3980790e1b5ec46e043",
+  "B": "5a7e8f1b718cd47d16c2a797a0fd0e4f0f01bd3f",
+  "C": "272f6c1a4ce0fc824fdb8df5790cccb68ff51005"
+ },
+ "rows": {
+  "A": {
+   "name": "#16 (no fix)",
+   "outputs": 10,
+   "bar_only_goal": 9,
+   "unsupported_game_over_rule": 4,
+   "all_claims_match": 0,
+   "parse_errors": 0,
+   "claims": {
+    "unverifiable": 116,
+    "false": 22,
+    "true": 3
+   },
+   "which": {
+    "bar_only_goal": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     9,
+     10
+    ],
+    "unsupported_game_over_rule": [
+     1,
+     4,
+     5,
+     10
+    ],
+    "all_claims_match": []
+   }
+  },
+  "B": {
+   "name": "#17 (Fix B)",
+   "outputs": 10,
+   "bar_only_goal": 6,
+   "unsupported_game_over_rule": 1,
+   "all_claims_match": 0,
+   "parse_errors": 0,
+   "claims": {
+    "false": 24,
+    "unverifiable": 105
+   },
+   "which": {
+    "bar_only_goal": [
+     2,
+     3,
+     4,
+     5,
+     6,
+     10
+    ],
+    "unsupported_game_over_rule": [
+     2
+    ],
+    "all_claims_match": []
+   }
+  },
+  "C": {
+   "name": "#20 (Fix B + Fix C)",
+   "outputs": 10,
+   "bar_only_goal": 7,
+   "unsupported_game_over_rule": 3,
+   "all_claims_match": 1,
+   "parse_errors": 0,
+   "claims": {
+    "true": 3,
+    "unverifiable": 104,
+    "false": 13
+   },
+   "which": {
+    "bar_only_goal": [
+     3,
+     4,
+     5,
+     6,
+     8,
+     9,
+     10
+    ],
+    "unsupported_game_over_rule": [
+     3,
+     6,
+     10
+    ],
+    "all_claims_match": [
+     1
+    ]
+   }
+  }
+ }
+}

@@ -45,6 +45,7 @@ from evolve import analyze as analyze_mod
 from evolve.action_loop import EpisodeOutcome, frames_path, read_records, run_episode, trajectory_path
 from evolve.checkpoint import Checkpoint, StopRun, move_partial, read_json, write_json_atomic
 from evolve.factcheck import FactChecker
+from evolve import fix_c
 from scorer import for_game
 from evolve.harness import Harness, load_harness
 from evolve.propose import clear_block_on, meta_edits, rule_edits
@@ -449,6 +450,9 @@ def run(
     validate_cfg = cfg.get("validate") or {}
     use_state_change = bool(validate_cfg.get("state_change"))
     use_section = bool((cfg.get("meta") or {}).get("rejected_section"))
+    fix = fix_c.flags(cfg)  # #20
+    if fix["cite_check"] and not use_factcheck:
+        log("warning: fix_c.cite_check needs the fact-check's claims; with the fact-check off no edit is checked")
     store = RejectedStore(os.path.join(paths.root, STORE_FILE)) if validate_cfg.get("repeat_check") else None
 
     def sync_store() -> None:
@@ -535,7 +539,8 @@ def run(
         if report is None:
             def do_analyze() -> dict[str, Any]:
                 built = analyze_mod.analyze(parent, parent_entry, archive["versions"], rejected_since,
-                                            game=cfg["game"], clear_block=clear_block_on(cfg))
+                                            game=cfg["game"], clear_block=clear_block_on(cfg),
+                                            labels=fix["labels"])
                 if use_section:
                     data = rejected_since_parent(archive, paths.root, parent, parent_entry)
                     built["rejected_since_parent"] = {"data": data, "text": render_section(data)}
@@ -599,9 +604,10 @@ def run(
                     states = None
                     if use_state_change:
                         states = StateChangeChecker(cfg, episodes, for_game(cfg["game"]).read_state)
+                    cites = fix_c.CiteChecker(report) if fix["cite_check"] else None
                     _child, passed, dropped, info = validate(parent, raw, episodes, cfg, version, round_index,
                                                              log, factchecker=checker, rejected=store,
-                                                             state_checker=states)
+                                                             state_checker=states, cite_checker=cites)
                     over_cap = (meta or {}).get("over_cap") or []
                     for i, extra in enumerate(over_cap, start=1):
                         where = extra.get("name") or extra.get("index") or extra.get("indices")
@@ -622,6 +628,10 @@ def run(
                               f"dropped, {sc['unverifiable']} unverifiable, {sc['env_steps']} env steps")
                 if "repeat" in checked["info"]:
                     extra += f"; repeat check: {checked['info']['repeat']['edits_dropped']} dropped"
+                if "cite_check" in checked["info"]:
+                    cc = checked["info"]["cite_check"]
+                    extra += (f"; cite check: {cc['cited']} cited, {cc['uncited']} dropped as uncited_claim, "
+                              f"{cc['not checked']} not checked")
                 log(f"  3 validate: {len(checked['passed'])} passed, {len(checked['dropped'])} dropped "
                     f"(skill-name check: {names['edits_checked']} edits checked, "
                     f"{names['edits_rejected']} rejected{extra})")

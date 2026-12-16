@@ -1,0 +1,2062 @@
+{
+ "run": "runs/ft09-v6c",
+ "status": "finished",
+ "round": 5,
+ "stage": "gate",
+ "parent": "v3",
+ "models": {
+  "player": "Qwen/Qwen3.8-27B-FP8",
+  "meta": "Qwen/Qwen3.8-27B-FP8"
+ },
+ "paths": {
+  "archive": "runs/ft09-v6c/archive.json",
+  "rejected_edits": "runs/ft09-v6c/rejected_edits.jsonl",
+  "trajectories": "runs/ft09-v6c/trajectories/",
+  "frames": "runs/ft09-v6c/frames/",
+  "final_harness": "runs/ft09-v6c/harnesses/v3/",
+  "changelog": "runs/ft09-v6c/CHANGELOG.md",
+  "meta_inputs_and_outputs": "runs/ft09-v6c/reports/round_<n>/",
+  "figures": "results/issue20/figures/",
+  "replay_test": "results/issue20/replay/"
+ },
+ "rounds": [
+  {
+   "round": 0,
+   "version": "v0",
+   "parent": null,
+   "score_mean": 0.55,
+   "score_std": 0.1871,
+   "score_mean_seeds_1_3": 0.5,
+   "clears": 0,
+   "n": 5,
+   "clear_rate": 0.0,
+   "clears_seeds_1_3": 0,
+   "avg_steps": 200.0,
+   "cost_mean": 0.7497,
+   "gate_mean": 0.1752,
+   "decision": "baseline",
+   "reason": "v0 is the starting parent",
+   "scores": {
+    "1": 0.5,
+    "2": 0.25,
+    "3": 0.75,
+    "4": 0.75,
+    "5": 0.5
+   },
+   "end_reasons": {
+    "budget_actions": 5
+   },
+   "resets_mean": 0.8,
+   "tokens": 4104150,
+   "meta_tokens": 0,
+   "factcheck_tokens": 0
+  },
+  {
+   "round": 1,
+   "version": "v1",
+   "parent": "v0",
+   "score_mean": 0.45,
+   "score_std": 0.1,
+   "score_mean_seeds_1_3": 0.5,
+   "clears": 0,
+   "n": 5,
+   "clear_rate": 0.0,
+   "clears_seeds_1_3": 0,
+   "avg_steps": 200.0,
+   "cost_mean": 0.6249,
+   "gate_mean": 0.1375,
+   "decision": "rejected",
+   "reason": "no gate-score gain (-0.0377; progress -0.1000, cost -0.1248)",
+   "scores": {
+    "1": 0.5,
+    "2": 0.5,
+    "3": 0.5,
+    "4": 0.25,
+    "5": 0.5
+   },
+   "end_reasons": {
+    "budget_actions": 5
+   },
+   "resets_mean": 1.0,
+   "tokens": 2871563,
+   "meta_tokens": 23597,
+   "factcheck_tokens": 3101
+  },
+  {
+   "round": 2,
+   "version": "v2",
+   "parent": "v0",
+   "score_mean": 0.7,
+   "score_std": 0.1,
+   "score_mean_seeds_1_3": 0.75,
+   "clears": 0,
+   "n": 5,
+   "clear_rate": 0.0,
+   "clears_seeds_1_3": 0,
+   "avg_steps": 200.0,
+   "cost_mean": 0.5287,
+   "gate_mean": 0.4357,
+   "decision": "accepted",
+   "reason": "gate-score gain +0.2605 > 0 and drop -0.2248 <= 0.1",
+   "scores": {
+    "1": 0.75,
+    "2": 0.75,
+    "3": 0.75,
+    "4": 0.5,
+    "5": 0.75
+   },
+   "end_reasons": {
+    "budget_actions": 5
+   },
+   "resets_mean": 5.2,
+   "tokens": 1908366,
+   "meta_tokens": 28865,
+   "factcheck_tokens": 2449
+  },
+  {
+   "round": 3,
+   "version": "v3",
+   "parent": "v2",
+   "score_mean": 0.75,
+   "score_std": 0.0,
+   "score_mean_seeds_1_3": 0.75,
+   "clears": 0,
+   "n": 5,
+   "clear_rate": 0.0,
+   "clears_seeds_1_3": 0,
+   "avg_steps": 200.0,
+   "cost_mean": 0.5366,
+   "gate_mean": 0.4817,
+   "decision": "accepted",
+   "reason": "gate-score gain +0.0460 > 0 and drop -0.2370 <= 0.1",
+   "scores": {
+    "1": 0.75,
+    "2": 0.75,
+    "3": 0.75,
+    "4": 0.75,
+    "5": 0.75
+   },
+   "end_reasons": {
+    "budget_actions": 5
+   },
+   "resets_mean": 6.2,
+   "tokens": 1979856,
+   "meta_tokens": 23342,
+   "factcheck_tokens": 2433
+  },
+  {
+   "round": 4,
+   "version": "v4",
+   "parent": "v3",
+   "score_mean": 0.75,
+   "score_std": 0.0,
+   "score_mean_seeds_1_3": 0.75,
+   "clears": 0,
+   "n": 5,
+   "clear_rate": 0.0,
+   "clears_seeds_1_3": 0,
+   "avg_steps": 200.0,
+   "cost_mean": 0.5608,
+   "gate_mean": 0.4696,
+   "decision": "rejected",
+   "reason": "tie on progress (|+0.0000| <= eps 0.05); child not cheaper (cost +0.0242)",
+   "scores": {
+    "1": 0.75,
+    "2": 0.75,
+    "3": 0.75,
+    "4": 0.75,
+    "5": 0.75
+   },
+   "end_reasons": {
+    "budget_actions": 5
+   },
+   "resets_mean": 6.2,
+   "tokens": 2239761,
+   "meta_tokens": 22869,
+   "factcheck_tokens": 2081
+  },
+  {
+   "round": 5,
+   "version": "v5",
+   "parent": "v3",
+   "score_mean": 0.75,
+   "score_std": 0.0,
+   "score_mean_seeds_1_3": 0.75,
+   "clears": 0,
+   "n": 5,
+   "clear_rate": 0.0,
+   "clears_seeds_1_3": 0,
+   "avg_steps": 200.0,
+   "cost_mean": 0.5506,
+   "gate_mean": 0.4747,
+   "decision": "rejected",
+   "reason": "tie on progress (|+0.0000| <= eps 0.05); child not cheaper (cost +0.0140)",
+   "scores": {
+    "1": 0.75,
+    "2": 0.75,
+    "3": 0.75,
+    "4": 0.75,
+    "5": 0.75
+   },
+   "end_reasons": {
+    "budget_actions": 5
+   },
+   "resets_mean": 6.0,
+   "tokens": 2123405,
+   "meta_tokens": 56006,
+   "factcheck_tokens": 3888
+  }
+ ],
+ "edits": [
+  {
+   "round": 1,
+   "attempts": 1,
+   "child": "v1",
+   "decision": "rejected",
+   "proposed": 6,
+   "by_type": {
+    "promote": 3,
+    "edit": 3
+   },
+   "meta_by_type": {
+    "edit": 3
+   },
+   "by_source": {
+    "rule": 3,
+    "meta": 3
+   },
+   "dropped_by_check": {
+    "fact-check": 2,
+    "skill-name check": 2
+   },
+   "written": 2,
+   "written_edits": [
+    "add skill tile_color (rule)",
+    "add skill find_blocks (rule)"
+   ],
+   "promotes": [
+    {
+     "attempt": 1,
+     "name": "tile_color",
+     "passed": true
+    },
+    {
+     "attempt": 1,
+     "name": "find_blocks",
+     "passed": true
+    },
+    {
+     "attempt": 1,
+     "name": "get_tile_positions",
+     "passed": false
+    }
+   ]
+  },
+  {
+   "round": 2,
+   "attempts": 1,
+   "child": "v2",
+   "decision": "accepted",
+   "proposed": 7,
+   "by_type": {
+    "promote": 3,
+    "delete": 2,
+    "edit": 2
+   },
+   "meta_by_type": {
+    "edit": 2
+   },
+   "by_source": {
+    "rule": 5,
+    "meta": 2
+   },
+   "dropped_by_check": {
+    "repeat": 3
+   },
+   "written": 4,
+   "written_edits": [
+    "delete skill bfs_to_target (rule)",
+    "delete skill obstacle_map (rule)",
+    "add skill find_clickable_blocks (meta)",
+    "add prompt strategy (meta)"
+   ],
+   "promotes": [
+    {
+     "attempt": 1,
+     "name": "tile_color",
+     "passed": false
+    },
+    {
+     "attempt": 1,
+     "name": "find_blocks",
+     "passed": false
+    },
+    {
+     "attempt": 1,
+     "name": "get_tile_positions",
+     "passed": false
+    }
+   ]
+  },
+  {
+   "round": 3,
+   "attempts": 1,
+   "child": "v3",
+   "decision": "accepted",
+   "proposed": 2,
+   "by_type": {
+    "edit": 2
+   },
+   "meta_by_type": {
+    "edit": 2
+   },
+   "by_source": {
+    "meta": 2
+   },
+   "dropped_by_check": {},
+   "written": 2,
+   "written_edits": [
+    "edit prompt strategy (meta)",
+    "edit skill find_clickable_blocks (meta)"
+   ],
+   "promotes": []
+  },
+  {
+   "round": 4,
+   "attempts": 1,
+   "child": "v4",
+   "decision": "rejected",
+   "proposed": 2,
+   "by_type": {
+    "edit": 2
+   },
+   "meta_by_type": {
+    "edit": 2
+   },
+   "by_source": {
+    "meta": 2
+   },
+   "dropped_by_check": {},
+   "written": 2,
+   "written_edits": [
+    "edit prompt strategy (meta)",
+    "add skill click_cyan_blocks (meta)"
+   ],
+   "promotes": []
+  },
+  {
+   "round": 5,
+   "attempts": 2,
+   "child": "v5",
+   "decision": "rejected",
+   "proposed": 3,
+   "by_type": {
+    "edit": 3
+   },
+   "meta_by_type": {
+    "edit": 3
+   },
+   "by_source": {
+    "meta": 3
+   },
+   "dropped_by_check": {
+    "repeat": 1,
+    "skill-name check": 1
+   },
+   "written": 1,
+   "written_edits": [
+    "edit prompt strategy (meta)"
+   ],
+   "promotes": []
+  }
+ ],
+ "checks": {
+  "state_change": [],
+  "repeats": [
+   {
+    "round": 2,
+    "attempt": 1,
+    "id": "r2-e1",
+    "repeat_of": "r1-gate-e1",
+    "similarity": 1.0,
+    "earlier_rejected_by": "gate: no gate-score gain (-0.0377; progress -0.1000, cost -0.1248)",
+    "what": "add skill tile_color",
+    "source": "rule"
+   },
+   {
+    "round": 2,
+    "attempt": 1,
+    "id": "r2-e2",
+    "repeat_of": "r1-gate-e2",
+    "similarity": 1.0,
+    "earlier_rejected_by": "gate: no gate-score gain (-0.0377; progress -0.1000, cost -0.1248)",
+    "what": "add skill find_blocks",
+    "source": "rule"
+   },
+   {
+    "round": 2,
+    "attempt": 1,
+    "id": "r2-e3",
+    "repeat_of": "r1-a1-e3",
+    "similarity": 1.0,
+    "earlier_rejected_by": "validate: skill-name check",
+    "what": "add skill get_tile_positions",
+    "source": "rule"
+   },
+   {
+    "round": 5,
+    "attempt": 1,
+    "id": "r5-e1",
+    "repeat_of": "r4-gate-e2",
+    "similarity": 1.0,
+    "earlier_rejected_by": "gate: tie on progress (|+0.0000| <= eps 0.05); child not cheaper (cost +0.0242)",
+    "what": "add skill click_cyan_blocks",
+    "source": "meta"
+   }
+  ]
+ },
+ "failures": [
+  {
+   "version": "v0",
+   "end_reasons": {
+    "budget_actions": 5
+   },
+   "resets_mean": 0.8,
+   "cell_errors_mean": 5.8,
+   "common_errors": [
+    {
+     "error": "SandboxViolation: SyntaxError: invalid syntax",
+     "count": 7
+    },
+    {
+     "error": "TypeError: 'str' object is not callable",
+     "count": 4
+    },
+    {
+     "error": "SandboxViolation: line 2: import of 'json' is not allowed; allowed: collections, functools, heapq, itertools, math, numpy",
+     "count": 2
+    }
+   ]
+  },
+  {
+   "version": "v1",
+   "end_reasons": {
+    "budget_actions": 5
+   },
+   "resets_mean": 1.0,
+   "cell_errors_mean": 3.6,
+   "common_errors": []
+  },
+  {
+   "version": "v2",
+   "end_reasons": {
+    "budget_actions": 5
+   },
+   "resets_mean": 5.2,
+   "cell_errors_mean": 0.8,
+   "common_errors": [
+    {
+     "error": "SandboxViolation: SyntaxError: unterminated string literal (detected at line 18)",
+     "count": 1
+    },
+    {
+     "error": "SandboxViolation: SyntaxError: unterminated triple-quoted string literal (detected at line 24)",
+     "count": 1
+    },
+    {
+     "error": "ValueError: ACTION1 is not available; available: ACTION6",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "version": "v3",
+   "end_reasons": {
+    "budget_actions": 5
+   },
+   "resets_mean": 6.2,
+   "cell_errors_mean": 0.8,
+   "common_errors": [
+    {
+     "error": "KeyError: 'game_over'",
+     "count": 2
+    },
+    {
+     "error": "SandboxViolation: SyntaxError: unterminated triple-quoted string literal (detected at line 33)",
+     "count": 1
+    },
+    {
+     "error": "SandboxViolation: SyntaxError: invalid syntax",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "version": "v4",
+   "end_reasons": {
+    "budget_actions": 5
+   },
+   "resets_mean": 6.2,
+   "cell_errors_mean": 1.6,
+   "common_errors": []
+  },
+  {
+   "version": "v5",
+   "end_reasons": {
+    "budget_actions": 5
+   },
+   "resets_mean": 6.0,
+   "cell_errors_mean": 1.6,
+   "common_errors": []
+  }
+ ],
+ "bar_level": {
+  "version": "v3",
+  "bars": [
+   [
+    63,
+    0,
+    63,
+    63
+   ]
+  ],
+  "game_overs": {
+   "1": [
+    32,
+    64,
+    105,
+    139,
+    176
+   ],
+   "2": [
+    33,
+    65,
+    97,
+    129,
+    161,
+    193
+   ],
+   "3": [
+    32,
+    64,
+    96,
+    128,
+    160,
+    192
+   ],
+   "4": [
+    32,
+    65,
+    97,
+    129,
+    163,
+    198
+   ],
+   "5": [
+    33,
+    65,
+    101,
+    133,
+    165,
+    197
+   ]
+  },
+  "resets_by_player": {
+   "1": [
+    73
+   ],
+   "2": [],
+   "3": [],
+   "4": [
+    131
+   ],
+   "5": []
+  }
+ },
+ "clear_blocks": [],
+ "meta_on_bar_and_game_over": [
+  {
+   "round": 1,
+   "child": "v1",
+   "decision": "rejected",
+   "sentences": [
+    {
+     "attempt": 1,
+     "where": "analysis",
+     "sentence": "The frame evidence shows that clicking the 8 maroon blocks in the bottom-right 3x3 grid (rows/cols 36-57) toggles them to cyan and fills a progress bar (teal to lime on row 63)."
+    },
+    {
+     "attempt": 1,
+     "where": "add prompt strategy (content, dropped)",
+     "sentence": "- The goal is to fill the progress bar on row 63 (teal→lime) by clicking maroon blocks."
+    },
+    {
+     "attempt": 1,
+     "where": "add prompt strategy (content, dropped)",
+     "sentence": "- Clicking any maroon block in this grid converts it to cyan and adds 2 cells to the lime bar."
+    },
+    {
+     "attempt": 1,
+     "where": "add prompt strategy (rationale, dropped)",
+     "sentence": "This prompt provides the clear strategy derived from frame evidence: click the 8 maroon blocks in the bottom-right grid to fill the progress bar."
+    }
+   ]
+  },
+  {
+   "round": 2,
+   "child": "v2",
+   "decision": "accepted",
+   "sentences": [
+    {
+     "attempt": 1,
+     "where": "analysis",
+     "sentence": "The frame evidence clearly shows the game mechanics: clicking the 8 maroon (9) blocks in the 3x3 grid (rows/cols 36, 44, 52) toggles them to cyan (8) and fills a progress bar on row 63."
+    },
+    {
+     "attempt": 1,
+     "where": "analysis",
+     "sentence": "The previous attempt (v1) was rejected because it added useless skills and made false claims about the goal (e.g., 'level should clear' when it actually requires a specific state or just filling the bar)."
+    },
+    {
+     "attempt": 1,
+     "where": "add skill find_clickable_blocks (rationale, kept)",
+     "sentence": "The evidence shows these are the only cells that trigger the 'rare' changes and fill the bar."
+    },
+    {
+     "attempt": 1,
+     "where": "add prompt strategy (content, kept)",
+     "sentence": "- The goal is to fill the progress bar on row 63 (teal->lime)."
+    },
+    {
+     "attempt": 1,
+     "where": "add prompt strategy (content, kept)",
+     "sentence": "- Clicking a maroon (9) block converts it to cyan (8) and adds 2 cells to the lime bar."
+    },
+    {
+     "attempt": 1,
+     "where": "add prompt strategy (rationale, kept)",
+     "sentence": "The frame evidence confirms the 8 blocks and the bar filling."
+    }
+   ]
+  },
+  {
+   "round": 3,
+   "child": "v3",
+   "decision": "accepted",
+   "sentences": [
+    {
+     "attempt": 1,
+     "where": "analysis",
+     "sentence": "The evidence shows that clicking the 8 blocks toggles them (9<->8) and adds 2 lime cells to the bar (12->11) on every click, regardless of direction."
+    },
+    {
+     "attempt": 1,
+     "where": "analysis",
+     "sentence": "The bar is 64 cells wide."
+    },
+    {
+     "attempt": 1,
+     "where": "analysis",
+     "sentence": "The player assumes it needs to fill the entire bar (64 lime cells) or that only 9->8 transitions count, leading it to waste 200 actions toggling blocks back and forth."
+    },
+    {
+     "attempt": 1,
+     "where": "analysis",
+     "sentence": "The game actually clears when the bar reaches a specific threshold (likely 16 lime cells, i.e., 8 clicks) or when all blocks are in a specific state, but the player's strategy of 'filling the bar' is incorrect and leads to game over/restart without clearing."
+    },
+    {
+     "attempt": 1,
+     "where": "edit prompt strategy (content, kept)",
+     "sentence": "- The goal is to fill the progress bar on row 63 (teal->lime)."
+    },
+    {
+     "attempt": 1,
+     "where": "edit prompt strategy (content, kept)",
+     "sentence": "- Clicking ANY block (maroon 9 or cyan 8) toggles its color and adds 2 lime cells to the bar."
+    },
+    {
+     "attempt": 1,
+     "where": "edit prompt strategy (content, kept)",
+     "sentence": "Do NOT try to fill the entire 64-cell bar."
+    },
+    {
+     "attempt": 1,
+     "where": "edit prompt strategy (content, kept)",
+     "sentence": "The level likely clears after 8 clicks or when the bar reaches a specific threshold (e.g., 16 lime)."
+    },
+    {
+     "attempt": 1,
+     "where": "edit prompt strategy (content, kept)",
+     "sentence": "If the level does not clear after 8 clicks, check if the bar is full or if a specific pattern is required, but avoid excessive toggling."
+    },
+    {
+     "attempt": 1,
+     "where": "edit prompt strategy (rationale, kept)",
+     "sentence": "The player's current strategy is to keep clicking until the bar is full (64 lime cells), which requires 32 clicks."
+    },
+    {
+     "attempt": 1,
+     "where": "edit prompt strategy (rationale, kept)",
+     "sentence": "However, the evidence shows that the game restarts (game over) before the bar is full, and the player never clears the level."
+    },
+    {
+     "attempt": 1,
+     "where": "edit prompt strategy (rationale, kept)",
+     "sentence": "The player's notes in seed 1 and 4 explicitly state it is trying to fill the bar to 64 lime."
+    },
+    {
+     "attempt": 1,
+     "where": "edit prompt strategy (rationale, kept)",
+     "sentence": "The correct strategy is likely to click each block once (8 clicks total) and stop, or to stop when the bar reaches a certain level."
+    },
+    {
+     "attempt": 1,
+     "where": "edit prompt strategy (rationale, kept)",
+     "sentence": "I need to make the strategy more explicit and warn against filling the entire bar."
+    }
+   ]
+  },
+  {
+   "round": 4,
+   "child": "v4",
+   "decision": "rejected",
+   "sentences": [
+    {
+     "attempt": 1,
+     "where": "analysis",
+     "sentence": "The player is stuck in a loop of toggling blocks, causing the bar to oscillate between 0 and 16 lime cells (8 clicks * 2 lime/click)."
+    },
+    {
+     "attempt": 1,
+     "where": "analysis",
+     "sentence": "The game resets (GAME_OVER) when the bar reaches a certain threshold or after a certain number of actions, preventing the player from reaching the 64-lime goal."
+    },
+    {
+     "attempt": 1,
+     "where": "analysis",
+     "sentence": "The evidence shows that clicking a block toggles its color (9<->8) and changes the bar by 2 cells (12<->11)."
+    },
+    {
+     "attempt": 1,
+     "where": "analysis",
+     "sentence": "The player's notes indicate confusion about whether the bar fills monotonically or oscillates, and the strategy prompt incorrectly suggests the level clears after 8 clicks or a specific threshold, which is not supported by the evidence of repeated resets."
+    },
+    {
+     "attempt": 1,
+     "where": "analysis",
+     "sentence": "The player needs a strategy to fill the bar monotonically to 64 lime cells, which requires 32 clicks."
+    },
+    {
+     "attempt": 1,
+     "where": "analysis",
+     "sentence": "However, the game resets before this is achieved."
+    },
+    {
+     "attempt": 1,
+     "where": "analysis",
+     "sentence": "The key is to understand the reset condition."
+    },
+    {
+     "attempt": 1,
+     "where": "analysis",
+     "sentence": "The evidence shows resets happen after many clicks, possibly when the bar reaches a certain level or after a time limit."
+    },
+    {
+     "attempt": 1,
+     "where": "analysis",
+     "sentence": "The player should try to fill the bar as fast as possible."
+    },
+    {
+     "attempt": 1,
+     "where": "edit prompt strategy (content, kept)",
+     "sentence": "- The goal is to fill the progress bar on row 63 (teal->lime) to 64 lime cells."
+    },
+    {
+     "attempt": 1,
+     "where": "edit prompt strategy (content, kept)",
+     "sentence": "- Clicking ANY block (maroon 9 or cyan 8) toggles its color and changes the bar by 2 lime cells."
+    },
+    {
+     "attempt": 1,
+     "where": "edit prompt strategy (content, kept)",
+     "sentence": "- STRATEGY: The bar fills monotonically when clicking blocks that are currently cyan (8) to maroon (9)."
+    },
+    {
+     "attempt": 1,
+     "where": "edit prompt strategy (content, kept)",
+     "sentence": "To fill the bar to 64, you need 32 clicks on cyan blocks."
+    },
+    {
+     "attempt": 1,
+     "where": "edit prompt strategy (content, kept)",
+     "sentence": "Since the game resets if you take too long or reach a certain state, you must click efficiently."
+    },
+    {
+     "attempt": 1,
+     "where": "edit prompt strategy (content, kept)",
+     "sentence": "If the bar is not full after 8 clicks, continue clicking the cyan blocks."
+    },
+    {
+     "attempt": 1,
+     "where": "edit prompt strategy (content, kept)",
+     "sentence": "Do not click maroon blocks unless necessary to reset a block to cyan for future clicks."
+    },
+    {
+     "attempt": 1,
+     "where": "edit prompt strategy (rationale, kept)",
+     "sentence": "The evidence shows the bar oscillates and the game resets."
+    },
+    {
+     "attempt": 1,
+     "where": "edit prompt strategy (rationale, kept)",
+     "sentence": "The new strategy focuses on filling the bar to 64 lime cells by clicking cyan blocks, which is the only way to make progress."
+    },
+    {
+     "attempt": 1,
+     "where": "add skill click_cyan_blocks (content, kept)",
+     "sentence": "\"\"\"Click all blocks that are currently cyan (8) to add lime to the bar."
+    },
+    {
+     "attempt": 1,
+     "where": "add skill click_cyan_blocks (rationale, kept)",
+     "sentence": "This skill helps the player identify which blocks to click to add lime to the bar."
+    }
+   ]
+  },
+  {
+   "round": 5,
+   "child": "v5",
+   "decision": "rejected",
+   "sentences": [
+    {
+     "attempt": 1,
+     "where": "analysis",
+     "sentence": "The player is stuck in a loop of toggling blocks, failing to realize that the game resets (Game Over) before the bar can be filled to 64 lime cells."
+    },
+    {
+     "attempt": 1,
+     "where": "analysis",
+     "sentence": "The evidence shows that clicking a block toggles its color (9<->8) and changes the bar by 2 cells, but the direction (add/remove) depends on the state."
+    },
+    {
+     "attempt": 1,
+     "where": "analysis",
+     "sentence": "The current strategy prompt is ambiguous about the win condition and the reset mechanic."
+    },
+    {
+     "attempt": 1,
+     "where": "analysis",
+     "sentence": "A new skill is needed to automate the correct clicking sequence (clicking cyan blocks to add lime) and to detect the game state to avoid resets."
+    },
+    {
+     "attempt": 1,
+     "where": "add skill click_cyan_blocks (content, dropped)",
+     "sentence": "\"\"\"Click all blocks that are currently cyan (8) to add lime to the bar."
+    },
+    {
+     "attempt": 1,
+     "where": "edit prompt strategy (content, dropped)",
+     "sentence": "- The goal is to fill the progress bar on row 63 (teal->lime) to 64 lime cells."
+    },
+    {
+     "attempt": 1,
+     "where": "edit prompt strategy (content, dropped)",
+     "sentence": "- Clicking a block toggles its color (9<->8) and changes the bar by 2 lime cells."
+    },
+    {
+     "attempt": 1,
+     "where": "edit prompt strategy (content, dropped)",
+     "sentence": "- Clicking a CYAN (8) block ADDS 2 lime to the bar."
+    },
+    {
+     "attempt": 1,
+     "where": "edit prompt strategy (content, dropped)",
+     "sentence": "- Clicking a MAROON (9) block REMOVES 2 lime from the bar."
+    },
+    {
+     "attempt": 1,
+     "where": "edit prompt strategy (content, dropped)",
+     "sentence": "This adds lime to the bar."
+    },
+    {
+     "attempt": 1,
+     "where": "edit prompt strategy (content, dropped)",
+     "sentence": "Repeat this process until the bar is full (64 lime)."
+    },
+    {
+     "attempt": 1,
+     "where": "edit prompt strategy (content, dropped)",
+     "sentence": "If the game resets, start over."
+    },
+    {
+     "attempt": 2,
+     "where": "analysis",
+     "sentence": "The player is stuck in a loop because it misunderstands the win condition and the bar mechanics."
+    },
+    {
+     "attempt": 2,
+     "where": "analysis",
+     "sentence": "The evidence shows the bar oscillates (teal<->lime) and the game resets frequently, but the player believes it needs to fill the bar to 64 lime cells (32 clicks) or that clicking adds lime monotonically."
+    },
+    {
+     "attempt": 2,
+     "where": "analysis",
+     "sentence": "I need to correct the strategy prompt to reflect that the goal is likely a specific pattern or threshold (not full bar) and that the player should stop toggling once a pattern is reached, and I must avoid referencing any skills that don't exist."
+    },
+    {
+     "attempt": 2,
+     "where": "edit prompt strategy (content, kept)",
+     "sentence": "- The goal is to fill the progress bar on row 63 (teal->lime)."
+    },
+    {
+     "attempt": 2,
+     "where": "edit prompt strategy (content, kept)",
+     "sentence": "- Clicking ANY block (maroon 9 or cyan 8) toggles its color and changes the bar by 2 lime cells."
+    },
+    {
+     "attempt": 2,
+     "where": "edit prompt strategy (content, kept)",
+     "sentence": "- STRATEGY: The level likely clears when a specific pattern of blocks is achieved or when the bar reaches a specific threshold (e.g., 16 lime)."
+    },
+    {
+     "attempt": 2,
+     "where": "edit prompt strategy (content, kept)",
+     "sentence": "Do NOT try to fill the entire 64-cell bar."
+    },
+    {
+     "attempt": 2,
+     "where": "edit prompt strategy (content, kept)",
+     "sentence": "Avoid excessive toggling which wastes actions and causes resets."
+    },
+    {
+     "attempt": 2,
+     "where": "edit prompt strategy (rationale, kept)",
+     "sentence": "This new prompt removes the reference to the skill and corrects the misconception that the bar must be filled to 64 lime cells."
+    },
+    {
+     "attempt": 2,
+     "where": "edit prompt strategy (rationale, kept)",
+     "sentence": "It emphasizes that the goal is likely a threshold or pattern, not a full bar, and advises against excessive toggling."
+    }
+   ]
+  }
+ ],
+ "meta_on_notes_and_evidence": [
+  {
+   "round": 1,
+   "child": "v1",
+   "decision": "rejected",
+   "sentences": [
+    {
+     "attempt": 1,
+     "where": "analysis",
+     "sentence": "The frame evidence shows that clicking the 8 maroon blocks in the bottom-right 3x3 grid (rows/cols 36-57) toggles them to cyan and fills a progress bar (teal to lime on row 63)."
+    },
+    {
+     "attempt": 1,
+     "where": "add prompt strategy (content, dropped)",
+     "sentence": "GAME STRATEGY (from evidence):"
+    },
+    {
+     "attempt": 1,
+     "where": "add prompt strategy (rationale, dropped)",
+     "sentence": "This prompt provides the clear strategy derived from frame evidence: click the 8 maroon blocks in the bottom-right grid to fill the progress bar."
+    },
+    {
+     "attempt": 1,
+     "where": "edit step 4 (rationale, dropped)",
+     "sentence": "Replaces the generic planning step with a specific, evidence-based strategy that prevents the player from wasting actions on random exploration."
+    }
+   ]
+  },
+  {
+   "round": 2,
+   "child": "v2",
+   "decision": "accepted",
+   "sentences": [
+    {
+     "attempt": 1,
+     "where": "analysis",
+     "sentence": "The frame evidence clearly shows the game mechanics: clicking the 8 maroon (9) blocks in the 3x3 grid (rows/cols 36, 44, 52) toggles them to cyan (8) and fills a progress bar on row 63."
+    },
+    {
+     "attempt": 1,
+     "where": "add skill find_clickable_blocks (rationale, kept)",
+     "sentence": "The evidence shows these are the only cells that trigger the 'rare' changes and fill the bar."
+    },
+    {
+     "attempt": 1,
+     "where": "add prompt strategy (rationale, kept)",
+     "sentence": "The player's notes show it is guessing the goal and mechanics."
+    },
+    {
+     "attempt": 1,
+     "where": "add prompt strategy (rationale, kept)",
+     "sentence": "The frame evidence confirms the 8 blocks and the bar filling."
+    }
+   ]
+  },
+  {
+   "round": 3,
+   "child": "v3",
+   "decision": "accepted",
+   "sentences": [
+    {
+     "attempt": 1,
+     "where": "analysis",
+     "sentence": "The evidence shows that clicking the 8 blocks toggles them (9<->8) and adds 2 lime cells to the bar (12->11) on every click, regardless of direction."
+    },
+    {
+     "attempt": 1,
+     "where": "edit prompt strategy (rationale, kept)",
+     "sentence": "However, the evidence shows that the game restarts (game over) before the bar is full, and the player never clears the level."
+    },
+    {
+     "attempt": 1,
+     "where": "edit prompt strategy (rationale, kept)",
+     "sentence": "The player's notes in seed 1 and 4 explicitly state it is trying to fill the bar to 64 lime."
+    }
+   ]
+  },
+  {
+   "round": 4,
+   "child": "v4",
+   "decision": "rejected",
+   "sentences": [
+    {
+     "attempt": 1,
+     "where": "analysis",
+     "sentence": "The evidence shows that clicking a block toggles its color (9<->8) and changes the bar by 2 cells (12<->11)."
+    },
+    {
+     "attempt": 1,
+     "where": "analysis",
+     "sentence": "The player's notes indicate confusion about whether the bar fills monotonically or oscillates, and the strategy prompt incorrectly suggests the level clears after 8 clicks or a specific threshold, which is not supported by the evidence of repeated resets."
+    },
+    {
+     "attempt": 1,
+     "where": "analysis",
+     "sentence": "The evidence shows resets happen after many clicks, possibly when the bar reaches a certain level or after a time limit."
+    },
+    {
+     "attempt": 1,
+     "where": "edit prompt strategy (rationale, kept)",
+     "sentence": "The evidence shows the bar oscillates and the game resets."
+    },
+    {
+     "attempt": 1,
+     "where": "add skill click_cyan_blocks (rationale, kept)",
+     "sentence": "It is based on the evidence that clicking cyan blocks adds lime."
+    }
+   ]
+  },
+  {
+   "round": 5,
+   "child": "v5",
+   "decision": "rejected",
+   "sentences": [
+    {
+     "attempt": 1,
+     "where": "analysis",
+     "sentence": "The evidence shows that clicking a block toggles its color (9<->8) and changes the bar by 2 cells, but the direction (add/remove) depends on the state."
+    },
+    {
+     "attempt": 1,
+     "where": "add skill click_cyan_blocks (rationale, dropped)",
+     "sentence": "The evidence shows that clicking cyan (8) blocks adds lime, while clicking maroon (9) blocks removes it."
+    },
+    {
+     "attempt": 2,
+     "where": "analysis",
+     "sentence": "The evidence shows the bar oscillates (teal<->lime) and the game resets frequently, but the player believes it needs to fill the bar to 64 lime cells (32 clicks) or that clicking adds lime monotonically."
+    }
+   ]
+  }
+ ],
+ "checked_claims": [
+  {
+   "version": "v1",
+   "decision": "rejected",
+   "kept": false,
+   "what": "add prompt strategy",
+   "quote": "The goal is to fill the progress bar on row 63 (teal→lime) by clicking maroon blocks.",
+   "kind": "location",
+   "label": "true",
+   "evidence": "click budget bar at rows 63-63, cols 0-63, 32 tile clicks per attempt"
+  },
+  {
+   "version": "v1",
+   "decision": "rejected",
+   "kept": false,
+   "what": "add prompt strategy",
+   "quote": "The goal is to fill the progress bar on row 63 (teal→lime) by clicking maroon blocks.",
+   "kind": "colour_role",
+   "label": "true",
+   "evidence": "teal is step_counter"
+  },
+  {
+   "version": "v1",
+   "decision": "rejected",
+   "kept": false,
+   "what": "add prompt strategy",
+   "quote": "The goal is to fill the progress bar on row 63 (teal→lime) by clicking maroon blocks.",
+   "kind": "colour_role",
+   "label": "true",
+   "evidence": "lime is step_counter"
+  },
+  {
+   "version": "v1",
+   "decision": "rejected",
+   "kept": false,
+   "what": "add prompt strategy",
+   "quote": "There are 8 maroon blocks in the bottom-right 3x3 grid (rows 36-57, cols 36-57).",
+   "kind": "other",
+   "label": "unverifiable",
+   "evidence": "outside the checkable vocabulary"
+  },
+  {
+   "version": "v1",
+   "decision": "rejected",
+   "kept": false,
+   "what": "add prompt strategy",
+   "quote": "There are 8 maroon blocks in the bottom-right 3x3 grid (rows 36-57, cols 36-57).",
+   "kind": "location",
+   "label": "false",
+   "evidence": "Level 1 has no collectible"
+  },
+  {
+   "version": "v1",
+   "decision": "rejected",
+   "kept": false,
+   "what": "add prompt strategy",
+   "quote": "Clicking any maroon block in this grid converts it to cyan and adds 2 cells to the lime bar.",
+   "kind": "other",
+   "label": "unverifiable",
+   "evidence": "outside the checkable vocabulary"
+  },
+  {
+   "version": "v1",
+   "decision": "rejected",
+   "kept": false,
+   "what": "add prompt strategy",
+   "quote": "The center block (rows 44-49, cols 44-49) is black and cannot be clicked.",
+   "kind": "location",
+   "label": "unverifiable",
+   "evidence": "unknown object 'other'"
+  },
+  {
+   "version": "v1",
+   "decision": "rejected",
+   "kept": false,
+   "what": "add prompt strategy",
+   "quote": "The center block (rows 44-49, cols 44-49) is black and cannot be clicked.",
+   "kind": "colour_role",
+   "label": "unverifiable",
+   "evidence": "black is ui (also in screen areas with no known role)"
+  },
+  {
+   "version": "v1",
+   "decision": "rejected",
+   "kept": false,
+   "what": "add prompt strategy",
+   "quote": "If all 8 are cyan, the level should clear.",
+   "kind": "goal_requirement",
+   "label": "false",
+   "evidence": "the level clears when every tile next to the pattern has the colour the pattern asks for (equal to its centre where its pixel is 0, different elsewhere)"
+  },
+  {
+   "version": "v1",
+   "decision": "rejected",
+   "kept": false,
+   "what": "add skill find_maroon_blocks",
+   "quote": "The grid is at rows 36-57, cols 36-57, with 6x6 blocks at: (36,36), (36,44), (36,52), (44,36), (44,52), (52,36), (52,44), (52,52).",
+   "kind": "location",
+   "label": "false",
+   "evidence": "Level 1 has no collectible"
+  },
+  {
+   "version": "v1",
+   "decision": "rejected",
+   "kept": false,
+   "what": "add skill find_maroon_blocks",
+   "quote": "The center (44,44) is black and excluded.",
+   "kind": "location",
+   "label": "unverifiable",
+   "evidence": "unknown object 'other'"
+  },
+  {
+   "version": "v2",
+   "decision": "accepted",
+   "kept": true,
+   "what": "add skill find_clickable_blocks",
+   "quote": "The grid is at rows 36-57, cols 36-57, with 6x6 blocks at: (36,36), (36,44), (36,52), (44,36), (44,52), (52,36), (52,44), (52,52).",
+   "kind": "location",
+   "label": "unverifiable",
+   "evidence": "unknown object 'other'"
+  },
+  {
+   "version": "v2",
+   "decision": "accepted",
+   "kept": true,
+   "what": "add skill find_clickable_blocks",
+   "quote": "The center (44,44) is black and excluded.",
+   "kind": "location",
+   "label": "unverifiable",
+   "evidence": "unknown object 'other'"
+  },
+  {
+   "version": "v2",
+   "decision": "accepted",
+   "kept": true,
+   "what": "add skill find_clickable_blocks",
+   "quote": "The center (44,44) is black and excluded.",
+   "kind": "colour_role",
+   "label": "unverifiable",
+   "evidence": "role 'other' is not checkable"
+  },
+  {
+   "version": "v2",
+   "decision": "accepted",
+   "kept": true,
+   "what": "add prompt strategy",
+   "quote": "The goal is to fill the progress bar on row 63 (teal->lime).",
+   "kind": "location",
+   "label": "unverifiable",
+   "evidence": "unknown object 'goal'"
+  },
+  {
+   "version": "v2",
+   "decision": "accepted",
+   "kept": true,
+   "what": "add prompt strategy",
+   "quote": "The goal is to fill the progress bar on row 63 (teal->lime).",
+   "kind": "colour_role",
+   "label": "unverifiable",
+   "evidence": "role 'other' is not checkable"
+  },
+  {
+   "version": "v2",
+   "decision": "accepted",
+   "kept": true,
+   "what": "add prompt strategy",
+   "quote": "The goal is to fill the progress bar on row 63 (teal->lime).",
+   "kind": "colour_role",
+   "label": "unverifiable",
+   "evidence": "role 'other' is not checkable"
+  },
+  {
+   "version": "v2",
+   "decision": "accepted",
+   "kept": true,
+   "what": "add prompt strategy",
+   "quote": "There are 8 clickable blocks in a 3x3 grid at rows/cols 36, 44, 52.",
+   "kind": "other",
+   "label": "unverifiable",
+   "evidence": "outside the checkable vocabulary"
+  },
+  {
+   "version": "v2",
+   "decision": "accepted",
+   "kept": true,
+   "what": "add prompt strategy",
+   "quote": "Clicking a maroon (9) block converts it to cyan (8) and adds 2 cells to the lime bar.",
+   "kind": "colour_role",
+   "label": "unverifiable",
+   "evidence": "role 'other' is not checkable"
+  },
+  {
+   "version": "v2",
+   "decision": "accepted",
+   "kept": true,
+   "what": "add prompt strategy",
+   "quote": "Clicking a maroon (9) block converts it to cyan (8) and adds 2 cells to the lime bar.",
+   "kind": "colour_role",
+   "label": "unverifiable",
+   "evidence": "role 'other' is not checkable"
+  },
+  {
+   "version": "v2",
+   "decision": "accepted",
+   "kept": true,
+   "what": "add prompt strategy",
+   "quote": "Clicking a maroon (9) block converts it to cyan (8) and adds 2 cells to the lime bar.",
+   "kind": "other",
+   "label": "unverifiable",
+   "evidence": "outside the checkable vocabulary"
+  },
+  {
+   "version": "v2",
+   "decision": "accepted",
+   "kept": true,
+   "what": "add prompt strategy",
+   "quote": "The center block (44,44) is black and cannot be clicked.",
+   "kind": "location",
+   "label": "unverifiable",
+   "evidence": "unknown object 'other'"
+  },
+  {
+   "version": "v2",
+   "decision": "accepted",
+   "kept": true,
+   "what": "add prompt strategy",
+   "quote": "The center block (44,44) is black and cannot be clicked.",
+   "kind": "colour_role",
+   "label": "unverifiable",
+   "evidence": "role 'other' is not checkable"
+  },
+  {
+   "version": "v3",
+   "decision": "accepted",
+   "kept": true,
+   "what": "edit prompt strategy",
+   "quote": "The goal is to fill the progress bar on row 63 (teal->lime).",
+   "kind": "location",
+   "label": "unverifiable",
+   "evidence": "unknown object 'other'"
+  },
+  {
+   "version": "v3",
+   "decision": "accepted",
+   "kept": true,
+   "what": "edit prompt strategy",
+   "quote": "The goal is to fill the progress bar on row 63 (teal->lime).",
+   "kind": "colour_role",
+   "label": "unverifiable",
+   "evidence": "role 'other' is not checkable"
+  },
+  {
+   "version": "v3",
+   "decision": "accepted",
+   "kept": true,
+   "what": "edit prompt strategy",
+   "quote": "The goal is to fill the progress bar on row 63 (teal->lime).",
+   "kind": "colour_role",
+   "label": "unverifiable",
+   "evidence": "role 'other' is not checkable"
+  },
+  {
+   "version": "v3",
+   "decision": "accepted",
+   "kept": true,
+   "what": "edit prompt strategy",
+   "quote": "There are 8 clickable blocks in a 3x3 grid at rows/cols 36, 44, 52.",
+   "kind": "count",
+   "label": "unverifiable",
+   "evidence": "count 'other' is not checkable"
+  },
+  {
+   "version": "v3",
+   "decision": "accepted",
+   "kept": true,
+   "what": "edit prompt strategy",
+   "quote": "Clicking ANY block (maroon 9 or cyan 8) toggles its color and adds 2 lime cells to the bar.",
+   "kind": "colour_role",
+   "label": "unverifiable",
+   "evidence": "role 'other' is not checkable"
+  },
+  {
+   "version": "v3",
+   "decision": "accepted",
+   "kept": true,
+   "what": "edit prompt strategy",
+   "quote": "Clicking ANY block (maroon 9 or cyan 8) toggles its color and adds 2 lime cells to the bar.",
+   "kind": "colour_role",
+   "label": "unverifiable",
+   "evidence": "role 'other' is not checkable"
+  },
+  {
+   "version": "v3",
+   "decision": "accepted",
+   "kept": true,
+   "what": "edit prompt strategy",
+   "quote": "Clicking ANY block (maroon 9 or cyan 8) toggles its color and adds 2 lime cells to the bar.",
+   "kind": "other",
+   "label": "unverifiable",
+   "evidence": "outside the checkable vocabulary"
+  },
+  {
+   "version": "v3",
+   "decision": "accepted",
+   "kept": true,
+   "what": "edit prompt strategy",
+   "quote": "The center block (44,44) is black and cannot be clicked.",
+   "kind": "colour_role",
+   "label": "unverifiable",
+   "evidence": "role 'other' is not checkable"
+  },
+  {
+   "version": "v3",
+   "decision": "accepted",
+   "kept": true,
+   "what": "edit skill find_clickable_blocks",
+   "quote": "Returns a list of (row, col) click positions for each block that is not black.",
+   "kind": "skill_output",
+   "label": "unverifiable",
+   "evidence": "return kind 'other' is not checkable"
+  },
+  {
+   "version": "v3",
+   "decision": "accepted",
+   "kept": true,
+   "what": "edit skill find_clickable_blocks",
+   "quote": "The grid is at rows 36-57, cols 36-57, with 6x6 blocks at: (36,36), (36,44), (36,52), (44,36), (44,52), (52,36), (52,44), (52,52).",
+   "kind": "location",
+   "label": "unverifiable",
+   "evidence": "unknown object 'other'"
+  },
+  {
+   "version": "v3",
+   "decision": "accepted",
+   "kept": true,
+   "what": "edit skill find_clickable_blocks",
+   "quote": "The center (44,44) is black and excluded.",
+   "kind": "location",
+   "label": "unverifiable",
+   "evidence": "unknown object 'other'"
+  },
+  {
+   "version": "v4",
+   "decision": "rejected",
+   "kept": true,
+   "what": "edit prompt strategy",
+   "quote": "The goal is to fill the progress bar on row 63 (teal->lime) to 64 lime cells.",
+   "kind": "goal_requirement",
+   "label": "unverifiable",
+   "evidence": "the level clears when every tile next to the pattern has the colour the pattern asks for (equal to its centre where its pixel is 0, different elsewhere)"
+  },
+  {
+   "version": "v4",
+   "decision": "rejected",
+   "kept": true,
+   "what": "edit prompt strategy",
+   "quote": "The goal is to fill the progress bar on row 63 (teal->lime) to 64 lime cells.",
+   "kind": "location",
+   "label": "unverifiable",
+   "evidence": "unknown object 'other'"
+  },
+  {
+   "version": "v4",
+   "decision": "rejected",
+   "kept": true,
+   "what": "edit prompt strategy",
+   "quote": "There are 8 clickable blocks in a 3x3 grid at rows/cols 36, 44, 52.",
+   "kind": "location",
+   "label": "unverifiable",
+   "evidence": "unknown object 'other'"
+  },
+  {
+   "version": "v4",
+   "decision": "rejected",
+   "kept": true,
+   "what": "edit prompt strategy",
+   "quote": "Clicking ANY block (maroon 9 or cyan 8) toggles its color and changes the bar by 2 lime cells.",
+   "kind": "other",
+   "label": "unverifiable",
+   "evidence": "outside the checkable vocabulary"
+  },
+  {
+   "version": "v4",
+   "decision": "rejected",
+   "kept": true,
+   "what": "edit prompt strategy",
+   "quote": "The center block (44,44) is black and cannot be clicked.",
+   "kind": "colour_role",
+   "label": "unverifiable",
+   "evidence": "role 'other' is not checkable"
+  },
+  {
+   "version": "v4",
+   "decision": "rejected",
+   "kept": true,
+   "what": "edit prompt strategy",
+   "quote": "The center block (44,44) is black and cannot be clicked.",
+   "kind": "location",
+   "label": "unverifiable",
+   "evidence": "unknown object 'other'"
+  },
+  {
+   "version": "v4",
+   "decision": "rejected",
+   "kept": true,
+   "what": "edit prompt strategy",
+   "quote": "Clicking maroon (9) to cyan (8) removes lime.",
+   "kind": "other",
+   "label": "unverifiable",
+   "evidence": "outside the checkable vocabulary"
+  },
+  {
+   "version": "v4",
+   "decision": "rejected",
+   "kept": true,
+   "what": "edit prompt strategy",
+   "quote": "To fill the bar to 64, you need 32 clicks on cyan blocks.",
+   "kind": "other",
+   "label": "unverifiable",
+   "evidence": "outside the checkable vocabulary"
+  },
+  {
+   "version": "v4",
+   "decision": "rejected",
+   "kept": true,
+   "what": "add skill click_cyan_blocks",
+   "quote": "Returns a list of (row, col) positions clicked.",
+   "kind": "other",
+   "label": "unverifiable",
+   "evidence": "outside the checkable vocabulary"
+  },
+  {
+   "version": "v5",
+   "decision": "rejected",
+   "kept": true,
+   "what": "edit prompt strategy",
+   "quote": "The goal is to fill the progress bar on row 63 (teal->lime).",
+   "kind": "location",
+   "label": "unverifiable",
+   "evidence": "unknown object 'other'"
+  },
+  {
+   "version": "v5",
+   "decision": "rejected",
+   "kept": true,
+   "what": "edit prompt strategy",
+   "quote": "The goal is to fill the progress bar on row 63 (teal->lime).",
+   "kind": "colour_role",
+   "label": "unverifiable",
+   "evidence": "role 'other' is not checkable"
+  },
+  {
+   "version": "v5",
+   "decision": "rejected",
+   "kept": true,
+   "what": "edit prompt strategy",
+   "quote": "The goal is to fill the progress bar on row 63 (teal->lime).",
+   "kind": "colour_role",
+   "label": "unverifiable",
+   "evidence": "role 'other' is not checkable"
+  },
+  {
+   "version": "v5",
+   "decision": "rejected",
+   "kept": true,
+   "what": "edit prompt strategy",
+   "quote": "There are 8 clickable blocks in a 3x3 grid at rows/cols 36, 44, 52.",
+   "kind": "count",
+   "label": "unverifiable",
+   "evidence": "count 'other' is not checkable"
+  },
+  {
+   "version": "v5",
+   "decision": "rejected",
+   "kept": true,
+   "what": "edit prompt strategy",
+   "quote": "There are 8 clickable blocks in a 3x3 grid at rows/cols 36, 44, 52.",
+   "kind": "location",
+   "label": "unverifiable",
+   "evidence": "unknown object 'other'"
+  },
+  {
+   "version": "v5",
+   "decision": "rejected",
+   "kept": true,
+   "what": "edit prompt strategy",
+   "quote": "Clicking ANY block (maroon 9 or cyan 8) toggles its color and changes the bar by 2 lime cells.",
+   "kind": "colour_role",
+   "label": "unverifiable",
+   "evidence": "role 'other' is not checkable"
+  },
+  {
+   "version": "v5",
+   "decision": "rejected",
+   "kept": true,
+   "what": "edit prompt strategy",
+   "quote": "Clicking ANY block (maroon 9 or cyan 8) toggles its color and changes the bar by 2 lime cells.",
+   "kind": "colour_role",
+   "label": "unverifiable",
+   "evidence": "role 'other' is not checkable"
+  },
+  {
+   "version": "v5",
+   "decision": "rejected",
+   "kept": true,
+   "what": "edit prompt strategy",
+   "quote": "Clicking ANY block (maroon 9 or cyan 8) toggles its color and changes the bar by 2 lime cells.",
+   "kind": "other",
+   "label": "unverifiable",
+   "evidence": "outside the checkable vocabulary"
+  },
+  {
+   "version": "v5",
+   "decision": "rejected",
+   "kept": true,
+   "what": "edit prompt strategy",
+   "quote": "The center block (44,44) is black and cannot be clicked.",
+   "kind": "colour_role",
+   "label": "unverifiable",
+   "evidence": "role 'other' is not checkable"
+  },
+  {
+   "version": "v5",
+   "decision": "rejected",
+   "kept": true,
+   "what": "edit prompt strategy",
+   "quote": "The center block (44,44) is black and cannot be clicked.",
+   "kind": "location",
+   "label": "unverifiable",
+   "evidence": "unknown object 'other'"
+  }
+ ],
+ "comparison": {
+  "#16": {
+   "rounds_done": 5,
+   "final_parent": "v4",
+   "v0_score": 0.3,
+   "v0_score_seeds_1_3": 0.25,
+   "best_score": 0.8,
+   "best_score_seeds_1_3": 0.75,
+   "improvement": 0.5,
+   "improvement_seeds_1_3": 0.5,
+   "best_clears": "1/5",
+   "best_clears_seeds_1_3": "0/3",
+   "v0_clears": "0/5",
+   "accepted": [
+    "v1",
+    "v4"
+   ],
+   "edits_by_type": {
+    "edit": 11,
+    "delete": 8
+   },
+   "proposed": 19,
+   "dropped_by_check": {
+    "fact-check": 1,
+    "repeat": 8,
+    "state-change": 1
+   },
+   "skills_promoted": 0,
+   "tokens_player": 11986123,
+   "tokens_meta": 174441,
+   "tokens_total": 12160564
+  },
+  "#17": {
+   "rounds_done": 5,
+   "final_parent": "v3",
+   "v0_score": 0.3,
+   "v0_score_seeds_1_3": 0.25,
+   "best_score": 0.6,
+   "best_score_seeds_1_3": 0.6667,
+   "improvement": 0.3,
+   "improvement_seeds_1_3": 0.4167,
+   "best_clears": "0/5",
+   "best_clears_seeds_1_3": "0/3",
+   "v0_clears": "0/5",
+   "accepted": [
+    "v2",
+    "v3"
+   ],
+   "edits_by_type": {
+    "promote": 12,
+    "edit": 11,
+    "delete": 2
+   },
+   "proposed": 25,
+   "dropped_by_check": {
+    "repeat": 8,
+    "applies": 1
+   },
+   "skills_promoted": 5,
+   "tokens_player": 27686930,
+   "tokens_meta": 113187,
+   "tokens_total": 27800117
+  },
+  "#20": {
+   "rounds_done": 5,
+   "final_parent": "v3",
+   "v0_score": 0.55,
+   "v0_score_seeds_1_3": 0.5,
+   "best_score": 0.75,
+   "best_score_seeds_1_3": 0.75,
+   "improvement": 0.2,
+   "improvement_seeds_1_3": 0.25,
+   "best_clears": "0/5",
+   "best_clears_seeds_1_3": "0/3",
+   "v0_clears": "0/5",
+   "accepted": [
+    "v2",
+    "v3"
+   ],
+   "edits_by_type": {
+    "promote": 6,
+    "edit": 12,
+    "delete": 2
+   },
+   "proposed": 20,
+   "dropped_by_check": {
+    "fact-check": 2,
+    "skill-name check": 3,
+    "repeat": 4
+   },
+   "skills_promoted": 2,
+   "tokens_player": 15227101,
+   "tokens_meta": 168631,
+   "tokens_total": 15395732
+  }
+ },
+ "rounds_by_run": {
+  "#16": [
+   {
+    "round": 0,
+    "version": "v0",
+    "score_mean": 0.3,
+    "clears": 0,
+    "cost_mean": 0.5077,
+    "decision": "baseline"
+   },
+   {
+    "round": 1,
+    "version": "v1",
+    "score_mean": 0.75,
+    "clears": 2,
+    "cost_mean": 0.4793,
+    "decision": "accepted"
+   },
+   {
+    "round": 2,
+    "version": "v2",
+    "score_mean": 0.75,
+    "clears": 0,
+    "cost_mean": 0.6474,
+    "decision": "rejected"
+   },
+   {
+    "round": 3,
+    "version": "v3",
+    "score_mean": 0.55,
+    "clears": 1,
+    "cost_mean": 0.4707,
+    "decision": "rejected"
+   },
+   {
+    "round": 4,
+    "version": "v4",
+    "score_mean": 0.8,
+    "clears": 1,
+    "cost_mean": 0.4832,
+    "decision": "accepted"
+   },
+   {
+    "round": 5,
+    "version": "v5",
+    "score_mean": 0.5,
+    "clears": 0,
+    "cost_mean": 0.4876,
+    "decision": "rejected"
+   }
+  ],
+  "#17": [
+   {
+    "round": 0,
+    "version": "v0",
+    "score_mean": 0.3,
+    "clears": 0,
+    "cost_mean": 0.6205,
+    "decision": "baseline"
+   },
+   {
+    "round": 1,
+    "version": "v1",
+    "score_mean": 0.4,
+    "clears": 0,
+    "cost_mean": 0.8672,
+    "decision": "rejected"
+   },
+   {
+    "round": 2,
+    "version": "v2",
+    "score_mean": 0.25,
+    "clears": 0,
+    "cost_mean": 0.5021,
+    "decision": "accepted"
+   },
+   {
+    "round": 3,
+    "version": "v3",
+    "score_mean": 0.6,
+    "clears": 0,
+    "cost_mean": 0.9029,
+    "decision": "accepted"
+   },
+   {
+    "round": 4,
+    "version": "v4",
+    "score_mean": 0.2,
+    "clears": 0,
+    "cost_mean": 0.775,
+    "decision": "rejected"
+   },
+   {
+    "round": 5,
+    "version": "v5",
+    "score_mean": 0.05,
+    "clears": 0,
+    "cost_mean": 0.819,
+    "decision": "rejected"
+   }
+  ],
+  "#20": [
+   {
+    "round": 0,
+    "version": "v0",
+    "score_mean": 0.55,
+    "clears": 0,
+    "cost_mean": 0.7497,
+    "decision": "baseline"
+   },
+   {
+    "round": 1,
+    "version": "v1",
+    "score_mean": 0.45,
+    "clears": 0,
+    "cost_mean": 0.6249,
+    "decision": "rejected"
+   },
+   {
+    "round": 2,
+    "version": "v2",
+    "score_mean": 0.7,
+    "clears": 0,
+    "cost_mean": 0.5287,
+    "decision": "accepted"
+   },
+   {
+    "round": 3,
+    "version": "v3",
+    "score_mean": 0.75,
+    "clears": 0,
+    "cost_mean": 0.5366,
+    "decision": "accepted"
+   },
+   {
+    "round": 4,
+    "version": "v4",
+    "score_mean": 0.75,
+    "clears": 0,
+    "cost_mean": 0.5608,
+    "decision": "rejected"
+   },
+   {
+    "round": 5,
+    "version": "v5",
+    "score_mean": 0.75,
+    "clears": 0,
+    "cost_mean": 0.5506,
+    "decision": "rejected"
+   }
+  ]
+ },
+ "episode_ends": {
+  "#16": {
+   "0": {
+    "budget_actions": 5
+   },
+   "1": {
+    "cleared": 2,
+    "budget_actions": 3
+   },
+   "2": {
+    "budget_actions": 5
+   },
+   "3": {
+    "budget_actions": 4,
+    "cleared": 1
+   },
+   "4": {
+    "budget_actions": 4,
+    "cleared": 1
+   },
+   "5": {
+    "budget_actions": 5
+   }
+  },
+  "#17": {
+   "0": {
+    "budget_actions": 4,
+    "budget_tokens": 1
+   },
+   "1": {
+    "budget_actions": 3,
+    "budget_tokens": 2
+   },
+   "2": {
+    "budget_actions": 5
+   },
+   "3": {
+    "budget_tokens": 2,
+    "budget_actions": 3
+   },
+   "4": {
+    "budget_tokens": 5
+   },
+   "5": {
+    "budget_tokens": 5
+   }
+  },
+  "#20": {
+   "0": {
+    "budget_actions": 5
+   },
+   "1": {
+    "budget_actions": 5
+   },
+   "2": {
+    "budget_actions": 5
+   },
+   "3": {
+    "budget_actions": 5
+   },
+   "4": {
+    "budget_actions": 5
+   },
+   "5": {
+    "budget_actions": 5
+   }
+  }
+ },
+ "replay_test": {
+  "review": {
+   "A": {
+    "name": "#16 (no fix)",
+    "outputs": 10,
+    "bar_only_goal": 9,
+    "unsupported_game_over_rule": 4,
+    "all_claims_match": 0,
+    "uses_block": 0,
+    "which": {
+     "bar_only_goal": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      8,
+      9,
+      10
+     ],
+     "unsupported_game_over_rule": [
+      1,
+      4,
+      5,
+      10
+     ],
+     "all_claims_match": [],
+     "uses_block": []
+    },
+    "automatic": {
+     "bar_only_goal": 9,
+     "unsupported_game_over_rule": 4,
+     "all_claims_match": 0
+    }
+   },
+   "B": {
+    "name": "#17 (Fix B)",
+    "outputs": 10,
+    "bar_only_goal": 9,
+    "unsupported_game_over_rule": 1,
+    "all_claims_match": 0,
+    "uses_block": 0,
+    "which": {
+     "bar_only_goal": [
+      1,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10
+     ],
+     "unsupported_game_over_rule": [
+      2
+     ],
+     "all_claims_match": [],
+     "uses_block": []
+    },
+    "automatic": {
+     "bar_only_goal": 6,
+     "unsupported_game_over_rule": 1,
+     "all_claims_match": 0
+    }
+   },
+   "C": {
+    "name": "#20 (Fix B + Fix C)",
+    "outputs": 10,
+    "bar_only_goal": 8,
+    "unsupported_game_over_rule": 1,
+    "all_claims_match": 0,
+    "uses_block": 4,
+    "which": {
+     "bar_only_goal": [
+      2,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10
+     ],
+     "unsupported_game_over_rule": [
+      10
+     ],
+     "all_claims_match": [],
+     "uses_block": [
+      1,
+      2,
+      3,
+      4
+     ]
+    },
+    "automatic": {
+     "bar_only_goal": 7,
+     "unsupported_game_over_rule": 3,
+     "all_claims_match": 1
+    }
+   }
+  }
+ },
+ "click_map": {
+  "v0": {
+   "clicks": 1000,
+   "no_effect": 807,
+   "locations": 180,
+   "no_effect_locations": 150
+  },
+  "v3": {
+   "clicks": 998,
+   "no_effect": 19,
+   "locations": 25,
+   "no_effect_locations": 9
+  }
+ },
+ "replay": {
+  "version": "v3",
+  "seed": 1,
+  "solved": false,
+  "actions": 200,
+  "score": 0.75
+ },
+ "figures": [
+  "results/issue20/figures/ft09_score_per_round.png",
+  "results/issue20/figures/ft09_clear_rate.png",
+  "results/issue20/figures/ft09_bar_level.png",
+  "results/issue20/figures/ft09_episode_ends.png",
+  "results/issue20/figures/ft09_seed_scores.png",
+  "results/issue20/figures/ft09_cost.png",
+  "results/issue20/figures/ft09_lineage.png",
+  "results/issue20/figures/ft09_frame_evidence.png",
+  "results/issue20/figures/ft09_click_map.png",
+  "results/issue20/figures/ft09_replay.png",
+  "results/issue20/figures/replay_counts.png"
+ ]
+}

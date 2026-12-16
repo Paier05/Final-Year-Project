@@ -22,6 +22,7 @@ import json
 import re
 from typing import Any
 
+from evolve import fix_c
 from evolve.edits import RESERVED_NAMES
 from evolve.action_loop import action_record_cfg
 from evolve.harness import CORE_PROMPTS, Harness, api_doc
@@ -293,6 +294,8 @@ def issue16_texts(cfg: dict[str, Any]) -> dict[str, str]:
         checks += STATE_CHANGE_TEXT
     if validate_cfg.get("repeat_check"):
         checks += REPEAT_TEXT.format(similarity=float((cfg.get("rules") or {}).get("reject_similarity", 0.9)))
+    if fix_c.flags(cfg)["cite_check"]:  # #20, C3
+        checks += fix_c.CITE_TEXT
     return {"player_extra": PLAYER_RECORD_TEXT if action_record_cfg(cfg) is not None else "", "checks16": checks}
 
 
@@ -312,6 +315,8 @@ def _compact_report(report: dict[str, Any]) -> dict[str, Any]:
     compact.pop("rejected_since_parent", None)
     # #17: the blocks' data copy; their text is in the episode digests.
     compact.pop("clear_blocks", None)
+    # #20: the episode sections go in as text, after the frame evidence.
+    compact.pop("episode_sections", None)
     helpers = []
     for helper in report["inline_helpers"][:6]:
         item = {k: v for k, v in helper.items() if k != "key"}
@@ -348,7 +353,9 @@ def meta_messages(report: dict[str, Any], parent: Harness, cfg: dict[str, Any]) 
         max_edits=meta["max_edits"],
         **issue16_texts(cfg),
     )
-    steps = "\n".join(f"{i}. {s}" for i, s in enumerate(parent.steps, start=1))
+    if fix_c.flags(cfg)["precedence"]:  # #20, C1: the same paragraph every round
+        system += "\n" + fix_c.PRECEDENCE + "\n"
+    steps ="\n".join(f"{i}. {s}" for i, s in enumerate(parent.steps, start=1))
     prompts = "\n\n".join(
         f'--- prompt "{key}"{" (core)" if key in CORE_PROMPTS else ""} ---\n{text}'
         for key, text in parent.prompts.items()
@@ -362,6 +369,7 @@ def meta_messages(report: dict[str, Any], parent: Harness, cfg: dict[str, Any]) 
         f"ANALYSIS OF {parent.version}'s EPISODES (JSON)\n"
         f"{json.dumps(_compact_report(report), indent=1, ensure_ascii=False)}\n\n"
         f"{(report.get('frame_evidence') or {}).get('text') or 'FRAME EVIDENCE: not available.'}\n\n"
+        + (f"{report['episode_sections']['text']}\n\n" if report.get("episode_sections") else "")
         + (f"{report['rejected_since_parent']['text']}\n\n" if report.get("rejected_since_parent") else "")
         + "Propose your edits now. JSON only."
     )

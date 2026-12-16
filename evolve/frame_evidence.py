@@ -635,16 +635,7 @@ def render(evidence: dict[str, Any], version: str = "") -> str:
         "A. PLAYER MOVEMENT",
     ]
     for episode in evidence["episodes"]:
-        lines.append(
-            f"- seed {episode['seed']}: {episode['steps']} steps: {episode['moved']} moved the block, "
-            f"{episode['blocked']} were blocked (action taken, block did not move), {episode['jumps']} jump(s) "
-            f"(block re-appeared elsewhere); {episode['cells_visited']} cells visited; start "
-            f"{_cell(episode['start'])}, final {_cell(episode['final'])}" + _cleared_text(evidence, episode["seed"])
-        )
-        lines.append(f"    path: {_path_text(episode['path'])}")
-        if episode["blocked_moves"]:
-            lines.append("    blocked most: " + ", ".join(
-                f"{b['action']} at {_cell(b['at'])} x{b['times']}" for b in episode["blocked_moves"]))
+        lines += _block_episode_lines(evidence, episode)
     lines.append("- all episodes, times the block was on each cell: " + ", ".join(
         f"{_cell(v['cell'])} {v['times']}" for v in evidence["visits"]))
     never = evidence["open_cells_never_visited"]
@@ -694,6 +685,52 @@ def render(evidence: dict[str, Any], version: str = "") -> str:
     return "\n".join(lines)
 
 
+def _block_episode_lines(evidence: dict[str, Any], episode: dict[str, Any]) -> list[str]:
+    """Part A's lines for one episode, when a block moves."""
+    lines = [
+        f"- seed {episode['seed']}: {episode['steps']} steps: {episode['moved']} moved the block, "
+        f"{episode['blocked']} were blocked (action taken, block did not move), {episode['jumps']} jump(s) "
+        f"(block re-appeared elsewhere); {episode['cells_visited']} cells visited; start "
+        f"{_cell(episode['start'])}, final {_cell(episode['final'])}" + _cleared_text(evidence, episode["seed"]),
+        f"    path: {_path_text(episode['path'])}",
+    ]
+    if episode["blocked_moves"]:
+        lines.append("    blocked most: " + ", ".join(
+            f"{b['action']} at {_cell(b['at'])} x{b['times']}" for b in episode["blocked_moves"]))
+    return lines
+
+
+def _click_episode_lines(evidence: dict[str, Any], episode: dict[str, Any]) -> list[str]:
+    """Part A's lines for one episode, when the actions are clicks."""
+    others = ", ".join(f"{a} x{n}" for a, n in episode["other_actions"].items())
+    lines = [
+        f"- seed {episode['seed']}: {episode['steps']} steps: {episode['clicks']} clicks "
+        f"({episode['clicks_changed']} changed the screen, {episode['clicks_no_change']} changed nothing) on "
+        f"{episode['cells_clicked']} distinct cells" + (f"; other steps: {others}" if others else "")
+        + _cleared_text(evidence, episode["seed"])
+    ]
+    if episode["clicks_in_order"]:
+        lines.append(f"    clicks in order: {_path_text(episode['clicks_in_order'])}")
+    if episode["clicked_most"]:
+        lines.append("    clicked most: " + ", ".join(
+            f"{_cell(c['cell'])} x{c['times']}" for c in episode["clicked_most"]))
+    return lines
+
+
+def episode_lines(evidence: dict[str, Any], seed: Any) -> tuple[list[str], int]:
+    """#20 (Fix C): part A's lines for one seed, exactly as render() writes
+    them, and the episode's number of steps. ([], 0) if the evidence has no
+    per-episode part (no moving block found) or no such seed."""
+    if evidence.get("mode") != "clicks" and not evidence.get("block"):
+        return [], 0
+    for episode in evidence.get("episodes") or []:
+        if episode["seed"] == seed:
+            lines = (_click_episode_lines if evidence.get("mode") == "clicks" else _block_episode_lines)(
+                evidence, episode)
+            return lines, int(episode["steps"])
+    return [], 0
+
+
 def _cleared_text(evidence: dict[str, Any], seed: Any) -> str:
     """#17: the clearing step, shown only as its step number."""
     step = next((c["step"] for c in evidence.get("cleared") or [] if c["seed"] == seed), None)
@@ -730,18 +767,7 @@ def _render_clicks(evidence: dict[str, Any], head: str) -> str:
         "A. ACTIONS AND WHERE THEY LANDED",
     ]
     for episode in evidence["episodes"]:
-        others = ", ".join(f"{a} x{n}" for a, n in episode["other_actions"].items())
-        lines.append(
-            f"- seed {episode['seed']}: {episode['steps']} steps: {episode['clicks']} clicks "
-            f"({episode['clicks_changed']} changed the screen, {episode['clicks_no_change']} changed nothing) on "
-            f"{episode['cells_clicked']} distinct cells" + (f"; other steps: {others}" if others else "")
-            + _cleared_text(evidence, episode["seed"])
-        )
-        if episode["clicks_in_order"]:
-            lines.append(f"    clicks in order: {_path_text(episode['clicks_in_order'])}")
-        if episode["clicked_most"]:
-            lines.append("    clicked most: " + ", ".join(
-                f"{_cell(c['cell'])} x{c['times']}" for c in episode["clicked_most"]))
+        lines += _click_episode_lines(evidence, episode)
     shown = evidence["clicks"][:MAX_CLICK_CELLS]
     lines.append("- all episodes, times each cell was clicked (of which changed the screen; median cells "
                  "changed per click): " + (", ".join(

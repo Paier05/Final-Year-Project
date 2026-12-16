@@ -16,6 +16,8 @@ evidence, the rotation score, checkpoint and resume, and the leak test.
 state-change and repeat checks, "Rejected since current parent", leaks).
 #17 adds scorer/tests17.py (the "How the clear happened" block, the board of
 the attempt that cleared kept out of the Meta input, leaks).
+#20 adds scorer/tests20.py (Fix C: the precedence paragraph, the labelled
+episode sections, the cite check, leaks).
 """
 
 from __future__ import annotations
@@ -338,6 +340,9 @@ def main() -> None:
     from scorer import tests17 as selftest17
 
     selftest17.main()
+    from scorer import tests20 as selftest20
+
+    selftest20.main()
     print("all self-tests passed")
 
 

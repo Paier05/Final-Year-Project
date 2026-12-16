@@ -9,6 +9,9 @@ what the real run depends on there:
 3. one short real episode runs, a checkpoint is written, the run stops, and a
    second run with the same state file picks it up: the finished seed is not
    replayed, the cut-off one is, and each seed ends up in the archive once.
+4. (#20, with `fix_c` on) the Meta LLM input built from those episodes has
+   the precedence paragraph once and each episode's labelled sections. It
+   is built, not sent, and saved as <run dir>/smoke_meta_input.txt.
 
 The GPU check of the issue applies "if the model runs on the node". It does
 not: the model is called over an API, so the job requests no GPU and the check
@@ -173,6 +176,7 @@ def main(cfg: dict[str, Any], root: str, log: Callable[[str], None], redact: Cal
               f"model {episode.get('player_model')}")
         if issue16:
             _issue16_checks(small, root, archive, seen, check)
+        _issue20_checks(cfg, root, paths, archive, check)
     except Exception as error:  # noqa: BLE001 - a failed check, reported
         lock.release()
         check("short episode + checkpoint + resume", False, redact(f"{type(error).__name__}: {error}")[:300])
@@ -254,6 +258,45 @@ def _issue16_checks(cfg: dict[str, Any], root: str, archive: dict[str, Any], see
     check("repeat check runs on the saved store", again is not None and again[0]["id"] == "smoke-1",
           f"store {store.path}: {len(store.entries)} entry; the same text re-cased is matched "
           f"{again and (again[0]['id'], round(again[1], 3))}")
+
+
+def _issue20_checks(cfg: dict[str, Any], root: str, paths: Any, archive: dict[str, Any],
+                    check: Callable[[str, bool | None, str], None]) -> None:
+    """#20 (Fix C): round 1's Meta input, built (not sent) from the episodes
+    this smoke run saved, with the real config: the precedence paragraph once
+    in the system prompt, and per episode the measured facts before the notes."""
+    from evolve import analyze as analyze_mod
+    from evolve import fix_c
+    from evolve.harness import load_harness
+    from evolve.propose import clear_block_on, meta_messages
+
+    flags = fix_c.flags(cfg)
+    if not any(flags.values()):
+        return
+    v0 = load_harness("v0", paths.harnesses)
+    entry = archive["versions"][0]
+    report = analyze_mod.analyze(v0, entry, archive["versions"], game=cfg["game"],
+                                 clear_block=clear_block_on(cfg), labels=flags["labels"])
+    system, user = (m["content"] for m in meta_messages(report, v0, cfg))
+    with open(os.path.join(root, "smoke_meta_input.txt"), "w", encoding="utf-8", newline="\n") as handle:
+        handle.write("=== SYSTEM ===\n" + system + "\n\n=== USER ===\n" + user)
+    entries = [e for g in (report.get("episode_sections") or {}).get("groups") or [] for e in g["entries"]]
+    with_notes = sum(1 for e in entries if e["notes"].strip())
+    n = len(entry["episodes"])
+    ordered = bool(entries) and all(f"## {e['version']}, seed {e['seed']}\n{fix_c.MEASURED_LABEL}\n" in user
+                                    for e in entries)
+    ok = ((system.count(fix_c.PRECEDENCE) == 1) == flags["precedence"]
+          and (not flags["labels"] or (len(entries) == n and ordered and user.count(fix_c.MEASURED_LABEL) == n
+                                       and user.count(fix_c.NOTES_LABEL) == with_notes
+                                       and '"final_notes"' not in user
+                                       and user.index("FRAME EVIDENCE") < user.index(fix_c.MEASURED_LABEL)))
+          and (fix_c.CITE_TEXT in system) == flags["cite_check"])
+    check("Fix C in the Meta input", ok,
+          f"precedence paragraph x{system.count(fix_c.PRECEDENCE)} in the system prompt; "
+          f"'{fix_c.MEASURED_LABEL}' x{user.count(fix_c.MEASURED_LABEL)} for {n} episodes, each before its notes; "
+          f"'{fix_c.NOTES_LABEL}' x{user.count(fix_c.NOTES_LABEL)} ({with_notes} episodes wrote notes); "
+          f"cite check {'on' if flags['cite_check'] else 'off'}; {len(system) + len(user)} chars, saved to "
+          f"smoke_meta_input.txt")
 
 
 def _finish(root: str, checks: list[dict[str, Any]], log: Callable[[str], None]) -> int:
