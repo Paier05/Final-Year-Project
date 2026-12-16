@@ -373,6 +373,35 @@ Assumptions and choices (to be shown to the owner at step 2):
   needed). Next, when asked: step 7 (sacct + log, run_state.json and lock,
   fetch `runs/ft09-v6c` and `logs`, progress comment, resubmit if needed).
 
+### 2026-12-16 15:04 — Part 1 checked (asked by the user): the run finished in one part
+
+- Job 76343: `COMPLETED` 0:0, 01:53–06:10 (4 h 18 min), TC1N07; `seff`
+  CPU 0.10 %, 168 MB. stderr empty, queue empty. `run_state.json`:
+  `finished`, round 5, gate; no lock; 27B both roles throughout. Fetched
+  `runs/ft09-v6c` (149 files, 20.4 MB) and `logs/`.
+- v0 0.55 (0.5, 0.25, 0.75, 0.75, 0.5) → v1 0.45 rejected → v2 0.70
+  accepted → **v3 0.75 accepted (final parent)** → v4 0.75 rejected (tie,
+  dearer) → v5 0.75 rejected (tie, dearer). **0 / 30 clears**, so no Fix B
+  block was ever made (as in #17). **All 30 episodes ended on the 200-action
+  budget**, none on the token cap (#17: 15/30). No failed model call, no
+  fallback turn, 11 parse failures (retried). Drops: fact-check 2,
+  skill-name 3, repeat 4; C3 off.
+- The Meta LLM's text (rounds 2–5) ranks the frame evidence above the
+  notes ("The player's notes show it is guessing … The frame evidence
+  confirms …") and links a full bar to game over from the restarts (true:
+  the bar is the click budget), yet every accepted strategy prompt keeps
+  "The goal is to fill the progress bar on row 63" — derived now from the
+  frame evidence (the region that changes on every click), not from notes;
+  v3 holds both "the goal is to fill the bar" and "do NOT fill the bar".
+  Round 4 invented "clicking maroon→cyan removes lime" (false; v4 rejected;
+  its repeat dropped in round 5).
+- Comparison: #16 v0 0.30 → v4 0.80, 4 clears; #17 v0 0.30 → v3 0.60, 0
+  clears, 15 token-cap endings; #20 v0 0.55 → v3 0.75, 0 clears, 0
+  token-cap endings. v0 is the same harness in all three: its 0.55 vs 0.30
+  is run-to-run noise, so the final level is not credited to Fix C.
+- Progress comment 7762306900. Next: step 8 (final report with figures,
+  WORK_LOG summary, PR); the secrets file is shared with #15 → ask.
+
 ## Open questions / risks
 
 - ~~(step 2) Whether to turn C3 on~~: the owner chose off (2026-12-16).
