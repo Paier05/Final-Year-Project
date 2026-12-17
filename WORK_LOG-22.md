@@ -402,6 +402,29 @@ Assumptions and choices (to be shown to the owner at step 2):
 - Local replay resumed with 2 workers (was 3) to keep the load on the
   slow endpoint down; 36 of 120 saved.
 
+### 2026-12-17 11:48 — Run B's part 2 paused at once (time-guard deadlock); fixed, resubmitted (76418)
+
+- 11:48 check: Run A job 76416 RUNNING (TC1N01), resumed at round 2 (v2
+  episodes), preflight OK. **Run B job 76417 `COMPLETED` in 6 s**: "time
+  guard: not starting the episodes of v1 (seeds [1]): it needs about 346
+  min (longest episode so far 231 min x 1.5), 340 min left". The longest
+  episode (231 min, a token-cap episode of v1 on the slow endpoint) times
+  the config's factor exceeds a whole job's time before its stop time: no
+  part could ever start it. Run state unchanged (`paused`, round 1,
+  seeds 2–5 done; seed 1's cut-off files kept in partial/). The resume
+  check of the start harness passed ("v0 is the harness in
+  baselines/issue16_ft09_v4 (checked on resume)").
+- The factor sits in the config, and the config hash (the whole config) is
+  the run's identity: changing it there would make every resume refuse.
+  Fix (commit 51783a4): `EVO_GUARD_FACTOR` in the environment overrides the
+  factor for one job, recorded in run_state's notes; the config and hash
+  stay. Checked locally with two stub runs (note written, hashes equal).
+- Uploaded 51783a4 (only `evolve_run.py` changed; Run A's process had it
+  loaded already, every other file byte-identical). **Run B part 2 = job
+  76418** (`--export=ALL,RUN=B,EVO_GUARD_FACTOR=1.2`): episodes up to
+  283 min can start. Run A keeps 1.5 (its longest is 148 min); it gets the
+  same override if it reaches the same limit.
+
 ## Open questions / risks
 
 - (step 2) Run B (start from #16's v4): the owner's call; asked.
