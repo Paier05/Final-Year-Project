@@ -465,6 +465,17 @@ Assumptions and choices (to be shown to the owner at step 2):
 - 524 failures this part: Run A 3, Run B 2 (part 1: 9, 16).
 - Next on "continue": resubmit A (factor 1.5) and B (`EVO_GUARD_FACTOR=1.2`).
 
+### 2026-12-17 20:58 — Part 3 submitted (the user: "just continue to finish first")
+
+- The owner: finish both runs with D2c as specified and look at the
+  review gap afterwards. No changes (commit 51783a4, config 663d3595).
+- Both `paused`, no lock files before submission. **Run A job 76434**
+  (TC1N05): resumed round 4, evaluating v4. **Run B job 76435** (TC1N06,
+  `EVO_GUARD_FACTOR=1.2`): resumed round 2, evaluating v2. Preflights OK.
+  Stop by about 02:38. Comment 7806689229.
+- To do at the end: measure the gap offline for every round of both runs
+  (quoted claims not in the parent; parent claims never reviewed).
+
 ## Open questions / risks
 
 - (step 2) Run B (start from #16's v4): the owner's call; asked.
