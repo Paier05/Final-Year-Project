@@ -450,11 +450,20 @@ def main() -> None:
             # part 1): both limits move back by the time it used.
             limit_min = float(limit_min) - args.elapsed_min
             stop_by_min -= args.elapsed_min
+        # #22: the guard's margin for one job, from the environment, without
+        # touching the config (its hash is the run's identity). A run whose
+        # longest episode x the config's factor exceeds a whole job's time
+        # could otherwise never start that episode again.
+        factor = float(os.environ.get("EVO_GUARD_FACTOR") or guard.get("factor", 1.5))
+        if os.environ.get("EVO_GUARD_FACTOR"):
+            notes.append(f"time-guard factor {factor} for this job (EVO_GUARD_FACTOR; config: "
+                         f"{guard.get('factor', 1.5)})")
+            log(f"*** {notes[-1]}")
         ckpt = Checkpoint(
             root, cfg,
             time_limit_s=None if limit_min is None else float(limit_min) * 60,
             stop_by_s=None if stop_by_min is None else stop_by_min * 60,
-            factor=float(guard.get("factor", 1.5)),
+            factor=factor,
             log=log,
         )
         ckpt.state["config_hash"] = digest
