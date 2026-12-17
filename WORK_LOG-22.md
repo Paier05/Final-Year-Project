@@ -425,6 +425,46 @@ Assumptions and choices (to be shown to the owner at step 2):
   283 min can start. Run A keeps 1.5 (its longest is 148 min); it gets the
   same override if it reaches the same limit.
 
+### 2026-12-17 12:23 — Local background tasks stopped (low memory)
+
+- Claude Code stopped the local replay, the 17:38 cluster-check timer and
+  the replay wait loop: the machine was critically low on memory. 67 of
+  120 replay outputs saved (resumable); the cluster jobs were not affected.
+
+### 2026-12-17 20:51 — Part 2 checked (asked by the user): Run A's v3 cleared 2 of 5
+
+- Both `COMPLETED` 0:0, both `paused` early by the time guard, no lock
+  files (grep only on the head node). Fetched both runs and `logs/`.
+  Progress comment 7806586665.
+- **Run A** job 76416 (11:38–15:31): v2 0.60 accepted (tie, cheaper);
+  **v3 0.85 accepted, cleared seeds 1 and 3** (170 / 133 actions), the
+  first clears in #20's and #22's runs. Paused at round 4 evaluate (v4
+  written: v3 + skill `plan_next_clicks`, whose "mixed colours avoid game
+  over" idea is false; fact-check: 4 unverifiable).
+  - Screen-changing clicks per version (frame_steps.csv): v0 10 %, v1 24 %,
+    v2 47 %, v3 98 %. The round-3 claims review marked the
+    `find_toggle_blocks` claim **fix**; the first reply left it unchanged,
+    D2c retried, the retry filtered the skill to the 8 inner tiles.
+  - Bar goal: the fact-check dropped "The goal is to fill the bar on row
+    63 completely with lime (11)" (second time), but the step-4 edit
+    "Check the bar state on row 63 to see if it is fully lime (11)" passed
+    with 0 claims extracted. v3's player notes name the bar as the goal,
+    in the clearing episodes too: the clears look like patterns reached
+    while clicking toward the bar.
+- **Run B** job 76418 (11:49–15:04, factor 1.2): v1 seed 1 0.25 on the
+  token cap; v1 0.10 **rejected**, parent stays v0. Round 2: the repeat
+  check dropped v1's `game_hints` again (similarity 1.00), the
+  `match_pattern` edit was dropped (no such skill in v0); v2 = v0 minus
+  `bfs_to_target`. Paused at round 2 evaluate.
+  - **Claims review gap**: round 2's review quoted 5 claims, all from the
+    rejected v1's diff (shown under "rejected since v0"), none in the
+    parent. v0's "Goal: Likely to toggle all blocks to a specific color or
+    fill the progress bar." was not reviewed and is still in v2. D2c does
+    not check that a quoted claim is in the parent. Asked the owner whether
+    to add that; nothing changed, resume unchanged without an answer.
+- 524 failures this part: Run A 3, Run B 2 (part 1: 9, 16).
+- Next on "continue": resubmit A (factor 1.5) and B (`EVO_GUARD_FACTOR=1.2`).
+
 ## Open questions / risks
 
 - (step 2) Run B (start from #16's v4): the owner's call; asked.
