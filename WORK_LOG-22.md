@@ -393,6 +393,15 @@ Assumptions and choices (to be shown to the owner at step 2):
 - Fetched both runs and `logs/`. Progress comment 7794016499. Not
   resubmitted: the issue resumes on "continue".
 
+### 2026-12-17 11:38 — Part 2 submitted (the user: "continue")
+
+- Both runs `paused`, no lock files (checked with grep on the head node).
+  **Run A job 76416**, **Run B job 76417** (`sbatch --export=ALL,RUN=A|B
+  … cluster/job_api22.sh`, commit 281f7f7), pending at submission.
+  Comment 7794189405.
+- Local replay resumed with 2 workers (was 3) to keep the load on the
+  slow endpoint down; 36 of 120 saved.
+
 ## Open questions / risks
 
 - (step 2) Run B (start from #16's v4): the owner's call; asked.
