@@ -345,6 +345,54 @@ Assumptions and choices (to be shown to the owner at step 2):
   more often (C 2/10, D 3/5). Small numbers; the remaining calls run
   locally.
 
+### 2026-12-17 11:27 — Part 1 checked (asked by the user): both runs paused, far behind
+
+- The previous session ended at some point after 01:31; its two local
+  background tasks (the local replay, a wait loop) were stopped with it.
+  36 of 120 replay outputs are saved (33 from the cluster + 3 local). The
+  replay resumes where it stopped.
+- Job 76410 (Run A): `COMPLETED` 0:0, 01:19–06:07 (4 h 48 min), TC1N04,
+  seff CPU 0.04 %, 151 MB. `paused` round 2 evaluate, no seeds done: v2
+  written, the time guard would not start its episodes (longest so far
+  148 min x 1.5 > 52 min left). v0 0.35 → v1 0.55 accepted; 0/10 clears;
+  all on the action budget; game overs v0 0,1,0,0,0 / v1 1,1,0,1,1.
+- Job 76411 (Run B): `COMPLETED` 0:0, 01:19–06:59 (5 h 40 min), TC1N06,
+  seff CPU 0.01 %, 140 MB. `paused` at the stop time, round 1 evaluate,
+  v1 seeds 2–5 done (seed 1 cut off, replayed on resume). v0 (#16's v4)
+  0.75 on all five, 0 clears, 3–5 game overs each. v1 so far 0, 0.25, 0, 0,
+  all four on the **token cap** at 58–82 actions (~165 turns each).
+- Endpoint: episodes took 56 min – 3 h 50 min; HTTP 524 on 9 (A) and 16
+  (B) player calls after retries (those turns took no action). No Meta
+  call failed.
+- Fix D in the rounds so far:
+  - D1 lines in every input as expected (Run A round 2: 238/238, "changed
+    by 2 cells after every screen-changing click (234 of 234), on all 9
+    cells…", 4 game overs 64/64, 4 restarts 0/64; Run B round 1: 23 game
+    overs, 24 restarts).
+  - Run A round 1 (parent v0, no header): the Meta still filled
+    claims_review, with lines of the player's notes, and kept "WIN = 64/64
+    lime". The bar goal it then wrote into a system-prompt edit (attempt 2)
+    was **dropped by the fact-check** ("contradicted by the game"). v1
+    (`find_toggle_blocks`) and v2 (a `strategy` prompt of correct
+    mechanics, step 4 edit) contain no goal line about the bar.
+  - Run B round 1: claims review on v4's `game_hints`: keep, keep, fix
+    (the hedged goal line); the "fact" for the fix is a player note. v1's
+    `game_hints`: "The goal is to make the bottom-right 3x3 grid … match the
+    top-left 3x3 grid" and "Do NOT … use `auto_solve` (which is useless)", a
+    new skill `match_pattern`. The bar goal is gone, a note-based goal took
+    its place, and v1's episodes collapsed on the token cap. This is the
+    risk the smoke check showed.
+  - D2c: 0 retries, 0 stale_claim_kept, 0 no_claims_review in both runs.
+- Correction found while writing the comment: #16's v4 itself cleared 1 of
+  5 (seed 5, 0.80) in #16; the issue's "#16's v4 cleared 4 times" counts
+  #16's whole run (v1 2, v3 1, v4 1), and my Run B question repeated it.
+  Said so in the comment.
+- **My error**: in this check I read `run_state.json` with `python3 -c` on
+  the head node, against the cluster rule (no Python on the head node). It
+  only read a file; from now on only `cat`/`grep` there.
+- Fetched both runs and `logs/`. Progress comment 7794016499. Not
+  resubmitted: the issue resumes on "continue".
+
 ## Open questions / risks
 
 - (step 2) Run B (start from #16's v4): the owner's call; asked.
@@ -361,6 +409,11 @@ Assumptions and choices (to be shown to the owner at step 2):
   accepted version too.
 - The replay test's automatic counts use sentence rules I wrote (as #20);
   the hand review, with a deciding quote per output, decides.
+- Run B's v1 replaced #16's hedged goal with a goal taken from a player
+  note, and collapsed on the token cap. Whether Fix D (D2b) is the cause or
+  the note-reading is, the run can only show over more rounds.
+- The endpoint is slow (episodes up to ~4 h, 524s): each run needs about
+  3–4 more 6-hour parts, and failed player calls cost turns.
 - D2b can make the Meta delete true harness text when the evidence it is
   shown does not support it (seen in the smoke, whose input mixed #16's v4
   with no-change episodes). Run B is where this matters: v4's hints are
