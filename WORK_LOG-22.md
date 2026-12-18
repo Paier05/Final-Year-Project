@@ -522,6 +522,33 @@ Assumptions and choices (to be shown to the owner at step 2):
 - Left for step 8: finish the replay (67/120 saved, 56 reviewed), the
   review-gap measurement for both runs, figures, summary, PR.
 
+### 2026-12-18 22:33 — Step 8 started (the user: "continue but not make the pr first")
+
+- **Replay on TC1**: copied the 67 local outputs to the cluster (SFTP,
+  scratch script), job 76455 made the other 52 calls (1 failed, 524:
+  `1D_16`) and labels all 120; rerun 76456 queued `afterany:76455` for
+  the missing one. Hand review: all 119 saved outputs judged
+  (`analysis/issue22_review.py`), same criteria and precedents as the
+  first 56 (hedged "or a bar level" counts as region goal, 1D_09/2D_03).
+- **Review gap** (`analysis/issue22_gap.py`, `results/issue22/gap/`):
+  15 Meta calls, 54 claims quoted, 42 in the parent, 12 not (player notes
+  5, rejected v1 6, not found verbatim 1); items under the D2a header reviewed:
+  prompts 11/12, steps 0/4, skills 1/28.
+- **Report** (`analysis/issue22_report.py`, reuses #16/#17/#20's
+  functions; figures in `results/issue22/figures/`, run_a/ and run_b/
+  for #16's per-run figures; palette validated, slots 4-5 added).
+- Measured: **all 10 clears end on the same tile pattern** (CMM / C·C /
+  CMM), 9 of them exactly 10 actions after a restart, bar 18/64: the
+  fixed click order of `find_toggle_blocks` / `fill_progress` reaches it.
+  Run B round 5's dropped `match_pattern` ("corners maroon, edges cyan")
+  matches 4 of 8 tiles. Run B round 4: the D2c retry lost the first
+  reply's "clears exactly 10 actions after a restart" and wrote "cleared
+  when the progress bar is filled".
+- **Corrections** (go in the final report): Run B v1's second 0.25 is
+  seed 4 (I read the log in finishing order in parts 1-2); Run B round
+  2's review had 2 of 5 claims in v0 (I said none).
+- Draft: `results/issue22/final_report.md` (replay section pending).
+
 ## Open questions / risks
 
 - (step 2) Run B (start from #16's v4): the owner's call; asked.

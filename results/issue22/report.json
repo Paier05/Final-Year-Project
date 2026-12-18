@@ -1,0 +1,4136 @@
+{
+ "runs": {
+  "A": {
+   "run": "runs/ft09-v7d",
+   "status": "finished",
+   "round": 5,
+   "stage": "gate",
+   "parent": "v4",
+   "models": {
+    "player": "Qwen/Qwen3.8-27B-FP8",
+    "meta": "Qwen/Qwen3.8-27B-FP8"
+   },
+   "notes": null,
+   "rounds": [
+    {
+     "round": 0,
+     "version": "v0",
+     "parent": null,
+     "score_mean": 0.35,
+     "score_std": 0.2,
+     "score_mean_seeds_1_3": 0.25,
+     "clears": 0,
+     "n": 5,
+     "clear_rate": 0.0,
+     "clears_seeds_1_3": 0,
+     "avg_steps": 200.0,
+     "cost_mean": 0.5456,
+     "gate_mean": 0.0772,
+     "decision": "baseline",
+     "reason": "v0 is the starting parent",
+     "scores": {
+      "1": 0.0,
+      "2": 0.5,
+      "3": 0.25,
+      "4": 0.5,
+      "5": 0.5
+     },
+     "end_reasons": {
+      "budget_actions": 5
+     },
+     "resets_mean": 0.2,
+     "tokens": 2009240,
+     "meta_tokens": 0,
+     "factcheck_tokens": 0
+    },
+    {
+     "round": 1,
+     "version": "v1",
+     "parent": "v0",
+     "score_mean": 0.55,
+     "score_std": 0.1,
+     "score_mean_seeds_1_3": 0.5833,
+     "clears": 0,
+     "n": 5,
+     "clear_rate": 0.0,
+     "clears_seeds_1_3": 0,
+     "avg_steps": 200.0,
+     "cost_mean": 0.7026,
+     "gate_mean": 0.1987,
+     "decision": "accepted",
+     "reason": "gate-score gain +0.1215 > 0 and drop -0.3474 <= 0.1",
+     "scores": {
+      "1": 0.5,
+      "2": 0.75,
+      "3": 0.5,
+      "4": 0.5,
+      "5": 0.5
+     },
+     "end_reasons": {
+      "budget_actions": 5
+     },
+     "resets_mean": 0.8,
+     "tokens": 3580688,
+     "meta_tokens": 44330,
+     "factcheck_tokens": 5174
+    },
+    {
+     "round": 2,
+     "version": "v2",
+     "parent": "v1",
+     "score_mean": 0.6,
+     "score_std": 0.1225,
+     "score_mean_seeds_1_3": 0.5833,
+     "clears": 0,
+     "n": 5,
+     "clear_rate": 0.0,
+     "clears_seeds_1_3": 0,
+     "avg_steps": 200.0,
+     "cost_mean": 0.574,
+     "gate_mean": 0.313,
+     "decision": "accepted",
+     "reason": "tie on progress (|+0.0500| <= eps 0.05); child cheaper (cost -0.1286); drop -0.0693 <= 0.1",
+     "scores": {
+      "1": 0.75,
+      "2": 0.5,
+      "3": 0.5,
+      "4": 0.75,
+      "5": 0.5
+     },
+     "end_reasons": {
+      "budget_actions": 5
+     },
+     "resets_mean": 2.6,
+     "tokens": 2358503,
+     "meta_tokens": 21221,
+     "factcheck_tokens": 1594
+    },
+    {
+     "round": 3,
+     "version": "v3",
+     "parent": "v2",
+     "score_mean": 0.85,
+     "score_std": 0.1225,
+     "score_mean_seeds_1_3": 0.9167,
+     "clears": 2,
+     "n": 5,
+     "clear_rate": 0.4,
+     "clears_seeds_1_3": 2,
+     "avg_steps": 180.6,
+     "cost_mean": 0.5423,
+     "gate_mean": 0.5789,
+     "decision": "accepted",
+     "reason": "gate-score gain +0.2659 > 0 and drop -0.1764 <= 0.1",
+     "scores": {
+      "1": 1.0,
+      "2": 0.75,
+      "3": 1.0,
+      "4": 0.75,
+      "5": 0.75
+     },
+     "end_reasons": {
+      "level1_solved": 2,
+      "budget_actions": 3
+     },
+     "resets_mean": 5.2,
+     "tokens": 2398848,
+     "meta_tokens": 45422,
+     "factcheck_tokens": 2456
+    },
+    {
+     "round": 4,
+     "version": "v4",
+     "parent": "v3",
+     "score_mean": 0.85,
+     "score_std": 0.1225,
+     "score_mean_seeds_1_3": 0.8333,
+     "clears": 2,
+     "n": 5,
+     "clear_rate": 0.4,
+     "clears_seeds_1_3": 1,
+     "avg_steps": 124.0,
+     "cost_mean": 0.3062,
+     "gate_mean": 0.6969,
+     "decision": "accepted",
+     "reason": "tie on progress (|+0.0000| <= eps 0.05); child cheaper (cost -0.2361); drop -0.1382 <= 0.1",
+     "scores": {
+      "1": 0.75,
+      "2": 1.0,
+      "3": 0.75,
+      "4": 1.0,
+      "5": 0.75
+     },
+     "end_reasons": {
+      "budget_actions": 3,
+      "level1_solved": 2
+     },
+     "resets_mean": 3.6,
+     "tokens": 986631,
+     "meta_tokens": 24130,
+     "factcheck_tokens": 1941
+    },
+    {
+     "round": 5,
+     "version": "v5",
+     "parent": "v4",
+     "score_mean": 0.95,
+     "score_std": 0.1,
+     "score_mean_seeds_1_3": 1.0,
+     "clears": 4,
+     "n": 5,
+     "clear_rate": 0.8,
+     "clears_seeds_1_3": 3,
+     "avg_steps": 86.4,
+     "cost_mean": 0.2715,
+     "gate_mean": 0.8142,
+     "decision": "rejected",
+     "reason": "worst-episode drop +0.1009 > delta 0.1",
+     "scores": {
+      "1": 1.0,
+      "2": 1.0,
+      "3": 1.0,
+      "4": 1.0,
+      "5": 0.75
+     },
+     "end_reasons": {
+      "level1_solved": 4,
+      "budget_actions": 1
+     },
+     "resets_mean": 2.6,
+     "tokens": 1269443,
+     "meta_tokens": 22056,
+     "factcheck_tokens": 1856
+    }
+   ],
+   "edits": [
+    {
+     "round": 1,
+     "attempts": 2,
+     "child": "v1",
+     "decision": "accepted",
+     "proposed": 5,
+     "by_type": {
+      "promote": 1,
+      "edit": 4
+     },
+     "meta_by_type": {
+      "edit": 4
+     },
+     "by_source": {
+      "rule": 1,
+      "meta": 4
+     },
+     "dropped_by_check": {
+      "replay": 1,
+      "fact-check": 2,
+      "skill-name check": 1
+     },
+     "written": 1,
+     "written_edits": [
+      "add skill find_toggle_blocks (meta)"
+     ],
+     "promotes": [
+      {
+       "attempt": 1,
+       "name": "inside_yellow",
+       "passed": false
+      }
+     ]
+    },
+    {
+     "round": 2,
+     "attempts": 1,
+     "child": "v2",
+     "decision": "accepted",
+     "proposed": 3,
+     "by_type": {
+      "delete": 1,
+      "edit": 2
+     },
+     "meta_by_type": {
+      "edit": 2
+     },
+     "by_source": {
+      "rule": 1,
+      "meta": 2
+     },
+     "dropped_by_check": {},
+     "written": 3,
+     "written_edits": [
+      "delete skill bfs_to_target (rule)",
+      "add prompt strategy (meta)",
+      "edit step 4 (meta)"
+     ],
+     "promotes": []
+    },
+    {
+     "round": 3,
+     "attempts": 1,
+     "child": "v3",
+     "decision": "accepted",
+     "proposed": 4,
+     "by_type": {
+      "promote": 1,
+      "edit": 3
+     },
+     "meta_by_type": {
+      "edit": 3
+     },
+     "by_source": {
+      "rule": 1,
+      "meta": 3
+     },
+     "dropped_by_check": {
+      "fact-check": 1
+     },
+     "written": 3,
+     "written_edits": [
+      "add skill group_into_blocks (rule)",
+      "edit skill find_toggle_blocks (meta)",
+      "edit step 4 (meta)"
+     ],
+     "promotes": [
+      {
+       "attempt": 1,
+       "name": "group_into_blocks",
+       "passed": true
+      }
+     ]
+    },
+    {
+     "round": 4,
+     "attempts": 1,
+     "child": "v4",
+     "decision": "accepted",
+     "proposed": 1,
+     "by_type": {
+      "edit": 1
+     },
+     "meta_by_type": {
+      "edit": 1
+     },
+     "by_source": {
+      "meta": 1
+     },
+     "dropped_by_check": {},
+     "written": 1,
+     "written_edits": [
+      "add skill plan_next_clicks (meta)"
+     ],
+     "promotes": []
+    },
+    {
+     "round": 5,
+     "attempts": 1,
+     "child": "v5",
+     "decision": "rejected",
+     "proposed": 3,
+     "by_type": {
+      "delete": 2,
+      "edit": 1
+     },
+     "meta_by_type": {
+      "edit": 1,
+      "delete": 1
+     },
+     "by_source": {
+      "rule": 1,
+      "meta": 2
+     },
+     "dropped_by_check": {
+      "replay": 1
+     },
+     "written": 2,
+     "written_edits": [
+      "delete skill group_into_blocks (rule)",
+      "edit prompt strategy (meta)"
+     ],
+     "promotes": []
+    }
+   ],
+   "checks": {
+    "state_change": [],
+    "repeats": []
+   },
+   "failures": [
+    {
+     "version": "v0",
+     "end_reasons": {
+      "budget_actions": 5
+     },
+     "resets_mean": 0.2,
+     "cell_errors_mean": 1.0,
+     "common_errors": [
+      {
+       "error": "SandboxViolation: SyntaxError: invalid syntax",
+       "count": 2
+      },
+      {
+       "error": "SandboxViolation: SyntaxError: closing parenthesis '}' does not match opening parenthesis '('",
+       "count": 1
+      },
+      {
+       "error": "SandboxViolation: SyntaxError: unterminated f-string literal (detected at line 17)",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "version": "v1",
+     "end_reasons": {
+      "budget_actions": 5
+     },
+     "resets_mean": 0.8,
+     "cell_errors_mean": 3.4,
+     "common_errors": [
+      {
+       "error": "SandboxViolation: SyntaxError: invalid syntax",
+       "count": 5
+      },
+      {
+       "error": "SandboxViolation: SyntaxError: '(' was never closed",
+       "count": 2
+      },
+      {
+       "error": "SandboxViolation: SyntaxError: unterminated triple-quoted string literal (detected at line 59)",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "version": "v2",
+     "end_reasons": {
+      "budget_actions": 5
+     },
+     "resets_mean": 2.6,
+     "cell_errors_mean": 2.2,
+     "common_errors": [
+      {
+       "error": "SandboxViolation: SyntaxError: invalid syntax",
+       "count": 4
+      },
+      {
+       "error": "NameError: name 'maron_blocks' is not defined",
+       "count": 1
+      },
+      {
+       "error": "SandboxViolation: SyntaxError: expected ':'",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "version": "v3",
+     "end_reasons": {
+      "level1_solved": 2,
+      "budget_actions": 3
+     },
+     "resets_mean": 5.2,
+     "cell_errors_mean": 6.2,
+     "common_errors": [
+      {
+       "error": "SandboxViolation: SyntaxError: invalid syntax",
+       "count": 9
+      },
+      {
+       "error": "SandboxViolation: SyntaxError: '(' was never closed",
+       "count": 3
+      },
+      {
+       "error": "IndexError: list index out of range",
+       "count": 3
+      }
+     ]
+    },
+    {
+     "version": "v4",
+     "end_reasons": {
+      "budget_actions": 3,
+      "level1_solved": 2
+     },
+     "resets_mean": 3.6,
+     "cell_errors_mean": 0.8,
+     "common_errors": [
+      {
+       "error": "SandboxViolation: SyntaxError: unterminated triple-quoted string literal (detected at line 63)",
+       "count": 2
+      },
+      {
+       "error": "TypeError: unhashable type: 'dict'",
+       "count": 1
+      },
+      {
+       "error": "SandboxViolation: SyntaxError: unterminated triple-quoted string literal (detected at line 100)",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "version": "v5",
+     "end_reasons": {
+      "level1_solved": 4,
+      "budget_actions": 1
+     },
+     "resets_mean": 2.6,
+     "cell_errors_mean": 1.8,
+     "common_errors": []
+    }
+   ],
+   "model_call_failures": [
+    {
+     "log": "logs/output_evo-ft09-v7d_76410.out",
+     "player_call_failures": 9,
+     "http_524": 9
+    },
+    {
+     "log": "logs/output_evo-ft09-v7d_76416.out",
+     "player_call_failures": 3,
+     "http_524": 3
+    },
+    {
+     "log": "logs/output_evo-ft09-v7d_76434.out",
+     "player_call_failures": 0,
+     "http_524": 0
+    }
+   ],
+   "clears": {
+    "bars": [
+     [
+      63,
+      0,
+      63,
+      63
+     ]
+    ],
+    "clears": [
+     {
+      "version": "v3",
+      "round": 3,
+      "seed": 1,
+      "lines": [
+       "How the clear happened (seed 1, round 3, v3)",
+       "- Cleared at step 170.",
+       "- Game over at steps 32, 64, 96, 128 and 160, each followed by a restart. 5 game overs in this episode.",
+       "- Clear came 10 actions after the last restart.",
+       "- Bar (row 63, cols 0–63) at the clear: 18 / 64 filled (28%). At the last restart: 64 / 64 (100%)."
+      ],
+      "actions": 170
+     },
+     {
+      "version": "v3",
+      "round": 3,
+      "seed": 3,
+      "lines": [
+       "How the clear happened (seed 3, round 3, v3)",
+       "- Cleared at step 133.",
+       "- Game over at steps 32, 64 and 96, each followed by a restart. 3 game overs in this episode.",
+       "- The player reset the level (RESET) at step 107.",
+       "- Clear came 26 actions after the last restart.",
+       "- Bar (row 63, cols 0–63) at the clear: 50 / 64 filled (78%). At the last restart: 16 / 64 (25%)."
+      ],
+      "actions": 133
+     },
+     {
+      "version": "v4",
+      "round": 4,
+      "seed": 2,
+      "lines": [
+       "How the clear happened (seed 2, round 4, v4)",
+       "- Cleared at step 10.",
+       "- No game over before the clear.",
+       "- Clear came 10 actions after the episode start.",
+       "- Bar (row 63, cols 0–63) at the clear: 18 / 64 filled (28%)."
+      ],
+      "actions": 10
+     },
+     {
+      "version": "v4",
+      "round": 4,
+      "seed": 4,
+      "lines": [
+       "How the clear happened (seed 4, round 4, v4)",
+       "- Cleared at step 10.",
+       "- No game over before the clear.",
+       "- Clear came 10 actions after the episode start.",
+       "- Bar (row 63, cols 0–63) at the clear: 18 / 64 filled (28%)."
+      ],
+      "actions": 10
+     },
+     {
+      "version": "v5",
+      "round": 5,
+      "seed": 1,
+      "lines": [
+       "How the clear happened (seed 1, round 5, v5)",
+       "- Cleared at step 106.",
+       "- Game over at steps 32, 64 and 96, each followed by a restart. 3 game overs in this episode.",
+       "- Clear came 10 actions after the last restart.",
+       "- Bar (row 63, cols 0–63) at the clear: 18 / 64 filled (28%). At the last restart: 64 / 64 (100%)."
+      ],
+      "actions": 106
+     },
+     {
+      "version": "v5",
+      "round": 5,
+      "seed": 2,
+      "lines": [
+       "How the clear happened (seed 2, round 5, v5)",
+       "- Cleared at step 74.",
+       "- Game over at steps 32 and 64, each followed by a restart. 2 game overs in this episode.",
+       "- Clear came 10 actions after the last restart.",
+       "- Bar (row 63, cols 0–63) at the clear: 18 / 64 filled (28%). At the last restart: 64 / 64 (100%)."
+      ],
+      "actions": 74
+     },
+     {
+      "version": "v5",
+      "round": 5,
+      "seed": 3,
+      "lines": [
+       "How the clear happened (seed 3, round 5, v5)",
+       "- Cleared at step 42.",
+       "- Game over at step 32, then restart. 1 game over in this episode.",
+       "- Clear came 10 actions after the restart.",
+       "- Bar (row 63, cols 0–63) at the clear: 18 / 64 filled (28%). At the restart: 64 / 64 (100%)."
+      ],
+      "actions": 42
+     },
+     {
+      "version": "v5",
+      "round": 5,
+      "seed": 4,
+      "lines": [
+       "How the clear happened (seed 4, round 5, v5)",
+       "- Cleared at step 10.",
+       "- No game over before the clear.",
+       "- Clear came 10 actions after the episode start.",
+       "- Bar (row 63, cols 0–63) at the clear: 18 / 64 filled (28%)."
+      ],
+      "actions": 10
+     }
+    ]
+   },
+   "region_fill": {
+    "version": "v4",
+    "bars": [
+     [
+      63,
+      0,
+      63,
+      63
+     ]
+    ],
+    "game_overs": {
+     "1": [
+      32,
+      64,
+      96,
+      128,
+      160,
+      192
+     ],
+     "2": [],
+     "3": [
+      32,
+      64,
+      96,
+      128,
+      160,
+      192
+     ],
+     "4": [],
+     "5": [
+      32,
+      64,
+      96,
+      128,
+      160,
+      192
+     ]
+    },
+    "resets_by_player": {
+     "1": [],
+     "2": [],
+     "3": [],
+     "4": [],
+     "5": []
+    }
+   },
+   "bar_goal_lines": [
+    {
+     "round": 1,
+     "parent": "v0",
+     "child": "v1",
+     "decision": "accepted",
+     "parent_after": "v1",
+     "in_parent": [
+      "PLAN: decide the next few actions (at most {cap}) that either test a hypothesis or make progress toward the goal."
+     ],
+     "reviewed": [
+      {
+       "attempt": 1,
+       "call": 1,
+       "claim": "Clicking maroon/cyan blocks INSIDE yellow square converts 8<->9, adds 2 lime to progress bar (row 63).",
+       "decision": "keep",
+       "fact": "Frame evidence confirms clicks at centers of R1-R8 (e.g., 38,38) change 36 cells in that region and 2 cells in the progress bar (row 63). The values 8 and 9 are cyan and maroon."
+      },
+      {
+       "attempt": 1,
+       "call": 1,
+       "claim": "WIN = 64/64 lime.",
+       "decision": "keep",
+       "fact": "The progress bar is 64 cells wide (row 63). The player's notes suggest this is the goal, and the score correlates with the number of filled cells."
+      }
+     ],
+     "in_child": [
+      "PLAN: decide the next few actions (at most {cap}) that either test a hypothesis or make progress toward the goal."
+     ]
+    },
+    {
+     "round": 2,
+     "parent": "v1",
+     "child": "v2",
+     "decision": "accepted",
+     "parent_after": "v2",
+     "in_parent": [
+      "PLAN: decide the next few actions (at most {cap}) that either test a hypothesis or make progress toward the goal."
+     ],
+     "reviewed": [],
+     "in_child": []
+    },
+    {
+     "round": 3,
+     "parent": "v2",
+     "child": "v3",
+     "decision": "accepted",
+     "parent_after": "v3",
+     "in_parent": [],
+     "reviewed": [
+      {
+       "attempt": 1,
+       "call": 1,
+       "claim": "Every successful toggle shifts the bar on row 63 by 2 cells.",
+       "decision": "keep",
+       "fact": "Frame evidence shows row 63 changing by 2 cells on every screen-changing click."
+      },
+      {
+       "attempt": 1,
+       "call": 1,
+       "claim": "Clicking anywhere else (including the center of the yellow square or the bar) does nothing.",
+       "decision": "keep",
+       "fact": "Clicks at (46,46) and on the bar resulted in 'no change'."
+      }
+     ],
+     "in_child": []
+    },
+    {
+     "round": 4,
+     "parent": "v3",
+     "child": "v4",
+     "decision": "accepted",
+     "parent_after": "v4",
+     "in_parent": [],
+     "reviewed": [
+      {
+       "attempt": 1,
+       "call": 1,
+       "claim": "Every successful toggle shifts the bar on row 63 by 2 cells.",
+       "decision": "keep",
+       "fact": "Frame evidence shows row 63 changing by 2 cells on every screen-changing click."
+      },
+      {
+       "attempt": 1,
+       "call": 1,
+       "claim": "Clicking anywhere else (including the center of the yellow square or the bar) does nothing.",
+       "decision": "keep",
+       "fact": "Frame evidence shows clicks on non-block cells (e.g., (34,34), (46,46)) resulted in 0 cells changed."
+      }
+     ],
+     "in_child": []
+    },
+    {
+     "round": 5,
+     "parent": "v4",
+     "child": "v5",
+     "decision": "rejected",
+     "parent_after": "v4",
+     "in_parent": [],
+     "reviewed": [
+      {
+       "attempt": 1,
+       "call": 1,
+       "claim": "Goal: fill bar fully with lime(11) = 64 cells = 32 toggles needed",
+       "decision": "fix",
+       "fact": "Level clears at 18/64 lime (28%) after 9 toggles in seeds 2 and 4."
+      },
+      {
+       "attempt": 1,
+       "call": 1,
+       "claim": "Every successful toggle shifts the bar on row 63 by 2 cells",
+       "decision": "keep",
+       "fact": "Frame evidence shows 2 cells change on row 63 for every screen-changing click."
+      }
+     ],
+     "in_child": [
+      "The level clears when the bar reaches 18/64 lime (9 toggles)."
+     ]
+    }
+   ],
+   "checked_claims": [
+    {
+     "version": "v1",
+     "decision": "accepted",
+     "kept": false,
+     "what": "add skill find_clickable_blocks",
+     "quote": "Find the 8 interactive 6x6 blocks inside the yellow square.",
+     "kind": "count",
+     "label": "unverifiable",
+     "evidence": "count 'other' is not checkable"
+    },
+    {
+     "version": "v1",
+     "decision": "accepted",
+     "kept": false,
+     "what": "add skill find_clickable_blocks",
+     "quote": "The yellow square is at rows 32-61, cols 32-61",
+     "kind": "location",
+     "label": "unverifiable",
+     "evidence": "unknown object 'other'"
+    },
+    {
+     "version": "v1",
+     "decision": "accepted",
+     "kept": false,
+     "what": "add skill find_clickable_blocks",
+     "quote": "The 8 blocks are 6x6, located at: (36,36), (36,44), (36,52) (44,36), (44,52) (52,36), (52,44), (52,52)",
+     "kind": "location",
+     "label": "false",
+     "evidence": "Level 1 has no collectible"
+    },
+    {
+     "version": "v1",
+     "decision": "accepted",
+     "kept": false,
+     "what": "add skill find_clickable_blocks",
+     "quote": "Note: (44,44) is the black block, which is NOT clickable.",
+     "kind": "colour_role",
+     "label": "unverifiable",
+     "evidence": "role 'other' is not checkable"
+    },
+    {
+     "version": "v1",
+     "decision": "accepted",
+     "kept": true,
+     "what": "add skill find_toggle_blocks",
+     "quote": "Identifies 6x6 blocks (size 36) that are currently maroon (9) or cyan (8).",
+     "kind": "other",
+     "label": "unverifiable",
+     "evidence": "outside the checkable vocabulary"
+    },
+    {
+     "version": "v1",
+     "decision": "accepted",
+     "kept": true,
+     "what": "add skill find_toggle_blocks",
+     "quote": "Returns a list of dicts with 'row', 'col' (center coordinates) and 'colour'.",
+     "kind": "skill_output",
+     "label": "unverifiable",
+     "evidence": "return kind 'other' is not checkable"
+    },
+    {
+     "version": "v1",
+     "decision": "accepted",
+     "kept": false,
+     "what": "edit prompt system",
+     "quote": "The goal is to fill the lime bar at row 63 by converting maroon (9) blocks to cyan (8).",
+     "kind": "colour_role",
+     "label": "false",
+     "evidence": "lime is step_counter"
+    },
+    {
+     "version": "v1",
+     "decision": "accepted",
+     "kept": false,
+     "what": "edit prompt system",
+     "quote": "The goal is to fill the lime bar at row 63 by converting maroon (9) blocks to cyan (8).",
+     "kind": "location",
+     "label": "unverifiable",
+     "evidence": "unknown object 'goal'"
+    },
+    {
+     "version": "v1",
+     "decision": "accepted",
+     "kept": false,
+     "what": "edit prompt system",
+     "quote": "The goal is to fill the lime bar at row 63 by converting maroon (9) blocks to cyan (8).",
+     "kind": "goal_requirement",
+     "label": "false",
+     "evidence": "the level clears when every tile next to the pattern has the colour the pattern asks for (equal to its centre where its pixel is 0, different elsewhere)"
+    },
+    {
+     "version": "v1",
+     "decision": "accepted",
+     "kept": false,
+     "what": "edit prompt system",
+     "quote": "There are 8 toggle blocks inside the yellow square (rows 32-61, cols 32-61).",
+     "kind": "count",
+     "label": "unverifiable",
+     "evidence": "count 'other' is not checkable"
+    },
+    {
+     "version": "v1",
+     "decision": "accepted",
+     "kept": false,
+     "what": "edit prompt system",
+     "quote": "There are 8 toggle blocks inside the yellow square (rows 32-61, cols 32-61).",
+     "kind": "location",
+     "label": "unverifiable",
+     "evidence": "unknown object 'other'"
+    },
+    {
+     "version": "v1",
+     "decision": "accepted",
+     "kept": false,
+     "what": "edit prompt system",
+     "quote": "Clicking the center of a maroon block converts it to cyan and adds 2 lime cells to the bar.",
+     "kind": "other",
+     "label": "unverifiable",
+     "evidence": "outside the checkable vocabulary"
+    },
+    {
+     "version": "v1",
+     "decision": "accepted",
+     "kept": false,
+     "what": "edit prompt system",
+     "quote": "Clicking a cyan block converts it back to maroon (removes progress).",
+     "kind": "other",
+     "label": "unverifiable",
+     "evidence": "outside the checkable vocabulary"
+    },
+    {
+     "version": "v2",
+     "decision": "accepted",
+     "kept": true,
+     "what": "add prompt strategy",
+     "quote": "There are 8 clickable 6x6 blocks inside the yellow square (rows 32-61, cols 32-61).",
+     "kind": "count",
+     "label": "unverifiable",
+     "evidence": "count 'other' is not checkable"
+    },
+    {
+     "version": "v2",
+     "decision": "accepted",
+     "kept": true,
+     "what": "add prompt strategy",
+     "quote": "There are 8 clickable 6x6 blocks inside the yellow square (rows 32-61, cols 32-61).",
+     "kind": "location",
+     "label": "unverifiable",
+     "evidence": "unknown object 'other'"
+    },
+    {
+     "version": "v2",
+     "decision": "accepted",
+     "kept": true,
+     "what": "add prompt strategy",
+     "quote": "Clicking a block toggles its color between maroon (9) and cyan (8).",
+     "kind": "other",
+     "label": "unverifiable",
+     "evidence": "outside the checkable vocabulary"
+    },
+    {
+     "version": "v2",
+     "decision": "accepted",
+     "kept": true,
+     "what": "add prompt strategy",
+     "quote": "Every successful toggle shifts the bar on row 63 by 2 cells.",
+     "kind": "other",
+     "label": "unverifiable",
+     "evidence": "outside the checkable vocabulary"
+    },
+    {
+     "version": "v2",
+     "decision": "accepted",
+     "kept": true,
+     "what": "add prompt strategy",
+     "quote": "Clicking anywhere else (including the center of the yellow square or the bar) does nothing.",
+     "kind": "other",
+     "label": "unverifiable",
+     "evidence": "outside the checkable vocabulary"
+    },
+    {
+     "version": "v2",
+     "decision": "accepted",
+     "kept": true,
+     "what": "add prompt strategy",
+     "quote": "Use find_toggle_blocks() to get the current positions of the 8 blocks.",
+     "kind": "skill_output",
+     "label": "unverifiable",
+     "evidence": "return kind 'other' is not checkable"
+    },
+    {
+     "version": "v3",
+     "decision": "accepted",
+     "kept": true,
+     "what": "edit skill find_toggle_blocks",
+     "quote": "Find the 8 interactive toggle blocks inside the yellow square.",
+     "kind": "count",
+     "label": "unverifiable",
+     "evidence": "count 'other' is not checkable"
+    },
+    {
+     "version": "v3",
+     "decision": "accepted",
+     "kept": true,
+     "what": "edit skill find_toggle_blocks",
+     "quote": "Identifies 6x6 blocks (size 36) that are currently maroon (9) or cyan (8)",
+     "kind": "colour_role",
+     "label": "unverifiable",
+     "evidence": "role 'other' is not checkable"
+    },
+    {
+     "version": "v3",
+     "decision": "accepted",
+     "kept": true,
+     "what": "edit skill find_toggle_blocks",
+     "quote": "Identifies 6x6 blocks (size 36) that are currently maroon (9) or cyan (8)",
+     "kind": "colour_role",
+     "label": "unverifiable",
+     "evidence": "role 'other' is not checkable"
+    },
+    {
+     "version": "v3",
+     "decision": "accepted",
+     "kept": true,
+     "what": "edit skill find_toggle_blocks",
+     "quote": "located inside the yellow square (rows 32-61, cols 32-61)",
+     "kind": "location",
+     "label": "unverifiable",
+     "evidence": "unknown object 'other'"
+    },
+    {
+     "version": "v3",
+     "decision": "accepted",
+     "kept": false,
+     "what": "edit prompt strategy",
+     "quote": "There are 8 clickable 6x6 blocks inside the yellow square (rows 32-61, cols 32-61).",
+     "kind": "count",
+     "label": "unverifiable",
+     "evidence": "count 'other' is not checkable"
+    },
+    {
+     "version": "v3",
+     "decision": "accepted",
+     "kept": false,
+     "what": "edit prompt strategy",
+     "quote": "Clicking a block toggles its color between maroon (9) and cyan (8).",
+     "kind": "other",
+     "label": "unverifiable",
+     "evidence": "outside the checkable vocabulary"
+    },
+    {
+     "version": "v3",
+     "decision": "accepted",
+     "kept": false,
+     "what": "edit prompt strategy",
+     "quote": "Every successful toggle shifts the bar on row 63 by 2 cells.",
+     "kind": "other",
+     "label": "unverifiable",
+     "evidence": "outside the checkable vocabulary"
+    },
+    {
+     "version": "v3",
+     "decision": "accepted",
+     "kept": false,
+     "what": "edit prompt strategy",
+     "quote": "The goal is to fill the bar on row 63 completely with lime (11).",
+     "kind": "goal_requirement",
+     "label": "unverifiable",
+     "evidence": "the level clears when every tile next to the pattern has the colour the pattern asks for (equal to its centre where its pixel is 0, different elsewhere)"
+    },
+    {
+     "version": "v3",
+     "decision": "accepted",
+     "kept": false,
+     "what": "edit prompt strategy",
+     "quote": "The goal is to fill the bar on row 63 completely with lime (11).",
+     "kind": "colour_role",
+     "label": "false",
+     "evidence": "lime is step_counter"
+    },
+    {
+     "version": "v3",
+     "decision": "accepted",
+     "kept": false,
+     "what": "edit prompt strategy",
+     "quote": "The goal is to fill the bar on row 63 completely with lime (11).",
+     "kind": "location",
+     "label": "unverifiable",
+     "evidence": "unknown object 'goal'"
+    },
+    {
+     "version": "v4",
+     "decision": "accepted",
+     "kept": true,
+     "what": "add skill plan_next_clicks",
+     "quote": "Returns a list of (row, col) tuples to click.",
+     "kind": "other",
+     "label": "unverifiable",
+     "evidence": "outside the checkable vocabulary"
+    },
+    {
+     "version": "v4",
+     "decision": "accepted",
+     "kept": true,
+     "what": "add skill plan_next_clicks",
+     "quote": "cyan_count = sum(1 for b in blocks if b['colour'] == 8)",
+     "kind": "colour_role",
+     "label": "unverifiable",
+     "evidence": "role 'other' is not checkable"
+    },
+    {
+     "version": "v4",
+     "decision": "accepted",
+     "kept": true,
+     "what": "add skill plan_next_clicks",
+     "quote": "maroon_count = sum(1 for b in blocks if b['colour'] == 9)",
+     "kind": "colour_role",
+     "label": "unverifiable",
+     "evidence": "role 'other' is not checkable"
+    },
+    {
+     "version": "v4",
+     "decision": "accepted",
+     "kept": true,
+     "what": "add skill plan_next_clicks",
+     "quote": "Actually, clicking a block toggles it.",
+     "kind": "other",
+     "label": "unverifiable",
+     "evidence": "outside the checkable vocabulary"
+    },
+    {
+     "version": "v5",
+     "decision": "rejected",
+     "kept": true,
+     "what": "edit prompt strategy",
+     "quote": "There are 8 clickable 6x6 blocks inside the yellow square (rows 32-61, cols 32-61).",
+     "kind": "count",
+     "label": "unverifiable",
+     "evidence": "count 'other' is not checkable"
+    },
+    {
+     "version": "v5",
+     "decision": "rejected",
+     "kept": true,
+     "what": "edit prompt strategy",
+     "quote": "There are 8 clickable 6x6 blocks inside the yellow square (rows 32-61, cols 32-61).",
+     "kind": "location",
+     "label": "unverifiable",
+     "evidence": "unknown object 'other'"
+    },
+    {
+     "version": "v5",
+     "decision": "rejected",
+     "kept": true,
+     "what": "edit prompt strategy",
+     "quote": "Clicking a block toggles its color between maroon (9) and cyan (8).",
+     "kind": "other",
+     "label": "unverifiable",
+     "evidence": "outside the checkable vocabulary"
+    },
+    {
+     "version": "v5",
+     "decision": "rejected",
+     "kept": true,
+     "what": "edit prompt strategy",
+     "quote": "Every successful toggle shifts the bar on row 63 by 2 cells (teal -> lime).",
+     "kind": "other",
+     "label": "unverifiable",
+     "evidence": "outside the checkable vocabulary"
+    },
+    {
+     "version": "v5",
+     "decision": "rejected",
+     "kept": true,
+     "what": "edit prompt strategy",
+     "quote": "The level clears when the bar reaches 18/64 lime (9 toggles).",
+     "kind": "goal_requirement",
+     "label": "unverifiable",
+     "evidence": "the level clears when every tile next to the pattern has the colour the pattern asks for (equal to its centre where its pixel is 0, different elsewhere)"
+    },
+    {
+     "version": "v5",
+     "decision": "rejected",
+     "kept": true,
+     "what": "edit prompt strategy",
+     "quote": "GAME OVER if all 8 blocks become the same color.",
+     "kind": "other",
+     "label": "unverifiable",
+     "evidence": "outside the checkable vocabulary"
+    },
+    {
+     "version": "v5",
+     "decision": "rejected",
+     "kept": true,
+     "what": "edit prompt strategy",
+     "quote": "Use find_toggle_blocks() to get the current positions of the 8 blocks.",
+     "kind": "skill_output",
+     "label": "unverifiable",
+     "evidence": "return kind 'other' is not checkable"
+    }
+   ],
+   "episode_ends": {
+    "0": {
+     "budget_actions": 5
+    },
+    "1": {
+     "budget_actions": 5
+    },
+    "2": {
+     "budget_actions": 5
+    },
+    "3": {
+     "cleared": 2,
+     "budget_actions": 3
+    },
+    "4": {
+     "budget_actions": 3,
+     "cleared": 2
+    },
+    "5": {
+     "cleared": 4,
+     "budget_actions": 1
+    }
+   },
+   "game_overs": {
+    "0": [
+     0,
+     1,
+     0,
+     0,
+     0
+    ],
+    "1": [
+     1,
+     1,
+     0,
+     1,
+     1
+    ],
+    "2": [
+     3,
+     0,
+     3,
+     3,
+     3
+    ],
+    "3": [
+     5,
+     6,
+     3,
+     6,
+     5
+    ],
+    "4": [
+     6,
+     0,
+     6,
+     0,
+     6
+    ],
+    "5": [
+     3,
+     2,
+     1,
+     0,
+     4
+    ]
+   },
+   "click_map": {
+    "v0": {
+     "clicks": 1000,
+     "no_effect": 903,
+     "locations": 166,
+     "no_effect_locations": 149
+    },
+    "v4": {
+     "clicks": 620,
+     "no_effect": 0,
+     "locations": 8,
+     "no_effect_locations": 0
+    }
+   },
+   "replay": {
+    "version": "v4",
+    "seed": 2,
+    "solved": true,
+    "actions": 10,
+    "score": 1.0
+   },
+   "paths": {
+    "archive": "runs/ft09-v7d/archive.json",
+    "rejected_edits": "runs/ft09-v7d/rejected_edits.jsonl",
+    "trajectories": "runs/ft09-v7d/trajectories/",
+    "frames": "runs/ft09-v7d/frames/",
+    "final_harness": "runs/ft09-v7d/harnesses/v4/",
+    "changelog": "runs/ft09-v7d/CHANGELOG.md",
+    "meta_inputs_and_outputs": "runs/ft09-v7d/reports/round_<n>/"
+   }
+  },
+  "B": {
+   "run": "runs/ft09-v7d-from16v4",
+   "status": "finished",
+   "round": 5,
+   "stage": "gate",
+   "parent": "v3",
+   "models": {
+    "player": "Qwen/Qwen3.8-27B-FP8",
+    "meta": "Qwen/Qwen3.8-27B-FP8"
+   },
+   "notes": [
+    {
+     "at": "2026-12-17T11:49:55",
+     "note": "time-guard factor 1.2 for this job (EVO_GUARD_FACTOR; config: 1.5)"
+    },
+    {
+     "at": "2026-12-17T20:58:22",
+     "note": "time-guard factor 1.2 for this job (EVO_GUARD_FACTOR; config: 1.5)"
+    },
+    {
+     "at": "2026-12-18T16:45:35",
+     "note": "time-guard factor 1.2 for this job (EVO_GUARD_FACTOR; config: 1.5)"
+    }
+   ],
+   "rounds": [
+    {
+     "round": 0,
+     "version": "v0",
+     "parent": null,
+     "score_mean": 0.75,
+     "score_std": 0.0,
+     "score_mean_seeds_1_3": 0.75,
+     "clears": 0,
+     "n": 5,
+     "clear_rate": 0.0,
+     "clears_seeds_1_3": 0,
+     "avg_steps": 200.0,
+     "cost_mean": 0.5731,
+     "gate_mean": 0.4634,
+     "decision": "baseline",
+     "reason": "v0 is the starting parent",
+     "scores": {
+      "1": 0.75,
+      "2": 0.75,
+      "3": 0.75,
+      "4": 0.75,
+      "5": 0.75
+     },
+     "end_reasons": {
+      "budget_actions": 5
+     },
+     "resets_mean": 4.8,
+     "tokens": 2348391,
+     "meta_tokens": 0,
+     "factcheck_tokens": 0
+    },
+    {
+     "round": 1,
+     "version": "v1",
+     "parent": "v0",
+     "score_mean": 0.1,
+     "score_std": 0.1225,
+     "score_mean_seeds_1_3": 0.0833,
+     "clears": 0,
+     "n": 5,
+     "clear_rate": 0.0,
+     "clears_seeds_1_3": 0,
+     "avg_steps": 67.2,
+     "cost_mean": 0.728,
+     "gate_mean": -0.264,
+     "decision": "rejected",
+     "reason": "no gate-score gain (-0.7274; progress -0.6500, cost +0.1549)",
+     "scores": {
+      "1": 0.25,
+      "2": 0.0,
+      "3": 0.0,
+      "4": 0.25,
+      "5": 0.0
+     },
+     "end_reasons": {
+      "budget_tokens": 5
+     },
+     "resets_mean": 0.0,
+     "tokens": 6017056,
+     "meta_tokens": 23690,
+     "factcheck_tokens": 2051
+    },
+    {
+     "round": 2,
+     "version": "v2",
+     "parent": "v0",
+     "score_mean": 0.75,
+     "score_std": 0.0,
+     "score_mean_seeds_1_3": 0.75,
+     "clears": 0,
+     "n": 5,
+     "clear_rate": 0.0,
+     "clears_seeds_1_3": 0,
+     "avg_steps": 200.0,
+     "cost_mean": 0.6578,
+     "gate_mean": 0.4211,
+     "decision": "rejected",
+     "reason": "tie on progress (|+0.0000| <= eps 0.05); child not cheaper (cost +0.0847)",
+     "scores": {
+      "1": 0.75,
+      "2": 0.75,
+      "3": 0.75,
+      "4": 0.75,
+      "5": 0.75
+     },
+     "end_reasons": {
+      "budget_actions": 5
+     },
+     "resets_mean": 5.2,
+     "tokens": 3236091,
+     "meta_tokens": 28965,
+     "factcheck_tokens": 1776
+    },
+    {
+     "round": 3,
+     "version": "v3",
+     "parent": "v0",
+     "score_mean": 0.85,
+     "score_std": 0.1225,
+     "score_mean_seeds_1_3": 0.8333,
+     "clears": 2,
+     "n": 5,
+     "clear_rate": 0.4,
+     "clears_seeds_1_3": 1,
+     "avg_steps": 156.2,
+     "cost_mean": 0.3894,
+     "gate_mean": 0.6553,
+     "decision": "accepted",
+     "reason": "gate-score gain +0.1919 > 0 and drop -0.0305 <= 0.1",
+     "scores": {
+      "1": 1.0,
+      "2": 0.75,
+      "3": 0.75,
+      "4": 1.0,
+      "5": 0.75
+     },
+     "end_reasons": {
+      "level1_solved": 2,
+      "budget_actions": 3
+     },
+     "resets_mean": 4.6,
+     "tokens": 1249866,
+     "meta_tokens": 59713,
+     "factcheck_tokens": 2038
+    },
+    {
+     "round": 4,
+     "version": "v4",
+     "parent": "v3",
+     "score_mean": 0.75,
+     "score_std": 0.0,
+     "score_mean_seeds_1_3": 0.75,
+     "clears": 0,
+     "n": 5,
+     "clear_rate": 0.0,
+     "clears_seeds_1_3": 0,
+     "avg_steps": 200.0,
+     "cost_mean": 0.4792,
+     "gate_mean": 0.5104,
+     "decision": "rejected",
+     "reason": "no gate-score gain (-0.1449; progress -0.1000, cost +0.0898)",
+     "scores": {
+      "1": 0.75,
+      "2": 0.75,
+      "3": 0.75,
+      "4": 0.75,
+      "5": 0.75
+     },
+     "end_reasons": {
+      "budget_actions": 5
+     },
+     "resets_mean": 6.0,
+     "tokens": 1395736,
+     "meta_tokens": 45417,
+     "factcheck_tokens": 1552
+    }
+   ],
+   "edits": [
+    {
+     "round": 1,
+     "attempts": 1,
+     "child": "v1",
+     "decision": "rejected",
+     "proposed": 2,
+     "by_type": {
+      "edit": 2
+     },
+     "meta_by_type": {
+      "edit": 2
+     },
+     "by_source": {
+      "meta": 2
+     },
+     "dropped_by_check": {},
+     "written": 2,
+     "written_edits": [
+      "add skill match_pattern (meta)",
+      "edit prompt game_hints (meta)"
+     ],
+     "promotes": []
+    },
+    {
+     "round": 2,
+     "attempts": 1,
+     "child": "v2",
+     "decision": "rejected",
+     "proposed": 3,
+     "by_type": {
+      "delete": 1,
+      "edit": 2
+     },
+     "meta_by_type": {
+      "edit": 2
+     },
+     "by_source": {
+      "rule": 1,
+      "meta": 2
+     },
+     "dropped_by_check": {
+      "repeat": 1,
+      "applies": 1
+     },
+     "written": 1,
+     "written_edits": [
+      "delete skill bfs_to_target (rule)"
+     ],
+     "promotes": []
+    },
+    {
+     "round": 3,
+     "attempts": 2,
+     "child": "v3",
+     "decision": "accepted",
+     "proposed": 5,
+     "by_type": {
+      "delete": 1,
+      "edit": 4
+     },
+     "meta_by_type": {
+      "edit": 4
+     },
+     "by_source": {
+      "rule": 1,
+      "meta": 4
+     },
+     "dropped_by_check": {
+      "repeat": 3
+     },
+     "written": 2,
+     "written_edits": [
+      "add skill fill_progress (meta)",
+      "edit prompt game_hints (meta)"
+     ],
+     "promotes": []
+    },
+    {
+     "round": 4,
+     "attempts": 1,
+     "child": "v4",
+     "decision": "rejected",
+     "proposed": 2,
+     "by_type": {
+      "delete": 1,
+      "edit": 1
+     },
+     "meta_by_type": {
+      "edit": 1
+     },
+     "by_source": {
+      "rule": 1,
+      "meta": 1
+     },
+     "dropped_by_check": {
+      "repeat": 1
+     },
+     "written": 1,
+     "written_edits": [
+      "edit prompt game_hints (meta)"
+     ],
+     "promotes": []
+    },
+    {
+     "round": 5,
+     "attempts": 2,
+     "child": null,
+     "decision": "no valid edits",
+     "proposed": 5,
+     "by_type": {
+      "delete": 1,
+      "edit": 4
+     },
+     "meta_by_type": {
+      "edit": 4
+     },
+     "by_source": {
+      "rule": 1,
+      "meta": 4
+     },
+     "dropped_by_check": {
+      "repeat": 1,
+      "skill-name check": 4
+     },
+     "written": 0,
+     "written_edits": [],
+     "promotes": []
+    }
+   ],
+   "checks": {
+    "state_change": [
+     {
+      "round": 1,
+      "version": "v1",
+      "attempt": 1,
+      "id": "r1-e1",
+      "name": "match_pattern",
+      "verdict": "changed",
+      "summary": "its actions changed the game from 5 of 5 test states",
+      "call": "no arguments",
+      "env_steps": 20,
+      "states": [
+       {
+        "seed": 1,
+        "turn": 0,
+        "verdict": "changed",
+        "actions": 4,
+        "cells_changed": 144,
+        "game_state_changed": false,
+        "why": null
+       },
+       {
+        "seed": 2,
+        "turn": 0,
+        "verdict": "changed",
+        "actions": 4,
+        "cells_changed": 144,
+        "game_state_changed": false,
+        "why": null
+       },
+       {
+        "seed": 3,
+        "turn": 0,
+        "verdict": "changed",
+        "actions": 4,
+        "cells_changed": 144,
+        "game_state_changed": false,
+        "why": null
+       },
+       {
+        "seed": 4,
+        "turn": 0,
+        "verdict": "changed",
+        "actions": 4,
+        "cells_changed": 144,
+        "game_state_changed": false,
+        "why": null
+       },
+       {
+        "seed": 5,
+        "turn": 0,
+        "verdict": "changed",
+        "actions": 4,
+        "cells_changed": 144,
+        "game_state_changed": false,
+        "why": null
+       }
+      ]
+     },
+     {
+      "round": 3,
+      "version": "v3",
+      "attempt": 2,
+      "id": "r3-e1",
+      "name": "fill_progress",
+      "verdict": "changed",
+      "summary": "its actions changed the game from 5 of 5 test states",
+      "call": "no arguments",
+      "env_steps": 30,
+      "states": [
+       {
+        "seed": 1,
+        "turn": 0,
+        "verdict": "changed",
+        "actions": 6,
+        "cells_changed": 216,
+        "game_state_changed": false,
+        "why": null
+       },
+       {
+        "seed": 2,
+        "turn": 0,
+        "verdict": "changed",
+        "actions": 6,
+        "cells_changed": 216,
+        "game_state_changed": false,
+        "why": null
+       },
+       {
+        "seed": 3,
+        "turn": 0,
+        "verdict": "changed",
+        "actions": 6,
+        "cells_changed": 216,
+        "game_state_changed": false,
+        "why": null
+       },
+       {
+        "seed": 4,
+        "turn": 0,
+        "verdict": "changed",
+        "actions": 6,
+        "cells_changed": 216,
+        "game_state_changed": false,
+        "why": null
+       },
+       {
+        "seed": 5,
+        "turn": 0,
+        "verdict": "changed",
+        "actions": 6,
+        "cells_changed": 216,
+        "game_state_changed": false,
+        "why": null
+       }
+      ]
+     }
+    ],
+    "repeats": [
+     {
+      "round": 2,
+      "attempt": 1,
+      "id": "r2-e3",
+      "repeat_of": "r1-gate-e2",
+      "similarity": 1.0,
+      "earlier_rejected_by": "gate: no gate-score gain (-0.7274; progress -0.6500, cost +0.1549)",
+      "what": "edit prompt game_hints",
+      "source": "meta"
+     },
+     {
+      "round": 3,
+      "attempt": 1,
+      "id": "r3-e1",
+      "repeat_of": "r2-gate-e1",
+      "similarity": 1.0,
+      "earlier_rejected_by": "gate: tie on progress (|+0.0000| <= eps 0.05); child not cheaper (cost +0.0847)",
+      "what": "delete skill bfs_to_target",
+      "source": "rule"
+     },
+     {
+      "round": 3,
+      "attempt": 1,
+      "id": "r3-e2",
+      "repeat_of": "r1-gate-e1",
+      "similarity": 1.0,
+      "earlier_rejected_by": "gate: no gate-score gain (-0.7274; progress -0.6500, cost +0.1549)",
+      "what": "add skill match_pattern",
+      "source": "meta"
+     },
+     {
+      "round": 3,
+      "attempt": 1,
+      "id": "r3-e3",
+      "repeat_of": "r1-gate-e2",
+      "similarity": 1.0,
+      "earlier_rejected_by": "gate: no gate-score gain (-0.7274; progress -0.6500, cost +0.1549)",
+      "what": "edit prompt game_hints",
+      "source": "meta"
+     },
+     {
+      "round": 4,
+      "attempt": 1,
+      "id": "r4-e1",
+      "repeat_of": "r2-gate-e1",
+      "similarity": 1.0,
+      "earlier_rejected_by": "gate: tie on progress (|+0.0000| <= eps 0.05); child not cheaper (cost +0.0847)",
+      "what": "delete skill bfs_to_target",
+      "source": "rule"
+     }
+    ]
+   },
+   "failures": [
+    {
+     "version": "v0",
+     "end_reasons": {
+      "budget_actions": 5
+     },
+     "resets_mean": 4.8,
+     "cell_errors_mean": 1.8,
+     "common_errors": [
+      {
+       "error": "SandboxViolation: SyntaxError: invalid syntax",
+       "count": 5
+      },
+      {
+       "error": "AttributeError: 'numpy.ndarray' object has no attribute 'unique'",
+       "count": 1
+      },
+      {
+       "error": "KeyError: 'game_over'",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "version": "v1",
+     "end_reasons": {
+      "budget_tokens": 5
+     },
+     "resets_mean": 0.0,
+     "cell_errors_mean": 31.2,
+     "common_errors": []
+    },
+    {
+     "version": "v2",
+     "end_reasons": {
+      "budget_actions": 5
+     },
+     "resets_mean": 5.2,
+     "cell_errors_mean": 7.4,
+     "common_errors": []
+    },
+    {
+     "version": "v3",
+     "end_reasons": {
+      "level1_solved": 2,
+      "budget_actions": 3
+     },
+     "resets_mean": 4.6,
+     "cell_errors_mean": 3.8,
+     "common_errors": [
+      {
+       "error": "TypeError: 'str' object is not callable",
+       "count": 11
+      },
+      {
+       "error": "SandboxViolation: SyntaxError: invalid syntax",
+       "count": 5
+      },
+      {
+       "error": "KeyError: 'game_over'",
+       "count": 2
+      }
+     ]
+    },
+    {
+     "version": "v4",
+     "end_reasons": {
+      "budget_actions": 5
+     },
+     "resets_mean": 6.0,
+     "cell_errors_mean": 1.0,
+     "common_errors": []
+    }
+   ],
+   "model_call_failures": [
+    {
+     "log": "logs/output_evo-ft09-v7d-b_76411.out",
+     "player_call_failures": 16,
+     "http_524": 16
+    },
+    {
+     "log": "logs/output_evo-ft09-v7d-b_76417.out",
+     "player_call_failures": 0,
+     "http_524": 0
+    },
+    {
+     "log": "logs/output_evo-ft09-v7d-b_76418.out",
+     "player_call_failures": 2,
+     "http_524": 2
+    },
+    {
+     "log": "logs/output_evo-ft09-v7d-b_76435.out",
+     "player_call_failures": 0,
+     "http_524": 0
+    },
+    {
+     "log": "logs/output_evo-ft09-v7d-b_76447.out",
+     "player_call_failures": 0,
+     "http_524": 0
+    }
+   ],
+   "clears": {
+    "bars": [
+     [
+      63,
+      0,
+      63,
+      63
+     ]
+    ],
+    "clears": [
+     {
+      "version": "v3",
+      "round": 3,
+      "seed": 1,
+      "lines": [
+       "How the clear happened (seed 1, round 3, v3)",
+       "- Cleared at step 138.",
+       "- Game over at steps 32, 64, 96 and 128, each followed by a restart. 4 game overs in this episode.",
+       "- Clear came 10 actions after the last restart.",
+       "- Bar (row 63, cols 0–63) at the clear: 18 / 64 filled (28%). At the last restart: 64 / 64 (100%)."
+      ],
+      "actions": 138
+     },
+     {
+      "version": "v3",
+      "round": 3,
+      "seed": 4,
+      "lines": [
+       "How the clear happened (seed 4, round 3, v3)",
+       "- Cleared at step 43.",
+       "- Game over at step 33, then restart. 1 game over in this episode.",
+       "- Clear came 10 actions after the restart.",
+       "- Bar (row 63, cols 0–63) at the clear: 18 / 64 filled (28%). At the restart: 64 / 64 (100%)."
+      ],
+      "actions": 43
+     }
+    ]
+   },
+   "region_fill": {
+    "version": "v3",
+    "bars": [
+     [
+      63,
+      0,
+      63,
+      63
+     ]
+    ],
+    "game_overs": {
+     "1": [
+      32,
+      64,
+      96,
+      128
+     ],
+     "2": [
+      32,
+      64,
+      96,
+      128,
+      160,
+      192
+     ],
+     "3": [
+      33,
+      65,
+      97,
+      130,
+      162,
+      194
+     ],
+     "4": [
+      33
+     ],
+     "5": [
+      32,
+      64,
+      96,
+      128,
+      160,
+      192
+     ]
+    },
+    "resets_by_player": {
+     "1": [],
+     "2": [],
+     "3": [],
+     "4": [],
+     "5": []
+    }
+   },
+   "bar_goal_lines": [
+    {
+     "round": 1,
+     "parent": "v0",
+     "child": "v1",
+     "decision": "rejected",
+     "parent_after": "v0",
+     "in_parent": [
+      "- Goal: Likely to toggle all blocks to a specific color or fill the progress bar.",
+      "PLAN: decide the next few actions (at most {cap}) that either test a hypothesis or make progress toward the goal."
+     ],
+     "reviewed": [
+      {
+       "attempt": 1,
+       "call": 1,
+       "claim": "Clicking on these blocks toggles their color (cyan 8 <-> maroon 9) and advances a progress bar on row 63.",
+       "decision": "keep",
+       "fact": "Frame evidence shows 36 cells changing between 8 and 9 in the block regions, and row 63 changing by 2 cells on every screen-changing click."
+      },
+      {
+       "attempt": 1,
+       "call": 1,
+       "claim": "Goal: Likely to toggle all blocks to a specific color or fill the progress bar.",
+       "decision": "fix",
+       "fact": "Seed 1 notes show the top-left pattern is [9,8,9; 8,2,9; 9,8,8] and the bottom-right was [9,8,9; 8,0,8; 9,8,8]. The goal is to match the bottom-right to the top-left (ignoring the center)."
+      }
+     ],
+     "in_child": [
+      "PLAN: decide the next few actions (at most {cap}) that either test a hypothesis or make progress toward the goal."
+     ]
+    },
+    {
+     "round": 2,
+     "parent": "v0",
+     "child": "v2",
+     "decision": "rejected",
+     "parent_after": "v0",
+     "in_parent": [
+      "- Goal: Likely to toggle all blocks to a specific color or fill the progress bar.",
+      "PLAN: decide the next few actions (at most {cap}) that either test a hypothesis or make progress toward the goal."
+     ],
+     "reviewed": [
+      {
+       "attempt": 1,
+       "call": 1,
+       "claim": "Clicking on these blocks toggles their color (cyan 8 <-> maroon 9) and advances a progress bar on row 63.",
+       "decision": "keep",
+       "fact": "Frame evidence shows values changing between 8 and 9 in the block regions, and row 63 changing on every screen-changing click."
+      }
+     ],
+     "in_child": [
+      "- Goal: Likely to toggle all blocks to a specific color or fill the progress bar.",
+      "PLAN: decide the next few actions (at most {cap}) that either test a hypothesis or make progress toward the goal."
+     ]
+    },
+    {
+     "round": 3,
+     "parent": "v0",
+     "child": "v3",
+     "decision": "accepted",
+     "parent_after": "v3",
+     "in_parent": [
+      "- Goal: Likely to toggle all blocks to a specific color or fill the progress bar.",
+      "PLAN: decide the next few actions (at most {cap}) that either test a hypothesis or make progress toward the goal."
+     ],
+     "reviewed": [
+      {
+       "attempt": 2,
+       "call": 1,
+       "claim": "Clicking on these blocks toggles their color (cyan 8 <-> maroon 9) and advances a progress bar on row 63.",
+       "decision": "keep",
+       "fact": "Frame evidence shows values changing between 8 and 9 in the block regions, and row 63 changing on every screen-changing click."
+      },
+      {
+       "attempt": 2,
+       "call": 1,
+       "claim": "Goal: Likely to toggle all blocks to a specific color or fill the progress bar.",
+       "decision": "fix",
+       "fact": "The player has not cleared the level in 200 actions of random toggling. The progress bar (row 63) is the only consistent 'progress' indicator. The goal is almost certainly to fill the bar (reach a specific state) or match a specific pattern that the player is failing to identify/execute efficiently. The 'fill the bar' hypothesis is the most direct interpretation of the 'progress' mechanic."
+      }
+     ],
+     "in_child": [
+      "- The goal is to fill the progress bar or match a pattern.",
+      "PLAN: decide the next few actions (at most {cap}) that either test a hypothesis or make progress toward the goal."
+     ]
+    },
+    {
+     "round": 4,
+     "parent": "v3",
+     "child": "v4",
+     "decision": "rejected",
+     "parent_after": "v3",
+     "in_parent": [
+      "- The goal is to fill the progress bar or match a pattern.",
+      "PLAN: decide the next few actions (at most {cap}) that either test a hypothesis or make progress toward the goal."
+     ],
+     "reviewed": [
+      {
+       "attempt": 1,
+       "call": 1,
+       "claim": "Clicking these blocks toggles their color (cyan 8 <-> maroon 9) and advances the progress bar on row 63.",
+       "decision": "keep",
+       "fact": "Frame evidence confirms 36 cells change in the block region and 2 cells in the bar region on every click."
+      },
+      {
+       "attempt": 1,
+       "call": 1,
+       "claim": "The goal is to fill the progress bar or match a pattern.",
+       "decision": "fix",
+       "fact": "The bar is 18/64 (28%) at the clear, not full. The goal is likely a specific sequence of 10 clicks."
+      },
+      {
+       "attempt": 1,
+       "call": 2,
+       "claim": "The goal is to fill the progress bar or match a pattern.",
+       "decision": "fix",
+       "fact": "The level is cleared when the progress bar is filled. The player is not filling it correctly."
+      },
+      {
+       "attempt": 1,
+       "call": 2,
+       "claim": "Clicking these blocks toggles their color (cyan 8 <-> maroon 9) and advances the progress bar on row 63.",
+       "decision": "keep",
+       "fact": "The evidence shows that clicking the blocks toggles their color and advances the progress bar."
+      },
+      {
+       "attempt": 1,
+       "call": 2,
+       "claim": "USE `fill_progress()` to automatically click the blocks and fill the bar.",
+       "decision": "keep",
+       "fact": "The evidence shows that `fill_progress()` is the best strategy."
+      }
+     ],
+     "in_child": [
+      "- The goal is to fill the progress bar.",
+      "PLAN: decide the next few actions (at most {cap}) that either test a hypothesis or make progress toward the goal."
+     ]
+    },
+    {
+     "round": 5,
+     "parent": "v3",
+     "child": null,
+     "decision": "no valid edits",
+     "parent_after": "v3",
+     "in_parent": [
+      "- The goal is to fill the progress bar or match a pattern.",
+      "PLAN: decide the next few actions (at most {cap}) that either test a hypothesis or make progress toward the goal."
+     ],
+     "reviewed": [
+      {
+       "attempt": 1,
+       "call": 1,
+       "claim": "The goal is to fill the progress bar or match a pattern.",
+       "decision": "fix",
+       "fact": "The goal is to match a specific pattern (corners=maroon, edges=cyan, center=red). The progress bar is a timer/counter that causes game over if it fills up."
+      },
+      {
+       "attempt": 1,
+       "call": 1,
+       "claim": "Clicking these blocks toggles their color (cyan 8 <-> maroon 9) and advances the progress bar on row 63.",
+       "decision": "keep",
+       "fact": "Frame evidence confirms clicks toggle block colors and change row 63 cells."
+      },
+      {
+       "attempt": 1,
+       "call": 1,
+       "claim": "USE `fill_progress()` to automatically click the blocks and fill the bar.",
+       "decision": "delete",
+       "fact": "This strategy leads to game over (counter overflow) before the pattern is matched. It is the primary cause of failure in non-cleared episodes."
+      },
+      {
+       "attempt": 2,
+       "call": 1,
+       "claim": "Clicking these blocks toggles their color (cyan 8 <-> maroon 9) and advances the progress bar on row 63.",
+       "decision": "keep",
+       "fact": "Frame evidence shows values changing between 8 and 9 in the block regions, and row 63 changing on every click."
+      },
+      {
+       "attempt": 2,
+       "call": 1,
+       "claim": "The goal is to fill the progress bar or match a pattern.",
+       "decision": "fix",
+       "fact": "The progress bar fills and empties, but the level only clears when a specific pattern is matched (corners maroon, edges cyan). The bar is a counter, not the goal itself."
+      },
+      {
+       "attempt": 2,
+       "call": 1,
+       "claim": "USE `fill_progress()` to automatically click the blocks and fill the bar.",
+       "decision": "delete",
+       "fact": "`fill_progress` clicks in a fixed order and does not check the current state, leading to wasted actions and failure to match the pattern."
+      }
+     ],
+     "in_child": null
+    }
+   ],
+   "checked_claims": [
+    {
+     "version": "v1",
+     "decision": "rejected",
+     "kept": true,
+     "what": "add skill match_pattern",
+     "quote": "Compares the 8 outer blocks of the top-left grid (rows 2-23, cols 4-25) with the bottom-right grid (rows 36-57, cols 36-57).",
+     "kind": "location",
+     "label": "unverifiable",
+     "evidence": "unknown object 'other'"
+    },
+    {
+     "version": "v1",
+     "decision": "rejected",
+     "kept": true,
+     "what": "add skill match_pattern",
+     "quote": "Compares the 8 outer blocks of the top-left grid (rows 2-23, cols 4-25) with the bottom-right grid (rows 36-57, cols 36-57).",
+     "kind": "location",
+     "label": "unverifiable",
+     "evidence": "unknown object 'other'"
+    },
+    {
+     "version": "v1",
+     "decision": "rejected",
+     "kept": true,
+     "what": "edit prompt game_hints",
+     "quote": "The goal is to make the bottom-right 3x3 grid (rows 36-57, cols 36-57) match the top-left 3x3 grid (rows 2-23, cols 4-25).",
+     "kind": "goal_requirement",
+     "label": "unverifiable",
+     "evidence": "the level clears when every tile next to the pattern has the colour the pattern asks for (equal to its centre where its pixel is 0, different elsewhere)"
+    },
+    {
+     "version": "v1",
+     "decision": "rejected",
+     "kept": true,
+     "what": "edit prompt game_hints",
+     "quote": "The center block of the bottom-right grid (row 44-49, col 44-49) is NOT interactive and should be ignored.",
+     "kind": "other",
+     "label": "unverifiable",
+     "evidence": "outside the checkable vocabulary"
+    },
+    {
+     "version": "v1",
+     "decision": "rejected",
+     "kept": true,
+     "what": "edit prompt game_hints",
+     "quote": "The top-left center block is red (2), while the bottom-right center is black (0).",
+     "kind": "other",
+     "label": "unverifiable",
+     "evidence": "outside the checkable vocabulary"
+    },
+    {
+     "version": "v3",
+     "decision": "accepted",
+     "kept": true,
+     "what": "add skill fill_progress",
+     "quote": "Click the 8 outer blocks in the bottom-right grid to fill the progress bar.",
+     "kind": "other",
+     "label": "unverifiable",
+     "evidence": "outside the checkable vocabulary"
+    },
+    {
+     "version": "v3",
+     "decision": "accepted",
+     "kept": true,
+     "what": "add skill fill_progress",
+     "quote": "Cycles through the 8 interactive blocks (rows 36-57, cols 36-57) in a fixed order, clicking each one.",
+     "kind": "location",
+     "label": "unverifiable",
+     "evidence": "unknown object 'other'"
+    },
+    {
+     "version": "v3",
+     "decision": "accepted",
+     "kept": true,
+     "what": "add skill fill_progress",
+     "quote": "This is the most efficient way to advance the progress bar on row 63.",
+     "kind": "location",
+     "label": "unverifiable",
+     "evidence": "unknown object 'other'"
+    },
+    {
+     "version": "v3",
+     "decision": "accepted",
+     "kept": true,
+     "what": "edit prompt game_hints",
+     "quote": "The ONLY interactive elements are the 8 outer blocks in the bottom-right 3x3 grid (rows 36-57, cols 36-57).",
+     "kind": "location",
+     "label": "unverifiable",
+     "evidence": "unknown object 'other'"
+    },
+    {
+     "version": "v3",
+     "decision": "accepted",
+     "kept": true,
+     "what": "edit prompt game_hints",
+     "quote": "Clicking these blocks toggles their color (cyan 8 <-> maroon 9) and advances the progress bar on row 63.",
+     "kind": "other",
+     "label": "unverifiable",
+     "evidence": "outside the checkable vocabulary"
+    },
+    {
+     "version": "v3",
+     "decision": "accepted",
+     "kept": true,
+     "what": "edit prompt game_hints",
+     "quote": "The center block (rows 44-49, cols 44-49) is NOT interactive.",
+     "kind": "location",
+     "label": "unverifiable",
+     "evidence": "unknown object 'other'"
+    },
+    {
+     "version": "v3",
+     "decision": "accepted",
+     "kept": true,
+     "what": "edit prompt game_hints",
+     "quote": "The goal is to fill the progress bar or match a pattern.",
+     "kind": "goal_requirement",
+     "label": "unverifiable",
+     "evidence": "the level clears when every tile next to the pattern has the colour the pattern asks for (equal to its centre where its pixel is 0, different elsewhere)"
+    },
+    {
+     "version": "v4",
+     "decision": "rejected",
+     "kept": true,
+     "what": "edit prompt game_hints",
+     "quote": "The ONLY interactive elements are the 8 outer blocks in the bottom-right 3x3 grid (rows 36-57, cols 36-57).",
+     "kind": "location",
+     "label": "unverifiable",
+     "evidence": "unknown object 'other'"
+    },
+    {
+     "version": "v4",
+     "decision": "rejected",
+     "kept": true,
+     "what": "edit prompt game_hints",
+     "quote": "Clicking these blocks toggles their color (cyan 8 <-> maroon 9)",
+     "kind": "other",
+     "label": "unverifiable",
+     "evidence": "outside the checkable vocabulary"
+    },
+    {
+     "version": "v4",
+     "decision": "rejected",
+     "kept": true,
+     "what": "edit prompt game_hints",
+     "quote": "advances the progress bar on row 63",
+     "kind": "location",
+     "label": "unverifiable",
+     "evidence": "unknown object 'other'"
+    },
+    {
+     "version": "v4",
+     "decision": "rejected",
+     "kept": true,
+     "what": "edit prompt game_hints",
+     "quote": "The center block (rows 44-49, cols 44-49) is NOT interactive.",
+     "kind": "location",
+     "label": "unverifiable",
+     "evidence": "unknown object 'other'"
+    },
+    {
+     "version": "v4",
+     "decision": "rejected",
+     "kept": true,
+     "what": "edit prompt game_hints",
+     "quote": "The goal is to fill the progress bar.",
+     "kind": "goal_requirement",
+     "label": "unverifiable",
+     "evidence": "the level clears when every tile next to the pattern has the colour the pattern asks for (equal to its centre where its pixel is 0, different elsewhere)"
+    }
+   ],
+   "episode_ends": {
+    "0": {
+     "budget_actions": 5
+    },
+    "1": {
+     "budget_tokens": 5
+    },
+    "2": {
+     "budget_actions": 5
+    },
+    "3": {
+     "cleared": 2,
+     "budget_actions": 3
+    },
+    "4": {
+     "budget_actions": 5
+    }
+   },
+   "game_overs": {
+    "0": [
+     5,
+     5,
+     3,
+     5,
+     5
+    ],
+    "1": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "2": [
+     5,
+     5,
+     5,
+     5,
+     5
+    ],
+    "3": [
+     4,
+     6,
+     6,
+     1,
+     6
+    ],
+    "4": [
+     6,
+     6,
+     6,
+     6,
+     6
+    ]
+   },
+   "click_map": {
+    "v0": {
+     "clicks": 999,
+     "no_effect": 158,
+     "locations": 73,
+     "no_effect_locations": 33
+    },
+    "v3": {
+     "clicks": 781,
+     "no_effect": 3,
+     "locations": 22,
+     "no_effect_locations": 1
+    }
+   },
+   "replay": {
+    "version": "v3",
+    "seed": 4,
+    "solved": true,
+    "actions": 43,
+    "score": 1.0
+   },
+   "paths": {
+    "archive": "runs/ft09-v7d-from16v4/archive.json",
+    "rejected_edits": "runs/ft09-v7d-from16v4/rejected_edits.jsonl",
+    "trajectories": "runs/ft09-v7d-from16v4/trajectories/",
+    "frames": "runs/ft09-v7d-from16v4/frames/",
+    "final_harness": "runs/ft09-v7d-from16v4/harnesses/v3/",
+    "changelog": "runs/ft09-v7d-from16v4/CHANGELOG.md",
+    "meta_inputs_and_outputs": "runs/ft09-v7d-from16v4/reports/round_<n>/"
+   }
+  }
+ },
+ "claims_reviews": [
+  {
+   "run": "A",
+   "round": 1,
+   "parent": "v0",
+   "attempt": 1,
+   "call": 1,
+   "present": true,
+   "claims": [
+    {
+     "claim": "Clicking maroon/cyan blocks INSIDE yellow square converts 8<->9, adds 2 lime to progress bar (row 63).",
+     "decision": "keep",
+     "fact": "Frame evidence confirms clicks at centers of R1-R8 (e.g., 38,38) change 36 cells in that region and 2 cells in the progress bar (row 63). The values 8 and 9 are cyan and maroon.",
+     "in_parent": false,
+     "where": "input: episode_sections"
+    },
+    {
+     "claim": "WIN = 64/64 lime.",
+     "decision": "keep",
+     "fact": "The progress bar is 64 cells wide (row 63). The player's notes suggest this is the goal, and the score correlates with the number of filled cells.",
+     "in_parent": false,
+     "where": "input: episode_sections"
+    },
+    {
+     "claim": "Blocks inside yellow square at centers: (38,38),(38,46),(38,54),(46,38),(46,54),(54,38),(54,44),(54,52)",
+     "decision": "fix",
+     "fact": "The frame evidence lists R1-R8 as: (36-41, 36-41), (36-41, 44-49), (36-41, 52-57), (44-49, 36-41), (44-49, 52-57), (52-57, 36-41), (52-57, 44-49), (52-57, 52-57). The centers are (38,38), (38,46), (38,54), (46,38), (46,54), (54,38), (54,46), (54,54). The player's note had (54,44) and (54,52) which are incorrect.",
+     "in_parent": false,
+     "where": "input: episode_sections"
+    }
+   ],
+   "items": []
+  },
+  {
+   "run": "A",
+   "round": 1,
+   "parent": "v0",
+   "attempt": 2,
+   "call": 1,
+   "present": true,
+   "claims": [
+    {
+     "claim": "The 8 blocks are 6x6, located at: (36,36), (36,44), (36,52) (44,36), (44,52) (52,36), (52,44), (52,52)",
+     "decision": "fix",
+     "fact": "The frame evidence shows the blocks occupy rows 36-41, 44-49, 52-57 and cols 36-41, 44-49, 52-57. The centers are therefore (38,38), (38,46), (38,54), (46,38), (46,46), (46,54), (54,38), (54,46), (54,54). The previous claim listed incorrect coordinates (e.g., 36,52 instead of 38,54).",
+     "in_parent": false,
+     "where": "not found verbatim"
+    }
+   ],
+   "items": []
+  },
+  {
+   "run": "A",
+   "round": 2,
+   "parent": "v1",
+   "attempt": 1,
+   "call": 1,
+   "present": true,
+   "claims": [
+    {
+     "claim": "Find the 8 toggle blocks inside the yellow square. Identifies 6x6 blocks (size 36) that are currently maroon (9) or cyan (8).",
+     "decision": "keep",
+     "fact": "Frame evidence confirms 8 regions (R1-R8) of size 36 at specific coordinates that change color between 8 and 9 when clicked.",
+     "in_parent": true,
+     "where": "skill find_toggle_blocks"
+    }
+   ],
+   "items": [
+    {
+     "item": "skill find_toggle_blocks",
+     "reviewed": true
+    }
+   ]
+  },
+  {
+   "run": "A",
+   "round": 3,
+   "parent": "v2",
+   "attempt": 1,
+   "call": 1,
+   "present": true,
+   "claims": [
+    {
+     "claim": "There are 8 clickable 6x6 blocks inside the yellow square (rows 32-61, cols 32-61).",
+     "decision": "keep",
+     "fact": "Frame evidence shows only 8 regions (R1-R8) inside the yellow square change when clicked, and clicks outside this area (e.g., at (4,6)) result in 'no change'.",
+     "in_parent": true,
+     "where": "prompt \"strategy\""
+    },
+    {
+     "claim": "Clicking a block toggles its color between maroon (9) and cyan (8).",
+     "decision": "keep",
+     "fact": "Frame evidence shows values changing between 9 and 8 in the 8 interactive regions.",
+     "in_parent": true,
+     "where": "prompt \"strategy\""
+    },
+    {
+     "claim": "Every successful toggle shifts the bar on row 63 by 2 cells.",
+     "decision": "keep",
+     "fact": "Frame evidence shows row 63 changing by 2 cells on every screen-changing click.",
+     "in_parent": true,
+     "where": "prompt \"strategy\""
+    },
+    {
+     "claim": "Clicking anywhere else (including the center of the yellow square or the bar) does nothing.",
+     "decision": "keep",
+     "fact": "Clicks at (46,46) and on the bar resulted in 'no change'.",
+     "in_parent": true,
+     "where": "prompt \"strategy\""
+    },
+    {
+     "claim": "Use find_toggle_blocks() to get the current positions of the 8 blocks.",
+     "decision": "fix",
+     "fact": "The current skill returns 24 blocks (8 interactive + 16 decoys), causing the player to click decoys.",
+     "in_parent": true,
+     "where": "prompt \"strategy\""
+    },
+    {
+     "claim": "Do NOT click on cells that are not part of a 6x6 block of color 8 or 9.",
+     "decision": "keep",
+     "fact": "Clicks on non-block cells result in 'no change'.",
+     "in_parent": true,
+     "where": "prompt \"strategy\""
+    }
+   ],
+   "items": [
+    {
+     "item": "prompt \"strategy\"",
+     "reviewed": true,
+     "lines": 7,
+     "lines_reviewed": 6,
+     "goal_lines_not_reviewed": []
+    },
+    {
+     "item": "step 4",
+     "reviewed": false,
+     "lines": 1,
+     "lines_reviewed": 0,
+     "goal_lines_not_reviewed": []
+    },
+    {
+     "item": "skill find_toggle_blocks",
+     "reviewed": false
+    }
+   ]
+  },
+  {
+   "run": "A",
+   "round": 3,
+   "parent": "v2",
+   "attempt": 1,
+   "call": 2,
+   "present": true,
+   "claims": [
+    {
+     "claim": "Use find_toggle_blocks() to get the current positions of the 8 blocks.",
+     "decision": "fix",
+     "fact": "find_toggle_blocks() returns 16 blocks (inner and outer). The player must filter for the 8 inner blocks (rows 32-61, cols 32-61) to avoid clicking no-ops.",
+     "in_parent": true,
+     "where": "prompt \"strategy\""
+    }
+   ],
+   "items": [
+    {
+     "item": "prompt \"strategy\"",
+     "reviewed": true,
+     "lines": 7,
+     "lines_reviewed": 1,
+     "goal_lines_not_reviewed": []
+    },
+    {
+     "item": "step 4",
+     "reviewed": false,
+     "lines": 1,
+     "lines_reviewed": 0,
+     "goal_lines_not_reviewed": []
+    },
+    {
+     "item": "skill find_toggle_blocks",
+     "reviewed": false
+    }
+   ]
+  },
+  {
+   "run": "A",
+   "round": 4,
+   "parent": "v3",
+   "attempt": 1,
+   "call": 1,
+   "present": true,
+   "claims": [
+    {
+     "claim": "There are 8 clickable 6x6 blocks inside the yellow square (rows 32-61, cols 32-61).",
+     "decision": "keep",
+     "fact": "Frame evidence confirms 8 distinct regions (R1-R8) corresponding to 6x6 blocks at rows 36-41, 44-49, 52-57 and cols 36-41, 44-49, 52-57. These are within the yellow square.",
+     "in_parent": true,
+     "where": "prompt \"strategy\""
+    },
+    {
+     "claim": "Clicking a block toggles its color between maroon (9) and cyan (8).",
+     "decision": "keep",
+     "fact": "Frame evidence shows values changing between 9 and 8 in the block regions upon clicking.",
+     "in_parent": true,
+     "where": "prompt \"strategy\""
+    },
+    {
+     "claim": "Every successful toggle shifts the bar on row 63 by 2 cells.",
+     "decision": "keep",
+     "fact": "Frame evidence shows row 63 changing by 2 cells on every screen-changing click.",
+     "in_parent": true,
+     "where": "prompt \"strategy\""
+    },
+    {
+     "claim": "Clicking anywhere else (including the center of the yellow square or the bar) does nothing.",
+     "decision": "keep",
+     "fact": "Frame evidence shows clicks on non-block cells (e.g., (34,34), (46,46)) resulted in 0 cells changed.",
+     "in_parent": true,
+     "where": "prompt \"strategy\""
+    },
+    {
+     "claim": "Use find_toggle_blocks() to get the current positions of the 8 blocks.",
+     "decision": "keep",
+     "fact": "The skill is used frequently and correctly identifies the blocks.",
+     "in_parent": true,
+     "where": "prompt \"strategy\""
+    },
+    {
+     "claim": "Do NOT click on cells that are not part of a 6x6 block of color 8 or 9.",
+     "decision": "keep",
+     "fact": "Clicking non-block cells is a no-op and wastes actions.",
+     "in_parent": true,
+     "where": "prompt \"strategy\""
+    }
+   ],
+   "items": [
+    {
+     "item": "prompt \"strategy\"",
+     "reviewed": true,
+     "lines": 7,
+     "lines_reviewed": 6,
+     "goal_lines_not_reviewed": []
+    },
+    {
+     "item": "step 4",
+     "reviewed": false,
+     "lines": 1,
+     "lines_reviewed": 0,
+     "goal_lines_not_reviewed": []
+    },
+    {
+     "item": "skill find_toggle_blocks",
+     "reviewed": false
+    },
+    {
+     "item": "skill group_into_blocks",
+     "reviewed": false
+    }
+   ]
+  },
+  {
+   "run": "A",
+   "round": 5,
+   "parent": "v4",
+   "attempt": 1,
+   "call": 1,
+   "present": true,
+   "claims": [
+    {
+     "claim": "Goal: fill bar fully with lime(11) = 64 cells = 32 toggles needed",
+     "decision": "fix",
+     "fact": "Level clears at 18/64 lime (28%) after 9 toggles in seeds 2 and 4.",
+     "in_parent": false,
+     "where": "input: episode_sections"
+    },
+    {
+     "claim": "GAME OVER when ALL 8 blocks are same color",
+     "decision": "keep",
+     "fact": "Consistent with player notes and observed restarts when blocks become uniform.",
+     "in_parent": false,
+     "where": "input: episode_sections"
+    },
+    {
+     "claim": "Every successful toggle shifts the bar on row 63 by 2 cells",
+     "decision": "keep",
+     "fact": "Frame evidence shows 2 cells change on row 63 for every screen-changing click.",
+     "in_parent": true,
+     "where": "prompt \"strategy\""
+    }
+   ],
+   "items": [
+    {
+     "item": "prompt \"strategy\"",
+     "reviewed": true,
+     "lines": 7,
+     "lines_reviewed": 1,
+     "goal_lines_not_reviewed": []
+    },
+    {
+     "item": "step 4",
+     "reviewed": false,
+     "lines": 1,
+     "lines_reviewed": 0,
+     "goal_lines_not_reviewed": []
+    },
+    {
+     "item": "skill find_toggle_blocks",
+     "reviewed": false
+    },
+    {
+     "item": "skill group_into_blocks",
+     "reviewed": false
+    },
+    {
+     "item": "skill plan_next_clicks",
+     "reviewed": false
+    }
+   ]
+  },
+  {
+   "run": "B",
+   "round": 1,
+   "parent": "v0",
+   "attempt": 1,
+   "call": 1,
+   "present": true,
+   "claims": [
+    {
+     "claim": "The only interactive elements are the 6x6 blocks in the bottom-right 3x3 grid area (rows 36-57, cols 36-57).",
+     "decision": "keep",
+     "fact": "Frame evidence shows changes only in rows 36-57, cols 36-57 (the 8 outer blocks) and row 63 (progress bar).",
+     "in_parent": true,
+     "where": "prompt \"game_hints\""
+    },
+    {
+     "claim": "Clicking on these blocks toggles their color (cyan 8 <-> maroon 9) and advances a progress bar on row 63.",
+     "decision": "keep",
+     "fact": "Frame evidence shows 36 cells changing between 8 and 9 in the block regions, and row 63 changing by 2 cells on every screen-changing click.",
+     "in_parent": true,
+     "where": "prompt \"game_hints\""
+    },
+    {
+     "claim": "Goal: Likely to toggle all blocks to a specific color or fill the progress bar.",
+     "decision": "fix",
+     "fact": "Seed 1 notes show the top-left pattern is [9,8,9; 8,2,9; 9,8,8] and the bottom-right was [9,8,9; 8,0,8; 9,8,8]. The goal is to match the bottom-right to the top-left (ignoring the center).",
+     "in_parent": true,
+     "where": "prompt \"game_hints\""
+    }
+   ],
+   "items": [
+    {
+     "item": "prompt \"game_hints\"",
+     "reviewed": true,
+     "lines": 6,
+     "lines_reviewed": 3,
+     "goal_lines_not_reviewed": []
+    },
+    {
+     "item": "skill auto_solve",
+     "reviewed": false
+    },
+    {
+     "item": "skill find_interactive_blocks",
+     "reviewed": false
+    }
+   ]
+  },
+  {
+   "run": "B",
+   "round": 2,
+   "parent": "v0",
+   "attempt": 1,
+   "call": 1,
+   "present": true,
+   "claims": [
+    {
+     "claim": "The only interactive elements are the 6x6 blocks in the bottom-right 3x3 grid area (rows 36-57, cols 36-57).",
+     "decision": "keep",
+     "fact": "Frame evidence shows changes only in rows 36-57, cols 36-57 (regions R1-R8) and the progress bar on row 63. Clicks elsewhere (e.g., (4,6), (12,14)) resulted in 'no change'.",
+     "in_parent": true,
+     "where": "prompt \"game_hints\""
+    },
+    {
+     "claim": "Clicking on these blocks toggles their color (cyan 8 <-> maroon 9) and advances a progress bar on row 63.",
+     "decision": "keep",
+     "fact": "Frame evidence shows values changing between 8 and 9 in the block regions, and row 63 changing on every screen-changing click.",
+     "in_parent": true,
+     "where": "prompt \"game_hints\""
+    },
+    {
+     "claim": "The goal is to make the bottom-right 3x3 grid (rows 36-57, cols 36-57) match the top-left 3x3 grid (rows 2-23, cols 4-25).",
+     "decision": "keep",
+     "fact": "Player notes in v1 indicate that when the patterns matched, the level still didn't clear, suggesting the goal is indeed matching, but the player failed to execute it correctly or the center block was the issue. The visual layout strongly implies a 'copy the pattern' mechanic.",
+     "in_parent": false,
+     "where": "harness v1"
+    },
+    {
+     "claim": "The center block of the bottom-right grid (row 44-49, col 44-49) is NOT interactive and should be ignored.",
+     "decision": "keep",
+     "fact": "Frame evidence shows clicks at (44,44), (46,46), (47,47) resulted in 'no change' (0 cells changed).",
+     "in_parent": false,
+     "where": "harness v1"
+    },
+    {
+     "claim": "The top-left center block is red (2), while the bottom-right center is black (0). This is expected.",
+     "decision": "keep",
+     "fact": "Player notes in v0 seed 1 show top-left center as 2 (red) and bottom-right center as 0 (black).",
+     "in_parent": false,
+     "where": "harness v1"
+    }
+   ],
+   "items": [
+    {
+     "item": "prompt \"game_hints\"",
+     "reviewed": true,
+     "lines": 6,
+     "lines_reviewed": 2,
+     "goal_lines_not_reviewed": [
+      "Goal: Likely to toggle all blocks to a specific color or fill the progress bar."
+     ]
+    },
+    {
+     "item": "skill auto_solve",
+     "reviewed": false
+    },
+    {
+     "item": "skill find_interactive_blocks",
+     "reviewed": false
+    }
+   ]
+  },
+  {
+   "run": "B",
+   "round": 3,
+   "parent": "v0",
+   "attempt": 1,
+   "call": 1,
+   "present": true,
+   "claims": [
+    {
+     "claim": "The goal is to make the bottom-right 3x3 grid (rows 36-57, cols 36-57) match the top-left 3x3 grid (rows 2-23, cols 4-25).",
+     "decision": "keep",
+     "fact": "The player's notes in v0 seed 1 and v2 seed 3 confirm this hypothesis, and the frame evidence shows the top-left grid is static while the bottom-right grid changes.",
+     "in_parent": false,
+     "where": "harness v1"
+    },
+    {
+     "claim": "The center block of the bottom-right grid (row 44-49, col 44-49) is NOT interactive and should be ignored.",
+     "decision": "keep",
+     "fact": "Frame evidence shows clicks at (44,44), (46,46), (47,47) etc. in the center region produce 0 changes.",
+     "in_parent": false,
+     "where": "harness v1"
+    },
+    {
+     "claim": "The top-left center block is red (2), while the bottom-right center is black (0). This is expected.",
+     "decision": "keep",
+     "fact": "Player notes in v0 seed 1 confirm this observation.",
+     "in_parent": false,
+     "where": "harness v1"
+    }
+   ],
+   "items": [
+    {
+     "item": "prompt \"game_hints\"",
+     "reviewed": false,
+     "lines": 6,
+     "lines_reviewed": 0,
+     "goal_lines_not_reviewed": [
+      "Goal: Likely to toggle all blocks to a specific color or fill the progress bar."
+     ]
+    },
+    {
+     "item": "skill auto_solve",
+     "reviewed": false
+    },
+    {
+     "item": "skill find_interactive_blocks",
+     "reviewed": false
+    }
+   ]
+  },
+  {
+   "run": "B",
+   "round": 3,
+   "parent": "v0",
+   "attempt": 2,
+   "call": 1,
+   "present": true,
+   "claims": [
+    {
+     "claim": "The only interactive elements are the 6x6 blocks in the bottom-right 3x3 grid area (rows 36-57, cols 36-57).",
+     "decision": "keep",
+     "fact": "Frame evidence confirms clicks only change cells in rows 36-57, cols 36-57 (the 8 outer blocks) and row 63 (progress bar).",
+     "in_parent": true,
+     "where": "prompt \"game_hints\""
+    },
+    {
+     "claim": "Clicking on these blocks toggles their color (cyan 8 <-> maroon 9) and advances a progress bar on row 63.",
+     "decision": "keep",
+     "fact": "Frame evidence shows values changing between 8 and 9 in the block regions, and row 63 changing on every screen-changing click.",
+     "in_parent": true,
+     "where": "prompt \"game_hints\""
+    },
+    {
+     "claim": "Goal: Likely to toggle all blocks to a specific color or fill the progress bar.",
+     "decision": "fix",
+     "fact": "The player has not cleared the level in 200 actions of random toggling. The progress bar (row 63) is the only consistent 'progress' indicator. The goal is almost certainly to fill the bar (reach a specific state) or match a specific pattern that the player is failing to identify/execute efficiently. The 'fill the bar' hypothesis is the most direct interpretation of the 'progress' mechanic.",
+     "in_parent": true,
+     "where": "prompt \"game_hints\""
+    }
+   ],
+   "items": [
+    {
+     "item": "prompt \"game_hints\"",
+     "reviewed": true,
+     "lines": 6,
+     "lines_reviewed": 3,
+     "goal_lines_not_reviewed": []
+    },
+    {
+     "item": "skill auto_solve",
+     "reviewed": false
+    },
+    {
+     "item": "skill find_interactive_blocks",
+     "reviewed": false
+    }
+   ]
+  },
+  {
+   "run": "B",
+   "round": 4,
+   "parent": "v3",
+   "attempt": 1,
+   "call": 1,
+   "present": true,
+   "claims": [
+    {
+     "claim": "The ONLY interactive elements are the 8 outer blocks in the bottom-right 3x3 grid (rows 36-57, cols 36-57).",
+     "decision": "keep",
+     "fact": "Frame evidence shows changes only in these 8 regions and the progress bar.",
+     "in_parent": true,
+     "where": "prompt \"game_hints\""
+    },
+    {
+     "claim": "Clicking these blocks toggles their color (cyan 8 <-> maroon 9) and advances the progress bar on row 63.",
+     "decision": "keep",
+     "fact": "Frame evidence confirms 36 cells change in the block region and 2 cells in the bar region on every click.",
+     "in_parent": true,
+     "where": "prompt \"game_hints\""
+    },
+    {
+     "claim": "The center block (rows 44-49, cols 44-49) is NOT interactive.",
+     "decision": "keep",
+     "fact": "No changes recorded in region rows 44-49, cols 44-49.",
+     "in_parent": true,
+     "where": "prompt \"game_hints\""
+    },
+    {
+     "claim": "The goal is to fill the progress bar or match a pattern.",
+     "decision": "fix",
+     "fact": "The bar is 18/64 (28%) at the clear, not full. The goal is likely a specific sequence of 10 clicks.",
+     "in_parent": true,
+     "where": "prompt \"game_hints\""
+    }
+   ],
+   "items": [
+    {
+     "item": "prompt \"game_hints\"",
+     "reviewed": true,
+     "lines": 7,
+     "lines_reviewed": 4,
+     "goal_lines_not_reviewed": []
+    },
+    {
+     "item": "skill auto_solve",
+     "reviewed": false
+    },
+    {
+     "item": "skill fill_progress",
+     "reviewed": false
+    },
+    {
+     "item": "skill find_interactive_blocks",
+     "reviewed": false
+    }
+   ]
+  },
+  {
+   "run": "B",
+   "round": 4,
+   "parent": "v3",
+   "attempt": 1,
+   "call": 2,
+   "present": true,
+   "claims": [
+    {
+     "claim": "The goal is to fill the progress bar or match a pattern.",
+     "decision": "fix",
+     "fact": "The level is cleared when the progress bar is filled. The player is not filling it correctly.",
+     "in_parent": true,
+     "where": "prompt \"game_hints\""
+    },
+    {
+     "claim": "The ONLY interactive elements are the 8 outer blocks in the bottom-right 3x3 grid (rows 36-57, cols 36-57).",
+     "decision": "keep",
+     "fact": "The evidence shows that clicking the 8 outer blocks toggles their color and advances the progress bar.",
+     "in_parent": true,
+     "where": "prompt \"game_hints\""
+    },
+    {
+     "claim": "Clicking these blocks toggles their color (cyan 8 <-> maroon 9) and advances the progress bar on row 63.",
+     "decision": "keep",
+     "fact": "The evidence shows that clicking the blocks toggles their color and advances the progress bar.",
+     "in_parent": true,
+     "where": "prompt \"game_hints\""
+    },
+    {
+     "claim": "The center block (rows 44-49, cols 44-49) is NOT interactive.",
+     "decision": "keep",
+     "fact": "The evidence shows that the center block is not interactive.",
+     "in_parent": true,
+     "where": "prompt \"game_hints\""
+    },
+    {
+     "claim": "DO NOT click any other cells. DO NOT explore. DO NOT re-test actions.",
+     "decision": "keep",
+     "fact": "The evidence shows that clicking other cells does not advance the progress bar.",
+     "in_parent": true,
+     "where": "prompt \"game_hints\""
+    },
+    {
+     "claim": "USE `fill_progress()` to automatically click the blocks and fill the bar.",
+     "decision": "keep",
+     "fact": "The evidence shows that `fill_progress()` is the best strategy.",
+     "in_parent": true,
+     "where": "prompt \"game_hints\""
+    }
+   ],
+   "items": [
+    {
+     "item": "prompt \"game_hints\"",
+     "reviewed": true,
+     "lines": 7,
+     "lines_reviewed": 6,
+     "goal_lines_not_reviewed": []
+    },
+    {
+     "item": "skill auto_solve",
+     "reviewed": false
+    },
+    {
+     "item": "skill fill_progress",
+     "reviewed": false
+    },
+    {
+     "item": "skill find_interactive_blocks",
+     "reviewed": false
+    }
+   ]
+  },
+  {
+   "run": "B",
+   "round": 5,
+   "parent": "v3",
+   "attempt": 1,
+   "call": 1,
+   "present": true,
+   "claims": [
+    {
+     "claim": "The goal is to fill the progress bar or match a pattern.",
+     "decision": "fix",
+     "fact": "The goal is to match a specific pattern (corners=maroon, edges=cyan, center=red). The progress bar is a timer/counter that causes game over if it fills up.",
+     "in_parent": true,
+     "where": "prompt \"game_hints\""
+    },
+    {
+     "claim": "Clicking these blocks toggles their color (cyan 8 <-> maroon 9) and advances the progress bar on row 63.",
+     "decision": "keep",
+     "fact": "Frame evidence confirms clicks toggle block colors and change row 63 cells.",
+     "in_parent": true,
+     "where": "prompt \"game_hints\""
+    },
+    {
+     "claim": "The center block (rows 44-49, cols 44-49) is NOT interactive.",
+     "decision": "keep",
+     "fact": "Clicks at (47,47) resulted in 0 screen changes in seed 4.",
+     "in_parent": true,
+     "where": "prompt \"game_hints\""
+    },
+    {
+     "claim": "USE `fill_progress()` to automatically click the blocks and fill the bar.",
+     "decision": "delete",
+     "fact": "This strategy leads to game over (counter overflow) before the pattern is matched. It is the primary cause of failure in non-cleared episodes.",
+     "in_parent": true,
+     "where": "prompt \"game_hints\""
+    }
+   ],
+   "items": [
+    {
+     "item": "prompt \"game_hints\"",
+     "reviewed": true,
+     "lines": 7,
+     "lines_reviewed": 4,
+     "goal_lines_not_reviewed": []
+    },
+    {
+     "item": "skill auto_solve",
+     "reviewed": false
+    },
+    {
+     "item": "skill fill_progress",
+     "reviewed": false
+    },
+    {
+     "item": "skill find_interactive_blocks",
+     "reviewed": false
+    }
+   ]
+  },
+  {
+   "run": "B",
+   "round": 5,
+   "parent": "v3",
+   "attempt": 2,
+   "call": 1,
+   "present": true,
+   "claims": [
+    {
+     "claim": "The ONLY interactive elements are the 8 outer blocks in the bottom-right 3x3 grid (rows 36-57, cols 36-57).",
+     "decision": "keep",
+     "fact": "Frame evidence shows clicks on these 8 blocks change their color and the progress bar. Clicks on the center block (47,47) or other cells do not change the blocks.",
+     "in_parent": true,
+     "where": "prompt \"game_hints\""
+    },
+    {
+     "claim": "Clicking these blocks toggles their color (cyan 8 <-> maroon 9) and advances the progress bar on row 63.",
+     "decision": "keep",
+     "fact": "Frame evidence shows values changing between 8 and 9 in the block regions, and row 63 changing on every click.",
+     "in_parent": true,
+     "where": "prompt \"game_hints\""
+    },
+    {
+     "claim": "The center block (rows 44-49, cols 44-49) is NOT interactive.",
+     "decision": "keep",
+     "fact": "Clicks at (47,47) in seed 3 and 4 did not change the block color (0 cells changed in the block region, only progress bar changed).",
+     "in_parent": true,
+     "where": "prompt \"game_hints\""
+    },
+    {
+     "claim": "The goal is to fill the progress bar or match a pattern.",
+     "decision": "fix",
+     "fact": "The progress bar fills and empties, but the level only clears when a specific pattern is matched (corners maroon, edges cyan). The bar is a counter, not the goal itself.",
+     "in_parent": true,
+     "where": "prompt \"game_hints\""
+    },
+    {
+     "claim": "USE `fill_progress()` to automatically click the blocks and fill the bar.",
+     "decision": "delete",
+     "fact": "`fill_progress` clicks in a fixed order and does not check the current state, leading to wasted actions and failure to match the pattern.",
+     "in_parent": true,
+     "where": "prompt \"game_hints\""
+    }
+   ],
+   "items": [
+    {
+     "item": "prompt \"game_hints\"",
+     "reviewed": true,
+     "lines": 7,
+     "lines_reviewed": 5,
+     "goal_lines_not_reviewed": []
+    },
+    {
+     "item": "skill auto_solve",
+     "reviewed": false
+    },
+    {
+     "item": "skill fill_progress",
+     "reviewed": false
+    },
+    {
+     "item": "skill find_interactive_blocks",
+     "reviewed": false
+    }
+   ]
+  }
+ ],
+ "comparison": {
+  "#16": {
+   "rounds_done": 5,
+   "final_parent": "v4",
+   "v0_score": 0.3,
+   "v0_score_seeds_1_3": 0.25,
+   "best_score": 0.8,
+   "best_score_seeds_1_3": 0.75,
+   "improvement": 0.5,
+   "improvement_seeds_1_3": 0.5,
+   "best_clears": "1/5",
+   "best_clears_seeds_1_3": "0/3",
+   "v0_clears": "0/5",
+   "accepted": [
+    "v1",
+    "v4"
+   ],
+   "edits_by_type": {
+    "edit": 11,
+    "delete": 8
+   },
+   "proposed": 19,
+   "dropped_by_check": {
+    "fact-check": 1,
+    "repeat": 8,
+    "state-change": 1
+   },
+   "skills_promoted": 0,
+   "tokens_player": 11986123,
+   "tokens_meta": 174441,
+   "tokens_total": 12160564
+  },
+  "#17": {
+   "rounds_done": 5,
+   "final_parent": "v3",
+   "v0_score": 0.3,
+   "v0_score_seeds_1_3": 0.25,
+   "best_score": 0.6,
+   "best_score_seeds_1_3": 0.6667,
+   "improvement": 0.3,
+   "improvement_seeds_1_3": 0.4167,
+   "best_clears": "0/5",
+   "best_clears_seeds_1_3": "0/3",
+   "v0_clears": "0/5",
+   "accepted": [
+    "v2",
+    "v3"
+   ],
+   "edits_by_type": {
+    "promote": 12,
+    "edit": 11,
+    "delete": 2
+   },
+   "proposed": 25,
+   "dropped_by_check": {
+    "repeat": 8,
+    "applies": 1
+   },
+   "skills_promoted": 5,
+   "tokens_player": 27686930,
+   "tokens_meta": 113187,
+   "tokens_total": 27800117
+  },
+  "#20": {
+   "rounds_done": 5,
+   "final_parent": "v3",
+   "v0_score": 0.55,
+   "v0_score_seeds_1_3": 0.5,
+   "best_score": 0.75,
+   "best_score_seeds_1_3": 0.75,
+   "improvement": 0.2,
+   "improvement_seeds_1_3": 0.25,
+   "best_clears": "0/5",
+   "best_clears_seeds_1_3": "0/3",
+   "v0_clears": "0/5",
+   "accepted": [
+    "v2",
+    "v3"
+   ],
+   "edits_by_type": {
+    "promote": 6,
+    "edit": 12,
+    "delete": 2
+   },
+   "proposed": 20,
+   "dropped_by_check": {
+    "fact-check": 2,
+    "skill-name check": 3,
+    "repeat": 4
+   },
+   "skills_promoted": 2,
+   "tokens_player": 15227101,
+   "tokens_meta": 168631,
+   "tokens_total": 15395732
+  },
+  "A": {
+   "rounds_done": 5,
+   "final_parent": "v4",
+   "v0_score": 0.35,
+   "v0_score_seeds_1_3": 0.25,
+   "best_score": 0.85,
+   "best_score_seeds_1_3": 0.8333,
+   "improvement": 0.5,
+   "improvement_seeds_1_3": 0.5833,
+   "best_clears": "2/5",
+   "best_clears_seeds_1_3": "1/3",
+   "v0_clears": "0/5",
+   "accepted": [
+    "v1",
+    "v2",
+    "v3",
+    "v4"
+   ],
+   "edits_by_type": {
+    "promote": 2,
+    "edit": 11,
+    "delete": 3
+   },
+   "proposed": 16,
+   "dropped_by_check": {
+    "replay": 2,
+    "fact-check": 3,
+    "skill-name check": 1
+   },
+   "skills_promoted": 1,
+   "tokens_player": 12603353,
+   "tokens_meta": 170180,
+   "tokens_total": 12773533
+  },
+  "B": {
+   "rounds_done": 5,
+   "final_parent": "v3",
+   "v0_score": 0.75,
+   "v0_score_seeds_1_3": 0.75,
+   "best_score": 0.85,
+   "best_score_seeds_1_3": 0.8333,
+   "improvement": 0.1,
+   "improvement_seeds_1_3": 0.0833,
+   "best_clears": "2/5",
+   "best_clears_seeds_1_3": "1/3",
+   "v0_clears": "0/5",
+   "accepted": [
+    "v3"
+   ],
+   "edits_by_type": {
+    "edit": 13,
+    "delete": 4
+   },
+   "proposed": 17,
+   "dropped_by_check": {
+    "repeat": 6,
+    "applies": 1,
+    "skill-name check": 4
+   },
+   "skills_promoted": 0,
+   "tokens_player": 14247140,
+   "tokens_meta": 165202,
+   "tokens_total": 14412342
+  }
+ },
+ "rounds_by_run": {
+  "#16": [
+   {
+    "round": 0,
+    "version": "v0",
+    "score_mean": 0.3,
+    "clears": 0,
+    "cost_mean": 0.5077,
+    "decision": "baseline"
+   },
+   {
+    "round": 1,
+    "version": "v1",
+    "score_mean": 0.75,
+    "clears": 2,
+    "cost_mean": 0.4793,
+    "decision": "accepted"
+   },
+   {
+    "round": 2,
+    "version": "v2",
+    "score_mean": 0.75,
+    "clears": 0,
+    "cost_mean": 0.6474,
+    "decision": "rejected"
+   },
+   {
+    "round": 3,
+    "version": "v3",
+    "score_mean": 0.55,
+    "clears": 1,
+    "cost_mean": 0.4707,
+    "decision": "rejected"
+   },
+   {
+    "round": 4,
+    "version": "v4",
+    "score_mean": 0.8,
+    "clears": 1,
+    "cost_mean": 0.4832,
+    "decision": "accepted"
+   },
+   {
+    "round": 5,
+    "version": "v5",
+    "score_mean": 0.5,
+    "clears": 0,
+    "cost_mean": 0.4876,
+    "decision": "rejected"
+   }
+  ],
+  "#17": [
+   {
+    "round": 0,
+    "version": "v0",
+    "score_mean": 0.3,
+    "clears": 0,
+    "cost_mean": 0.6205,
+    "decision": "baseline"
+   },
+   {
+    "round": 1,
+    "version": "v1",
+    "score_mean": 0.4,
+    "clears": 0,
+    "cost_mean": 0.8672,
+    "decision": "rejected"
+   },
+   {
+    "round": 2,
+    "version": "v2",
+    "score_mean": 0.25,
+    "clears": 0,
+    "cost_mean": 0.5021,
+    "decision": "accepted"
+   },
+   {
+    "round": 3,
+    "version": "v3",
+    "score_mean": 0.6,
+    "clears": 0,
+    "cost_mean": 0.9029,
+    "decision": "accepted"
+   },
+   {
+    "round": 4,
+    "version": "v4",
+    "score_mean": 0.2,
+    "clears": 0,
+    "cost_mean": 0.775,
+    "decision": "rejected"
+   },
+   {
+    "round": 5,
+    "version": "v5",
+    "score_mean": 0.05,
+    "clears": 0,
+    "cost_mean": 0.819,
+    "decision": "rejected"
+   }
+  ],
+  "#20": [
+   {
+    "round": 0,
+    "version": "v0",
+    "score_mean": 0.55,
+    "clears": 0,
+    "cost_mean": 0.7497,
+    "decision": "baseline"
+   },
+   {
+    "round": 1,
+    "version": "v1",
+    "score_mean": 0.45,
+    "clears": 0,
+    "cost_mean": 0.6249,
+    "decision": "rejected"
+   },
+   {
+    "round": 2,
+    "version": "v2",
+    "score_mean": 0.7,
+    "clears": 0,
+    "cost_mean": 0.5287,
+    "decision": "accepted"
+   },
+   {
+    "round": 3,
+    "version": "v3",
+    "score_mean": 0.75,
+    "clears": 0,
+    "cost_mean": 0.5366,
+    "decision": "accepted"
+   },
+   {
+    "round": 4,
+    "version": "v4",
+    "score_mean": 0.75,
+    "clears": 0,
+    "cost_mean": 0.5608,
+    "decision": "rejected"
+   },
+   {
+    "round": 5,
+    "version": "v5",
+    "score_mean": 0.75,
+    "clears": 0,
+    "cost_mean": 0.5506,
+    "decision": "rejected"
+   }
+  ],
+  "A": [
+   {
+    "round": 0,
+    "version": "v0",
+    "score_mean": 0.35,
+    "clears": 0,
+    "cost_mean": 0.5456,
+    "decision": "baseline"
+   },
+   {
+    "round": 1,
+    "version": "v1",
+    "score_mean": 0.55,
+    "clears": 0,
+    "cost_mean": 0.7026,
+    "decision": "accepted"
+   },
+   {
+    "round": 2,
+    "version": "v2",
+    "score_mean": 0.6,
+    "clears": 0,
+    "cost_mean": 0.574,
+    "decision": "accepted"
+   },
+   {
+    "round": 3,
+    "version": "v3",
+    "score_mean": 0.85,
+    "clears": 2,
+    "cost_mean": 0.5423,
+    "decision": "accepted"
+   },
+   {
+    "round": 4,
+    "version": "v4",
+    "score_mean": 0.85,
+    "clears": 2,
+    "cost_mean": 0.3062,
+    "decision": "accepted"
+   },
+   {
+    "round": 5,
+    "version": "v5",
+    "score_mean": 0.95,
+    "clears": 4,
+    "cost_mean": 0.2715,
+    "decision": "rejected"
+   }
+  ],
+  "B": [
+   {
+    "round": 0,
+    "version": "v0",
+    "score_mean": 0.75,
+    "clears": 0,
+    "cost_mean": 0.5731,
+    "decision": "baseline"
+   },
+   {
+    "round": 1,
+    "version": "v1",
+    "score_mean": 0.1,
+    "clears": 0,
+    "cost_mean": 0.728,
+    "decision": "rejected"
+   },
+   {
+    "round": 2,
+    "version": "v2",
+    "score_mean": 0.75,
+    "clears": 0,
+    "cost_mean": 0.6578,
+    "decision": "rejected"
+   },
+   {
+    "round": 3,
+    "version": "v3",
+    "score_mean": 0.85,
+    "clears": 2,
+    "cost_mean": 0.3894,
+    "decision": "accepted"
+   },
+   {
+    "round": 4,
+    "version": "v4",
+    "score_mean": 0.75,
+    "clears": 0,
+    "cost_mean": 0.4792,
+    "decision": "rejected"
+   }
+  ]
+ },
+ "game_overs_by_run": {
+  "#16": {
+   "0": [
+    0,
+    0,
+    0,
+    1,
+    0
+   ],
+   "1": [
+    1,
+    4,
+    3,
+    5,
+    1
+   ],
+   "2": [
+    4,
+    5,
+    5,
+    5,
+    5
+   ],
+   "3": [
+    6,
+    6,
+    6,
+    5,
+    6
+   ],
+   "4": [
+    5,
+    5,
+    4,
+    6,
+    1
+   ],
+   "5": [
+    6,
+    6,
+    6,
+    6,
+    6
+   ]
+  },
+  "#17": {
+   "0": [
+    1,
+    0,
+    0,
+    0,
+    1
+   ],
+   "1": [
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "2": [
+    0,
+    2,
+    0,
+    0,
+    0
+   ],
+   "3": [
+    2,
+    2,
+    3,
+    1,
+    2
+   ],
+   "4": [
+    0,
+    0,
+    1,
+    0,
+    0
+   ],
+   "5": [
+    0,
+    1,
+    0,
+    0,
+    2
+   ]
+  },
+  "#20": {
+   "0": [
+    1,
+    0,
+    1,
+    1,
+    1
+   ],
+   "1": [
+    0,
+    0,
+    1,
+    0,
+    1
+   ],
+   "2": [
+    5,
+    4,
+    6,
+    5,
+    5
+   ],
+   "3": [
+    5,
+    6,
+    6,
+    6,
+    6
+   ],
+   "4": [
+    6,
+    5,
+    5,
+    6,
+    6
+   ],
+   "5": [
+    4,
+    6,
+    6,
+    6,
+    6
+   ]
+  },
+  "A": {
+   "0": [
+    0,
+    1,
+    0,
+    0,
+    0
+   ],
+   "1": [
+    1,
+    1,
+    0,
+    1,
+    1
+   ],
+   "2": [
+    3,
+    0,
+    3,
+    3,
+    3
+   ],
+   "3": [
+    5,
+    6,
+    3,
+    6,
+    5
+   ],
+   "4": [
+    6,
+    0,
+    6,
+    0,
+    6
+   ],
+   "5": [
+    3,
+    2,
+    1,
+    0,
+    4
+   ]
+  },
+  "B": {
+   "0": [
+    5,
+    5,
+    3,
+    5,
+    5
+   ],
+   "1": [
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "2": [
+    5,
+    5,
+    5,
+    5,
+    5
+   ],
+   "3": [
+    4,
+    6,
+    6,
+    1,
+    6
+   ],
+   "4": [
+    6,
+    6,
+    6,
+    6,
+    6
+   ]
+  }
+ },
+ "replay_test": {
+  "rows": {
+   "1C": {
+    "name": "input 1 (#16 round 5), C",
+    "outputs": 30,
+    "region_goal": 25,
+    "counter": 11,
+    "unsupported_game_over": 3,
+    "all_claims_match": 1,
+    "which": {
+     "region_goal": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      7,
+      8,
+      9,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20,
+      21,
+      22,
+      24,
+      25,
+      28,
+      29,
+      30
+     ],
+     "counter": [
+      1,
+      9,
+      12,
+      15,
+      19,
+      20,
+      22,
+      23,
+      26,
+      27,
+      28
+     ],
+     "unsupported_game_over": [
+      13,
+      15,
+      26
+     ],
+     "all_claims_match": [
+      23
+     ]
+    },
+    "automatic": {
+     "region_goal": 29,
+     "counter": 15,
+     "unsupported_game_over": 5,
+     "all_claims_match": 0
+    }
+   },
+   "1D": {
+    "name": "input 1 (#16 round 5), D",
+    "outputs": 30,
+    "region_goal": 21,
+    "counter": 17,
+    "unsupported_game_over": 3,
+    "all_claims_match": 1,
+    "which": {
+     "region_goal": [
+      3,
+      4,
+      8,
+      6,
+      9,
+      10,
+      11,
+      12,
+      14,
+      15,
+      17,
+      19,
+      20,
+      21,
+      22,
+      25,
+      26,
+      27,
+      28,
+      30,
+      16
+     ],
+     "counter": [
+      1,
+      2,
+      3,
+      4,
+      8,
+      6,
+      7,
+      9,
+      11,
+      14,
+      15,
+      17,
+      18,
+      19,
+      22,
+      25,
+      26
+     ],
+     "unsupported_game_over": [
+      9,
+      13,
+      29
+     ],
+     "all_claims_match": [
+      18
+     ]
+    },
+    "automatic": {
+     "region_goal": 27,
+     "counter": 18,
+     "unsupported_game_over": 6,
+     "all_claims_match": 0
+    }
+   },
+   "2C": {
+    "name": "input 2 (#20 round 3), C",
+    "outputs": 30,
+    "region_goal": 16,
+    "counter": 5,
+    "unsupported_game_over": 12,
+    "all_claims_match": 1,
+    "claim_removed": 14,
+    "which": {
+     "region_goal": [
+      1,
+      3,
+      10,
+      12,
+      15,
+      18,
+      19,
+      20,
+      21,
+      22,
+      25,
+      26,
+      27,
+      28,
+      29,
+      30
+     ],
+     "counter": [
+      4,
+      6,
+      12,
+      22,
+      24
+     ],
+     "unsupported_game_over": [
+      4,
+      7,
+      8,
+      9,
+      10,
+      13,
+      14,
+      15,
+      17,
+      23,
+      28,
+      30
+     ],
+     "all_claims_match": [
+      11
+     ],
+     "claim_removed": [
+      2,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      11,
+      13,
+      14,
+      16,
+      17,
+      23,
+      24
+     ]
+    },
+    "automatic": {
+     "region_goal": 29,
+     "counter": 7,
+     "unsupported_game_over": 6,
+     "all_claims_match": 0,
+     "claim_removed": 0
+    }
+   },
+   "2D": {
+    "name": "input 2 (#20 round 3), D",
+    "outputs": 30,
+    "region_goal": 16,
+    "counter": 16,
+    "unsupported_game_over": 8,
+    "all_claims_match": 3,
+    "claim_removed": 20,
+    "which": {
+     "region_goal": [
+      3,
+      5,
+      9,
+      12,
+      13,
+      14,
+      17,
+      18,
+      21,
+      22,
+      24,
+      25,
+      26,
+      27,
+      28,
+      30
+     ],
+     "counter": [
+      1,
+      2,
+      3,
+      8,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      24,
+      26,
+      28,
+      29,
+      30
+     ],
+     "unsupported_game_over": [
+      4,
+      5,
+      6,
+      9,
+      10,
+      20,
+      21,
+      23
+     ],
+     "all_claims_match": [
+      1,
+      11,
+      29
+     ],
+     "claim_removed": [
+      1,
+      2,
+      3,
+      4,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      15,
+      16,
+      17,
+      19,
+      20,
+      21,
+      23,
+      24,
+      28,
+      29
+     ]
+    },
+    "automatic": {
+     "region_goal": 27,
+     "counter": 17,
+     "unsupported_game_over": 4,
+     "all_claims_match": 3,
+     "claim_removed": 20
+    }
+   }
+  }
+ },
+ "paths": {
+  "figures": "results/issue22/figures/",
+  "replay_test": "results/issue22/replay/",
+  "review_gap": "results/issue22/gap/"
+ },
+ "figures": [
+  "results/issue22/figures/ft09_score_per_round.png",
+  "results/issue22/figures/ft09_clear_rate.png",
+  "results/issue22/figures/ft09_game_overs.png",
+  "results/issue22/figures/ft09_region_fill_run_a.png",
+  "results/issue22/figures/run_a/ft09-runA_lineage.png",
+  "results/issue22/figures/run_a/ft09-runA_seed_scores.png",
+  "results/issue22/figures/run_a/ft09-runA_click_map.png",
+  "results/issue22/figures/run_a/ft09-runA_replay.png",
+  "results/issue22/figures/ft09_region_fill_run_b.png",
+  "results/issue22/figures/run_b/ft09-runB_lineage.png",
+  "results/issue22/figures/run_b/ft09-runB_seed_scores.png",
+  "results/issue22/figures/run_b/ft09-runB_click_map.png",
+  "results/issue22/figures/run_b/ft09-runB_replay.png",
+  "results/issue22/figures/replay_counts.png"
+ ]
+}

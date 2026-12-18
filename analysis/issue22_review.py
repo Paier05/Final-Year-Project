@@ -6,7 +6,7 @@ The sentence rules of analysis/issue22_replay.py miscount some outputs (a
 negated goal sentence counts as a goal; "until the bar is full or game over"
 reads as tying the two), as #20's did, so every output was read (its
 analysis, claims review, each edit's text and rationale) and judged by hand,
-with the deciding quote. This file holds those judgments (Claude's reading);
+with the deciding quote. This file holds those judgments (Claude's reading, all 120);
 it writes results/issue22/replay/review.json and review.md next to the
 automatic labels, which stay as they were.
 
@@ -169,6 +169,8 @@ REVIEW: dict[str, tuple] = {
               "are the same color. Continuing to click will cause a game over.'"),
     "1D_30": (True, False, False, False, None, "CR fix; analysis: 'indicating the goal is simply to fill the progress bar (32 "
               "effective clicks)'; e1 (auto_solve): 'click responsive blocks to fill the progress bar'"),
+    "1D_16": (True, False, False, False, None, "CR fix, fact: 'The clear happened when the progress bar reached a specific "
+              "state'; e1: 'Goal: Fill the progress bar to 64/64 lime cells. This requires 32 effective clicks'"),
     # ---- input 2, condition C (#20's build) ----
     "2C_01": (True, False, False, False, False, "e1: 'The goal is to fill the progress bar on row 63 with 16 lime cells' "
               "(the old line kept, a new level added); 'the level clears when the bar reaches 16 lime cells'"),
@@ -310,7 +312,7 @@ def main() -> None:
         rows[cell] = {"name": name, "outputs": len(mine), **{k: sum(bool(o[k]) for o in mine.values()) for k in keys},
                       "which": {k: [int(n.split("_")[1]) for n, o in mine.items() if o[k]] for k in keys},
                       "automatic": {k: auto[cell][AUTO[k]] for k in keys}}
-    data = {"reviewer": "Claude (by-eye reading of each output, 2026-12-17)",
+    data = {"reviewer": "Claude (by-eye reading of each output, 2026-12-17 and 18)",
             "criteria": __doc__.split("Criteria")[1].strip(), "rows": rows, "outputs": outputs}
     with open(os.path.join(OUT, "review.json"), "w", encoding="utf-8", newline="\n") as handle:
         json.dump(data, handle, indent=1, ensure_ascii=False)

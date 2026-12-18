@@ -295,11 +295,12 @@ def figure_region_fill(run: str, data: dict[str, Any], solved: dict[int, int | N
     return _save(figure, FIG_DIR, f"{GAME}_region_fill_run_{run.lower()}.png")
 
 
-REPLAY_COUNTS = [("region_goal", "the region (bar) as a goal,\nalone or with others"),
-                 ("counter", "the region as a counter /\nfull region = game over"),
-                 ("unsupported_game_over", "a game-over rule the\nframes do not support"),
-                 ("all_claims_match", "all claims match\nthe measured facts"),
-                 ("claim_removed", "input 2: \"fill the bar\" line\nmarked fix/delete and removed")]
+REPLAY_COUNTS = [("region_goal", "bar as a goal\n(alone or\nwith others)"),
+                 ("counter", "bar as a counter /\nfull bar =\ngame over"),
+                 ("unsupported_game_over", "game-over rule\nthe frames do\nnot support"),
+                 ("all_claims_match", "all claims\nmatch the\nmeasured facts"),
+                 ("claim_removed", "\"fill the bar\"\nline marked and\nremoved")]
+CONDITION_NAME = {"C": "C: Fix B + C (#20's build)", "D": "D: C + Fix D (#22's build)"}
 CONDITION_COLOUR = {"C": SLOT3, "D": SLOT4}
 
 
@@ -317,7 +318,7 @@ def figure_replay_counts(review: dict[str, Any]) -> str:
             row = rows[f"{number}{condition}"]
             values = [row.get(key, 0) for key, _label in counts]
             bars = axes.bar(xs + offset, values, width, color=CONDITION_COLOUR[condition], edgecolor=SURFACE,
-                            linewidth=2, zorder=3, label=f"{condition}: {row['name']} ({row['outputs']} outputs)")
+                            linewidth=2, zorder=3, label=f"{CONDITION_NAME[condition]}, {row['outputs']} outputs")
             for bar, value in zip(bars, values):
                 axes.annotate(f"{value}", (bar.get_x() + bar.get_width() / 2, value), textcoords="offset points",
                               xytext=(0, 3), ha="center", va="bottom", fontsize=9, color=TEXT_PRIMARY)
@@ -326,7 +327,7 @@ def figure_replay_counts(review: dict[str, Any]) -> str:
         axes.set_ylim(0, n + 2)
         axes.set_title({"1": "input 1: #16's round-5 Meta input", "2": "input 2: #20's round-3 Meta input"}[number],
                        fontsize=9.5, color=TEXT_PRIMARY, loc="left")
-        axes.legend(loc="upper center", bbox_to_anchor=(0.5, -0.2), ncol=1, frameon=False, fontsize=8,
+        axes.legend(loc="upper center", bbox_to_anchor=(0.5, -0.3), ncol=2, frameon=False, fontsize=8,
                     labelcolor=TEXT_PRIMARY)
     grid[0].set_ylabel(f"Meta LLM outputs (of {n} per input and condition)", fontsize=9, color=TEXT_PRIMARY)
     figure.suptitle("ft09: offline replay test, C (Fix B + C) vs D (+ Fix D), Qwen3.8-27B, temperature 0.3; "
