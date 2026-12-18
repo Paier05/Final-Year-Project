@@ -496,6 +496,12 @@ Assumptions and choices (to be shown to the owner at step 2):
   bar). Paused at round 3 evaluate (277 > 199 min left).
 - Next on "continue": resubmit Run B only (`EVO_GUARD_FACTOR=1.2`).
 
+### 2026-12-18 16:45 — Part 4 submitted, Run B only (the user: "continue")
+
+- Run B `paused`, no lock file. **Job 76447** (TC1N02,
+  `EVO_GUARD_FACTOR=1.2`): resumed round 3, evaluating v3. Preflight OK.
+  Stops by about 22:25. Comment 7835341656. One TC1 slot free.
+
 ## Open questions / risks
 
 - (step 2) Run B (start from #16's v4): the owner's call; asked.
