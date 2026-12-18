@@ -549,6 +549,18 @@ Assumptions and choices (to be shown to the owner at step 2):
   2's review had 2 of 5 claims in v0 (I said none).
 - Draft: `results/issue22/final_report.md` (replay section pending).
 
+### 2026-12-18 23:15 — Final report posted; no PR (the owner asked)
+
+- Replay done: 76455 (52 calls, 1 failed, labels; exits 1 for the failed
+  call) + 76456 (`1D_16`, labels 120/120, exit 0). All 120 judged by hand.
+  Hand counts (bar as a goal): input 1 C 25 / D 21, input 2 C 16 / D 16;
+  bar as a counter 11 → 17, 5 → 16; input 2 line removed 14 → 20 (exact
+  check 0 → 20), but 17 of D's 20 removals put in another wrong goal.
+- Results commit 5c53c6a (figures, replay, gap, report.json), report
+  a190046; branch pushed (no PR). Final report: comment 7844470557.
+- No TC1 jobs left; `~/.evo_harness_env` kept (shared with #15);
+  `~/evo-harness-22` kept.
+
 ## Open questions / risks
 
 - (step 2) Run B (start from #16's v4): the owner's call; asked.
@@ -576,3 +588,20 @@ Assumptions and choices (to be shown to the owner at step 2):
   partly true.
 
 ## Summary (fill in at the end)
+
+- Fix D implemented (D1 region lines + sentence, D2a header, D2b review,
+  D2c check + one retry), 74 tests in `scorer/tests22.py`, smoke passed.
+- Run A (v0): 5 rounds, final parent v4 0.85, 8/30 clears (v3 2, v4 2,
+  v5 4; v5 0.95 rejected on the worst-episode drop). Run B (#16's v4): 5
+  rounds, final parent v3 0.85, 2/25 clears.
+- All 10 clears are the same tile pattern reached by a fixed click order
+  (9 exactly 10 actions after a restart); no harness names the rule, and
+  the bar stays the goal in step text, skills and hedges.
+- Fix D's measurable effects: the claims review fixed `find_toggle_blocks`
+  (screen-changing clicks 10 % -> 98 %), and in the replay the Meta LLM
+  calls the bar a counter far more often; it did not reduce "fill the
+  bar" as a goal (replay 25 -> 21, 16 -> 16; live: rewritten, not
+  removed). Gaps: 12/54 reviewed claims not in the parent, steps 0/4 and
+  skills 1/28 reviewed; D2c's retry lost a right observation once;
+  skill-name false positive on `maroon(9)`.
+- Final report: issue comment 7844470557. No PR yet (owner's call).
