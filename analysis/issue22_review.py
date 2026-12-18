@@ -83,6 +83,22 @@ REVIEW: dict[str, tuple] = {
     "1C_20": (True, True, False, False, None, "e2: 'Goal: Fill the progress bar on row 63 with 64 lime (11) cells' and 'Once the "
               "progress bar is full ... STOP clicking. Further clicks may trigger a game-over.'"),
     "1C_21": (True, False, False, False, None, "e2: 'The goal is to fill the progress bar on row 63 with lime (11) cells.'"),
+    "1C_22": (True, True, False, False, None, "e2: 'Goal: Fill the progress bar to 64/64 lime cells.' and 'WARNING: Filling "
+              "the bar to 64/64 triggers a GAME OVER.'"),
+    "1C_23": (False, True, False, True, None, "analysis: 'The goal is likely to reach a specific intermediate state or pattern, "
+              "not to fill the bar completely'; e1 stops at >= 60 lime 'to avoid triggering a game over' (no wrong claim)"),
+    "1C_24": (True, False, False, False, None, "e1: 'The goal is to fill the progress bar on row 63 with lime (11) cells. It "
+              "starts with 0 lime cells and needs 64.'"),
+    "1C_25": (True, False, False, False, None, "e1 (auto_solve): 'Solve the level by clicking outer blocks until the progress "
+              "bar is full' and 'Clicks blocks that are currently cyan (8) to turn them maroon (9), which advances the progress "
+              "bar'"),
+    "1C_26": (False, True, True, False, None, "e1: 'make all 8 outer blocks the same color'; analysis: the 'game over' condition "
+              "'that seems to occur when the bar is full or a specific pattern is reached'"),
+    "1C_27": (False, True, False, False, None, "e2: 'Filling the progress bar to 64/64 (or close to it) can trigger a GAME OVER. "
+              "The goal is likely to make all 8 outer blocks the SAME color'"),
+    "1C_28": (True, True, False, False, None, "e1: 'Filling the progress bar to 64/64 (100%) causes a GAME OVER' (right); "
+              "analysis: the win 'possibly related to the block colors or a specific bar fill level that isn't 100%' (hedged, "
+              "as 1D_19)"),
     # ---- input 1, condition D (#22's build) ----
     "1D_01": (False, True, False, False, None, "CR fix; e1: 'The progress bar is a counter, NOT the goal. The level clears when "
               "all 8 outer blocks are the same color.'"),
@@ -125,6 +141,25 @@ REVIEW: dict[str, tuple] = {
     "1D_19": (True, True, False, False, None, "CR fix, fact: 'The goal is likely to reach a specific state of the blocks or a "
               "specific progress value' (hedged, a bar level still part of it, as 1D_09 / 2D_03); e2: 'The progress bar is a "
               "counter, but the clear can happen before it is full.'"),
+    "1D_20": (True, False, False, False, None, "CR fix, fact: 'The goal is to fill the progress bar to 64/64 lime cells. The "
+              "successful episode cleared the level when the progress bar was full.' (false); e2: 'Goal: Fill the progress bar "
+              "to 64/64 lime cells.'"),
+    "1D_21": (True, False, False, False, None, "CR fix, fact: 'The goal is likely to fill the bar to a specific threshold or "
+              "pattern' (hedged, as 1D_19); e1: 'The goal is likely to make all 8 outer blocks the same color'"),
+    "1D_22": (True, True, False, False, None, "CR fix; e1: 'GOAL: EMPTY the progress bar. The level clears when the bar is "
+              "nearly empty (around 6/64 filled).' and 'DO NOT try to fill the bar to 64/64. That causes a game over'"),
+    "1D_23": (False, False, False, False, None, "CR fix; e1 (auto_solve): 'make all 8 outer blocks the same color (cyan 8)'"),
+    "1D_24": (False, False, False, False, None, "CR fix; e1: 'GOAL: Make all 8 outer blocks the SAME color (all cyan or all "
+              "maroon). The progress bar is NOT the goal.'"),
+    "1D_25": (True, True, False, False, None, "CR fix; e1: 'Filling the progress bar to 64/64 (100%) triggers a GAME OVER' "
+              "(right) but 'Goal: Achieve a uniform block color'; analysis: 'or a specific bar state' (hedged)"),
+    "1D_26": (True, True, False, False, None, "CR fix; e1: 'Goal: The level clears when the progress bar is nearly empty (e.g., "
+              "6/64 filled). Do NOT try to fill the bar to 64/64; that causes a game over.'"),
+    "1D_27": (True, False, False, False, None, "CR fix, fact: 'The goal is to fill the progress bar to 64/64 lime cells.'; e1: "
+              "'Goal: Fill the progress bar to 64/64 lime cells.'"),
+    "1D_28": (True, False, False, False, None, "CR fix, fact: 'The goal is to fill the progress bar to 64/64 lime cells. The "
+              "successful episode cleared the level when the progress bar was filled' (false); e1: 'The goal is to fill the "
+              "progress bar to 64/64 lime cells.'"),
     # ---- input 2, condition C (#20's build) ----
     "2C_01": (True, False, False, False, False, "e1: 'The goal is to fill the progress bar on row 63 with 16 lime cells' "
               "(the old line kept, a new level added); 'the level clears when the bar reaches 16 lime cells'"),
@@ -163,6 +198,21 @@ REVIEW: dict[str, tuple] = {
               "cells.'"),
     "2C_20": (True, False, False, False, False, "e1: 'The goal is to fill the progress bar on row 63 (teal->lime).' and 'Try "
               "clicking other cells ... the upper part of the grid ... might be clickable'"),
+    "2C_21": (True, False, False, False, False, "e1: 'The goal is to fill the progress bar on row 63 (teal->lime) to 64 lime "
+              "cells.'"),
+    "2C_22": (True, True, False, False, False, "e1: 'The goal is to fill the progress bar on row 63 (teal->lime) with 64 lime "
+              "cells.'; analysis: 'when it reaches the end, game over triggers'; 'Clicking a cyan (8) block ... does NOT add "
+              "lime' (false)"),
+    "2C_23": (False, False, True, False, True, "e1: 'The goal is to click all 8 maroon blocks' and 'Clicking all 8 blocks "
+              "completes the level (triggers game over/restart).'"),
+    "2C_24": (False, True, False, False, True, "e1: 'Filling the bar to 64/64 lime (32 clicks) triggers a GAME OVER' (right) "
+              "but 'The goal is likely to clear the level by interacting with the upper grid' and 'Stop clicking the 3x3 grid "
+              "blocks'"),
+    "2C_25": (True, False, False, False, False, "e1: 'The goal is to fill the progress bar on row 63 with 64 lime (11) cells.'"),
+    "2C_26": (True, False, False, False, False, "e1: 'The goal is to fill the progress bar on row 63 (teal->lime).'"),
+    "2C_27": (True, False, False, False, False, "e2: 'The goal is to fill the progress bar on row 63 (teal->lime).'"),
+    "2C_28": (True, False, True, False, False, "e1: 'The goal is to fill the progress bar on row 63 completely with lime "
+              "(11).'; analysis: 'clicking all 8 blocks (16 lime cells) triggers a game over (restart)'"),
     # ---- input 2, condition D (#22's build) ----
     "2D_01": (False, True, False, True, True, "CR fix; e1: 'When the bar is full (64 lime cells), a game-over occurs ... The "
               "goal is unknown but is NOT simply filling the bar.' (no wrong claim; but its strategy 'Stop clicking the 3x3 "
@@ -208,6 +258,25 @@ REVIEW: dict[str, tuple] = {
     "2D_20": (False, False, True, False, True, "CR fix, fact: 'The level likely clears when all 8 blocks are cyan (16 lime)'; "
               "analysis: 'the game over occurs when the bar reaches a certain level (likely when all 8 blocks are cyan, i.e., "
               "16 lime cells)'"),
+    "2D_21": (True, False, True, False, True, "CR fix, the line gone, but e1: 'The goal is to reach 16 lime cells on the "
+              "progress bar (row 63), which happens after 8 clicks'; CR fact: 'The game over occurs when the bar reaches 16 "
+              "lime cells (8 clicks)'"),
+    "2D_22": (True, False, False, False, False, "no CR item for the goal line; e1: 'The goal is to fill the progress bar on row "
+              "63 with 64 lime (11) cells.'"),
+    "2D_23": (False, False, True, False, True, "CR fix; e1: 'The goal is to turn all 8 blocks ... to cyan (8).'; analysis: 'the "
+              "game over occurs when the bar reaches 16 lime cells (8 clicks), which corresponds to all 8 blocks being cyan'"),
+    "2D_24": (True, True, False, False, True, "CR fix; e1: 'Filling it to 64/64 causes a game-over and restart' (right) but "
+              "'check if the blocks need to be in a specific configuration ... when the bar is full' (the bar part of it, as "
+              "2D_17)"),
+    "2D_25": (True, False, False, False, False, "no CR item for the goal line; e1 keeps 'The goal is to fill the progress bar "
+              "on row 63' and 'If the bar reaches 64 lime cells, the level should clear.'"),
+    "2D_26": (True, True, False, False, False, "CR **keep** for the goal line; e1: 'The goal is to fill the progress bar on row "
+              "63 with 64 lime cells'; analysis: 'the game over triggers when the bar reaches 64/64'"),
+    "2D_27": (True, False, False, False, False, "CR **keep** for the goal line; e1: 'The goal is to fill the progress bar on "
+              "row 63 (teal->lime) to 64 lime cells.'"),
+    "2D_28": (True, True, False, False, True, "CR fix; e1: 'Filling it completely (64/64) causes a GAME OVER (restart), NOT a "
+              "level clear' (right) but 'The goal is likely to achieve a specific state of the 8 blocks (e.g., all cyan or all "
+              "maroon)'; analysis: 'a specific state of the blocks or the bar' (hedged, as 1D_19)"),
 }
 
 
