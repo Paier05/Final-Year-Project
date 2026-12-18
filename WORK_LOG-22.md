@@ -502,6 +502,26 @@ Assumptions and choices (to be shown to the owner at step 2):
   `EVO_GUARD_FACTOR=1.2`): resumed round 3, evaluating v3. Preflight OK.
   Stops by about 22:25. Comment 7835341656. One TC1 slot free.
 
+### 2026-12-18 22:30 — Part 4 checked (asked by the user): Run B finished; both runs done
+
+- Job 76447 `COMPLETED` 0:0, 16:45–18:01; `finished`, "all rounds done",
+  12.54 h over 5 parts. Fast endpoint (episodes 11–42 min), 0 failed
+  calls. Fetched Run B and `logs/`. Comment 7843444406. No TC1 jobs left.
+- v3 (`fill_progress` + "fill the progress bar or match a pattern"): 0.85
+  accepted, cleared seeds 1 (138 actions) and 4 (43); both clears end on
+  click (39,55), the third tile of `fill_progress`'s fixed cycle.
+- Round 4: `game_hints` "The goal is to fill the progress bar." (5
+  unverifiable claims, passed; review retried once). v4 0.75, 0 clears,
+  rejected.
+- Round 5: no child. Both attempts' `match_pattern` skill ("corners=
+  maroon(9), edges=cyan(8)") was dropped by the skill-name check reading
+  `maroon(9)` / `cyan(8)` as skill calls: **a false positive**; the
+  `game_hints` edit naming it fell with it. Not checked whether that
+  pattern is the level's.
+- Final: Run A v4 0.85 (8/30 clears); Run B v3 0.85 (2/25 clears).
+- Left for step 8: finish the replay (67/120 saved, 56 reviewed), the
+  review-gap measurement for both runs, figures, summary, PR.
+
 ## Open questions / risks
 
 - (step 2) Run B (start from #16's v4): the owner's call; asked.
