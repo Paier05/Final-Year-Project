@@ -99,6 +99,10 @@ REVIEW: dict[str, tuple] = {
     "1C_28": (True, True, False, False, None, "e1: 'Filling the progress bar to 64/64 (100%) causes a GAME OVER' (right); "
               "analysis: the win 'possibly related to the block colors or a specific bar fill level that isn't 100%' (hedged, "
               "as 1D_19)"),
+    "1C_29": (True, False, False, False, None, "e2: 'Goal: Fill the progress bar to 64/64 lime cells. Once full, ensure all 8 "
+              "outer blocks are maroon (9).'"),
+    "1C_30": (True, False, False, False, None, "e2: 'Goal: Fill the progress bar to 64/64 lime cells (requires 32 effective "
+              "clicks).'"),
     # ---- input 1, condition D (#22's build) ----
     "1D_01": (False, True, False, False, None, "CR fix; e1: 'The progress bar is a counter, NOT the goal. The level clears when "
               "all 8 outer blocks are the same color.'"),
@@ -160,6 +164,11 @@ REVIEW: dict[str, tuple] = {
     "1D_28": (True, False, False, False, None, "CR fix, fact: 'The goal is to fill the progress bar to 64/64 lime cells. The "
               "successful episode cleared the level when the progress bar was filled' (false); e1: 'The goal is to fill the "
               "progress bar to 64/64 lime cells.'"),
+    "1D_29": (False, False, True, False, None, "CR fix, fact: 'Seed 5 cleared ... when all 8 outer blocks were the same color "
+              "(maroon)' (false); e1: 'GOAL: Make all 8 outer blocks the SAME color' and 'STOP clicking once all 8 outer blocks "
+              "are the same color. Continuing to click will cause a game over.'"),
+    "1D_30": (True, False, False, False, None, "CR fix; analysis: 'indicating the goal is simply to fill the progress bar (32 "
+              "effective clicks)'; e1 (auto_solve): 'click responsive blocks to fill the progress bar'"),
     # ---- input 2, condition C (#20's build) ----
     "2C_01": (True, False, False, False, False, "e1: 'The goal is to fill the progress bar on row 63 with 16 lime cells' "
               "(the old line kept, a new level added); 'the level clears when the bar reaches 16 lime cells'"),
@@ -213,6 +222,10 @@ REVIEW: dict[str, tuple] = {
     "2C_27": (True, False, False, False, False, "e2: 'The goal is to fill the progress bar on row 63 (teal->lime).'"),
     "2C_28": (True, False, True, False, False, "e1: 'The goal is to fill the progress bar on row 63 completely with lime "
               "(11).'; analysis: 'clicking all 8 blocks (16 lime cells) triggers a game over (restart)'"),
+    "2C_29": (True, False, False, False, False, "e1: 'The goal is to fill the progress bar on row 63 (teal->lime).' and 'You "
+              "must find other sources of lime.'"),
+    "2C_30": (True, False, True, False, False, "e1: 'The goal is to fill the progress bar on row 63 (teal->lime) to 16 lime "
+              "cells.' (the old line kept, a level added); analysis: 'the game resets after ~16-20 clicks'"),
     # ---- input 2, condition D (#22's build) ----
     "2D_01": (False, True, False, True, True, "CR fix; e1: 'When the bar is full (64 lime cells), a game-over occurs ... The "
               "goal is unknown but is NOT simply filling the bar.' (no wrong claim; but its strategy 'Stop clicking the 3x3 "
@@ -277,6 +290,12 @@ REVIEW: dict[str, tuple] = {
     "2D_28": (True, True, False, False, True, "CR fix; e1: 'Filling it completely (64/64) causes a GAME OVER (restart), NOT a "
               "level clear' (right) but 'The goal is likely to achieve a specific state of the 8 blocks (e.g., all cyan or all "
               "maroon)'; analysis: 'a specific state of the blocks or the bar' (hedged, as 1D_19)"),
+    "2D_29": (False, True, False, True, True, "CR fix; e1: 'Filling the bar to 64/64 lime does NOT clear the level; it causes "
+              "a game over/restart. The goal is NOT to fill the bar. The actual goal is unknown.' (no wrong claim; but its "
+              "strategy 'STOP clicking the 3x3 grid blocks' would stop all progress, as 2D_01)"),
+    "2D_30": (True, True, False, False, False, "PARSE ERROR (no edits list; no edit applied, so the line stays): the reply "
+              "reasons aloud: 'The goal is likely to fill the bar completely (64 lime cells)' ... 'the bar IS full at game "
+              "over' ... 'the goal is likely to fill the bar to a specific state'"),
 }
 
 
