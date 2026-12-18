@@ -476,6 +476,26 @@ Assumptions and choices (to be shown to the owner at step 2):
 - To do at the end: measure the gap offline for every round of both runs
   (quoted claims not in the parent; parent claims never reviewed).
 
+### 2026-12-18 16:31 — Part 3 checked (asked by the user): Run A finished, Run B paused at round 3
+
+- Both `COMPLETED` 0:0, no lock files, 0 failed model calls. Fetched both
+  runs and `logs/`. Comment 7835056337.
+- **Run A** job 76434 (20:58–23:30): **finished**, 11.20 h over 3 parts.
+  v4 0.85 accepted (cheaper; seeds 2 and 4 cleared in 10 actions with the
+  same toggles: "first 6 blocks" of `find_toggle_blocks()`, whose order is
+  fixed). Round 5's review quoted 2 player-note lines not in v4 ("GAME
+  OVER when ALL 8 blocks are same color" keep; bar goal "fix" to "clears
+  at 18/64 lime (9 toggles)"); v5's strategy states both (false, passed as
+  unverifiable). **v5 0.95 with 4 clears, rejected**: worst-episode drop
+  +0.1009 > 0.1. Final parent v4 (0.85). Clears: v3 2, v4 2, v5 4 = 8/30.
+- **Run B** job 76435 (20:58–23:19, factor 1.2): v2 0.75 rejected (not
+  cheaper). Round 3: attempt 1 all 3 edits repeats (dropped), review
+  again quoted the rejected v1; attempt 2 reviewed v0's hedged bar goal
+  as **fix** → `game_hints` "fill the progress bar or match a pattern" +
+  skill `fill_progress` (clicks the 8 tiles in a fixed order to fill the
+  bar). Paused at round 3 evaluate (277 > 199 min left).
+- Next on "continue": resubmit Run B only (`EVO_GUARD_FACTOR=1.2`).
+
 ## Open questions / risks
 
 - (step 2) Run B (start from #16's v4): the owner's call; asked.
