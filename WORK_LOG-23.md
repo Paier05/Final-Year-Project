@@ -313,3 +313,38 @@ removed limits). A job id and a progress comment after each part.
   get to about 460–490). So round 0 will very likely end on the time limit
   in all three games, the round-0 guard will pause each run before round 1
   (~20:30), and the decision goes to the owner.
+
+### 2026-12-21 19:45 — owner's change: 15 rounds, 400 actions; new part 1 = job 76569
+
+- **Owner's decision (in chat, 19:33–19:36):** "reduce to 15 version first
+  and 400 action budget"; answers: accept time-limit endings (go on past
+  round 0 with EVO_ROUND0_OK=1), cancel job 76555 now and restart; "keep it
+  running until the time limit and I will come and continue". I told the
+  owner first that 400 actions changes little against the time limit (at
+  the speeds seen only ~4 of 15 episodes would reach 400 in 3 h 40).
+- Deviations from the issue, recorded: **rounds 15 (issue: 20)**,
+  **max_actions 400 (issue: 500)**, snapshots 5/10/15 and final-check
+  labels v0, best@r5, best@r10, best@r15 (issue: + best@r20), blocks
+  1–5 / 6–10 / 11–15; episodes may end on the time limit and the run goes
+  on. The gate's cost scale stays 3 M / 500 / 500 (the issue's scale; it is
+  not a limit). "First": the run can be extended to 20 rounds later with
+  `--rounds 20` (evolve_run extends a finished run).
+- Job 76555 stopped cleanly with `scancel --signal=USR1 --batch` at 19:35
+  (COMPLETED 0:0 after 2 h 47 min; all three runs `paused`, locks gone).
+  Its round 0 (500 actions, 15 unfinished episodes, cut) is moved aside on
+  TC1 to `runs/<game>-v8-500a`; to be fetched and reported as a side result.
+  In its logs: 31 failed player calls, all HTTP 524 (the endpoint's proxy
+  timed out at 100 s): ls20 6, ft09 18, vc33 7; each was a turn with no
+  action. The 2 × HTTP 500 per game are the preflight probe of the flash
+  model.
+- A test caught a real mismatch while changing the budget: the Meta
+  prompt's cost line used the action *budget* as the action scale ("actions
+  / 400") while the gate divides by the cost scale (500). Fixed: the cost
+  line shows the cost scale's value. Earlier configs' prompts are
+  byte-identical (tests22's rebuilt Meta inputs match their saved files;
+  tests17 passes); tests23 passes. Commit cc6a695. No new smoke job: the
+  code paths are the smoke-tested ones; only config values and that prompt
+  line changed.
+- **New part 1 = job 76569** (`sbatch --export=ALL,EVO_ROUND0_OK=1
+  cluster/job_v8.sh`, commit cc6a695, all three games, fresh `runs/<game>-v8`).
+  It runs to its 6-hour limit; the owner will say "continue".
