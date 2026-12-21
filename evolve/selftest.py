@@ -20,6 +20,8 @@ the attempt that cleared kept out of the Meta input, leaks).
 episode sections, the cite check, leaks).
 #22 adds scorer/tests22.py (Fix D: D1's measured lines, the "unverified"
 header, the claims review and its retry, --start-harness, leaks).
+#18 adds scorer/tests18.py (10 rounds, the measures and snapshots, ls20 under
+#16's rules and its leak test, the final check, the final-check graphs).
 """
 
 from __future__ import annotations
@@ -348,6 +350,9 @@ def main() -> None:
     from scorer import tests22 as selftest22
 
     selftest22.main()
+    from scorer import tests18 as selftest18
+
+    selftest18.main()
     print("all self-tests passed")
 
 

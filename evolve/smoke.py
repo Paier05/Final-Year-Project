@@ -182,6 +182,8 @@ def main(cfg: dict[str, Any], root: str, log: Callable[[str], None], redact: Cal
             _issue16_checks(small, root, archive, seen, check)
         _issue20_checks(cfg, root, paths, archive, check)
         _issue22_checks(cfg, root, paths, archive, check, lambda: loop.make_client(cfg, "meta"))
+        if cfg.get("measures"):
+            _issue18_checks(cfg, root, archive, check)
     except Exception as error:  # noqa: BLE001 - a failed check, reported
         lock.release()
         check("short episode + checkpoint + resume", False, redact(f"{type(error).__name__}: {error}")[:300])
@@ -244,9 +246,12 @@ def _issue16_checks(cfg: dict[str, Any], root: str, archive: dict[str, Any], see
     check("action_log in the sandbox", not failed and cell.stdout.startswith("1 1 "),
           (cell.stdout.strip() or cell.error or "")[:200])
 
+    # #18: a game with no click (ls20) takes its first move instead; a click
+    # there is refused and the check would run no env step.
+    body = ('def smoke_click():\n    """Clicks the top-left cell once."""\n    action(6, x=0, y=0)\n' if move == 6 else
+            f'def smoke_click():\n    """Takes action {move} once."""\n    action({move})\n')
     edit = normalise({"op": "add", "target": "skill", "name": "smoke_click", "test": "smoke_click()",
-                      "content": 'def smoke_click():\n    """Clicks the top-left cell once."""\n'
-                                 '    action(6, x=0, y=0)\n'}, "meta")
+                      "content": body}, "meta")
     harness = build_v0(cfg.get("v0_drop_prompts") or ())
     harness.skills["smoke_click"] = edit["content"]
     checker = StateChangeChecker(cfg, episodes, for_game(cfg["game"]).read_state)
@@ -395,6 +400,80 @@ def _issue22_checks(cfg: dict[str, Any], root: str, paths: Any, archive: dict[st
               f"{sum(1 for c in checked if c['in_parent'])}/{len(checked)}, left in the child "
               f"{len(record['stale_claim_kept'])}; {len(reply.get('edits') or [])} edit(s); "
               f"{reply.get('tokens_out')} tokens out; reply saved to smoke_meta_reply_fixd.txt")
+
+
+def _issue18_checks(cfg: dict[str, Any], root: str, archive: dict[str, Any],
+                    check: Callable[[str, bool | None, str], None]) -> None:
+    """#18: one real Meta LLM call (Analyze + Propose on the smoke run's v0),
+    the round's player and Meta tokens kept apart by the measures, and the
+    leak scan run on that real Meta input."""
+    from evolve import analyze as analyze_mod
+    from evolve import loop
+    from evolve import measures
+    from evolve.harness import load_harness
+    from evolve.propose import SCORE_UNDISCLOSED, meta_edits, meta_messages
+    from scorer import parts_disclosed, short_name
+
+    v0 = load_harness("v0", os.path.join(root, "harnesses"))
+    entry = archive["versions"][0]
+    measures.refresh(archive, root, cfg, read_json(os.path.join(root, STATE_FILE)))
+    played = archive["rounds"][0]["measures"]
+    player = sum(e["tokens_in"] + e["tokens_out"] for e in entry["episodes"])
+    report = analyze_mod.analyze(v0, entry, archive["versions"], game=cfg["game"], disclose=parts_disclosed(cfg))
+    started = time.monotonic()
+    meta = meta_edits(report, v0, cfg, loop.make_client(cfg, "meta"))
+    meta_round = measures.meta_round([{"meta": meta, "info": {}}])
+    write_json_atomic(os.path.join(root, "smoke_meta.json"), {k: meta.get(k) for k in (
+        "tokens_in", "tokens_out", "finish_reason", "prompt_chars", "parse_error", "analysis", "edits")})
+    ok = (played["player_tokens"] == player > 0 and played["meta_tokens"] == 0 and meta["tokens_in"] > 0
+          and meta["tokens_out"] > 0 and meta_round["tokens"] == meta["tokens_in"] + meta["tokens_out"])
+    check("player and Meta LLM tokens recorded separately", ok,
+          f"round 0: player tokens {played['player_tokens']} (5 episodes, from the responses), Meta tokens "
+          f"{played['meta_tokens']}; one Meta call ({cfg['meta']['model']}): {meta['tokens_in']} in + "
+          f"{meta['tokens_out']} out in {time.monotonic() - started:.0f}s, {len(meta.get('edits') or [])} edits"
+          + (f", parse error {meta['parse_error'][:80]}" if meta.get("parse_error") else ""))
+    full = "\n\n".join(m["content"] for m in meta_messages(report, v0, cfg))
+    observed = "\n".join([player_text(analyze_mod.load_episodes(entry)),
+                          (report.get("frame_evidence") or {}).get("text") or ""])
+    ours, theirs = split_leaks(short_name(cfg["game"]), full, observed)
+    check("leak scan of the real Meta LLM input", not ours and SCORE_UNDISCLOSED in full,
+          f"{len(full)} chars, the neutral score paragraph, game-notes facts in text the harness wrote: "
+          f"{ours or 'none'}" + (f"; only in the player's own text or the frame evidence (observations of its "
+                                  f"own play, not a leak): {theirs}" if theirs else ""))
+
+
+# The player's own text in a trajectory: what it wrote and what its code printed.
+PLAYER_TEXT_KEYS = ("reply", "code", "stdout", "notes", "error")
+
+
+def player_text(episodes: list[dict[str, Any]]) -> str:
+    return "\n".join(str(r.get(k) or "") for e in episodes for r in e["records"]
+                     if r.get("type") == "tool_call" for k in PLAYER_TEXT_KEYS)
+
+
+def split_leaks(game: str, text: str, observed: str) -> tuple[list[str], list[str]]:
+    """#18 smoke (job 75833): a real Meta input carries the player's notes
+    and replies verbatim and the frame evidence of its clicks, so it can hold
+    a game-notes fact the player saw or did (vc33: "maroon(61,33)" from the
+    object list in its notes). Each hit of the leak patterns is split into
+    those whose matched text is nowhere in the player's own text or the frame
+    evidence (ours: a leak) and those that are (theirs: an observation). The
+    scripted leak tests, with no such text, stay strict."""
+    import re
+
+    from scorer.tests import LEAK_PATTERNS
+
+    def norm(value: str) -> str:
+        return re.sub(r"\s+", " ", value).lower()
+
+    seen = norm(observed)
+    ours: list[str] = []
+    theirs: list[str] = []
+    for fact, patterns in LEAK_PATTERNS[game].items():
+        for pattern in patterns:
+            for match in re.finditer(pattern, text, re.IGNORECASE):
+                (theirs if norm(match.group(0)) in seen else ours).append(f"{fact}: {match.group(0)!r}")
+    return ours, theirs
 
 
 def _finish(root: str, checks: list[dict[str, Any]], log: Callable[[str], None]) -> int:

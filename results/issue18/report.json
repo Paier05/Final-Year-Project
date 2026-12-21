@@ -1,0 +1,4654 @@
+{
+ "games": {
+  "ls20": {
+   "run_dir": "runs/ls20-v6",
+   "snapshots": {
+    "best@r5": "v0",
+    "best@r10": "v0"
+   },
+   "summary": {
+    "plateau_start": 0,
+    "plateau_window": 3,
+    "last_accepted_round": null,
+    "last_improvement_round": null,
+    "player_tokens": 23898226,
+    "meta_tokens": 398217,
+    "time_used_s": 32145.1
+   },
+   "rounds": [
+    {
+     "round": 0,
+     "version": "v0",
+     "parent": null,
+     "decision": "baseline",
+     "reason": "v0 is the starting parent",
+     "score_mean": 0.7486,
+     "score_std": 0.1559,
+     "scores": {
+      "1": 0.8286,
+      "2": 0.6571,
+      "3": 1.0,
+      "4": 0.5429,
+      "5": 0.7143
+     },
+     "clears": 1,
+     "n": 5,
+     "clear_rate": 0.2,
+     "tokens_per_clear": 2686026,
+     "tokens_per_cleared_episode": 90762,
+     "actions_per_cleared_episode": 33,
+     "cheapest_clear": {
+      "tokens": 90762,
+      "actions": 33,
+      "seed": 3
+     },
+     "tokens_per_episode": 585836,
+     "score_per_1m_tokens": 1.3935,
+     "clear_episodes": [
+      {
+       "seed": 3,
+       "tokens": 90762,
+       "actions": 33
+      }
+     ],
+     "end_reasons": {
+      "budget_actions": 4,
+      "level1_solved": 1
+     },
+     "cell_errors": 32,
+     "parse_failures": 4,
+     "player_tokens": 2686026,
+     "meta_tokens": 0,
+     "run_tokens_cumulative": 2686026,
+     "wall_s": 4115.0,
+     "best_version": "v0",
+     "best_score": 0.7486,
+     "best_tokens_per_clear": 2686026,
+     "proposed": 0,
+     "dropped": 0,
+     "repeat_drops": 0,
+     "dropped_by_check": {},
+     "attempts": 0,
+     "meta_input_chars": null,
+     "rejected_section_chars": 0,
+     "harness": {
+      "skills": 4,
+      "skill_names": [
+       "bfs_to_target",
+       "grid_region",
+       "obstacle_map",
+       "player_detector"
+      ],
+      "skill_chars": 3829,
+      "skill_lines": 91,
+      "steps": 6,
+      "step_chars": 717,
+      "prompt_chars": {
+       "system": 2303,
+       "format": 407
+      },
+      "notes_chars": 0,
+      "system_prompt_chars": 6764
+     },
+     "best_harness": {
+      "skills": 4,
+      "skill_names": [
+       "bfs_to_target",
+       "grid_region",
+       "obstacle_map",
+       "player_detector"
+      ],
+      "skill_chars": 3829,
+      "skill_lines": 91,
+      "steps": 6,
+      "step_chars": 717,
+      "prompt_chars": {
+       "system": 2303,
+       "format": 407
+      },
+      "notes_chars": 0,
+      "system_prompt_chars": 6764
+     },
+     "edits_written": []
+    },
+    {
+     "round": 1,
+     "version": "v1",
+     "parent": "v0",
+     "decision": "rejected",
+     "reason": "no gate-score gain (-0.2104; progress -0.1143, cost +0.1923)",
+     "score_mean": 0.6343,
+     "score_std": 0.106,
+     "scores": {
+      "1": 0.8286,
+      "2": 0.5429,
+      "3": 0.5429,
+      "4": 0.6,
+      "5": 0.6571
+     },
+     "clears": 0,
+     "n": 5,
+     "clear_rate": 0.0,
+     "tokens_per_clear": null,
+     "tokens_per_cleared_episode": null,
+     "actions_per_cleared_episode": null,
+     "cheapest_clear": null,
+     "tokens_per_episode": 777079,
+     "score_per_1m_tokens": 0.8112,
+     "clear_episodes": [],
+     "end_reasons": {
+      "budget_actions": 5
+     },
+     "cell_errors": 42,
+     "parse_failures": 7,
+     "player_tokens": 3909830,
+     "meta_tokens": 20352,
+     "run_tokens_cumulative": 6616208,
+     "wall_s": 6145.5,
+     "best_version": "v0",
+     "best_score": 0.7486,
+     "best_tokens_per_clear": 2686026,
+     "proposed": 2,
+     "dropped": 1,
+     "repeat_drops": 0,
+     "dropped_by_check": {
+      "skill test": 1
+     },
+     "attempts": 1,
+     "meta_input_chars": 41718,
+     "rejected_section_chars": 224,
+     "harness": {
+      "skills": 4,
+      "skill_names": [
+       "bfs_to_target",
+       "grid_region",
+       "obstacle_map",
+       "player_detector"
+      ],
+      "skill_chars": 3829,
+      "skill_lines": 91,
+      "steps": 6,
+      "step_chars": 717,
+      "prompt_chars": {
+       "system": 2303,
+       "format": 407,
+       "strategy": 657
+      },
+      "notes_chars": 657,
+      "system_prompt_chars": 7423
+     },
+     "best_harness": {
+      "skills": 4,
+      "skill_names": [
+       "bfs_to_target",
+       "grid_region",
+       "obstacle_map",
+       "player_detector"
+      ],
+      "skill_chars": 3829,
+      "skill_lines": 91,
+      "steps": 6,
+      "step_chars": 717,
+      "prompt_chars": {
+       "system": 2303,
+       "format": 407
+      },
+      "notes_chars": 0,
+      "system_prompt_chars": 6764
+     },
+     "edits_written": [
+      "add prompt strategy (meta)"
+     ]
+    },
+    {
+     "round": 2,
+     "version": null,
+     "parent": "v0",
+     "decision": "no valid edits",
+     "reason": "every proposed edit was dropped at Validate",
+     "score_mean": null,
+     "score_std": null,
+     "scores": {},
+     "clears": null,
+     "n": null,
+     "clear_rate": null,
+     "tokens_per_clear": null,
+     "tokens_per_cleared_episode": null,
+     "actions_per_cleared_episode": null,
+     "cheapest_clear": null,
+     "tokens_per_episode": null,
+     "score_per_1m_tokens": null,
+     "clear_episodes": [],
+     "end_reasons": {},
+     "cell_errors": 0,
+     "parse_failures": 0,
+     "player_tokens": 0,
+     "meta_tokens": 48104,
+     "run_tokens_cumulative": 6664312,
+     "wall_s": 154.4,
+     "best_version": "v0",
+     "best_score": 0.7486,
+     "best_tokens_per_clear": 2686026,
+     "proposed": 3,
+     "dropped": 3,
+     "repeat_drops": 0,
+     "dropped_by_check": {
+      "skill-name check": 1,
+      "fact-check": 2
+     },
+     "attempts": 2,
+     "meta_input_chars": 50408,
+     "rejected_section_chars": 1448,
+     "harness": null,
+     "best_harness": {
+      "skills": 4,
+      "skill_names": [
+       "bfs_to_target",
+       "grid_region",
+       "obstacle_map",
+       "player_detector"
+      ],
+      "skill_chars": 3829,
+      "skill_lines": 91,
+      "steps": 6,
+      "step_chars": 717,
+      "prompt_chars": {
+       "system": 2303,
+       "format": 407
+      },
+      "notes_chars": 0,
+      "system_prompt_chars": 6764
+     },
+     "edits_written": []
+    },
+    {
+     "round": 3,
+     "version": null,
+     "parent": "v0",
+     "decision": "no valid edits",
+     "reason": "every proposed edit was dropped at Validate",
+     "score_mean": null,
+     "score_std": null,
+     "scores": {},
+     "clears": null,
+     "n": null,
+     "clear_rate": null,
+     "tokens_per_clear": null,
+     "tokens_per_cleared_episode": null,
+     "actions_per_cleared_episode": null,
+     "cheapest_clear": null,
+     "tokens_per_episode": null,
+     "score_per_1m_tokens": null,
+     "clear_episodes": [],
+     "end_reasons": {},
+     "cell_errors": 0,
+     "parse_failures": 0,
+     "player_tokens": 0,
+     "meta_tokens": 51479,
+     "run_tokens_cumulative": 6715791,
+     "wall_s": 220.1,
+     "best_version": "v0",
+     "best_score": 0.7486,
+     "best_tokens_per_clear": 2686026,
+     "proposed": 4,
+     "dropped": 4,
+     "repeat_drops": 0,
+     "dropped_by_check": {
+      "skill-name check": 2,
+      "skill test": 1,
+      "fact-check": 1
+     },
+     "attempts": 2,
+     "meta_input_chars": 53317,
+     "rejected_section_chars": 4224,
+     "harness": null,
+     "best_harness": {
+      "skills": 4,
+      "skill_names": [
+       "bfs_to_target",
+       "grid_region",
+       "obstacle_map",
+       "player_detector"
+      ],
+      "skill_chars": 3829,
+      "skill_lines": 91,
+      "steps": 6,
+      "step_chars": 717,
+      "prompt_chars": {
+       "system": 2303,
+       "format": 407
+      },
+      "notes_chars": 0,
+      "system_prompt_chars": 6764
+     },
+     "edits_written": []
+    },
+    {
+     "round": 4,
+     "version": null,
+     "parent": "v0",
+     "decision": "no valid edits",
+     "reason": "every proposed edit was dropped at Validate",
+     "score_mean": null,
+     "score_std": null,
+     "scores": {},
+     "clears": null,
+     "n": null,
+     "clear_rate": null,
+     "tokens_per_clear": null,
+     "tokens_per_cleared_episode": null,
+     "actions_per_cleared_episode": null,
+     "cheapest_clear": null,
+     "tokens_per_episode": null,
+     "score_per_1m_tokens": null,
+     "clear_episodes": [],
+     "end_reasons": {},
+     "cell_errors": 0,
+     "parse_failures": 0,
+     "player_tokens": 0,
+     "meta_tokens": 50959,
+     "run_tokens_cumulative": 6766750,
+     "wall_s": 132.4,
+     "best_version": "v0",
+     "best_score": 0.7486,
+     "best_tokens_per_clear": 2686026,
+     "proposed": 4,
+     "dropped": 4,
+     "repeat_drops": 3,
+     "dropped_by_check": {
+      "repeat": 3,
+      "skill-name check": 1
+     },
+     "attempts": 2,
+     "meta_input_chars": 57450,
+     "rejected_section_chars": 8414,
+     "harness": null,
+     "best_harness": {
+      "skills": 4,
+      "skill_names": [
+       "bfs_to_target",
+       "grid_region",
+       "obstacle_map",
+       "player_detector"
+      ],
+      "skill_chars": 3829,
+      "skill_lines": 91,
+      "steps": 6,
+      "step_chars": 717,
+      "prompt_chars": {
+       "system": 2303,
+       "format": 407
+      },
+      "notes_chars": 0,
+      "system_prompt_chars": 6764
+     },
+     "edits_written": []
+    },
+    {
+     "round": 5,
+     "version": "v5",
+     "parent": "v0",
+     "decision": "rejected",
+     "reason": "no gate-score gain (-0.4359; progress -0.2743, cost +0.3231)",
+     "score_mean": 0.4743,
+     "score_std": 0.1785,
+     "scores": {
+      "1": 0.6,
+      "2": 0.6571,
+      "3": 0.6,
+      "4": 0.2571,
+      "5": 0.2571
+     },
+     "clears": 0,
+     "n": 5,
+     "clear_rate": 0.0,
+     "tokens_per_clear": null,
+     "tokens_per_cleared_episode": null,
+     "actions_per_cleared_episode": null,
+     "cheapest_clear": null,
+     "tokens_per_episode": 961184,
+     "score_per_1m_tokens": 0.4767,
+     "clear_episodes": [],
+     "end_reasons": {
+      "budget_actions": 5
+     },
+     "cell_errors": 23,
+     "parse_failures": 16,
+     "player_tokens": 4974325,
+     "meta_tokens": 26951,
+     "run_tokens_cumulative": 11768026,
+     "wall_s": 5834.7,
+     "best_version": "v0",
+     "best_score": 0.7486,
+     "best_tokens_per_clear": 2686026,
+     "proposed": 2,
+     "dropped": 0,
+     "repeat_drops": 0,
+     "dropped_by_check": {},
+     "attempts": 1,
+     "meta_input_chars": 57222,
+     "rejected_section_chars": 8511,
+     "harness": {
+      "skills": 5,
+      "skill_names": [
+       "bfs_to_target",
+       "grid_region",
+       "obstacle_map",
+       "plan_block_path",
+       "player_detector"
+      ],
+      "skill_chars": 5292,
+      "skill_lines": 133,
+      "steps": 6,
+      "step_chars": 717,
+      "prompt_chars": {
+       "system": 2303,
+       "format": 407,
+       "strategy": 477
+      },
+      "notes_chars": 477,
+      "system_prompt_chars": 7598
+     },
+     "best_harness": {
+      "skills": 4,
+      "skill_names": [
+       "bfs_to_target",
+       "grid_region",
+       "obstacle_map",
+       "player_detector"
+      ],
+      "skill_chars": 3829,
+      "skill_lines": 91,
+      "steps": 6,
+      "step_chars": 717,
+      "prompt_chars": {
+       "system": 2303,
+       "format": 407
+      },
+      "notes_chars": 0,
+      "system_prompt_chars": 6764
+     },
+     "edits_written": [
+      "add skill plan_block_path (meta)",
+      "add prompt strategy (meta)"
+     ]
+    },
+    {
+     "round": 6,
+     "version": "v6",
+     "parent": "v0",
+     "decision": "rejected",
+     "reason": "no gate-score gain (-0.2265; progress -0.1143, cost +0.2245)",
+     "score_mean": 0.6343,
+     "score_std": 0.1333,
+     "scores": {
+      "1": 0.6571,
+      "2": 0.5429,
+      "3": 0.8857,
+      "4": 0.5429,
+      "5": 0.5429
+     },
+     "clears": 0,
+     "n": 5,
+     "clear_rate": 0.0,
+     "tokens_per_clear": null,
+     "tokens_per_cleared_episode": null,
+     "actions_per_cleared_episode": null,
+     "cheapest_clear": null,
+     "tokens_per_episode": 906615,
+     "score_per_1m_tokens": 0.7413,
+     "clear_episodes": [],
+     "end_reasons": {
+      "budget_actions": 5
+     },
+     "cell_errors": 47,
+     "parse_failures": 12,
+     "player_tokens": 4278537,
+     "meta_tokens": 27361,
+     "run_tokens_cumulative": 16073924,
+     "wall_s": 6030.4,
+     "best_version": "v0",
+     "best_score": 0.7486,
+     "best_tokens_per_clear": 2686026,
+     "proposed": 2,
+     "dropped": 1,
+     "repeat_drops": 1,
+     "dropped_by_check": {
+      "repeat": 1
+     },
+     "attempts": 1,
+     "meta_input_chars": 58215,
+     "rejected_section_chars": 8748,
+     "harness": {
+      "skills": 5,
+      "skill_names": [
+       "bfs_to_target",
+       "grid_region",
+       "obstacle_map",
+       "plan_block_path",
+       "player_detector"
+      ],
+      "skill_chars": 5573,
+      "skill_lines": 137,
+      "steps": 6,
+      "step_chars": 717,
+      "prompt_chars": {
+       "system": 2303,
+       "format": 407
+      },
+      "notes_chars": 0,
+      "system_prompt_chars": 7119
+     },
+     "best_harness": {
+      "skills": 4,
+      "skill_names": [
+       "bfs_to_target",
+       "grid_region",
+       "obstacle_map",
+       "player_detector"
+      ],
+      "skill_chars": 3829,
+      "skill_lines": 91,
+      "steps": 6,
+      "step_chars": 717,
+      "prompt_chars": {
+       "system": 2303,
+       "format": 407
+      },
+      "notes_chars": 0,
+      "system_prompt_chars": 6764
+     },
+     "edits_written": [
+      "add skill plan_block_path (meta)"
+     ]
+    },
+    {
+     "round": 7,
+     "version": "v7",
+     "parent": "v0",
+     "decision": "rejected",
+     "reason": "no gate-score gain (-0.2251; progress -0.1143, cost +0.2218)",
+     "score_mean": 0.6343,
+     "score_std": 0.106,
+     "scores": {
+      "1": 0.6571,
+      "2": 0.8286,
+      "3": 0.5429,
+      "4": 0.5429,
+      "5": 0.6
+     },
+     "clears": 0,
+     "n": 5,
+     "clear_rate": 0.0,
+     "tokens_per_clear": null,
+     "tokens_per_cleared_episode": null,
+     "actions_per_cleared_episode": null,
+     "cheapest_clear": null,
+     "tokens_per_episode": 831448,
+     "score_per_1m_tokens": 0.7447,
+     "clear_episodes": [],
+     "end_reasons": {
+      "budget_actions": 5
+     },
+     "cell_errors": 49,
+     "parse_failures": 16,
+     "player_tokens": 4258839,
+     "meta_tokens": 27491,
+     "run_tokens_cumulative": 20360254,
+     "wall_s": 5369.7,
+     "best_version": "v0",
+     "best_score": 0.7486,
+     "best_tokens_per_clear": 2686026,
+     "proposed": 1,
+     "dropped": 0,
+     "repeat_drops": 0,
+     "dropped_by_check": {},
+     "attempts": 1,
+     "meta_input_chars": 58631,
+     "rejected_section_chars": 8778,
+     "harness": {
+      "skills": 5,
+      "skill_names": [
+       "bfs_to_target",
+       "grid_region",
+       "obstacle_map",
+       "plan_block_path",
+       "player_detector"
+      ],
+      "skill_chars": 5800,
+      "skill_lines": 143,
+      "steps": 6,
+      "step_chars": 717,
+      "prompt_chars": {
+       "system": 2303,
+       "format": 407
+      },
+      "notes_chars": 0,
+      "system_prompt_chars": 7119
+     },
+     "best_harness": {
+      "skills": 4,
+      "skill_names": [
+       "bfs_to_target",
+       "grid_region",
+       "obstacle_map",
+       "player_detector"
+      ],
+      "skill_chars": 3829,
+      "skill_lines": 91,
+      "steps": 6,
+      "step_chars": 717,
+      "prompt_chars": {
+       "system": 2303,
+       "format": 407
+      },
+      "notes_chars": 0,
+      "system_prompt_chars": 6764
+     },
+     "edits_written": [
+      "add skill plan_block_path (meta)"
+     ]
+    },
+    {
+     "round": 8,
+     "version": "v8",
+     "parent": "v0",
+     "decision": "rejected",
+     "reason": "no gate-score gain (-0.3127; progress -0.2057, cost +0.2140)",
+     "score_mean": 0.5429,
+     "score_std": 0.2228,
+     "scores": {
+      "1": 0.3143,
+      "2": 0.6,
+      "3": 0.7143,
+      "4": 0.8286,
+      "5": 0.2571
+     },
+     "clears": 0,
+     "n": 5,
+     "clear_rate": 0.0,
+     "tokens_per_clear": null,
+     "tokens_per_cleared_episode": null,
+     "actions_per_cleared_episode": null,
+     "cheapest_clear": null,
+     "tokens_per_episode": 767149,
+     "score_per_1m_tokens": 0.716,
+     "clear_episodes": [],
+     "end_reasons": {
+      "budget_actions": 5
+     },
+     "cell_errors": 28,
+     "parse_failures": 1,
+     "player_tokens": 3790669,
+     "meta_tokens": 27724,
+     "run_tokens_cumulative": 24178647,
+     "wall_s": 3761.0,
+     "best_version": "v0",
+     "best_score": 0.7486,
+     "best_tokens_per_clear": 2686026,
+     "proposed": 2,
+     "dropped": 0,
+     "repeat_drops": 0,
+     "dropped_by_check": {},
+     "attempts": 1,
+     "meta_input_chars": 59217,
+     "rejected_section_chars": 8737,
+     "harness": {
+      "skills": 5,
+      "skill_names": [
+       "bfs_to_target",
+       "grid_region",
+       "locate_block_and_goal",
+       "obstacle_map",
+       "player_detector"
+      ],
+      "skill_chars": 5345,
+      "skill_lines": 129,
+      "steps": 6,
+      "step_chars": 717,
+      "prompt_chars": {
+       "system": 918,
+       "format": 407
+      },
+      "notes_chars": 0,
+      "system_prompt_chars": 5700
+     },
+     "best_harness": {
+      "skills": 4,
+      "skill_names": [
+       "bfs_to_target",
+       "grid_region",
+       "obstacle_map",
+       "player_detector"
+      ],
+      "skill_chars": 3829,
+      "skill_lines": 91,
+      "steps": 6,
+      "step_chars": 717,
+      "prompt_chars": {
+       "system": 2303,
+       "format": 407
+      },
+      "notes_chars": 0,
+      "system_prompt_chars": 6764
+     },
+     "edits_written": [
+      "edit prompt system (meta)",
+      "add skill locate_block_and_goal (meta)"
+     ]
+    },
+    {
+     "round": 9,
+     "version": null,
+     "parent": "v0",
+     "decision": "no valid edits",
+     "reason": "every proposed edit was dropped at Validate",
+     "score_mean": null,
+     "score_std": null,
+     "scores": {},
+     "clears": null,
+     "n": null,
+     "clear_rate": null,
+     "tokens_per_clear": null,
+     "tokens_per_cleared_episode": null,
+     "actions_per_cleared_episode": null,
+     "cheapest_clear": null,
+     "tokens_per_episode": null,
+     "score_per_1m_tokens": null,
+     "clear_episodes": [],
+     "end_reasons": {},
+     "cell_errors": 0,
+     "parse_failures": 0,
+     "player_tokens": 0,
+     "meta_tokens": 57401,
+     "run_tokens_cumulative": 24236048,
+     "wall_s": 178.5,
+     "best_version": "v0",
+     "best_score": 0.7486,
+     "best_tokens_per_clear": 2686026,
+     "proposed": 2,
+     "dropped": 2,
+     "repeat_drops": 0,
+     "dropped_by_check": {
+      "skill test": 1,
+      "fact-check": 1
+     },
+     "attempts": 2,
+     "meta_input_chars": 60892,
+     "rejected_section_chars": 8767,
+     "harness": null,
+     "best_harness": {
+      "skills": 4,
+      "skill_names": [
+       "bfs_to_target",
+       "grid_region",
+       "obstacle_map",
+       "player_detector"
+      ],
+      "skill_chars": 3829,
+      "skill_lines": 91,
+      "steps": 6,
+      "step_chars": 717,
+      "prompt_chars": {
+       "system": 2303,
+       "format": 407
+      },
+      "notes_chars": 0,
+      "system_prompt_chars": 6764
+     },
+     "edits_written": []
+    },
+    {
+     "round": 10,
+     "version": null,
+     "parent": "v0",
+     "decision": "no valid edits",
+     "reason": "every proposed edit was dropped at Validate",
+     "score_mean": null,
+     "score_std": null,
+     "scores": {},
+     "clears": null,
+     "n": null,
+     "clear_rate": null,
+     "tokens_per_clear": null,
+     "tokens_per_cleared_episode": null,
+     "actions_per_cleared_episode": null,
+     "cheapest_clear": null,
+     "tokens_per_episode": null,
+     "score_per_1m_tokens": null,
+     "clear_episodes": [],
+     "end_reasons": {},
+     "cell_errors": 0,
+     "parse_failures": 0,
+     "player_tokens": 0,
+     "meta_tokens": 60395,
+     "run_tokens_cumulative": 24296443,
+     "wall_s": 200.2,
+     "best_version": "v0",
+     "best_score": 0.7486,
+     "best_tokens_per_clear": 2686026,
+     "proposed": 4,
+     "dropped": 4,
+     "repeat_drops": 1,
+     "dropped_by_check": {
+      "repeat": 1,
+      "static tests": 1,
+      "skill-name check": 1,
+      "fact-check": 1
+     },
+     "attempts": 2,
+     "meta_input_chars": 60969,
+     "rejected_section_chars": 8783,
+     "harness": null,
+     "best_harness": {
+      "skills": 4,
+      "skill_names": [
+       "bfs_to_target",
+       "grid_region",
+       "obstacle_map",
+       "player_detector"
+      ],
+      "skill_chars": 3829,
+      "skill_lines": 91,
+      "steps": 6,
+      "step_chars": 717,
+      "prompt_chars": {
+       "system": 2303,
+       "format": 407
+      },
+      "notes_chars": 0,
+      "system_prompt_chars": 6764
+     },
+     "edits_written": []
+    }
+   ],
+   "blocks": {
+    "rounds 1-5": {
+     "rounds": [
+      1,
+      5
+     ],
+     "rounds_played": [
+      1,
+      2,
+      3,
+      4,
+      5
+     ],
+     "complete": true,
+     "best_before": {
+      "version": "v0",
+      "score_mean": 0.7486,
+      "tokens_per_clear": 2686026
+     },
+     "best_after": {
+      "version": "v0",
+      "score_mean": 0.7486,
+      "tokens_per_clear": 2686026
+     },
+     "gain": 0.0,
+     "tokens_per_clear_change": 0,
+     "player_tokens": 8884155,
+     "meta_tokens": 197845,
+     "run_tokens": 9082000,
+     "wall_s": 12487.1,
+     "gain_per_1m_tokens": 0.0,
+     "accepted": 0,
+     "edits_proposed": 15,
+     "edits_dropped": 12,
+     "dropped_by_check": {
+      "skill test": 2,
+      "skill-name check": 4,
+      "fact-check": 3,
+      "repeat": 3
+     }
+    },
+    "rounds 6-10": {
+     "rounds": [
+      6,
+      10
+     ],
+     "rounds_played": [
+      6,
+      7,
+      8,
+      9,
+      10
+     ],
+     "complete": true,
+     "best_before": {
+      "version": "v0",
+      "score_mean": 0.7486,
+      "tokens_per_clear": 2686026
+     },
+     "best_after": {
+      "version": "v0",
+      "score_mean": 0.7486,
+      "tokens_per_clear": 2686026
+     },
+     "gain": 0.0,
+     "tokens_per_clear_change": 0,
+     "player_tokens": 12328045,
+     "meta_tokens": 200372,
+     "run_tokens": 12528417,
+     "wall_s": 15539.8,
+     "gain_per_1m_tokens": 0.0,
+     "accepted": 0,
+     "edits_proposed": 11,
+     "edits_dropped": 7,
+     "dropped_by_check": {
+      "repeat": 2,
+      "skill test": 1,
+      "fact-check": 2,
+      "static tests": 1,
+      "skill-name check": 1
+     }
+    }
+   },
+   "meta_blocks": {
+    "rounds 1-5": {
+     "proposed": 15,
+     "dropped": 12,
+     "repeat_drops": 3,
+     "repeat_rate": 0.2,
+     "dropped_share": 0.8,
+     "children": 2,
+     "meta_input_chars_mean": 52023,
+     "meta_input_chars_max": 57450,
+     "rejected_section_chars_max": 8511,
+     "meta_tokens": 197845
+    },
+    "rounds 6-10": {
+     "proposed": 11,
+     "dropped": 7,
+     "repeat_drops": 2,
+     "repeat_rate": 0.182,
+     "dropped_share": 0.636,
+     "children": 3,
+     "meta_input_chars_mean": 59585,
+     "meta_input_chars_max": 60969,
+     "rejected_section_chars_max": 8783,
+     "meta_tokens": 200372
+    }
+   },
+   "failure_modes": {
+    "rounds 0-5": {
+     "episodes": 15,
+     "end_reasons": {
+      "budget_actions": 14,
+      "level1_solved": 1
+     },
+     "cell_errors_per_episode": 6.47,
+     "parse_failures_per_episode": 1.8
+    },
+    "rounds 6-10": {
+     "episodes": 15,
+     "end_reasons": {
+      "budget_actions": 15
+     },
+     "cell_errors_per_episode": 8.27,
+     "parse_failures_per_episode": 1.93
+    },
+    "first analysis": {
+     "version": "v0",
+     "common_errors": [
+      {
+       "error": "SandboxViolation: SyntaxError: invalid syntax",
+       "count": 30
+      },
+      {
+       "error": "ValueError: ACTION6 is not available; available: ACTION1, ACTION2, ACTION3, ACTION4",
+       "count": 2
+      }
+     ]
+    },
+    "last analysis": {
+     "version": "v0",
+     "common_errors": [
+      {
+       "error": "SandboxViolation: SyntaxError: invalid syntax",
+       "count": 30
+      },
+      {
+       "error": "ValueError: ACTION6 is not available; available: ACTION1, ACTION2, ACTION3, ACTION4",
+       "count": 2
+      }
+     ]
+    }
+   },
+   "best_r5_to_r10": {
+    "diff": {
+     "from": "v0",
+     "to": "v0",
+     "skills_added": [],
+     "skills_removed": [],
+     "skills_changed": [],
+     "prompts_changed": {},
+     "steps": [
+      6,
+      6
+     ],
+     "steps_changed": false
+    },
+    "path": []
+   },
+   "seeds_1_5": {
+    "best@r5": {
+     "version": "v0",
+     "score_mean": 0.7486,
+     "clear_rate": 0.2,
+     "tokens_per_clear": 2686026
+    },
+    "best@r10": {
+     "version": "v0",
+     "score_mean": 0.7486,
+     "clear_rate": 0.2,
+     "tokens_per_clear": 2686026
+    }
+   },
+   "seeds_6_10": {
+    "v0": {
+     "game": "ls20",
+     "version_label": "v0",
+     "version_id": "v0",
+     "same_as": "",
+     "n_episodes": "5",
+     "seeds": "6 7 8 9 10",
+     "score_mean": "0.7943",
+     "score_min": "0.5429",
+     "score_max": "1.0",
+     "n_clears": "1",
+     "clear_rate": "0.2",
+     "tokens_per_clear": "3170197",
+     "tokens_per_cleared_episode": "356970",
+     "actions_per_cleared_episode": "108",
+     "tokens_per_episode": "661986",
+     "player_tokens_total": "3170197",
+     "score_mean_seeds_1_5": "0.7486"
+    },
+    "best@r5": {
+     "game": "ls20",
+     "version_label": "best@r5",
+     "version_id": "v0",
+     "same_as": "v0",
+     "n_episodes": "5",
+     "seeds": "6 7 8 9 10",
+     "score_mean": "0.7943",
+     "score_min": "0.5429",
+     "score_max": "1.0",
+     "n_clears": "1",
+     "clear_rate": "0.2",
+     "tokens_per_clear": "3170197",
+     "tokens_per_cleared_episode": "356970",
+     "actions_per_cleared_episode": "108",
+     "tokens_per_episode": "661986",
+     "player_tokens_total": "3170197",
+     "score_mean_seeds_1_5": "0.7486"
+    },
+    "best@r10": {
+     "game": "ls20",
+     "version_label": "best@r10",
+     "version_id": "v0",
+     "same_as": "v0",
+     "n_episodes": "5",
+     "seeds": "6 7 8 9 10",
+     "score_mean": "0.7943",
+     "score_min": "0.5429",
+     "score_max": "1.0",
+     "n_clears": "1",
+     "clear_rate": "0.2",
+     "tokens_per_clear": "3170197",
+     "tokens_per_cleared_episode": "356970",
+     "actions_per_cleared_episode": "108",
+     "tokens_per_episode": "661986",
+     "player_tokens_total": "3170197",
+     "score_mean_seeds_1_5": "0.7486"
+    }
+   },
+   "replay": {
+    "version": "v0",
+    "seed": 3,
+    "round": 0,
+    "actions": 33,
+    "player_tokens": 90762,
+    "turns": 16,
+    "actions_shown": 9,
+    "actions_total": 33
+   },
+   "figures": [
+    "results/issue18/figures/ls20_rounds.png",
+    "results/issue18/figures/ls20_tokens.png",
+    "results/issue18/figures/ls20_harness.png",
+    "results/issue18/figures/ls20_lineage.png",
+    "results/issue18/figures/ls20_replay.png"
+   ]
+  },
+  "ft09": {
+   "run_dir": "runs/ft09-v6",
+   "snapshots": {
+    "best@r5": "v5",
+    "best@r10": "v8"
+   },
+   "summary": {
+    "plateau_start": null,
+    "plateau_window": 3,
+    "last_accepted_round": 8,
+    "last_improvement_round": 8,
+    "player_tokens": 33579957,
+    "meta_tokens": 284421,
+    "time_used_s": 52999.5
+   },
+   "rounds": [
+    {
+     "round": 0,
+     "version": "v0",
+     "parent": null,
+     "decision": "baseline",
+     "reason": "v0 is the starting parent",
+     "score_mean": 0.45,
+     "score_std": 0.2449,
+     "scores": {
+      "1": 0.5,
+      "2": 0.5,
+      "3": 0.0,
+      "4": 0.5,
+      "5": 0.75
+     },
+     "clears": 0,
+     "n": 5,
+     "clear_rate": 0.0,
+     "tokens_per_clear": null,
+     "tokens_per_cleared_episode": null,
+     "actions_per_cleared_episode": null,
+     "cheapest_clear": null,
+     "tokens_per_episode": 449078,
+     "score_per_1m_tokens": 0.8379,
+     "clear_episodes": [],
+     "end_reasons": {
+      "budget_actions": 4,
+      "budget_tokens": 1
+     },
+     "cell_errors": 17,
+     "parse_failures": 2,
+     "player_tokens": 2685339,
+     "meta_tokens": 0,
+     "run_tokens_cumulative": 2685339,
+     "wall_s": 5662.9,
+     "best_version": "v0",
+     "best_score": 0.45,
+     "best_tokens_per_clear": null,
+     "proposed": 0,
+     "dropped": 0,
+     "repeat_drops": 0,
+     "dropped_by_check": {},
+     "attempts": 0,
+     "meta_input_chars": null,
+     "rejected_section_chars": 0,
+     "harness": {
+      "skills": 4,
+      "skill_names": [
+       "bfs_to_target",
+       "grid_region",
+       "obstacle_map",
+       "player_detector"
+      ],
+      "skill_chars": 3829,
+      "skill_lines": 91,
+      "steps": 6,
+      "step_chars": 717,
+      "prompt_chars": {
+       "system": 2303,
+       "format": 407
+      },
+      "notes_chars": 0,
+      "system_prompt_chars": 6764
+     },
+     "best_harness": {
+      "skills": 4,
+      "skill_names": [
+       "bfs_to_target",
+       "grid_region",
+       "obstacle_map",
+       "player_detector"
+      ],
+      "skill_chars": 3829,
+      "skill_lines": 91,
+      "steps": 6,
+      "step_chars": 717,
+      "prompt_chars": {
+       "system": 2303,
+       "format": 407
+      },
+      "notes_chars": 0,
+      "system_prompt_chars": 6764
+     },
+     "edits_written": []
+    },
+    {
+     "round": 1,
+     "version": "v1",
+     "parent": "v0",
+     "decision": "accepted",
+     "reason": "gate-score gain +0.2223 > 0 and drop -0.5331 <= 0.1",
+     "score_mean": 0.75,
+     "score_std": 0.0,
+     "scores": {
+      "1": 0.75,
+      "2": 0.75,
+      "3": 0.75,
+      "4": 0.75,
+      "5": 0.75
+     },
+     "clears": 0,
+     "n": 5,
+     "clear_rate": 0.0,
+     "tokens_per_clear": null,
+     "tokens_per_cleared_episode": null,
+     "actions_per_cleared_episode": null,
+     "cheapest_clear": null,
+     "tokens_per_episode": 842173,
+     "score_per_1m_tokens": 0.8932,
+     "clear_episodes": [],
+     "end_reasons": {
+      "budget_actions": 5
+     },
+     "cell_errors": 66,
+     "parse_failures": 3,
+     "player_tokens": 4198488,
+     "meta_tokens": 17085,
+     "run_tokens_cumulative": 6900912,
+     "wall_s": 7292.2,
+     "best_version": "v1",
+     "best_score": 0.75,
+     "best_tokens_per_clear": null,
+     "proposed": 2,
+     "dropped": 0,
+     "repeat_drops": 0,
+     "dropped_by_check": {},
+     "attempts": 1,
+     "meta_input_chars": 38010,
+     "rejected_section_chars": 224,
+     "harness": {
+      "skills": 5,
+      "skill_names": [
+       "bfs_to_target",
+       "check_blocks",
+       "grid_region",
+       "obstacle_map",
+       "player_detector"
+      ],
+      "skill_chars": 4323,
+      "skill_lines": 106,
+      "steps": 6,
+      "step_chars": 717,
+      "prompt_chars": {
+       "system": 2303,
+       "format": 407,
+       "strategy": 615
+      },
+      "notes_chars": 615,
+      "system_prompt_chars": 7584
+     },
+     "best_harness": {
+      "skills": 5,
+      "skill_names": [
+       "bfs_to_target",
+       "check_blocks",
+       "grid_region",
+       "obstacle_map",
+       "player_detector"
+      ],
+      "skill_chars": 4323,
+      "skill_lines": 106,
+      "steps": 6,
+      "step_chars": 717,
+      "prompt_chars": {
+       "system": 2303,
+       "format": 407,
+       "strategy": 615
+      },
+      "notes_chars": 615,
+      "system_prompt_chars": 7584
+     },
+     "edits_written": [
+      "add prompt strategy (meta)",
+      "add skill check_blocks (meta)"
+     ]
+    },
+    {
+     "round": 2,
+     "version": "v2",
+     "parent": "v1",
+     "decision": "accepted",
+     "reason": "gate-score gain +0.0495 > 0 and drop +0.0192 <= 0.1",
+     "score_mean": 0.8,
+     "score_std": 0.1,
+     "scores": {
+      "1": 0.75,
+      "2": 0.75,
+      "3": 1.0,
+      "4": 0.75,
+      "5": 0.75
+     },
+     "clears": 1,
+     "n": 5,
+     "clear_rate": 0.2,
+     "tokens_per_clear": 4290683,
+     "tokens_per_cleared_episode": 471924,
+     "actions_per_cleared_episode": 172,
+     "cheapest_clear": {
+      "tokens": 471924,
+      "actions": 172,
+      "seed": 3
+     },
+     "tokens_per_episode": 907547,
+     "score_per_1m_tokens": 0.9323,
+     "clear_episodes": [
+      {
+       "seed": 3,
+       "tokens": 471924,
+       "actions": 172
+      }
+     ],
+     "end_reasons": {
+      "budget_tokens": 1,
+      "budget_actions": 3,
+      "level1_solved": 1
+     },
+     "cell_errors": 107,
+     "parse_failures": 3,
+     "player_tokens": 4290683,
+     "meta_tokens": 21782,
+     "run_tokens_cumulative": 11213377,
+     "wall_s": 7104.4,
+     "best_version": "v2",
+     "best_score": 0.8,
+     "best_tokens_per_clear": 4290683,
+     "proposed": 7,
+     "dropped": 1,
+     "repeat_drops": 0,
+     "dropped_by_check": {
+      "replay": 1
+     },
+     "attempts": 1,
+     "meta_input_chars": 47657,
+     "rejected_section_chars": 224,
+     "harness": {
+      "skills": 6,
+      "skill_names": [
+       "check_blocks",
+       "check_group",
+       "get_block",
+       "get_block_colors",
+       "grid_region",
+       "obstacle_map"
+      ],
+      "skill_chars": 3453,
+      "skill_lines": 88,
+      "steps": 6,
+      "step_chars": 717,
+      "prompt_chars": {
+       "system": 2303,
+       "format": 407,
+       "strategy": 1170
+      },
+      "notes_chars": 1170,
+      "system_prompt_chars": 7841
+     },
+     "best_harness": {
+      "skills": 6,
+      "skill_names": [
+       "check_blocks",
+       "check_group",
+       "get_block",
+       "get_block_colors",
+       "grid_region",
+       "obstacle_map"
+      ],
+      "skill_chars": 3453,
+      "skill_lines": 88,
+      "steps": 6,
+      "step_chars": 717,
+      "prompt_chars": {
+       "system": 2303,
+       "format": 407,
+       "strategy": 1170
+      },
+      "notes_chars": 1170,
+      "system_prompt_chars": 7841
+     },
+     "edits_written": [
+      "add skill check_group (rule)",
+      "add skill get_block (rule)",
+      "add skill get_block_colors (rule)",
+      "delete skill bfs_to_target (rule)",
+      "delete skill player_detector (rule)",
+      "edit prompt strategy (meta)"
+     ]
+    },
+    {
+     "round": 3,
+     "version": "v3",
+     "parent": "v2",
+     "decision": "rejected",
+     "reason": "worst-episode drop +0.1349 > delta 0.1",
+     "score_mean": 0.75,
+     "score_std": 0.1581,
+     "scores": {
+      "1": 0.75,
+      "2": 0.5,
+      "3": 0.75,
+      "4": 1.0,
+      "5": 0.75
+     },
+     "clears": 1,
+     "n": 5,
+     "clear_rate": 0.2,
+     "tokens_per_clear": 2436982,
+     "tokens_per_cleared_episode": 51637,
+     "actions_per_cleared_episode": 30,
+     "cheapest_clear": {
+      "tokens": 51637,
+      "actions": 30,
+      "seed": 4
+     },
+     "tokens_per_episode": 611266,
+     "score_per_1m_tokens": 1.5388,
+     "clear_episodes": [
+      {
+       "seed": 4,
+       "tokens": 51637,
+       "actions": 30
+      }
+     ],
+     "end_reasons": {
+      "budget_actions": 4,
+      "level1_solved": 1
+     },
+     "cell_errors": 38,
+     "parse_failures": 0,
+     "player_tokens": 2436982,
+     "meta_tokens": 21086,
+     "run_tokens_cumulative": 13671445,
+     "wall_s": 3678.7,
+     "best_version": "v2",
+     "best_score": 0.8,
+     "best_tokens_per_clear": 4290683,
+     "proposed": 5,
+     "dropped": 2,
+     "repeat_drops": 0,
+     "dropped_by_check": {
+      "replay": 2
+     },
+     "attempts": 1,
+     "meta_input_chars": 46333,
+     "rejected_section_chars": 224,
+     "harness": {
+      "skills": 8,
+      "skill_names": [
+       "check_blocks",
+       "check_group",
+       "get_block",
+       "get_block_colors",
+       "grid_region",
+       "obstacle_map",
+       "pattern",
+       "set_pattern"
+      ],
+      "skill_chars": 4121,
+      "skill_lines": 109,
+      "steps": 6,
+      "step_chars": 717,
+      "prompt_chars": {
+       "system": 2303,
+       "format": 407,
+       "strategy": 704
+      },
+      "notes_chars": 704,
+      "system_prompt_chars": 7660
+     },
+     "best_harness": {
+      "skills": 6,
+      "skill_names": [
+       "check_blocks",
+       "check_group",
+       "get_block",
+       "get_block_colors",
+       "grid_region",
+       "obstacle_map"
+      ],
+      "skill_chars": 3453,
+      "skill_lines": 88,
+      "steps": 6,
+      "step_chars": 717,
+      "prompt_chars": {
+       "system": 2303,
+       "format": 407,
+       "strategy": 1170
+      },
+      "notes_chars": 1170,
+      "system_prompt_chars": 7841
+     },
+     "edits_written": [
+      "add skill pattern (rule)",
+      "edit prompt strategy (meta)",
+      "add skill set_pattern (meta)"
+     ]
+    },
+    {
+     "round": 4,
+     "version": "v4",
+     "parent": "v2",
+     "decision": "rejected",
+     "reason": "no gate-score gain (-0.0149; progress -0.0500, cost -0.0702)",
+     "score_mean": 0.75,
+     "score_std": 0.1581,
+     "scores": {
+      "1": 0.75,
+      "2": 0.75,
+      "3": 0.5,
+      "4": 0.75,
+      "5": 1.0
+     },
+     "clears": 1,
+     "n": 5,
+     "clear_rate": 0.2,
+     "tokens_per_clear": 3721734,
+     "tokens_per_cleared_episode": 551648,
+     "actions_per_cleared_episode": 149,
+     "cheapest_clear": {
+      "tokens": 551648,
+      "actions": 149,
+      "seed": 5
+     },
+     "tokens_per_episode": 663981,
+     "score_per_1m_tokens": 1.0076,
+     "clear_episodes": [
+      {
+       "seed": 5,
+       "tokens": 551648,
+       "actions": 149
+      }
+     ],
+     "end_reasons": {
+      "budget_actions": 3,
+      "budget_tokens": 1,
+      "level1_solved": 1
+     },
+     "cell_errors": 106,
+     "parse_failures": 2,
+     "player_tokens": 3721734,
+     "meta_tokens": 24661,
+     "run_tokens_cumulative": 17417840,
+     "wall_s": 5772.7,
+     "best_version": "v2",
+     "best_score": 0.8,
+     "best_tokens_per_clear": 4290683,
+     "proposed": 6,
+     "dropped": 5,
+     "repeat_drops": 4,
+     "dropped_by_check": {
+      "repeat": 4,
+      "skill-name check": 1
+     },
+     "attempts": 1,
+     "meta_input_chars": 57825,
+     "rejected_section_chars": 4524,
+     "harness": {
+      "skills": 5,
+      "skill_names": [
+       "check_blocks",
+       "check_group",
+       "get_block",
+       "grid_region",
+       "obstacle_map"
+      ],
+      "skill_chars": 2823,
+      "skill_lines": 70,
+      "steps": 6,
+      "step_chars": 717,
+      "prompt_chars": {
+       "system": 2303,
+       "format": 407,
+       "strategy": 1170
+      },
+      "notes_chars": 1170,
+      "system_prompt_chars": 7731
+     },
+     "best_harness": {
+      "skills": 6,
+      "skill_names": [
+       "check_blocks",
+       "check_group",
+       "get_block",
+       "get_block_colors",
+       "grid_region",
+       "obstacle_map"
+      ],
+      "skill_chars": 3453,
+      "skill_lines": 88,
+      "steps": 6,
+      "step_chars": 717,
+      "prompt_chars": {
+       "system": 2303,
+       "format": 407,
+       "strategy": 1170
+      },
+      "notes_chars": 1170,
+      "system_prompt_chars": 7841
+     },
+     "edits_written": [
+      "delete skill get_block_colors (rule)"
+     ]
+    },
+    {
+     "round": 5,
+     "version": "v5",
+     "parent": "v2",
+     "decision": "accepted",
+     "reason": "tie on progress (|+0.0000| <= eps 0.05); child cheaper (cost -0.1964); drop -0.1029 <= 0.1",
+     "score_mean": 0.8,
+     "score_std": 0.1,
+     "scores": {
+      "1": 0.75,
+      "2": 0.75,
+      "3": 0.75,
+      "4": 1.0,
+      "5": 0.75
+     },
+     "clears": 1,
+     "n": 5,
+     "clear_rate": 0.2,
+     "tokens_per_clear": 2618651,
+     "tokens_per_cleared_episode": 184081,
+     "actions_per_cleared_episode": 72,
+     "cheapest_clear": {
+      "tokens": 184081,
+      "actions": 72,
+      "seed": 4
+     },
+     "tokens_per_episode": 511789,
+     "score_per_1m_tokens": 1.5275,
+     "clear_episodes": [
+      {
+       "seed": 4,
+       "tokens": 184081,
+       "actions": 72
+      }
+     ],
+     "end_reasons": {
+      "budget_actions": 4,
+      "level1_solved": 1
+     },
+     "cell_errors": 76,
+     "parse_failures": 1,
+     "player_tokens": 2618651,
+     "meta_tokens": 49779,
+     "run_tokens_cumulative": 20086270,
+     "wall_s": 2318.4,
+     "best_version": "v5",
+     "best_score": 0.8,
+     "best_tokens_per_clear": 2618651,
+     "proposed": 8,
+     "dropped": 7,
+     "repeat_drops": 7,
+     "dropped_by_check": {
+      "repeat": 7
+     },
+     "attempts": 2,
+     "meta_input_chars": 62164,
+     "rejected_section_chars": 8567,
+     "harness": {
+      "skills": 7,
+      "skill_names": [
+       "apply_pattern",
+       "check_blocks",
+       "check_group",
+       "get_block",
+       "get_block_colors",
+       "grid_region",
+       "obstacle_map"
+      ],
+      "skill_chars": 3923,
+      "skill_lines": 105,
+      "steps": 6,
+      "step_chars": 717,
+      "prompt_chars": {
+       "system": 2303,
+       "format": 407,
+       "strategy": 1170
+      },
+      "notes_chars": 1170,
+      "system_prompt_chars": 8016
+     },
+     "best_harness": {
+      "skills": 7,
+      "skill_names": [
+       "apply_pattern",
+       "check_blocks",
+       "check_group",
+       "get_block",
+       "get_block_colors",
+       "grid_region",
+       "obstacle_map"
+      ],
+      "skill_chars": 3923,
+      "skill_lines": 105,
+      "steps": 6,
+      "step_chars": 717,
+      "prompt_chars": {
+       "system": 2303,
+       "format": 407,
+       "strategy": 1170
+      },
+      "notes_chars": 1170,
+      "system_prompt_chars": 8016
+     },
+     "edits_written": [
+      "add skill apply_pattern (meta)"
+     ]
+    },
+    {
+     "round": 6,
+     "version": "v6",
+     "parent": "v5",
+     "decision": "accepted",
+     "reason": "gate-score gain +0.1835 > 0 and drop +0.0696 <= 0.1",
+     "score_mean": 0.95,
+     "score_std": 0.1,
+     "scores": {
+      "1": 0.75,
+      "2": 1.0,
+      "3": 1.0,
+      "4": 1.0,
+      "5": 1.0
+     },
+     "clears": 4,
+     "n": 5,
+     "clear_rate": 0.8,
+     "tokens_per_clear": 802891,
+     "tokens_per_cleared_episode": 399610.0,
+     "actions_per_cleared_episode": 57.5,
+     "cheapest_clear": {
+      "tokens": 163427,
+      "actions": 13,
+      "seed": 2
+     },
+     "tokens_per_episode": 565634,
+     "score_per_1m_tokens": 1.479,
+     "clear_episodes": [
+      {
+       "seed": 2,
+       "tokens": 163427,
+       "actions": 13
+      },
+      {
+       "seed": 3,
+       "tokens": 1044633,
+       "actions": 192
+      },
+      {
+       "seed": 4,
+       "tokens": 233586,
+       "actions": 34
+      },
+      {
+       "seed": 5,
+       "tokens": 565634,
+       "actions": 81
+      }
+     ],
+     "end_reasons": {
+      "budget_tokens": 1,
+      "level1_solved": 4
+     },
+     "cell_errors": 67,
+     "parse_failures": 2,
+     "player_tokens": 3211565,
+     "meta_tokens": 22717,
+     "run_tokens_cumulative": 23320552,
+     "wall_s": 3344.2,
+     "best_version": "v6",
+     "best_score": 0.95,
+     "best_tokens_per_clear": 802891,
+     "proposed": 6,
+     "dropped": 4,
+     "repeat_drops": 3,
+     "dropped_by_check": {
+      "repeat": 3,
+      "replay": 1
+     },
+     "attempts": 1,
+     "meta_input_chars": 51007,
+     "rejected_section_chars": 224,
+     "harness": {
+      "skills": 8,
+      "skill_names": [
+       "apply_pattern",
+       "check_blocks",
+       "check_group",
+       "get_block",
+       "get_block_colors",
+       "get_reference_pattern",
+       "grid_region",
+       "obstacle_map"
+      ],
+      "skill_chars": 4619,
+      "skill_lines": 124,
+      "steps": 6,
+      "step_chars": 717,
+      "prompt_chars": {
+       "system": 2303,
+       "format": 407,
+       "strategy": 747
+      },
+      "notes_chars": 747,
+      "system_prompt_chars": 8009
+     },
+     "best_harness": {
+      "skills": 8,
+      "skill_names": [
+       "apply_pattern",
+       "check_blocks",
+       "check_group",
+       "get_block",
+       "get_block_colors",
+       "get_reference_pattern",
+       "grid_region",
+       "obstacle_map"
+      ],
+      "skill_chars": 4619,
+      "skill_lines": 124,
+      "steps": 6,
+      "step_chars": 717,
+      "prompt_chars": {
+       "system": 2303,
+       "format": 407,
+       "strategy": 747
+      },
+      "notes_chars": 747,
+      "system_prompt_chars": 8009
+     },
+     "edits_written": [
+      "add skill get_reference_pattern (meta)",
+      "edit prompt strategy (meta)"
+     ]
+    },
+    {
+     "round": 7,
+     "version": "v7",
+     "parent": "v6",
+     "decision": "rejected",
+     "reason": "tie on progress (|-0.0500| <= eps 0.05); child not cheaper (cost +0.0882)",
+     "score_mean": 0.9,
+     "score_std": 0.1225,
+     "scores": {
+      "1": 0.75,
+      "2": 0.75,
+      "3": 1.0,
+      "4": 1.0,
+      "5": 1.0
+     },
+     "clears": 3,
+     "n": 5,
+     "clear_rate": 0.6,
+     "tokens_per_clear": 1199786,
+     "tokens_per_cleared_episode": 297311,
+     "actions_per_cleared_episode": 101,
+     "cheapest_clear": {
+      "tokens": 81858,
+      "actions": 20,
+      "seed": 5
+     },
+     "tokens_per_episode": 906746,
+     "score_per_1m_tokens": 1.2502,
+     "clear_episodes": [
+      {
+       "seed": 3,
+       "tokens": 297311,
+       "actions": 106
+      },
+      {
+       "seed": 4,
+       "tokens": 906746,
+       "actions": 101
+      },
+      {
+       "seed": 5,
+       "tokens": 81858,
+       "actions": 20
+      }
+     ],
+     "end_reasons": {
+      "budget_actions": 2,
+      "level1_solved": 3
+     },
+     "cell_errors": 89,
+     "parse_failures": 2,
+     "player_tokens": 3599359,
+     "meta_tokens": 23377,
+     "run_tokens_cumulative": 26943288,
+     "wall_s": 4520.2,
+     "best_version": "v6",
+     "best_score": 0.95,
+     "best_tokens_per_clear": 802891,
+     "proposed": 5,
+     "dropped": 2,
+     "repeat_drops": 1,
+     "dropped_by_check": {
+      "repeat": 1,
+      "state-change": 1
+     },
+     "attempts": 1,
+     "meta_input_chars": 51245,
+     "rejected_section_chars": 224,
+     "harness": {
+      "skills": 10,
+      "skill_names": [
+       "apply_pattern",
+       "check_8_blocks",
+       "check_blocks",
+       "check_group",
+       "get_block",
+       "get_block_color",
+       "get_block_colors",
+       "get_reference_pattern",
+       "grid_region",
+       "obstacle_map"
+      ],
+      "skill_chars": 5424,
+      "skill_lines": 149,
+      "steps": 6,
+      "step_chars": 717,
+      "prompt_chars": {
+       "system": 2303,
+       "format": 407,
+       "strategy": 855
+      },
+      "notes_chars": 855,
+      "system_prompt_chars": 8302
+     },
+     "best_harness": {
+      "skills": 8,
+      "skill_names": [
+       "apply_pattern",
+       "check_blocks",
+       "check_group",
+       "get_block",
+       "get_block_colors",
+       "get_reference_pattern",
+       "grid_region",
+       "obstacle_map"
+      ],
+      "skill_chars": 4619,
+      "skill_lines": 124,
+      "steps": 6,
+      "step_chars": 717,
+      "prompt_chars": {
+       "system": 2303,
+       "format": 407,
+       "strategy": 747
+      },
+      "notes_chars": 747,
+      "system_prompt_chars": 8009
+     },
+     "edits_written": [
+      "add skill check_8_blocks (rule)",
+      "add skill get_block_color (rule)",
+      "edit prompt strategy (meta)"
+     ]
+    },
+    {
+     "round": 8,
+     "version": "v8",
+     "parent": "v6",
+     "decision": "accepted",
+     "reason": "gate-score gain +0.1447 > 0 and drop -0.3725 <= 0.1",
+     "score_mean": 1.0,
+     "score_std": 0.0,
+     "scores": {
+      "1": 1.0,
+      "2": 1.0,
+      "3": 1.0,
+      "4": 1.0,
+      "5": 1.0
+     },
+     "clears": 5,
+     "n": 5,
+     "clear_rate": 1.0,
+     "tokens_per_clear": 372731,
+     "tokens_per_cleared_episode": 287306,
+     "actions_per_cleared_episode": 51,
+     "cheapest_clear": {
+      "tokens": 118455,
+      "actions": 21,
+      "seed": 3
+     },
+     "tokens_per_episode": 287306,
+     "score_per_1m_tokens": 2.6829,
+     "clear_episodes": [
+      {
+       "seed": 1,
+       "tokens": 287306,
+       "actions": 47
+      },
+      {
+       "seed": 2,
+       "tokens": 875764,
+       "actions": 105
+      },
+      {
+       "seed": 3,
+       "tokens": 118455,
+       "actions": 21
+      },
+      {
+       "seed": 4,
+       "tokens": 201334,
+       "actions": 51
+      },
+      {
+       "seed": 5,
+       "tokens": 380797,
+       "actions": 92
+      }
+     ],
+     "end_reasons": {
+      "level1_solved": 5
+     },
+     "cell_errors": 22,
+     "parse_failures": 1,
+     "player_tokens": 1863656,
+     "meta_tokens": 52308,
+     "run_tokens_cumulative": 28859252,
+     "wall_s": 2839.0,
+     "best_version": "v8",
+     "best_score": 1.0,
+     "best_tokens_per_clear": 372731,
+     "proposed": 7,
+     "dropped": 6,
+     "repeat_drops": 4,
+     "dropped_by_check": {
+      "repeat": 4,
+      "skill-name check": 1,
+      "state-change": 1
+     },
+     "attempts": 2,
+     "meta_input_chars": 61341,
+     "rejected_section_chars": 3787,
+     "harness": {
+      "skills": 8,
+      "skill_names": [
+       "apply_pattern",
+       "check_blocks",
+       "check_group",
+       "get_block",
+       "get_block_colors",
+       "get_reference_pattern",
+       "grid_region",
+       "obstacle_map"
+      ],
+      "skill_chars": 4756,
+      "skill_lines": 125,
+      "steps": 6,
+      "step_chars": 717,
+      "prompt_chars": {
+       "system": 2303,
+       "format": 407,
+       "strategy": 747
+      },
+      "notes_chars": 747,
+      "system_prompt_chars": 8009
+     },
+     "best_harness": {
+      "skills": 8,
+      "skill_names": [
+       "apply_pattern",
+       "check_blocks",
+       "check_group",
+       "get_block",
+       "get_block_colors",
+       "get_reference_pattern",
+       "grid_region",
+       "obstacle_map"
+      ],
+      "skill_chars": 4756,
+      "skill_lines": 125,
+      "steps": 6,
+      "step_chars": 717,
+      "prompt_chars": {
+       "system": 2303,
+       "format": 407,
+       "strategy": 747
+      },
+      "notes_chars": 747,
+      "system_prompt_chars": 8009
+     },
+     "edits_written": [
+      "edit skill check_blocks (meta)"
+     ]
+    },
+    {
+     "round": 9,
+     "version": "v9",
+     "parent": "v8",
+     "decision": "rejected",
+     "reason": "no gate-score gain (-0.0529; progress -0.0500, cost +0.0059)",
+     "score_mean": 0.95,
+     "score_std": 0.1,
+     "scores": {
+      "1": 1.0,
+      "2": 1.0,
+      "3": 0.75,
+      "4": 1.0,
+      "5": 1.0
+     },
+     "clears": 4,
+     "n": 5,
+     "clear_rate": 0.8,
+     "tokens_per_clear": 526552,
+     "tokens_per_cleared_episode": 198765.5,
+     "actions_per_cleared_episode": 32.5,
+     "cheapest_clear": {
+      "tokens": 53813,
+      "actions": 9,
+      "seed": 4
+     },
+     "tokens_per_episode": 342725,
+     "score_per_1m_tokens": 2.2552,
+     "clear_episodes": [
+      {
+       "seed": 1,
+       "tokens": 54806,
+       "actions": 10
+      },
+      {
+       "seed": 2,
+       "tokens": 342725,
+       "actions": 55
+      },
+      {
+       "seed": 4,
+       "tokens": 53813,
+       "actions": 9
+      },
+      {
+       "seed": 5,
+       "tokens": 454683,
+       "actions": 102
+      }
+     ],
+     "end_reasons": {
+      "level1_solved": 4,
+      "budget_tokens": 1
+     },
+     "cell_errors": 24,
+     "parse_failures": 0,
+     "player_tokens": 2106206,
+     "meta_tokens": 23931,
+     "run_tokens_cumulative": 30989389,
+     "wall_s": 2609.2,
+     "best_version": "v8",
+     "best_score": 1.0,
+     "best_tokens_per_clear": 372731,
+     "proposed": 6,
+     "dropped": 3,
+     "repeat_drops": 2,
+     "dropped_by_check": {
+      "repeat": 2,
+      "state-change": 1
+     },
+     "attempts": 1,
+     "meta_input_chars": 54521,
+     "rejected_section_chars": 224,
+     "harness": {
+      "skills": 10,
+      "skill_names": [
+       "apply_pattern",
+       "check_blocks",
+       "check_group",
+       "get_3x3_blocks",
+       "get_block",
+       "get_block_colors",
+       "get_reference_pattern",
+       "grid_region",
+       "obstacle_map",
+       "to_8"
+      ],
+      "skill_chars": 5279,
+      "skill_lines": 139,
+      "steps": 6,
+      "step_chars": 717,
+      "prompt_chars": {
+       "system": 2303,
+       "format": 407,
+       "strategy": 1015
+      },
+      "notes_chars": 1015,
+      "system_prompt_chars": 8494
+     },
+     "best_harness": {
+      "skills": 8,
+      "skill_names": [
+       "apply_pattern",
+       "check_blocks",
+       "check_group",
+       "get_block",
+       "get_block_colors",
+       "get_reference_pattern",
+       "grid_region",
+       "obstacle_map"
+      ],
+      "skill_chars": 4756,
+      "skill_lines": 125,
+      "steps": 6,
+      "step_chars": 717,
+      "prompt_chars": {
+       "system": 2303,
+       "format": 407,
+       "strategy": 747
+      },
+      "notes_chars": 747,
+      "system_prompt_chars": 8009
+     },
+     "edits_written": [
+      "add skill to_8 (rule)",
+      "add skill get_3x3_blocks (rule)",
+      "edit prompt strategy (meta)"
+     ]
+    },
+    {
+     "round": 10,
+     "version": "v10",
+     "parent": "v8",
+     "decision": "rejected",
+     "reason": "no gate-score gain (-0.1443; progress -0.1000, cost +0.0887)",
+     "score_mean": 0.9,
+     "score_std": 0.1225,
+     "scores": {
+      "1": 1.0,
+      "2": 0.75,
+      "3": 1.0,
+      "4": 0.75,
+      "5": 1.0
+     },
+     "clears": 3,
+     "n": 5,
+     "clear_rate": 0.6,
+     "tokens_per_clear": 949098,
+     "tokens_per_cleared_episode": 161200,
+     "actions_per_cleared_episode": 12,
+     "cheapest_clear": {
+      "tokens": 24796,
+      "actions": 12,
+      "seed": 5
+     },
+     "tokens_per_episode": 255279,
+     "score_per_1m_tokens": 1.5804,
+     "clear_episodes": [
+      {
+       "seed": 1,
+       "tokens": 161200,
+       "actions": 7
+      },
+      {
+       "seed": 3,
+       "tokens": 255279,
+       "actions": 19
+      },
+      {
+       "seed": 5,
+       "tokens": 24796,
+       "actions": 12
+      }
+     ],
+     "end_reasons": {
+      "level1_solved": 3,
+      "budget_tokens": 2
+     },
+     "cell_errors": 30,
+     "parse_failures": 1,
+     "player_tokens": 2847294,
+     "meta_tokens": 27695,
+     "run_tokens_cumulative": 33864378,
+     "wall_s": 4030.0,
+     "best_version": "v8",
+     "best_score": 1.0,
+     "best_tokens_per_clear": 372731,
+     "proposed": 6,
+     "dropped": 4,
+     "repeat_drops": 4,
+     "dropped_by_check": {
+      "repeat": 4
+     },
+     "attempts": 1,
+     "meta_input_chars": 65249,
+     "rejected_section_chars": 4664,
+     "harness": {
+      "skills": 9,
+      "skill_names": [
+       "apply_pattern",
+       "check_blocks",
+       "check_group",
+       "get_block",
+       "get_block_colors",
+       "get_reference_pattern",
+       "grid_region",
+       "obstacle_map",
+       "solve_level"
+      ],
+      "skill_chars": 5728,
+      "skill_lines": 154,
+      "steps": 6,
+      "step_chars": 717,
+      "prompt_chars": {
+       "system": 2303,
+       "format": 407,
+       "strategy": 805
+      },
+      "notes_chars": 805,
+      "system_prompt_chars": 8246
+     },
+     "best_harness": {
+      "skills": 8,
+      "skill_names": [
+       "apply_pattern",
+       "check_blocks",
+       "check_group",
+       "get_block",
+       "get_block_colors",
+       "get_reference_pattern",
+       "grid_region",
+       "obstacle_map"
+      ],
+      "skill_chars": 4756,
+      "skill_lines": 125,
+      "steps": 6,
+      "step_chars": 717,
+      "prompt_chars": {
+       "system": 2303,
+       "format": 407,
+       "strategy": 747
+      },
+      "notes_chars": 747,
+      "system_prompt_chars": 8009
+     },
+     "edits_written": [
+      "add skill solve_level (meta)",
+      "edit prompt strategy (meta)"
+     ]
+    }
+   ],
+   "blocks": {
+    "rounds 1-5": {
+     "rounds": [
+      1,
+      5
+     ],
+     "rounds_played": [
+      1,
+      2,
+      3,
+      4,
+      5
+     ],
+     "complete": true,
+     "best_before": {
+      "version": "v0",
+      "score_mean": 0.45,
+      "tokens_per_clear": null
+     },
+     "best_after": {
+      "version": "v5",
+      "score_mean": 0.8,
+      "tokens_per_clear": 2618651
+     },
+     "gain": 0.35,
+     "tokens_per_clear_change": null,
+     "player_tokens": 17266538,
+     "meta_tokens": 134393,
+     "run_tokens": 17400931,
+     "wall_s": 26166.4,
+     "gain_per_1m_tokens": 0.0201,
+     "accepted": 3,
+     "edits_proposed": 28,
+     "edits_dropped": 15,
+     "dropped_by_check": {
+      "replay": 3,
+      "repeat": 11,
+      "skill-name check": 1
+     }
+    },
+    "rounds 6-10": {
+     "rounds": [
+      6,
+      10
+     ],
+     "rounds_played": [
+      6,
+      7,
+      8,
+      9,
+      10
+     ],
+     "complete": true,
+     "best_before": {
+      "version": "v5",
+      "score_mean": 0.8,
+      "tokens_per_clear": 2618651
+     },
+     "best_after": {
+      "version": "v8",
+      "score_mean": 1.0,
+      "tokens_per_clear": 372731
+     },
+     "gain": 0.2,
+     "tokens_per_clear_change": -2245920,
+     "player_tokens": 13628080,
+     "meta_tokens": 150028,
+     "run_tokens": 13778108,
+     "wall_s": 17342.6,
+     "gain_per_1m_tokens": 0.0145,
+     "accepted": 2,
+     "edits_proposed": 30,
+     "edits_dropped": 19,
+     "dropped_by_check": {
+      "repeat": 14,
+      "replay": 1,
+      "state-change": 3,
+      "skill-name check": 1
+     }
+    }
+   },
+   "meta_blocks": {
+    "rounds 1-5": {
+     "proposed": 28,
+     "dropped": 15,
+     "repeat_drops": 11,
+     "repeat_rate": 0.393,
+     "dropped_share": 0.536,
+     "children": 5,
+     "meta_input_chars_mean": 50398,
+     "meta_input_chars_max": 62164,
+     "rejected_section_chars_max": 8567,
+     "meta_tokens": 134393
+    },
+    "rounds 6-10": {
+     "proposed": 30,
+     "dropped": 19,
+     "repeat_drops": 14,
+     "repeat_rate": 0.467,
+     "dropped_share": 0.633,
+     "children": 5,
+     "meta_input_chars_mean": 56673,
+     "meta_input_chars_max": 65249,
+     "rejected_section_chars_max": 4664,
+     "meta_tokens": 150028
+    }
+   },
+   "failure_modes": {
+    "rounds 0-5": {
+     "episodes": 30,
+     "end_reasons": {
+      "budget_actions": 23,
+      "budget_tokens": 3,
+      "level1_solved": 4
+     },
+     "cell_errors_per_episode": 13.67,
+     "parse_failures_per_episode": 0.37
+    },
+    "rounds 6-10": {
+     "episodes": 25,
+     "end_reasons": {
+      "budget_tokens": 4,
+      "level1_solved": 19,
+      "budget_actions": 2
+     },
+     "cell_errors_per_episode": 9.28,
+     "parse_failures_per_episode": 0.24
+    },
+    "first analysis": {
+     "version": "v0",
+     "common_errors": [
+      {
+       "error": "SandboxViolation: SyntaxError: invalid syntax",
+       "count": 3
+      },
+      {
+       "error": "SandboxViolation: SyntaxError: '{' was never closed",
+       "count": 2
+      },
+      {
+       "error": "SandboxViolation: SyntaxError: unterminated string literal (detected at line 11)",
+       "count": 1
+      },
+      {
+       "error": "SandboxViolation: line 2: import of 'json' is not allowed; allowed: collections, functools, heapq, itertools, math, numpy",
+       "count": 1
+      }
+     ]
+    },
+    "last analysis": {
+     "version": "v8",
+     "common_errors": [
+      {
+       "error": "SandboxViolation: SyntaxError: invalid syntax",
+       "count": 5
+      },
+      {
+       "error": "KeyError: (6, 6)",
+       "count": 2
+      },
+      {
+       "error": "IndexError: list index out of range",
+       "count": 2
+      },
+      {
+       "error": "SandboxViolation: SyntaxError: '{' was never closed",
+       "count": 2
+      }
+     ]
+    }
+   },
+   "best_r5_to_r10": {
+    "diff": {
+     "from": "v5",
+     "to": "v8",
+     "skills_added": [
+      "get_reference_pattern"
+     ],
+     "skills_removed": [],
+     "skills_changed": [
+      "check_blocks"
+     ],
+     "prompts_changed": {
+      "strategy": [
+       1170,
+       747
+      ]
+     },
+     "steps": [
+      6,
+      6
+     ],
+     "steps_changed": false
+    },
+    "path": [
+     {
+      "round": 6,
+      "version": "v6",
+      "edits": [
+       "add skill get_reference_pattern (meta)",
+       "edit prompt strategy (meta)"
+      ],
+      "score_mean": 0.95,
+      "clears": 4,
+      "tokens_per_clear": 802891,
+      "actions_per_cleared_episode": 57.5
+     },
+     {
+      "round": 8,
+      "version": "v8",
+      "edits": [
+       "edit skill check_blocks (meta)"
+      ],
+      "score_mean": 1.0,
+      "clears": 5,
+      "tokens_per_clear": 372731,
+      "actions_per_cleared_episode": 51
+     }
+    ]
+   },
+   "seeds_1_5": {
+    "best@r5": {
+     "version": "v5",
+     "score_mean": 0.8,
+     "clear_rate": 0.2,
+     "tokens_per_clear": 2618651
+    },
+    "best@r10": {
+     "version": "v8",
+     "score_mean": 1.0,
+     "clear_rate": 1.0,
+     "tokens_per_clear": 372731
+    }
+   },
+   "seeds_6_10": {
+    "v0": {
+     "game": "ft09",
+     "version_label": "v0",
+     "version_id": "v0",
+     "same_as": "",
+     "n_episodes": "5",
+     "seeds": "6 7 8 9 10",
+     "score_mean": "0.3",
+     "score_min": "0.0",
+     "score_max": "0.5",
+     "n_clears": "0",
+     "clear_rate": "0.0",
+     "tokens_per_clear": "",
+     "tokens_per_cleared_episode": "",
+     "actions_per_cleared_episode": "",
+     "tokens_per_episode": "363292",
+     "player_tokens_total": "1724133",
+     "score_mean_seeds_1_5": "0.45"
+    },
+    "best@r5": {
+     "game": "ft09",
+     "version_label": "best@r5",
+     "version_id": "v5",
+     "same_as": "",
+     "n_episodes": "5",
+     "seeds": "6 7 8 9 10",
+     "score_mean": "0.7",
+     "score_min": "0.5",
+     "score_max": "0.75",
+     "n_clears": "0",
+     "clear_rate": "0.0",
+     "tokens_per_clear": "",
+     "tokens_per_cleared_episode": "",
+     "actions_per_cleared_episode": "",
+     "tokens_per_episode": "820069",
+     "player_tokens_total": "4271347",
+     "score_mean_seeds_1_5": "0.8"
+    },
+    "best@r10": {
+     "game": "ft09",
+     "version_label": "best@r10",
+     "version_id": "v8",
+     "same_as": "",
+     "n_episodes": "5",
+     "seeds": "6 7 8 9 10",
+     "score_mean": "0.95",
+     "score_min": "0.75",
+     "score_max": "1.0",
+     "n_clears": "4",
+     "clear_rate": "0.8",
+     "tokens_per_clear": "745962",
+     "tokens_per_cleared_episode": "491779.5",
+     "actions_per_cleared_episode": "70.5",
+     "tokens_per_episode": "660989",
+     "player_tokens_total": "2983847",
+     "score_mean_seeds_1_5": "1.0"
+    }
+   },
+   "replay": {
+    "version": "v8",
+    "seed": 3,
+    "round": 8,
+    "actions": 21,
+    "player_tokens": 118455,
+    "turns": 20,
+    "actions_shown": 9,
+    "actions_total": 21
+   },
+   "figures": [
+    "results/issue18/figures/ft09_rounds.png",
+    "results/issue18/figures/ft09_tokens.png",
+    "results/issue18/figures/ft09_harness.png",
+    "results/issue18/figures/ft09_lineage.png",
+    "results/issue18/figures/ft09_replay.png"
+   ],
+   "noise_check": {
+    "rounds_16": [
+     {
+      "round": 0,
+      "version": "v0",
+      "decision": "baseline",
+      "score_mean": 0.3,
+      "clears": 0,
+      "tokens_per_clear": null,
+      "best_version": "v0",
+      "best_score": 0.3,
+      "player_model": "Qwen/Qwen3.8-27B-FP8"
+     },
+     {
+      "round": 1,
+      "version": "v1",
+      "decision": "accepted",
+      "score_mean": 0.75,
+      "clears": 2,
+      "tokens_per_clear": 1145693,
+      "best_version": "v1",
+      "best_score": 0.75,
+      "player_model": "Qwen/Qwen3.8-27B-FP8"
+     },
+     {
+      "round": 2,
+      "version": "v2",
+      "decision": "rejected",
+      "score_mean": 0.75,
+      "clears": 0,
+      "tokens_per_clear": null,
+      "best_version": "v1",
+      "best_score": 0.75,
+      "player_model": "Qwen/Qwen3.8-27B-FP8"
+     },
+     {
+      "round": 3,
+      "version": "v3",
+      "decision": "rejected",
+      "score_mean": 0.55,
+      "clears": 1,
+      "tokens_per_clear": 1373976,
+      "best_version": "v1",
+      "best_score": 0.75,
+      "player_model": "Qwen/Qwen3.8-27B-FP8"
+     },
+     {
+      "round": 4,
+      "version": "v4",
+      "decision": "accepted",
+      "score_mean": 0.8,
+      "clears": 1,
+      "tokens_per_clear": 2031463,
+      "best_version": "v4",
+      "best_score": 0.8,
+      "player_model": "Qwen/Qwen3.8-27B-FP8"
+     },
+     {
+      "round": 5,
+      "version": "v5",
+      "decision": "rejected",
+      "score_mean": 0.5,
+      "clears": 0,
+      "tokens_per_clear": null,
+      "best_version": "v4",
+      "best_score": 0.8,
+      "player_model": "Qwen/Qwen3.8-27B-FP8"
+     }
+    ],
+    "rounds_18": [
+     {
+      "round": 0,
+      "version": "v0",
+      "decision": "baseline",
+      "score_mean": 0.45,
+      "clears": 0,
+      "tokens_per_clear": null,
+      "best_version": "v0",
+      "best_score": 0.45
+     },
+     {
+      "round": 1,
+      "version": "v1",
+      "decision": "accepted",
+      "score_mean": 0.75,
+      "clears": 0,
+      "tokens_per_clear": null,
+      "best_version": "v1",
+      "best_score": 0.75
+     },
+     {
+      "round": 2,
+      "version": "v2",
+      "decision": "accepted",
+      "score_mean": 0.8,
+      "clears": 1,
+      "tokens_per_clear": 4290683,
+      "best_version": "v2",
+      "best_score": 0.8
+     },
+     {
+      "round": 3,
+      "version": "v3",
+      "decision": "rejected",
+      "score_mean": 0.75,
+      "clears": 1,
+      "tokens_per_clear": 2436982,
+      "best_version": "v2",
+      "best_score": 0.8
+     },
+     {
+      "round": 4,
+      "version": "v4",
+      "decision": "rejected",
+      "score_mean": 0.75,
+      "clears": 1,
+      "tokens_per_clear": 3721734,
+      "best_version": "v2",
+      "best_score": 0.8
+     },
+     {
+      "round": 5,
+      "version": "v5",
+      "decision": "accepted",
+      "score_mean": 0.8,
+      "clears": 1,
+      "tokens_per_clear": 2618651,
+      "best_version": "v5",
+      "best_score": 0.8
+     }
+    ],
+    "v0_score": [
+     0.3,
+     0.45
+    ],
+    "best_at_r5": [
+     [
+      "v4",
+      0.8
+     ],
+     [
+      "v5",
+      0.8
+     ]
+    ],
+    "candidate_mean_abs_diff": 0.125,
+    "candidate_max_abs_diff": 0.3,
+    "best_so_far_max_abs_diff": 0.15
+   }
+  },
+  "vc33": {
+   "run_dir": "runs/vc33-v6",
+   "snapshots": {
+    "best@r5": "v5",
+    "best@r10": "v10"
+   },
+   "summary": {
+    "plateau_start": null,
+    "plateau_window": 3,
+    "last_accepted_round": 10,
+    "last_improvement_round": 7,
+    "player_tokens": 12752761,
+    "meta_tokens": 206251,
+    "time_used_s": 21442.2
+   },
+   "rounds": [
+    {
+     "round": 0,
+     "version": "v0",
+     "parent": null,
+     "decision": "baseline",
+     "reason": "v0 is the starting parent",
+     "score_mean": 0.0,
+     "score_std": 0.0,
+     "scores": {
+      "1": 0.0,
+      "2": 0.0,
+      "3": 0.0,
+      "4": 0.0,
+      "5": 0.0
+     },
+     "clears": 0,
+     "n": 5,
+     "clear_rate": 0.0,
+     "tokens_per_clear": null,
+     "tokens_per_cleared_episode": null,
+     "actions_per_cleared_episode": null,
+     "cheapest_clear": null,
+     "tokens_per_episode": 293440,
+     "score_per_1m_tokens": 0.0,
+     "clear_episodes": [],
+     "end_reasons": {
+      "budget_actions": 5
+     },
+     "cell_errors": 6,
+     "parse_failures": 0,
+     "player_tokens": 1883727,
+     "meta_tokens": 0,
+     "run_tokens_cumulative": 1883727,
+     "wall_s": 3701.1,
+     "best_version": "v0",
+     "best_score": 0.0,
+     "best_tokens_per_clear": null,
+     "proposed": 0,
+     "dropped": 0,
+     "repeat_drops": 0,
+     "dropped_by_check": {},
+     "attempts": 0,
+     "meta_input_chars": null,
+     "rejected_section_chars": 0,
+     "harness": {
+      "skills": 4,
+      "skill_names": [
+       "bfs_to_target",
+       "grid_region",
+       "obstacle_map",
+       "player_detector"
+      ],
+      "skill_chars": 3829,
+      "skill_lines": 91,
+      "steps": 6,
+      "step_chars": 717,
+      "prompt_chars": {
+       "system": 2303,
+       "format": 407
+      },
+      "notes_chars": 0,
+      "system_prompt_chars": 6764
+     },
+     "best_harness": {
+      "skills": 4,
+      "skill_names": [
+       "bfs_to_target",
+       "grid_region",
+       "obstacle_map",
+       "player_detector"
+      ],
+      "skill_chars": 3829,
+      "skill_lines": 91,
+      "steps": 6,
+      "step_chars": 717,
+      "prompt_chars": {
+       "system": 2303,
+       "format": 407
+      },
+      "notes_chars": 0,
+      "system_prompt_chars": 6764
+     },
+     "edits_written": []
+    },
+    {
+     "round": 1,
+     "version": "v1",
+     "parent": "v0",
+     "decision": "accepted",
+     "reason": "tie on progress (|+0.0000| <= eps 0.05); child cheaper (cost -0.0346); drop -0.0540 <= 0.1",
+     "score_mean": 0.0,
+     "score_std": 0.0,
+     "scores": {
+      "1": 0.0,
+      "2": 0.0,
+      "3": 0.0,
+      "4": 0.0,
+      "5": 0.0
+     },
+     "clears": 0,
+     "n": 5,
+     "clear_rate": 0.0,
+     "tokens_per_clear": null,
+     "tokens_per_cleared_episode": null,
+     "actions_per_cleared_episode": null,
+     "cheapest_clear": null,
+     "tokens_per_episode": 219374,
+     "score_per_1m_tokens": 0.0,
+     "clear_episodes": [],
+     "end_reasons": {
+      "budget_actions": 5
+     },
+     "cell_errors": 5,
+     "parse_failures": 0,
+     "player_tokens": 1519846,
+     "meta_tokens": 15908,
+     "run_tokens_cumulative": 3419481,
+     "wall_s": 2425.8,
+     "best_version": "v1",
+     "best_score": 0.0,
+     "best_tokens_per_clear": null,
+     "proposed": 1,
+     "dropped": 0,
+     "repeat_drops": 0,
+     "dropped_by_check": {},
+     "attempts": 1,
+     "meta_input_chars": 36904,
+     "rejected_section_chars": 224,
+     "harness": {
+      "skills": 5,
+      "skill_names": [
+       "bfs_to_target",
+       "convert_orange_to_yellow",
+       "grid_region",
+       "obstacle_map",
+       "player_detector"
+      ],
+      "skill_chars": 4607,
+      "skill_lines": 106,
+      "steps": 6,
+      "step_chars": 717,
+      "prompt_chars": {
+       "system": 2303,
+       "format": 407
+      },
+      "notes_chars": 0,
+      "system_prompt_chars": 7152
+     },
+     "best_harness": {
+      "skills": 5,
+      "skill_names": [
+       "bfs_to_target",
+       "convert_orange_to_yellow",
+       "grid_region",
+       "obstacle_map",
+       "player_detector"
+      ],
+      "skill_chars": 4607,
+      "skill_lines": 106,
+      "steps": 6,
+      "step_chars": 717,
+      "prompt_chars": {
+       "system": 2303,
+       "format": 407
+      },
+      "notes_chars": 0,
+      "system_prompt_chars": 7152
+     },
+     "edits_written": [
+      "add skill convert_orange_to_yellow (meta)"
+     ]
+    },
+    {
+     "round": 2,
+     "version": "v2",
+     "parent": "v1",
+     "decision": "accepted",
+     "reason": "gate-score gain +0.0787 > 0 and drop +0.0495 <= 0.1",
+     "score_mean": 0.1333,
+     "score_std": 0.1633,
+     "scores": {
+      "1": 0.3333,
+      "2": 0.0,
+      "3": 0.0,
+      "4": 0.3333,
+      "5": 0.0
+     },
+     "clears": 0,
+     "n": 5,
+     "clear_rate": 0.0,
+     "tokens_per_clear": null,
+     "tokens_per_cleared_episode": null,
+     "actions_per_cleared_episode": null,
+     "cheapest_clear": null,
+     "tokens_per_episode": 517209,
+     "score_per_1m_tokens": 0.258,
+     "clear_episodes": [],
+     "end_reasons": {
+      "budget_actions": 5
+     },
+     "cell_errors": 11,
+     "parse_failures": 1,
+     "player_tokens": 2583805,
+     "meta_tokens": 19043,
+     "run_tokens_cumulative": 6022329,
+     "wall_s": 4146.1,
+     "best_version": "v2",
+     "best_score": 0.1333,
+     "best_tokens_per_clear": null,
+     "proposed": 3,
+     "dropped": 2,
+     "repeat_drops": 0,
+     "dropped_by_check": {
+      "skill-name check": 1,
+      "state-change": 1
+     },
+     "attempts": 1,
+     "meta_input_chars": 40220,
+     "rejected_section_chars": 224,
+     "harness": {
+      "skills": 4,
+      "skill_names": [
+       "bfs_to_target",
+       "grid_region",
+       "obstacle_map",
+       "player_detector"
+      ],
+      "skill_chars": 3829,
+      "skill_lines": 91,
+      "steps": 6,
+      "step_chars": 717,
+      "prompt_chars": {
+       "system": 2303,
+       "format": 407
+      },
+      "notes_chars": 0,
+      "system_prompt_chars": 6764
+     },
+     "best_harness": {
+      "skills": 4,
+      "skill_names": [
+       "bfs_to_target",
+       "grid_region",
+       "obstacle_map",
+       "player_detector"
+      ],
+      "skill_chars": 3829,
+      "skill_lines": 91,
+      "steps": 6,
+      "step_chars": 717,
+      "prompt_chars": {
+       "system": 2303,
+       "format": 407
+      },
+      "notes_chars": 0,
+      "system_prompt_chars": 6764
+     },
+     "edits_written": [
+      "delete skill convert_orange_to_yellow (meta)"
+     ]
+    },
+    {
+     "round": 3,
+     "version": "v3",
+     "parent": "v2",
+     "decision": "rejected",
+     "reason": "no gate-score gain (-0.1181; progress -0.1333, cost -0.0305)",
+     "score_mean": 0.0,
+     "score_std": 0.0,
+     "scores": {
+      "1": 0.0,
+      "2": 0.0,
+      "3": 0.0,
+      "4": 0.0,
+      "5": 0.0
+     },
+     "clears": 0,
+     "n": 5,
+     "clear_rate": 0.0,
+     "tokens_per_clear": null,
+     "tokens_per_cleared_episode": null,
+     "actions_per_cleared_episode": null,
+     "cheapest_clear": null,
+     "tokens_per_episode": 492806,
+     "score_per_1m_tokens": 0.0,
+     "clear_episodes": [],
+     "end_reasons": {
+      "budget_actions": 5
+     },
+     "cell_errors": 5,
+     "parse_failures": 0,
+     "player_tokens": 2480213,
+     "meta_tokens": 17031,
+     "run_tokens_cumulative": 8519573,
+     "wall_s": 3690.4,
+     "best_version": "v2",
+     "best_score": 0.1333,
+     "best_tokens_per_clear": null,
+     "proposed": 2,
+     "dropped": 0,
+     "repeat_drops": 0,
+     "dropped_by_check": {},
+     "attempts": 1,
+     "meta_input_chars": 39275,
+     "rejected_section_chars": 224,
+     "harness": {
+      "skills": 4,
+      "skill_names": [
+       "bfs_to_target",
+       "grid_region",
+       "obstacle_map",
+       "player_detector"
+      ],
+      "skill_chars": 3829,
+      "skill_lines": 91,
+      "steps": 6,
+      "step_chars": 898,
+      "prompt_chars": {
+       "system": 2303,
+       "format": 407,
+       "strategy": 963
+      },
+      "notes_chars": 963,
+      "system_prompt_chars": 7910
+     },
+     "best_harness": {
+      "skills": 4,
+      "skill_names": [
+       "bfs_to_target",
+       "grid_region",
+       "obstacle_map",
+       "player_detector"
+      ],
+      "skill_chars": 3829,
+      "skill_lines": 91,
+      "steps": 6,
+      "step_chars": 717,
+      "prompt_chars": {
+       "system": 2303,
+       "format": 407
+      },
+      "notes_chars": 0,
+      "system_prompt_chars": 6764
+     },
+     "edits_written": [
+      "add prompt strategy (meta)",
+      "edit step 4 (meta)"
+     ]
+    },
+    {
+     "round": 4,
+     "version": "v4",
+     "parent": "v2",
+     "decision": "accepted",
+     "reason": "gate-score gain +0.1060 > 0 and drop +0.0008 <= 0.1",
+     "score_mean": 0.2,
+     "score_std": 0.4,
+     "scores": {
+      "1": 0.0,
+      "2": 0.0,
+      "3": 0.0,
+      "4": 0.0,
+      "5": 1.0
+     },
+     "clears": 1,
+     "n": 5,
+     "clear_rate": 0.2,
+     "tokens_per_clear": 2080336,
+     "tokens_per_cleared_episode": 273911,
+     "actions_per_cleared_episode": 138,
+     "cheapest_clear": {
+      "tokens": 273911,
+      "actions": 138,
+      "seed": 5
+     },
+     "tokens_per_episode": 417612,
+     "score_per_1m_tokens": 0.4807,
+     "clear_episodes": [
+      {
+       "seed": 5,
+       "tokens": 273911,
+       "actions": 138
+      }
+     ],
+     "end_reasons": {
+      "budget_actions": 4,
+      "level1_solved": 1
+     },
+     "cell_errors": 8,
+     "parse_failures": 0,
+     "player_tokens": 2080336,
+     "meta_tokens": 19498,
+     "run_tokens_cumulative": 10619407,
+     "wall_s": 3060.2,
+     "best_version": "v4",
+     "best_score": 0.2,
+     "best_tokens_per_clear": 2080336,
+     "proposed": 2,
+     "dropped": 0,
+     "repeat_drops": 0,
+     "dropped_by_check": {},
+     "attempts": 1,
+     "meta_input_chars": 46132,
+     "rejected_section_chars": 2089,
+     "harness": {
+      "skills": 5,
+      "skill_names": [
+       "bfs_to_target",
+       "grid_region",
+       "impact_ranker",
+       "obstacle_map",
+       "player_detector"
+      ],
+      "skill_chars": 4817,
+      "skill_lines": 115,
+      "steps": 6,
+      "step_chars": 980,
+      "prompt_chars": {
+       "system": 2303,
+       "format": 407
+      },
+      "notes_chars": 0,
+      "system_prompt_chars": 7429
+     },
+     "best_harness": {
+      "skills": 5,
+      "skill_names": [
+       "bfs_to_target",
+       "grid_region",
+       "impact_ranker",
+       "obstacle_map",
+       "player_detector"
+      ],
+      "skill_chars": 4817,
+      "skill_lines": 115,
+      "steps": 6,
+      "step_chars": 980,
+      "prompt_chars": {
+       "system": 2303,
+       "format": 407
+      },
+      "notes_chars": 0,
+      "system_prompt_chars": 7429
+     },
+     "edits_written": [
+      "add skill impact_ranker (meta)",
+      "edit step 4 (meta)"
+     ]
+    },
+    {
+     "round": 5,
+     "version": "v5",
+     "parent": "v4",
+     "decision": "accepted",
+     "reason": "gate-score gain +0.7496 > 0 and drop -0.4257 <= 0.1",
+     "score_mean": 0.8667,
+     "score_std": 0.2667,
+     "scores": {
+      "1": 1.0,
+      "2": 1.0,
+      "3": 1.0,
+      "4": 0.3333,
+      "5": 1.0
+     },
+     "clears": 4,
+     "n": 5,
+     "clear_rate": 0.8,
+     "tokens_per_clear": 306144,
+     "tokens_per_cleared_episode": 254743.0,
+     "actions_per_cleared_episode": 154.0,
+     "cheapest_clear": {
+      "tokens": 84925,
+      "actions": 57,
+      "seed": 5
+     },
+     "tokens_per_episode": 286040,
+     "score_per_1m_tokens": 3.5386,
+     "clear_episodes": [
+      {
+       "seed": 1,
+       "tokens": 286040,
+       "actions": 155
+      },
+      {
+       "seed": 2,
+       "tokens": 223446,
+       "actions": 153
+      },
+      {
+       "seed": 3,
+       "tokens": 303742,
+       "actions": 158
+      },
+      {
+       "seed": 5,
+       "tokens": 84925,
+       "actions": 57
+      }
+     ],
+     "end_reasons": {
+      "level1_solved": 4,
+      "budget_actions": 1
+     },
+     "cell_errors": 1,
+     "parse_failures": 0,
+     "player_tokens": 1224576,
+     "meta_tokens": 17976,
+     "run_tokens_cumulative": 11861959,
+     "wall_s": 1836.4,
+     "best_version": "v5",
+     "best_score": 0.8667,
+     "best_tokens_per_clear": 306144,
+     "proposed": 2,
+     "dropped": 0,
+     "repeat_drops": 0,
+     "dropped_by_check": {},
+     "attempts": 1,
+     "meta_input_chars": 40362,
+     "rejected_section_chars": 224,
+     "harness": {
+      "skills": 5,
+      "skill_names": [
+       "bfs_to_target",
+       "grid_region",
+       "impact_ranker",
+       "obstacle_map",
+       "player_detector"
+      ],
+      "skill_chars": 4537,
+      "skill_lines": 107,
+      "steps": 6,
+      "step_chars": 976,
+      "prompt_chars": {
+       "system": 2303,
+       "format": 407
+      },
+      "notes_chars": 0,
+      "system_prompt_chars": 7338
+     },
+     "best_harness": {
+      "skills": 5,
+      "skill_names": [
+       "bfs_to_target",
+       "grid_region",
+       "impact_ranker",
+       "obstacle_map",
+       "player_detector"
+      ],
+      "skill_chars": 4537,
+      "skill_lines": 107,
+      "steps": 6,
+      "step_chars": 976,
+      "prompt_chars": {
+       "system": 2303,
+       "format": 407
+      },
+      "notes_chars": 0,
+      "system_prompt_chars": 7338
+     },
+     "edits_written": [
+      "edit skill impact_ranker (meta)",
+      "edit step 4 (meta)"
+     ]
+    },
+    {
+     "round": 6,
+     "version": "v6",
+     "parent": "v5",
+     "decision": "rejected",
+     "reason": "no gate-score gain (-0.0090; progress -0.0667, cost -0.1152)",
+     "score_mean": 0.8,
+     "score_std": 0.4,
+     "scores": {
+      "1": 1.0,
+      "2": 0.0,
+      "3": 1.0,
+      "4": 1.0,
+      "5": 1.0
+     },
+     "clears": 4,
+     "n": 5,
+     "clear_rate": 0.8,
+     "tokens_per_clear": 229973,
+     "tokens_per_cleared_episode": 122800.5,
+     "actions_per_cleared_episode": 58.0,
+     "cheapest_clear": {
+      "tokens": 93641,
+      "actions": 61,
+      "seed": 5
+     },
+     "tokens_per_episode": 140138,
+     "score_per_1m_tokens": 4.3483,
+     "clear_episodes": [
+      {
+       "seed": 1,
+       "tokens": 170354,
+       "actions": 109
+      },
+      {
+       "seed": 3,
+       "tokens": 140138,
+       "actions": 55
+      },
+      {
+       "seed": 4,
+       "tokens": 105463,
+       "actions": 53
+      },
+      {
+       "seed": 5,
+       "tokens": 93641,
+       "actions": 61
+      }
+     ],
+     "end_reasons": {
+      "level1_solved": 4,
+      "budget_actions": 1
+     },
+     "cell_errors": 2,
+     "parse_failures": 0,
+     "player_tokens": 919892,
+     "meta_tokens": 18760,
+     "run_tokens_cumulative": 12800611,
+     "wall_s": 2239.3,
+     "best_version": "v5",
+     "best_score": 0.8667,
+     "best_tokens_per_clear": 306144,
+     "proposed": 4,
+     "dropped": 3,
+     "repeat_drops": 0,
+     "dropped_by_check": {
+      "applies": 1,
+      "skill-name check": 1,
+      "skill test": 1
+     },
+     "attempts": 1,
+     "meta_input_chars": 41289,
+     "rejected_section_chars": 224,
+     "harness": {
+      "skills": 6,
+      "skill_names": [
+       "bfs_to_target",
+       "count_yellow_row0",
+       "grid_region",
+       "impact_ranker",
+       "obstacle_map",
+       "player_detector"
+      ],
+      "skill_chars": 4702,
+      "skill_lines": 111,
+      "steps": 6,
+      "step_chars": 976,
+      "prompt_chars": {
+       "system": 2303,
+       "format": 407
+      },
+      "notes_chars": 0,
+      "system_prompt_chars": 7450
+     },
+     "best_harness": {
+      "skills": 5,
+      "skill_names": [
+       "bfs_to_target",
+       "grid_region",
+       "impact_ranker",
+       "obstacle_map",
+       "player_detector"
+      ],
+      "skill_chars": 4537,
+      "skill_lines": 107,
+      "steps": 6,
+      "step_chars": 976,
+      "prompt_chars": {
+       "system": 2303,
+       "format": 407
+      },
+      "notes_chars": 0,
+      "system_prompt_chars": 7338
+     },
+     "edits_written": [
+      "add skill count_yellow_row0 (rule)"
+     ]
+    },
+    {
+     "round": 7,
+     "version": "v7",
+     "parent": "v5",
+     "decision": "accepted",
+     "reason": "gate-score gain +0.3188 > 0 and drop -0.9220 <= 0.1",
+     "score_mean": 1.0,
+     "score_std": 0.0,
+     "scores": {
+      "1": 1.0,
+      "2": 1.0,
+      "3": 1.0,
+      "4": 1.0,
+      "5": 1.0
+     },
+     "clears": 5,
+     "n": 5,
+     "clear_rate": 1.0,
+     "tokens_per_clear": 3713,
+     "tokens_per_cleared_episode": 2938,
+     "actions_per_cleared_episode": 3,
+     "cheapest_clear": {
+      "tokens": 2934,
+      "actions": 3,
+      "seed": 2
+     },
+     "tokens_per_episode": 2938,
+     "score_per_1m_tokens": 269.324,
+     "clear_episodes": [
+      {
+       "seed": 1,
+       "tokens": 2938,
+       "actions": 3
+      },
+      {
+       "seed": 2,
+       "tokens": 2934,
+       "actions": 3
+      },
+      {
+       "seed": 3,
+       "tokens": 2935,
+       "actions": 3
+      },
+      {
+       "seed": 4,
+       "tokens": 2961,
+       "actions": 3
+      },
+      {
+       "seed": 5,
+       "tokens": 6797,
+       "actions": 3
+      }
+     ],
+     "end_reasons": {
+      "level1_solved": 5
+     },
+     "cell_errors": 1,
+     "parse_failures": 0,
+     "player_tokens": 18565,
+     "meta_tokens": 40664,
+     "run_tokens_cumulative": 12859840,
+     "wall_s": 169.8,
+     "best_version": "v7",
+     "best_score": 1.0,
+     "best_tokens_per_clear": 3713,
+     "proposed": 6,
+     "dropped": 4,
+     "repeat_drops": 4,
+     "dropped_by_check": {
+      "repeat": 4
+     },
+     "attempts": 2,
+     "meta_input_chars": 50330,
+     "rejected_section_chars": 3568,
+     "harness": {
+      "skills": 6,
+      "skill_names": [
+       "bfs_to_target",
+       "fill_bar",
+       "grid_region",
+       "impact_ranker",
+       "obstacle_map",
+       "player_detector"
+      ],
+      "skill_chars": 5511,
+      "skill_lines": 132,
+      "steps": 6,
+      "step_chars": 850,
+      "prompt_chars": {
+       "system": 2303,
+       "format": 407
+      },
+      "notes_chars": 0,
+      "system_prompt_chars": 7594
+     },
+     "best_harness": {
+      "skills": 6,
+      "skill_names": [
+       "bfs_to_target",
+       "fill_bar",
+       "grid_region",
+       "impact_ranker",
+       "obstacle_map",
+       "player_detector"
+      ],
+      "skill_chars": 5511,
+      "skill_lines": 132,
+      "steps": 6,
+      "step_chars": 850,
+      "prompt_chars": {
+       "system": 2303,
+       "format": 407
+      },
+      "notes_chars": 0,
+      "system_prompt_chars": 7594
+     },
+     "edits_written": [
+      "add skill fill_bar (meta)",
+      "edit step 4 (meta)"
+     ]
+    },
+    {
+     "round": 8,
+     "version": "v8",
+     "parent": "v7",
+     "decision": "accepted",
+     "reason": "tie on progress (|+0.0000| <= eps 0.05); child cheaper (cost -0.0005); drop -0.0013 <= 0.1",
+     "score_mean": 1.0,
+     "score_std": 0.0,
+     "scores": {
+      "1": 1.0,
+      "2": 1.0,
+      "3": 1.0,
+      "4": 1.0,
+      "5": 1.0
+     },
+     "clears": 5,
+     "n": 5,
+     "clear_rate": 1.0,
+     "tokens_per_clear": 2966,
+     "tokens_per_cleared_episode": 2949,
+     "actions_per_cleared_episode": 3,
+     "cheapest_clear": {
+      "tokens": 2909,
+      "actions": 3,
+      "seed": 5
+     },
+     "tokens_per_episode": 2949,
+     "score_per_1m_tokens": 337.109,
+     "clear_episodes": [
+      {
+       "seed": 1,
+       "tokens": 2936,
+       "actions": 3
+      },
+      {
+       "seed": 2,
+       "tokens": 2949,
+       "actions": 3
+      },
+      {
+       "seed": 3,
+       "tokens": 3085,
+       "actions": 3
+      },
+      {
+       "seed": 4,
+       "tokens": 2953,
+       "actions": 3
+      },
+      {
+       "seed": 5,
+       "tokens": 2909,
+       "actions": 3
+      }
+     ],
+     "end_reasons": {
+      "level1_solved": 5
+     },
+     "cell_errors": 0,
+     "parse_failures": 0,
+     "player_tokens": 14832,
+     "meta_tokens": 13098,
+     "run_tokens_cumulative": 12887770,
+     "wall_s": 31.9,
+     "best_version": "v8",
+     "best_score": 1.0,
+     "best_tokens_per_clear": 2966,
+     "proposed": 1,
+     "dropped": 0,
+     "repeat_drops": 0,
+     "dropped_by_check": {},
+     "attempts": 1,
+     "meta_input_chars": 35722,
+     "rejected_section_chars": 224,
+     "harness": {
+      "skills": 6,
+      "skill_names": [
+       "bfs_to_target",
+       "fill_bar",
+       "grid_region",
+       "impact_ranker",
+       "obstacle_map",
+       "player_detector"
+      ],
+      "skill_chars": 5511,
+      "skill_lines": 132,
+      "steps": 6,
+      "step_chars": 961,
+      "prompt_chars": {
+       "system": 2303,
+       "format": 407
+      },
+      "notes_chars": 0,
+      "system_prompt_chars": 7705
+     },
+     "best_harness": {
+      "skills": 6,
+      "skill_names": [
+       "bfs_to_target",
+       "fill_bar",
+       "grid_region",
+       "impact_ranker",
+       "obstacle_map",
+       "player_detector"
+      ],
+      "skill_chars": 5511,
+      "skill_lines": 132,
+      "steps": 6,
+      "step_chars": 961,
+      "prompt_chars": {
+       "system": 2303,
+       "format": 407
+      },
+      "notes_chars": 0,
+      "system_prompt_chars": 7705
+     },
+     "edits_written": [
+      "edit step 5 (meta)"
+     ]
+    },
+    {
+     "round": 9,
+     "version": "v9",
+     "parent": "v8",
+     "decision": "rejected",
+     "reason": "tie on progress (|+0.0000| <= eps 0.05); child not cheaper (cost +0.0000)",
+     "score_mean": 1.0,
+     "score_std": 0.0,
+     "scores": {
+      "1": 1.0,
+      "2": 1.0,
+      "3": 1.0,
+      "4": 1.0,
+      "5": 1.0
+     },
+     "clears": 5,
+     "n": 5,
+     "clear_rate": 1.0,
+     "tokens_per_clear": 2925,
+     "tokens_per_cleared_episode": 2932,
+     "actions_per_cleared_episode": 3,
+     "cheapest_clear": {
+      "tokens": 2907,
+      "actions": 3,
+      "seed": 3
+     },
+     "tokens_per_episode": 2932,
+     "score_per_1m_tokens": 341.8336,
+     "clear_episodes": [
+      {
+       "seed": 1,
+       "tokens": 2934,
+       "actions": 3
+      },
+      {
+       "seed": 2,
+       "tokens": 2932,
+       "actions": 3
+      },
+      {
+       "seed": 3,
+       "tokens": 2907,
+       "actions": 3
+      },
+      {
+       "seed": 4,
+       "tokens": 2947,
+       "actions": 3
+      },
+      {
+       "seed": 5,
+       "tokens": 2907,
+       "actions": 3
+      }
+     ],
+     "end_reasons": {
+      "level1_solved": 5
+     },
+     "cell_errors": 0,
+     "parse_failures": 0,
+     "player_tokens": 14627,
+     "meta_tokens": 13487,
+     "run_tokens_cumulative": 12915884,
+     "wall_s": 51.6,
+     "best_version": "v8",
+     "best_score": 1.0,
+     "best_tokens_per_clear": 2966,
+     "proposed": 4,
+     "dropped": 1,
+     "repeat_drops": 1,
+     "dropped_by_check": {
+      "repeat": 1
+     },
+     "attempts": 1,
+     "meta_input_chars": 33936,
+     "rejected_section_chars": 224,
+     "harness": {
+      "skills": 6,
+      "skill_names": [
+       "bfs_to_target",
+       "fill_bar",
+       "grid_region",
+       "impact_ranker",
+       "obstacle_map",
+       "player_detector"
+      ],
+      "skill_chars": 5511,
+      "skill_lines": 132,
+      "steps": 6,
+      "step_chars": 961,
+      "prompt_chars": {
+       "system": 2303,
+       "format": 407
+      },
+      "notes_chars": 0,
+      "system_prompt_chars": 7705
+     },
+     "best_harness": {
+      "skills": 6,
+      "skill_names": [
+       "bfs_to_target",
+       "fill_bar",
+       "grid_region",
+       "impact_ranker",
+       "obstacle_map",
+       "player_detector"
+      ],
+      "skill_chars": 5511,
+      "skill_lines": 132,
+      "steps": 6,
+      "step_chars": 961,
+      "prompt_chars": {
+       "system": 2303,
+       "format": 407
+      },
+      "notes_chars": 0,
+      "system_prompt_chars": 7705
+     },
+     "edits_written": [
+      "edit prompt format (meta)",
+      "edit step 1 (meta)",
+      "edit step 2 (meta)"
+     ]
+    },
+    {
+     "round": 10,
+     "version": "v10",
+     "parent": "v8",
+     "decision": "accepted",
+     "reason": "tie on progress (|+0.0000| <= eps 0.05); child cheaper (cost -0.0001); drop -0.0001 <= 0.1",
+     "score_mean": 1.0,
+     "score_std": 0.0,
+     "scores": {
+      "1": 1.0,
+      "2": 1.0,
+      "3": 1.0,
+      "4": 1.0,
+      "5": 1.0
+     },
+     "clears": 5,
+     "n": 5,
+     "clear_rate": 1.0,
+     "tokens_per_clear": 2468,
+     "tokens_per_cleared_episode": 2464,
+     "actions_per_cleared_episode": 3,
+     "cheapest_clear": {
+      "tokens": 2461,
+      "actions": 3,
+      "seed": 1
+     },
+     "tokens_per_episode": 2464,
+     "score_per_1m_tokens": 405.1207,
+     "clear_episodes": [
+      {
+       "seed": 1,
+       "tokens": 2461,
+       "actions": 3
+      },
+      {
+       "seed": 2,
+       "tokens": 2464,
+       "actions": 3
+      },
+      {
+       "seed": 3,
+       "tokens": 2488,
+       "actions": 3
+      },
+      {
+       "seed": 4,
+       "tokens": 2463,
+       "actions": 3
+      },
+      {
+       "seed": 5,
+       "tokens": 2466,
+       "actions": 3
+      }
+     ],
+     "end_reasons": {
+      "level1_solved": 5
+     },
+     "cell_errors": 0,
+     "parse_failures": 0,
+     "player_tokens": 12342,
+     "meta_tokens": 30786,
+     "run_tokens_cumulative": 12959012,
+     "wall_s": 86.2,
+     "best_version": "v10",
+     "best_score": 1.0,
+     "best_tokens_per_clear": 2468,
+     "proposed": 2,
+     "dropped": 1,
+     "repeat_drops": 1,
+     "dropped_by_check": {
+      "repeat": 1
+     },
+     "attempts": 2,
+     "meta_input_chars": 41896,
+     "rejected_section_chars": 4216,
+     "harness": {
+      "skills": 6,
+      "skill_names": [
+       "bfs_to_target",
+       "fill_bar",
+       "grid_region",
+       "impact_ranker",
+       "obstacle_map",
+       "player_detector"
+      ],
+      "skill_chars": 5511,
+      "skill_lines": 132,
+      "steps": 6,
+      "step_chars": 961,
+      "prompt_chars": {
+       "system": 478,
+       "format": 407
+      },
+      "notes_chars": 0,
+      "system_prompt_chars": 5880
+     },
+     "best_harness": {
+      "skills": 6,
+      "skill_names": [
+       "bfs_to_target",
+       "fill_bar",
+       "grid_region",
+       "impact_ranker",
+       "obstacle_map",
+       "player_detector"
+      ],
+      "skill_chars": 5511,
+      "skill_lines": 132,
+      "steps": 6,
+      "step_chars": 961,
+      "prompt_chars": {
+       "system": 478,
+       "format": 407
+      },
+      "notes_chars": 0,
+      "system_prompt_chars": 5880
+     },
+     "edits_written": [
+      "edit prompt system (meta)"
+     ]
+    }
+   ],
+   "blocks": {
+    "rounds 1-5": {
+     "rounds": [
+      1,
+      5
+     ],
+     "rounds_played": [
+      1,
+      2,
+      3,
+      4,
+      5
+     ],
+     "complete": true,
+     "best_before": {
+      "version": "v0",
+      "score_mean": 0.0,
+      "tokens_per_clear": null
+     },
+     "best_after": {
+      "version": "v5",
+      "score_mean": 0.8667,
+      "tokens_per_clear": 306144
+     },
+     "gain": 0.8667,
+     "tokens_per_clear_change": null,
+     "player_tokens": 9888776,
+     "meta_tokens": 89456,
+     "run_tokens": 9978232,
+     "wall_s": 15158.9,
+     "gain_per_1m_tokens": 0.0869,
+     "accepted": 4,
+     "edits_proposed": 10,
+     "edits_dropped": 2,
+     "dropped_by_check": {
+      "skill-name check": 1,
+      "state-change": 1
+     }
+    },
+    "rounds 6-10": {
+     "rounds": [
+      6,
+      10
+     ],
+     "rounds_played": [
+      6,
+      7,
+      8,
+      9,
+      10
+     ],
+     "complete": true,
+     "best_before": {
+      "version": "v5",
+      "score_mean": 0.8667,
+      "tokens_per_clear": 306144
+     },
+     "best_after": {
+      "version": "v10",
+      "score_mean": 1.0,
+      "tokens_per_clear": 2468
+     },
+     "gain": 0.1333,
+     "tokens_per_clear_change": -303676,
+     "player_tokens": 980258,
+     "meta_tokens": 116795,
+     "run_tokens": 1097053,
+     "wall_s": 2578.8,
+     "gain_per_1m_tokens": 0.1215,
+     "accepted": 3,
+     "edits_proposed": 17,
+     "edits_dropped": 9,
+     "dropped_by_check": {
+      "applies": 1,
+      "skill-name check": 1,
+      "skill test": 1,
+      "repeat": 6
+     }
+    }
+   },
+   "meta_blocks": {
+    "rounds 1-5": {
+     "proposed": 10,
+     "dropped": 2,
+     "repeat_drops": 0,
+     "repeat_rate": 0.0,
+     "dropped_share": 0.2,
+     "children": 5,
+     "meta_input_chars_mean": 40579,
+     "meta_input_chars_max": 46132,
+     "rejected_section_chars_max": 2089,
+     "meta_tokens": 89456
+    },
+    "rounds 6-10": {
+     "proposed": 17,
+     "dropped": 9,
+     "repeat_drops": 6,
+     "repeat_rate": 0.353,
+     "dropped_share": 0.529,
+     "children": 5,
+     "meta_input_chars_mean": 40635,
+     "meta_input_chars_max": 50330,
+     "rejected_section_chars_max": 4216,
+     "meta_tokens": 116795
+    }
+   },
+   "failure_modes": {
+    "rounds 0-5": {
+     "episodes": 30,
+     "end_reasons": {
+      "budget_actions": 25,
+      "level1_solved": 5
+     },
+     "cell_errors_per_episode": 1.2,
+     "parse_failures_per_episode": 0.03
+    },
+    "rounds 6-10": {
+     "episodes": 25,
+     "end_reasons": {
+      "level1_solved": 24,
+      "budget_actions": 1
+     },
+     "cell_errors_per_episode": 0.12,
+     "parse_failures_per_episode": 0.0
+    },
+    "first analysis": {
+     "version": "v0",
+     "common_errors": [
+      {
+       "error": "SandboxViolation: SyntaxError: invalid syntax",
+       "count": 2
+      },
+      {
+       "error": "SandboxViolation: SyntaxError: unterminated triple-quoted string literal (detected at line 32)",
+       "count": 1
+      },
+      {
+       "error": "SandboxViolation: line 42: import of 'copy' is not allowed; allowed: collections, functools, heapq, itertools, math, numpy",
+       "count": 1
+      },
+      {
+       "error": "SandboxViolation: SyntaxError: unterminated string literal (detected at line 59)",
+       "count": 1
+      }
+     ]
+    },
+    "last analysis": {
+     "version": "v8",
+     "common_errors": []
+    }
+   },
+   "best_r5_to_r10": {
+    "diff": {
+     "from": "v5",
+     "to": "v10",
+     "skills_added": [
+      "fill_bar"
+     ],
+     "skills_removed": [],
+     "skills_changed": [],
+     "prompts_changed": {
+      "system": [
+       2303,
+       478
+      ]
+     },
+     "steps": [
+      6,
+      6
+     ],
+     "steps_changed": true
+    },
+    "path": [
+     {
+      "round": 7,
+      "version": "v7",
+      "edits": [
+       "add skill fill_bar (meta)",
+       "edit step 4 (meta)"
+      ],
+      "score_mean": 1.0,
+      "clears": 5,
+      "tokens_per_clear": 3713,
+      "actions_per_cleared_episode": 3
+     },
+     {
+      "round": 8,
+      "version": "v8",
+      "edits": [
+       "edit step 5 (meta)"
+      ],
+      "score_mean": 1.0,
+      "clears": 5,
+      "tokens_per_clear": 2966,
+      "actions_per_cleared_episode": 3
+     },
+     {
+      "round": 10,
+      "version": "v10",
+      "edits": [
+       "edit prompt system (meta)"
+      ],
+      "score_mean": 1.0,
+      "clears": 5,
+      "tokens_per_clear": 2468,
+      "actions_per_cleared_episode": 3
+     }
+    ]
+   },
+   "seeds_1_5": {
+    "best@r5": {
+     "version": "v5",
+     "score_mean": 0.8667,
+     "clear_rate": 0.8,
+     "tokens_per_clear": 306144
+    },
+    "best@r10": {
+     "version": "v10",
+     "score_mean": 1.0,
+     "clear_rate": 1.0,
+     "tokens_per_clear": 2468
+    }
+   },
+   "seeds_6_10": {
+    "v0": {
+     "game": "vc33",
+     "version_label": "v0",
+     "version_id": "v0",
+     "same_as": "",
+     "n_episodes": "5",
+     "seeds": "6 7 8 9 10",
+     "score_mean": "0.0",
+     "score_min": "0.0",
+     "score_max": "0.0",
+     "n_clears": "0",
+     "clear_rate": "0.0",
+     "tokens_per_clear": "",
+     "tokens_per_cleared_episode": "",
+     "actions_per_cleared_episode": "",
+     "tokens_per_episode": "397435",
+     "player_tokens_total": "2096381",
+     "score_mean_seeds_1_5": "0.0"
+    },
+    "best@r5": {
+     "game": "vc33",
+     "version_label": "best@r5",
+     "version_id": "v5",
+     "same_as": "",
+     "n_episodes": "5",
+     "seeds": "6 7 8 9 10",
+     "score_mean": "0.6667",
+     "score_min": "0.0",
+     "score_max": "1.0",
+     "n_clears": "3",
+     "clear_rate": "0.6",
+     "tokens_per_clear": "521809",
+     "tokens_per_cleared_episode": "319466",
+     "actions_per_cleared_episode": "120",
+     "tokens_per_episode": "348312",
+     "player_tokens_total": "1565428",
+     "score_mean_seeds_1_5": "0.8667"
+    },
+    "best@r10": {
+     "game": "vc33",
+     "version_label": "best@r10",
+     "version_id": "v10",
+     "same_as": "",
+     "n_episodes": "5",
+     "seeds": "6 7 8 9 10",
+     "score_mean": "1.0",
+     "score_min": "1.0",
+     "score_max": "1.0",
+     "n_clears": "5",
+     "clear_rate": "1.0",
+     "tokens_per_clear": "2444",
+     "tokens_per_cleared_episode": "2468",
+     "actions_per_cleared_episode": "3",
+     "tokens_per_episode": "2468",
+     "player_tokens_total": "12221",
+     "score_mean_seeds_1_5": "1.0"
+    }
+   },
+   "replay": {
+    "version": "v10",
+    "seed": 1,
+    "round": 10,
+    "actions": 3,
+    "player_tokens": 2461,
+    "turns": 1,
+    "actions_shown": 3,
+    "actions_total": 3
+   },
+   "figures": [
+    "results/issue18/figures/vc33_rounds.png",
+    "results/issue18/figures/vc33_tokens.png",
+    "results/issue18/figures/vc33_harness.png",
+    "results/issue18/figures/vc33_lineage.png",
+    "results/issue18/figures/vc33_replay.png"
+   ],
+   "noise_check": {
+    "rounds_16": [
+     {
+      "round": 0,
+      "version": "v0",
+      "decision": "baseline",
+      "score_mean": 0.0,
+      "clears": 0,
+      "tokens_per_clear": null,
+      "best_version": "v0",
+      "best_score": 0.0,
+      "player_model": "Qwen/Qwen3.8-27B-FP8"
+     },
+     {
+      "round": 1,
+      "version": "v1",
+      "decision": "accepted",
+      "score_mean": 0.3333,
+      "clears": 0,
+      "tokens_per_clear": null,
+      "best_version": "v1",
+      "best_score": 0.3333,
+      "player_model": "Qwen/Qwen3.8-27B-FP8"
+     },
+     {
+      "round": 2,
+      "version": "v2",
+      "decision": "accepted",
+      "score_mean": 0.8,
+      "clears": 3,
+      "tokens_per_clear": 1237751,
+      "best_version": "v2",
+      "best_score": 0.8,
+      "player_model": "Qwen/Qwen3.8-27B-FP8"
+     },
+     {
+      "round": 3,
+      "version": "v3",
+      "decision": "accepted",
+      "score_mean": 0.8667,
+      "clears": 4,
+      "tokens_per_clear": 794252,
+      "best_version": "v3",
+      "best_score": 0.8667,
+      "player_model": "Qwen/Qwen3.8-27B-FP8"
+     },
+     {
+      "round": 4,
+      "version": "v4",
+      "decision": "accepted",
+      "score_mean": 1.0,
+      "clears": 5,
+      "tokens_per_clear": 13856,
+      "best_version": "v4",
+      "best_score": 1.0,
+      "player_model": "Qwen/Qwen3.8-27B-FP8"
+     },
+     {
+      "round": 5,
+      "version": "v5",
+      "decision": "rejected",
+      "score_mean": 1.0,
+      "clears": 5,
+      "tokens_per_clear": 32025,
+      "best_version": "v4",
+      "best_score": 1.0,
+      "player_model": "Qwen/Qwen3.8-27B-FP8"
+     }
+    ],
+    "rounds_18": [
+     {
+      "round": 0,
+      "version": "v0",
+      "decision": "baseline",
+      "score_mean": 0.0,
+      "clears": 0,
+      "tokens_per_clear": null,
+      "best_version": "v0",
+      "best_score": 0.0
+     },
+     {
+      "round": 1,
+      "version": "v1",
+      "decision": "accepted",
+      "score_mean": 0.0,
+      "clears": 0,
+      "tokens_per_clear": null,
+      "best_version": "v1",
+      "best_score": 0.0
+     },
+     {
+      "round": 2,
+      "version": "v2",
+      "decision": "accepted",
+      "score_mean": 0.1333,
+      "clears": 0,
+      "tokens_per_clear": null,
+      "best_version": "v2",
+      "best_score": 0.1333
+     },
+     {
+      "round": 3,
+      "version": "v3",
+      "decision": "rejected",
+      "score_mean": 0.0,
+      "clears": 0,
+      "tokens_per_clear": null,
+      "best_version": "v2",
+      "best_score": 0.1333
+     },
+     {
+      "round": 4,
+      "version": "v4",
+      "decision": "accepted",
+      "score_mean": 0.2,
+      "clears": 1,
+      "tokens_per_clear": 2080336,
+      "best_version": "v4",
+      "best_score": 0.2
+     },
+     {
+      "round": 5,
+      "version": "v5",
+      "decision": "accepted",
+      "score_mean": 0.8667,
+      "clears": 4,
+      "tokens_per_clear": 306144,
+      "best_version": "v5",
+      "best_score": 0.8667
+     }
+    ],
+    "v0_score": [
+     0.0,
+     0.0
+    ],
+    "best_at_r5": [
+     [
+      "v4",
+      1.0
+     ],
+     [
+      "v5",
+      0.8667
+     ]
+    ],
+    "candidate_mean_abs_diff": 0.4667,
+    "candidate_max_abs_diff": 0.8667,
+    "best_so_far_max_abs_diff": 0.8
+   }
+  }
+ },
+ "final_check": [
+  {
+   "game": "ls20",
+   "version_label": "v0",
+   "version_id": "v0",
+   "same_as": "",
+   "n_episodes": "5",
+   "seeds": "6 7 8 9 10",
+   "score_mean": "0.7943",
+   "score_min": "0.5429",
+   "score_max": "1.0",
+   "n_clears": "1",
+   "clear_rate": "0.2",
+   "tokens_per_clear": "3170197",
+   "tokens_per_cleared_episode": "356970",
+   "actions_per_cleared_episode": "108",
+   "tokens_per_episode": "661986",
+   "player_tokens_total": "3170197",
+   "score_mean_seeds_1_5": "0.7486"
+  },
+  {
+   "game": "ls20",
+   "version_label": "best@r5",
+   "version_id": "v0",
+   "same_as": "v0",
+   "n_episodes": "5",
+   "seeds": "6 7 8 9 10",
+   "score_mean": "0.7943",
+   "score_min": "0.5429",
+   "score_max": "1.0",
+   "n_clears": "1",
+   "clear_rate": "0.2",
+   "tokens_per_clear": "3170197",
+   "tokens_per_cleared_episode": "356970",
+   "actions_per_cleared_episode": "108",
+   "tokens_per_episode": "661986",
+   "player_tokens_total": "3170197",
+   "score_mean_seeds_1_5": "0.7486"
+  },
+  {
+   "game": "ls20",
+   "version_label": "best@r10",
+   "version_id": "v0",
+   "same_as": "v0",
+   "n_episodes": "5",
+   "seeds": "6 7 8 9 10",
+   "score_mean": "0.7943",
+   "score_min": "0.5429",
+   "score_max": "1.0",
+   "n_clears": "1",
+   "clear_rate": "0.2",
+   "tokens_per_clear": "3170197",
+   "tokens_per_cleared_episode": "356970",
+   "actions_per_cleared_episode": "108",
+   "tokens_per_episode": "661986",
+   "player_tokens_total": "3170197",
+   "score_mean_seeds_1_5": "0.7486"
+  },
+  {
+   "game": "ft09",
+   "version_label": "v0",
+   "version_id": "v0",
+   "same_as": "",
+   "n_episodes": "5",
+   "seeds": "6 7 8 9 10",
+   "score_mean": "0.3",
+   "score_min": "0.0",
+   "score_max": "0.5",
+   "n_clears": "0",
+   "clear_rate": "0.0",
+   "tokens_per_clear": "",
+   "tokens_per_cleared_episode": "",
+   "actions_per_cleared_episode": "",
+   "tokens_per_episode": "363292",
+   "player_tokens_total": "1724133",
+   "score_mean_seeds_1_5": "0.45"
+  },
+  {
+   "game": "ft09",
+   "version_label": "best@r5",
+   "version_id": "v5",
+   "same_as": "",
+   "n_episodes": "5",
+   "seeds": "6 7 8 9 10",
+   "score_mean": "0.7",
+   "score_min": "0.5",
+   "score_max": "0.75",
+   "n_clears": "0",
+   "clear_rate": "0.0",
+   "tokens_per_clear": "",
+   "tokens_per_cleared_episode": "",
+   "actions_per_cleared_episode": "",
+   "tokens_per_episode": "820069",
+   "player_tokens_total": "4271347",
+   "score_mean_seeds_1_5": "0.8"
+  },
+  {
+   "game": "ft09",
+   "version_label": "best@r10",
+   "version_id": "v8",
+   "same_as": "",
+   "n_episodes": "5",
+   "seeds": "6 7 8 9 10",
+   "score_mean": "0.95",
+   "score_min": "0.75",
+   "score_max": "1.0",
+   "n_clears": "4",
+   "clear_rate": "0.8",
+   "tokens_per_clear": "745962",
+   "tokens_per_cleared_episode": "491779.5",
+   "actions_per_cleared_episode": "70.5",
+   "tokens_per_episode": "660989",
+   "player_tokens_total": "2983847",
+   "score_mean_seeds_1_5": "1.0"
+  },
+  {
+   "game": "vc33",
+   "version_label": "v0",
+   "version_id": "v0",
+   "same_as": "",
+   "n_episodes": "5",
+   "seeds": "6 7 8 9 10",
+   "score_mean": "0.0",
+   "score_min": "0.0",
+   "score_max": "0.0",
+   "n_clears": "0",
+   "clear_rate": "0.0",
+   "tokens_per_clear": "",
+   "tokens_per_cleared_episode": "",
+   "actions_per_cleared_episode": "",
+   "tokens_per_episode": "397435",
+   "player_tokens_total": "2096381",
+   "score_mean_seeds_1_5": "0.0"
+  },
+  {
+   "game": "vc33",
+   "version_label": "best@r5",
+   "version_id": "v5",
+   "same_as": "",
+   "n_episodes": "5",
+   "seeds": "6 7 8 9 10",
+   "score_mean": "0.6667",
+   "score_min": "0.0",
+   "score_max": "1.0",
+   "n_clears": "3",
+   "clear_rate": "0.6",
+   "tokens_per_clear": "521809",
+   "tokens_per_cleared_episode": "319466",
+   "actions_per_cleared_episode": "120",
+   "tokens_per_episode": "348312",
+   "player_tokens_total": "1565428",
+   "score_mean_seeds_1_5": "0.8667"
+  },
+  {
+   "game": "vc33",
+   "version_label": "best@r10",
+   "version_id": "v10",
+   "same_as": "",
+   "n_episodes": "5",
+   "seeds": "6 7 8 9 10",
+   "score_mean": "1.0",
+   "score_min": "1.0",
+   "score_max": "1.0",
+   "n_clears": "5",
+   "clear_rate": "1.0",
+   "tokens_per_clear": "2444",
+   "tokens_per_cleared_episode": "2468",
+   "actions_per_cleared_episode": "3",
+   "tokens_per_episode": "2468",
+   "player_tokens_total": "12221",
+   "score_mean_seeds_1_5": "1.0"
+  }
+ ]
+}

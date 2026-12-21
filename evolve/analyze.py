@@ -31,6 +31,8 @@ advice; the full per-step table is written next to each trajectory.
 Issue #15: on a game whose scorer does not disclose its parts (ft09, vc33;
 scorer/__init__.py), episodes carry their score only: no goal parts, no
 failure line, no parts summary. The parts would describe the game.
+Issue #18: the caller can say so for ls20 too (`disclose`, from the config's
+`score.disclose_parts`; scorer.parts_disclosed).
 
 Issue #17 (Fix B), with `clear_block`: every cleared episode's digest gets a
 "how_the_clear_happened" block (evolve/clear_block.py) right before its final
@@ -402,6 +404,7 @@ def analyze(
     extra_entries: list[dict[str, Any]] | None = None, game: str | None = None,
     clear_block: bool = False, labels: bool = False,
     region_dependence: bool = False, region_sentence: bool = False,
+    disclose: bool | None = None,
 ) -> dict[str, Any]:
     """Build the round's report. `extra_entries` = recent rejected children,
     whose episodes are summarised (not mined) so Propose sees what failed.
@@ -409,8 +412,10 @@ def analyze(
     `clear_block` adds #17's "How the clear happened" blocks. `labels` (#20)
     moves the notes and the blocks into per-episode sections.
     `region_dependence` and `region_sentence` (#22, D1 and D1c) add the
-    measured lines under each regular region of the frame evidence."""
-    disclose = discloses_parts(game)
+    measured lines under each regular region of the frame evidence.
+    `disclose` (#18) overrides the game's rule when given."""
+    if disclose is None:
+        disclose = discloses_parts(game)
     episodes = load_episodes(parent_entry)
     ranked = sorted(episodes, key=lambda e: e["score"])
     bars: list[tuple[int, int, int, int]] = []

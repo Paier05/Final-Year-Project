@@ -35,6 +35,11 @@ claim it marks fix or delete that its edits leave in the harness gets one
 retry per round, inside the Propose stage (attempts.json keeps both replies
 under "fix_d"). What is still left, and a reply with no review, go to
 rejected_edits.jsonl when the store is brought up to date.
+
+Issue #18 (config `measures: true`): after every gate, the per-round and
+per-run measures (evolve/measures.py) and the `best@rS` snapshots (config
+`snapshots`) are written into archive.json. They are rebuilt from the run's
+files each time, so a cut between the gate and that write loses nothing.
 """
 
 from __future__ import annotations
@@ -49,11 +54,12 @@ from typing import Any, Callable
 
 from harness.model import AbortExperiment, ModelClient, load_api_key
 from evolve import analyze as analyze_mod
+from evolve import measures as measures_mod
 from evolve.action_loop import EpisodeOutcome, frames_path, read_records, run_episode, trajectory_path
 from evolve.checkpoint import Checkpoint, StopRun, move_partial, read_json, write_json_atomic
 from evolve.factcheck import FactChecker
 from evolve import fix_c, fix_d
-from scorer import for_game
+from scorer import for_game, parts_disclosed
 from evolve.harness import Harness, load_harness
 from evolve.propose import clear_block_on, meta_edits, rule_edits
 from evolve.rejected import STORE_FILE, RejectedStore, rejected_since_parent, render_section
@@ -468,6 +474,17 @@ def run(
     if fixd["claims_review"] and store is None:
         log("warning: fix_d.claims_review logs to rejected_edits.jsonl, which only the repeat check keeps; "
             "with it off, stale_claim_kept and no_claims_review are only in attempts.json")
+    snapshot_rounds = [int(s) for s in cfg.get("snapshots") or []]
+
+    def record_measures() -> None:
+        """#18: measures and snapshots into archive.json (deterministic)."""
+        if not cfg.get("measures") or not archive["rounds"]:
+            return
+        for label in measures_mod.record_snapshots(archive, snapshot_rounds):
+            snap = archive["snapshots"][label]
+            log(f"  snapshot {label}: {snap['version']} (progress {snap['score_mean']})")
+        measures_mod.refresh(archive, paths.root, cfg, ckpt.state)  # after: the summary copies the snapshots
+        save_archive(paths, archive)
 
     def sync_store() -> None:
         if store is not None:
@@ -521,6 +538,7 @@ def run(
     else:
         recovered(0, "evaluate")
         recovered(0, "gate")
+    record_measures()
 
     for round_index in range(1, rounds + 1):
         if any(r["round"] == round_index for r in archive["rounds"]):
@@ -555,7 +573,8 @@ def run(
                 built = analyze_mod.analyze(parent, parent_entry, archive["versions"], rejected_since,
                                             game=cfg["game"], clear_block=clear_block_on(cfg),
                                             labels=fix["labels"], region_dependence=fixd["region_dependence"],
-                                            region_sentence=fixd["region_sentence"])
+                                            region_sentence=fixd["region_sentence"],
+                                            disclose=parts_disclosed(cfg))
                 if use_section:
                     data = rejected_since_parent(archive, paths.root, parent, parent_entry)
                     built["rejected_since_parent"] = {"data": data, "text": render_section(data)}
@@ -694,6 +713,7 @@ def run(
 
             stage(round_index, "gate", parent_name, no_child)
             sync_store()
+            record_measures()
             continue
 
         # ---- 4 · Write vN+1 ----------------------------------------------------
@@ -743,6 +763,7 @@ def run(
         decision, parent_after = stage(round_index, "gate", parent_name, do_gate)
         log(f"  5 gate: {decision['decision']} ({decision['reason']}); parent is now {parent_after}")
         sync_store()  # a rejected version's edits
+        record_measures()
 
     sync_store()
     last_round = archive["rounds"][-1]
