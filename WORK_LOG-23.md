@@ -91,7 +91,7 @@ removed limits). A job id and a progress comment after each part.
 
 ## Summary (fill in at the end)
 
-### 2026-12-21 15:40 — #18's branch merged; reset behaviour checked locally
+### 2026-12-21 15:15 — #18's branch merged; reset behaviour checked locally
 
 - What I did: merged `experiment/18-evo-harness-v6-10-rounds-tc1` (commit
   25c1ad0). The 5 conflicts were resolved as unions: `analyze()` takes both
@@ -116,3 +116,98 @@ removed limits). A job id and a progress comment after each part.
 - Why: the issue asks for the answer in the work log and in each episode's
   record; the second point can cost an episode all its levels.
 - Next step: the code changes, starting with the action loop.
+
+### 2026-12-21 15:35 — code for playing past Level 1; tests
+
+- What I did (all behind config switches, so every earlier config runs as
+  before; `config_evolve_23.yaml` = #18's + the Changes table, checked by a
+  test that every other key equals #18's):
+  - **Removed limits = `null`** (the issue lets me choose: I chose `null`,
+    read as "no limit" by `evolve/levels.py::limit`): `max_turns`,
+    `max_tokens_per_episode`, `max_resets`, `limits.global_token_cap`.
+    `target_level: null` = play until WIN. `wall_clock_s: 13200`.
+  - `evolve/levels.py` (new): which level each action was on (levels
+    completed before it + 1), the level changes and the first clear of each
+    level, the split of a trajectory per level, the change texts.
+  - Action loop: end reasons `game_won` (state WIN), `budget_actions`,
+    `budget_wall_clock`. A level change replaces the frame-diff effect with
+    "Level N cleared, Level N+1 started" (or "the game restarted at Level 1
+    (levels completed 1 -> 0)") and **ends the cell** (the player's next turn
+    sees the new level; before #23 the clear ended the cell too). Per level:
+    actions, turns, model calls, tokens (a turn counts on the level it
+    started on), game overs, player RESETs, the action of its first clear.
+    Each episode's header: the human baselines (SDK `EnvironmentInfo`), the
+    number of levels, and the reset rule; each harness reset after a game
+    over records `auto_reset: "level"|"game"`.
+  - Action record: the level-change line; a new level restarts the
+    every-step detection and the click summary ("Clicks on this level (since
+    step N)"), so the record never compares two levels' screens.
+  - v0: `v0_task: all_levels` swaps only the task sentence (test: v0 equals
+    #18's v0 with that sentence swapped back).
+  - Gate: progress = Level-1 score + max(0, highest levels completed − 1);
+    cost on `past_level1.cost_scale` (3 M tokens / 500 calls / 500 actions).
+  - **Meta prompt (a choice the issue does not spell out):** its first line
+    said the harness is for "Level 1", and its SCORE paragraph says progress
+    is in [0, 1] with "a Level-1 clear scores 1.0". Left as is, the Meta LLM
+    would be told the wrong score. Under #23's config the first line says
+    "Level 1 and the levels after it", the cost line shows the new scales,
+    and one generic paragraph (PAST LEVEL 1) after the SCORE paragraph says
+    what the gate now adds per later level and that the frame evidence is per
+    level. No game facts; leak-tested. #18's config gets the old text.
+  - Analyze: the frame evidence is built once per level (`per_level_section`,
+    each level from its own actions; the level-change action in neither,
+    shown as "level cleared at step N"); the digest adds levels completed,
+    highest level, the level changes and per-level counts; action effects
+    count a level change as "level change".
+  - Validate's replay and state restore use the config's target level, so
+    they follow the parent's episodes past the clear (before, the replay
+    would have stopped at the Level-1 clear).
+  - Fact-check: under #23 the extractor also gives each claim's level; a
+    claim about Level 2+ (that field, or its quote's own words) is labelled
+    unverifiable with "the ground truth covers Level 1 only" and not checked.
+    The false claims keep `later_level: null`, for the report's review.
+  - Measures: `efficiency.levels` (levels completed, highest level, per level
+    actions / tokens / game overs / actions to the clear / efficiency, tokens
+    per level cleared, Level-1-only numbers, clears after action 200, end
+    reasons); blocks follow the snapshots (1–5, 6–10, 11–15, 16–20).
+  - Final check: labels from the config (5); lines carry the level fields.
+    **Control:** `--stage control`, #18's final parents copied unchanged into
+    `baselines/issue18_{ls20_v0,ft09_v8,vc33_v10}` (test: file for file equal
+    to #18's run dirs). The ls20 control is #18's v0 with its Level-1 task
+    sentence: the control holds the harness fixed, as the issue says.
+  - Smoke: the short episodes use the config's limits (no turn cap; 12
+    actions or 300 s end them), plus #23's checks (removed limits, forced
+    Level-1 clear on ft09/vc33, game over on Level 2 on vc33, frame evidence
+    per level, leak scan of that Meta input). ls20 has no scripted Level-1
+    solution in the tests, so its forced clear is n/a (the issue asks for one).
+  - `cluster/job_v8.sh` (MODE run / final_check / control), `job_smoke_v8.sh`.
+- Result: `python -m scorer.tests23` passes (config, forced clears on vc33
+  and ft09 played on into Level 2, the game over and resets, gate, Analyze
+  per level, the Meta prompt, replay past the clear, fact-check, measures,
+  final check and control, leaks on all three games). A 1-round stub run of
+  vc33 with the new config ran end to end.
+- Local preflight of the endpoint (2026-12-21 15:30): the flash model returns
+  HTTP 500; `Qwen/Qwen3.8-27B-FP8` answers. By the model rule both roles
+  will use the 27B (as all of #18).
+- Risk seen while testing: with no turn cap, a player whose turns take no
+  action never uses up its 500 actions, so only the time limit (3 h 40)
+  ends the episode. The 5-failures-in-a-row abort in the model client still
+  stops a run whose model is down. As the issue asks, episodes that hit the
+  time limit will be reported.
+- Next step: full self-test, commit, upload to `~/evo-harness-23`, smoke job.
+
+### 2026-12-21 16:10 — full self-test passes; code committed
+
+- What I did: the first full run of `python -m evolve.selftest` with the #23
+  changes was stopped by Claude Code (the machine ran low on memory while the
+  session was idle; not a test failure: 387 checks had passed, none failed).
+  The owner chose to re-run it locally. I ran the same modules in the same
+  order as `evolve.selftest`'s `main()`, a few per call, in the foreground:
+  core + selftest14 + tests (225 checks), tests16 + tests17 (97), tests20
+  (82), tests22 (74), tests18 + tests23 (125). **All 603 checks passed.**
+- Committed in five steps (551ebdd .. 57377e7): play past Level 1 / null
+  limits; gate progress, Meta prompt and v0 sentence; Analyze per level and
+  the fact-check; measures, final check, control and baselines; config,
+  job scripts, smoke checks and tests.
+- Next step: upload to `~/evo-harness-23`, rewrite the secrets file, smoke
+  job.
