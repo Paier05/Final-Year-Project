@@ -34,6 +34,20 @@ RESET_RULE = ("after a game over the harness resets: the engine restarts the cur
               "completed 0).")
 
 
+# The issue: "if round 0 has episodes near this limit [the per-episode time
+# limit], stop and ask the owner before round 1". "Near" = this share of it.
+NEAR_TIME_LIMIT = 0.8
+
+
+def near_time_limit(episodes: list[dict[str, Any]], cfg: dict[str, Any]) -> list[str]:
+    """The episodes that ran at least NEAR_TIME_LIMIT of the time limit, or
+    were ended by it, one line each."""
+    limit = float(cfg["budget"]["wall_clock_s"])
+    return [f"seed {e.get('seed')}: {float(e.get('wall_time_s') or 0):.0f} s of {limit:.0f} s ({e.get('end_reason')})"
+            for e in episodes
+            if e.get("end_reason") == "budget_wall_clock" or float(e.get("wall_time_s") or 0) >= NEAR_TIME_LIMIT * limit]
+
+
 def change_text(before: int, after: int, state: str) -> str:
     """What the action record and the effect line say about a level change.
     `before` and `after` are levels completed."""

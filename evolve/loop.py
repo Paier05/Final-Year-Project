@@ -554,6 +554,17 @@ def run(
         recovered(0, "gate")
     record_measures()
 
+    # #23: round 0 with episodes near the time limit stops the run before
+    # round 1 for the owner (the issue); EVO_ROUND0_OK=1 is their go-ahead.
+    if (levels.target_level(cfg) is None and rounds >= 1 and ckpt is not None
+            and int(ckpt.state.get("round") or 0) == 0 and not archive["rounds"][1:]):
+        near = levels.near_time_limit(entry_for(archive, "v0")["episodes"], cfg)
+        if near and os.environ.get("EVO_ROUND0_OK") != "1":
+            raise StopRun("round 0 has episodes near the per-episode time limit (" + "; ".join(near)
+                          + "); the issue says to ask the owner before round 1. Resume with EVO_ROUND0_OK=1")
+        if near:
+            log(f"*** round 0 has episodes near the time limit ({'; '.join(near)}); EVO_ROUND0_OK=1: going on")
+
     for round_index in range(1, rounds + 1):
         if any(r["round"] == round_index for r in archive["rounds"]):
             continue

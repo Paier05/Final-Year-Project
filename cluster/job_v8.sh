@@ -20,6 +20,9 @@
 #     sbatch --export=ALL,GAMES=ft09:vc33 cluster/job_v8.sh     # some games
 #     sbatch --export=ALL,MODE=final_check cluster/job_v8.sh    # after round 20
 #     sbatch --export=ALL,MODE=control cluster/job_v8.sh        # #18's parents, 500 moves
+#     sbatch --export=ALL,EVO_ROUND0_OK=1 cluster/job_v8.sh     # only with the owner's OK:
+#         a run whose round 0 had an episode at >= 80 % of the time limit
+#         pauses before round 1 (the issue: ask the owner first)
 # The same script runs every part: --resume starts a run if it is new and
 # continues it otherwise; a game that has finished round 20 exits at once.
 # The job's exit code does not say how each game ended: read each game's

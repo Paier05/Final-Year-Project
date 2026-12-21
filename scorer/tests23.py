@@ -391,6 +391,41 @@ def archive_checks() -> None:
     shutil.rmtree(root, ignore_errors=True)
 
 
+def round0_guard_checks() -> None:
+    """The issue: if round 0 has episodes near the time limit, stop and ask
+    the owner before round 1. A round 0 whose only episode is ended by a
+    (shortened) time limit must pause the run before round 1."""
+    print("round 0 near the time limit pauses the run before round 1 (#23)")
+    from evolve import loop
+    from evolve.checkpoint import Checkpoint, StopRun
+
+    cfg = load(CONFIG, "vc33")
+    cfg["seeds"], cfg["parallel_episodes"], cfg["episodes_per_round"] = [1], 1, 1
+    cfg["budget"]["wall_clock_s"] = 0.3
+    root = tempfile.mkdtemp(prefix="t23_guard_")
+    ckpt = Checkpoint(root, cfg, log=lambda _m: None)
+    old = os.environ.pop("EVO_ROUND0_OK", None)
+    try:
+        loop.run(cfg, loop.Paths(root, title="t23"), 1, lambda _s: ScriptedPlayer([DEAD] * 500, per_turn=6), None,
+                 log=lambda _m: None, ckpt=ckpt)
+        reason = None
+    except StopRun as stop:
+        reason = stop.reason
+    finally:
+        if old is not None:
+            os.environ["EVO_ROUND0_OK"] = old
+    archive = loop.load_archive(loop.Paths(root, title="t23"), cfg)
+    check(reason is not None and "near the per-episode time limit" in reason and "EVO_ROUND0_OK=1" in reason
+          and [r["round"] for r in archive["rounds"]] == [0] and ckpt.state["round"] == 0,
+          f"round 0's episode ended by the time limit: the run stops before round 1 ({reason})")
+    near = levels.near_time_limit([{"seed": 1, "wall_time_s": 10560, "end_reason": "budget_actions"},
+                                   {"seed": 2, "wall_time_s": 10559, "end_reason": "budget_actions"},
+                                   {"seed": 3, "wall_time_s": 60, "end_reason": "budget_wall_clock"}], load(CONFIG))
+    check([line.split(":")[0] for line in near] == ["seed 1", "seed 3"],
+          "near = at least 80 % of 13,200 s (10,560 s), or ended by the limit")
+    shutil.rmtree(root, ignore_errors=True)
+
+
 def _per_step(section: dict[str, Any]) -> list[dict[str, Any]]:
     import csv
 
@@ -580,6 +615,7 @@ def main() -> None:
     score_checks(runs)
     analyze_checks(runs)
     archive_checks()
+    round0_guard_checks()
     factcheck_checks(runs)
     measures_checks()
     final_check_checks(runs)
