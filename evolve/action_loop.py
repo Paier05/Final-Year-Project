@@ -13,6 +13,7 @@ cell can observe is deterministic.
 from __future__ import annotations
 
 import hashlib
+import itertools
 import json
 import os
 import re
@@ -35,6 +36,7 @@ from harness.perception import (
 from harness.trajectory import frame_hash
 from evolve.frame_diff import ActionLog, ActionRecorder
 from evolve.frame_diff import render as render_action_record
+from evolve import levels
 from evolve.harness import EVOLVE_DIR, Harness
 from evolve.sandbox import (
     Sandbox,
@@ -89,6 +91,12 @@ class EpisodeAPI:
     on screen (evolve/frame_diff.py), stored in its trajectory record
     (`record`) and readable in the sandbox as `action_log`. Built from this
     episode's frames only.
+
+    #23: `target_level=None` plays on until WIN; `max_resets=None` has no cap.
+    A level change (evolve/levels.py) is reported as such instead of a frame
+    diff, ends the cell, and is kept with the per-level counts: actions, game
+    overs and player RESETs on each level, and the action of each level's
+    first clear. `solved` / `steps_to_clear` stay about Level 1.
     """
 
     def __init__(
@@ -96,8 +104,8 @@ class EpisodeAPI:
         env: Any,
         actions_per_turn: int,
         max_actions: int,
-        max_resets: int,
-        target_level: int = 1,
+        max_resets: int | None,
+        target_level: int | None = 1,
         probe: Callable[[Any], dict[str, Any]] | None = None,
         action_record: bool = False,
         known_every_step: list | tuple = (),
@@ -116,6 +124,7 @@ class EpisodeAPI:
         self.grid = grid_from_frame(frame.frame if frame else None)
         self.state = frame.state.value if frame else "UNKNOWN"
         self.levels_completed = int(frame.levels_completed) if frame else 0
+        self.win_levels = int(getattr(frame, "win_levels", 0) or 0) if frame else 0
         self.available = list(frame.available_actions or []) if frame else []
 
         self.frames: list[np.ndarray] = [self.grid.copy()]
@@ -130,6 +139,16 @@ class EpisodeAPI:
         self.start_state = probe(env) if probe else None
         self.recorder = ActionRecorder(known_every_step) if action_record else None
         self.action_log = ActionLog(self.recorder.records) if self.recorder else None
+        # #23: per level ("1", "2", ...), and the highest levels completed so far
+        self.per_level: dict[str, dict[str, Any]] = {}
+        self.best_levels = self.levels_completed
+        self.game_overs = 0
+        self.game_restarts = 0  # times levels completed went down (a restart at Level 1)
+
+    def level_stats(self, level: int) -> dict[str, Any]:
+        return self.per_level.setdefault(str(level), {
+            "first_action": self.actions_used + 1, "actions": 0, "turns": 0, "llm_calls": 0, "tokens": 0,
+            "game_overs": 0, "resets": 0, "cleared_at": None})
 
     # -- turn bookkeeping (harness side) -------------------------------------
 
@@ -159,12 +178,16 @@ class EpisodeAPI:
             data = {"x": x, "y": y}
 
         action = self._GameAction.from_id(action_id)
+        level_before = self.levels_completed
+        stats = self.level_stats(level_before + 1)
         if action_id == 0:
             frame = self.env.reset()
             self.resets_used += 1
+            stats["resets"] += 1
         else:
             frame = self.env.step(action, data=data)
         self.actions_used += 1
+        stats["actions"] += 1
 
         before = self.grid
         frame_index_before = len(self.frames) - 1
@@ -176,6 +199,11 @@ class EpisodeAPI:
         diff = frame_diff(before, self.grid, max_cells=0)
         name = "RESET" if action_id == 0 else f"ACTION{action_id}"
         effect = _effect_text(diff, self.state, self.levels_completed)
+        # #23: a level change is two levels' screens, not a change on one
+        change = None
+        if self.target_level is None and self.levels_completed != level_before:
+            change = levels.change_text(level_before, self.levels_completed, self.state)
+            effect = change
 
         record = {
             "turn": self.turn,
@@ -190,13 +218,17 @@ class EpisodeAPI:
             "levels_completed": self.levels_completed,
             "action_index": self.actions_used,
         }
+        if change is not None:
+            record["level_change"] = change
         if self.probe is not None:
             record["game_state"] = self.probe(self.env)
         after = self.grid
         game_over = False
-        if self.state == "GAME_OVER" and self.levels_completed < self.target_level:
+        if self.state == "GAME_OVER" and (self.target_level is None or self.levels_completed < self.target_level):
             game_over = True
-            if self.resets_used >= self.max_resets:
+            self.game_overs += 1
+            stats["game_overs"] += 1
+            if self.max_resets is not None and self.resets_used >= self.max_resets:
                 self.done_reason = "game_over_reset_cap"
             else:
                 frame = self.env.reset()
@@ -209,25 +241,54 @@ class EpisodeAPI:
                 record["auto_reset_frame"] = len(self.frames) - 1
                 if self.probe is not None:
                     record["auto_reset_state"] = self.probe(self.env)
+                if self.target_level is None:
+                    # #23: which level the reset restarted (WORK_LOG-23: the
+                    # current one), read from the engine's own count
+                    restarted = int(frame.levels_completed) if frame else self.levels_completed
+                    record["auto_reset"] = "level" if restarted == self.levels_completed else "game"
+                    record["auto_reset_levels_completed"] = restarted
+                    if restarted != self.levels_completed:
+                        reset_change = levels.change_text(self.levels_completed, restarted, self.state)
+                        record["effect"] = record["effect"].replace("the harness reset the level",
+                                                                    "the harness's reset: " + reset_change)
+                        record["level_change_after_reset"] = reset_change
+                        self.levels_completed = restarted
+        if self.target_level is None and self.levels_completed < level_before:
+            self.game_restarts += 1
         if self.recorder is not None:
             record["record"] = self.recorder.add(
                 self.actions_used, name, data, before, after,
                 game_over=game_over, level_restarted="auto_reset_frame" in record,
+                level_change=record.get("level_change") or record.get("level_change_after_reset"),
             )
         self.turn_actions.append(record)
         self.history.append(
             {"turn": self.turn, "action": name, "args": data or {}, "effect": record["effect"]}
         )
 
-        if self.levels_completed >= self.target_level or self.state == "WIN":
-            self.solved = True
-            self.steps_to_clear = self.actions_used
-            self.done_reason = "level1_solved"
-            raise TurnOver("level 1 cleared")
+        if self.target_level is not None:
+            if self.levels_completed >= self.target_level or self.state == "WIN":
+                self.solved = True
+                self.steps_to_clear = self.actions_used
+                self.done_reason = "level1_solved"
+                raise TurnOver("level 1 cleared")
+        else:
+            # #23: every first clear of a level; Level 1's is `steps_to_clear`
+            while self.levels_completed > self.best_levels:
+                self.best_levels += 1
+                self.level_stats(self.best_levels)["cleared_at"] = self.actions_used
+            if self.levels_completed >= 1 and not self.solved:
+                self.solved = True
+                self.steps_to_clear = self.actions_used
+            if self.state == "WIN":
+                self.done_reason = "game_won"
+                raise TurnOver("every level cleared")
         if self.actions_used >= self.max_actions and not self.done_reason:
             self.done_reason = "budget_actions"
         if self.done_reason == "game_over_reset_cap":
             raise TurnOver(self.done_reason)
+        if "level_change" in record or "level_change_after_reset" in record:
+            raise TurnOver(record.get("level_change") or record["level_change_after_reset"])
 
         return {
             "action": name,
@@ -266,6 +327,11 @@ class EpisodeAPI:
             "available_actions": list(self.available),
             "resets": self.resets_used,
         }
+
+    def highest_level(self) -> int:
+        """#23: the highest level reached (a WIN counts its last level)."""
+        level = self.best_levels + 1
+        return min(level, self.win_levels) if self.win_levels else level
 
     def history_fn(self, n: int = 10) -> list[dict[str, Any]]:
         return [dict(h) for h in self.history[-int(n):]] if n else []
@@ -440,12 +506,13 @@ def format_cell_result(record: dict[str, Any] | None) -> str:
     return "\n".join(lines)
 
 
-def format_status(api: EpisodeAPI, turn: int, max_turns: int) -> str:
+def format_status(api: EpisodeAPI, turn: int, max_turns: int | None) -> str:
     names = ", ".join(
         "RESET" if a == 0 else f"ACTION{a}" for a in sorted(api.available)
     )
+    turns = f"{turn}" if max_turns is None else f"{turn}/{max_turns}"  # #23: no turn cap
     return (
-        f"STATUS: turn {turn}/{max_turns} | actions used {api.actions_used}/"
+        f"STATUS: turn {turns} | actions used {api.actions_used}/"
         f"{api.max_actions} | up to {api.actions_per_turn} actions this turn | "
         f"resets {api.resets_used} | engine state {api.state} | levels completed "
         f"{api.levels_completed}\nAVAILABLE ACTIONS: {names or 'none reported'}"
@@ -466,7 +533,7 @@ def format_history(api: EpisodeAPI, n: int) -> str:
 def user_message(
     api: EpisodeAPI,
     turn: int,
-    max_turns: int,
+    max_turns: int | None,
     last_record: dict[str, Any] | None,
     notes: str,
     max_objects: int,
@@ -526,6 +593,19 @@ class EpisodeOutcome:
     trajectory: str
     frames: str
     error: str | None = None
+    # #23 (playing past Level 1): the highest levels completed, the highest
+    # level reached, the game's number of levels, the first clear of each
+    # level, game overs, restarts at Level 1, and per level ("1", "2", ...):
+    # actions, turns, model calls and tokens (a turn counts on the level it
+    # started on), game overs, player RESETs, the action of its first clear.
+    levels_completed: int = 0
+    highest_level: int = 1
+    win_levels: int = 0
+    level_clears: list[dict[str, Any]] = field(default_factory=list)
+    game_overs: int = 0
+    game_restarts: int = 0
+    per_level: dict[str, dict[str, Any]] = field(default_factory=dict)
+    human_baselines: list[int] = field(default_factory=list)  # per level, from the SDK
 
     def as_dict(self) -> dict[str, Any]:
         return dict(self.__dict__)
@@ -551,9 +631,11 @@ def run_episode(
     budget = cfg["budget"]
     obs_cfg = cfg["observation"]
     per_turn = int(budget["actions_per_turn"])
-    max_turns = int(budget["max_turns"])
+    # #23: null = no limit (only the actions and the time limit end an episode)
+    max_turns = levels.limit(budget.get("max_turns"))
     wall_clock_s = float(budget["wall_clock_s"])
-    max_tokens_episode = int(budget["max_tokens_per_episode"])
+    max_tokens_episode = levels.limit(budget.get("max_tokens_per_episode"))
+    target = levels.target_level(cfg)
 
     seed = episode if seed is None else seed
     record_cfg = action_record_cfg(cfg)
@@ -562,7 +644,8 @@ def run_episode(
         env,
         actions_per_turn=per_turn,
         max_actions=int(budget["max_actions"]),
-        max_resets=int(budget["max_resets"]),
+        max_resets=levels.limit(budget.get("max_resets")),
+        target_level=target,
         probe=probe,
         action_record=record_cfg is not None,
     )
@@ -600,9 +683,14 @@ def run_episode(
         }
         if api.start_state is not None:
             header["start_state"] = api.start_state
+        if target is None:  # #23
+            header["target"] = "WIN (every level)"
+            header["win_levels"] = api.win_levels
+            header["human_baselines"] = human_baselines(env)
+            header["reset_rule"] = levels.RESET_RULE
         handle.write(json.dumps(header) + "\n")
         try:
-            for turn in range(max_turns):
+            for turn in (itertools.count() if max_turns is None else range(max_turns)):
                 if api.done_reason:
                     break
                 if stop_event is not None and stop_event.is_set():
@@ -611,7 +699,7 @@ def run_episode(
                 if time.monotonic() - started > wall_clock_s:
                     outcome.end_reason = "budget_wall_clock"
                     break
-                if outcome.tokens_in + outcome.tokens_out > max_tokens_episode:
+                if max_tokens_episode is not None and outcome.tokens_in + outcome.tokens_out > max_tokens_episode:
                     outcome.end_reason = "budget_tokens"
                     break
 
@@ -654,6 +742,11 @@ def run_episode(
                 outcome.tokens_in += tokens_in
                 outcome.tokens_out += tokens_out
                 outcome.llm_calls += llm_calls
+                if target is None:  # #23: the turn counts on the level it starts on
+                    stats = api.level_stats(api.levels_completed + 1)
+                    stats["turns"] += 1
+                    stats["llm_calls"] += llm_calls
+                    stats["tokens"] += tokens_in + tokens_out
 
                 api.begin_turn(turn)
                 start_hash = frame_hash(api.grid)
@@ -750,12 +843,30 @@ def run_episode(
             outcome.resets_used = api.resets_used
             outcome.end_reason = api.done_reason or outcome.end_reason or "budget_turns"
             outcome.wall_time_s = round(time.monotonic() - started, 1)
+            if target is None:  # #23
+                outcome.levels_completed = api.best_levels
+                outcome.highest_level = api.highest_level()
+                outcome.win_levels = api.win_levels
+                outcome.level_clears = [{"level": int(k), "step": v["cleared_at"]}
+                                        for k, v in sorted(api.per_level.items(), key=lambda kv: int(kv[0]))
+                                        if v["cleared_at"] is not None]
+                outcome.game_overs = api.game_overs
+                outcome.game_restarts = api.game_restarts
+                outcome.per_level = api.per_level
+                outcome.human_baselines = header["human_baselines"]
             if len({f.shape for f in api.frames}) == 1:
                 np.savez_compressed(fpath, frames=np.stack(api.frames).astype(np.int8))
             else:  # a level change resized the grid; keep frames individually
                 np.savez_compressed(fpath, **{f"f{i}": f for i, f in enumerate(api.frames)})
             handle.write(json.dumps({"type": "episode_end", **outcome.as_dict()}) + "\n")
     return outcome
+
+
+def human_baselines(env: Any) -> list[int]:
+    """#23: the human baseline actions per level, from the SDK's
+    EnvironmentInfo (the game's metadata.json), as #14 used for Level 1."""
+    info = getattr(env, "environment_info", None)
+    return [int(n) for n in (getattr(info, "baseline_actions", None) or [])]
 
 
 def _json_default(value: Any) -> Any:

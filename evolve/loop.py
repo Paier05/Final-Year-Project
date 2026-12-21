@@ -55,6 +55,7 @@ from typing import Any, Callable
 from harness.model import AbortExperiment, ModelClient, load_api_key
 from evolve import analyze as analyze_mod
 from evolve import measures as measures_mod
+from evolve import levels
 from evolve.action_loop import EpisodeOutcome, frames_path, read_records, run_episode, trajectory_path
 from evolve.checkpoint import Checkpoint, StopRun, move_partial, read_json, write_json_atomic
 from evolve.factcheck import FactChecker
@@ -130,7 +131,7 @@ def make_client(cfg: dict[str, Any], section: str, seed: int | None = None) -> M
         request_timeout_s=int(model["request_timeout_s"]),
         max_transient_retries=int(model["max_transient_retries"]),
         abort_after_consecutive_rate_limits=int(limits["abort_after_consecutive_rate_limits"]),
-        global_token_cap=int(limits["global_token_cap"]),
+        global_token_cap=levels.limit(limits.get("global_token_cap")),  # #23: null = no cap
         seed=seed,
     )
 
@@ -338,6 +339,8 @@ def evaluate(
                 f"g={row['gate_score']:.3f} actions={outcome.actions_used} turns={outcome.turns} "
                 f"calls={outcome.llm_calls} end={outcome.end_reason} "
                 f"tok={outcome.tokens_in + outcome.tokens_out} {outcome.wall_time_s:.0f}s"
+                + (f" levels={outcome.levels_completed} (clears at {[c['step'] for c in outcome.level_clears]}, "
+                   f"game overs {outcome.game_overs})" if levels.target_level(cfg) is None else "")
             )
         except BaseException as error:  # noqa: BLE001 - surfaced after the pool drains
             failed.set()
@@ -513,7 +516,7 @@ def run(
         if os.path.exists(os.path.join(paths.harnesses, "v0", "manifest.json")):
             v0 = load_harness("v0", paths.harnesses)
         else:
-            v0 = build_v0(cfg.get("v0_drop_prompts") or ())
+            v0 = build_v0(cfg.get("v0_drop_prompts") or (), cfg.get("v0_task"))
             v0.save(paths.harnesses)
         append_changelog(paths, changelog_section(v0, [], []), key="## v0 ")
         log("round 0: evaluating v0")
@@ -544,7 +547,8 @@ def run(
         if any(r["round"] == round_index for r in archive["rounds"]):
             continue
         used = sum(int(v.get("tokens") or 0) for v in archive["versions"])
-        if used > int(cfg["limits"]["global_token_cap"]):
+        cap = levels.limit(cfg["limits"].get("global_token_cap"))  # #23: null = no cap
+        if cap is not None and used > cap:
             archive["stopped_early"] = (
                 f"before round {round_index}: {used} tokens used > global cap "
                 f"{cfg['limits']['global_token_cap']}"

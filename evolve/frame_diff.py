@@ -168,6 +168,12 @@ class ActionRecorder:
     counter that moves on every action the game takes, but not on a click
     that changes nothing at all (ft09's bar), is then every-step too. Off for
     the action record, so the player's record is #16's.
+
+    `level_change` (#23): the action changed the level (evolve/levels.py).
+    Its record says so instead of a frame diff, and the new level starts
+    afresh: the every-step regions are found again from its own actions and
+    the click summary counts its actions only (`level_start`), so one level's
+    screen is never compared with another's.
     """
 
     def __init__(self, known_every_step: list[Box] | tuple = (), changing_only: bool = False) -> None:
@@ -177,6 +183,7 @@ class ActionRecorder:
         self.excluded: list[set[tuple[int, int]]] = []  # per action: cells left out as every-step
         self._steps: list[tuple[tuple, np.ndarray]] = []  # (action key, changed cells) per action
         self._pool: set[tuple[int, int]] = set()
+        self.level_start = 0  # #23: index of the current level's first record
 
     def every_step(self) -> list[Box]:
         """Every-step regions as of now: the known ones and those found here."""
@@ -191,7 +198,8 @@ class ActionRecorder:
         return self.known + [box for box in found if box not in self.known]
 
     def add(self, step: int, action: str, args: dict[str, Any] | None, before: np.ndarray,
-            after: np.ndarray, game_over: bool = False, level_restarted: bool = False) -> dict[str, Any]:
+            after: np.ndarray, game_over: bool = False, level_restarted: bool = False,
+            level_change: str | None = None) -> dict[str, Any]:
         args = args or {}
         click = "x" in args and "y" in args
         record: dict[str, Any] = {"step": int(step), "action": action}
@@ -200,6 +208,18 @@ class ActionRecorder:
             record |= {"x": x, "y": y}
             if 0 <= y < before.shape[0] and 0 <= x < before.shape[1]:
                 record["value_at_click"] = int(before[y, x])
+        if level_change:
+            record |= {"changed": True, "n_changed": 0, "regions": [], "every_step_cells": 0,
+                       "level_change": level_change}
+            if game_over:
+                record["game_over"] = True
+            if level_restarted:
+                record["level_restarted"] = True
+            self.records.append(record)
+            self.excluded.append(set())
+            self._steps, self._pool = [], set()
+            self.level_start = len(self.records)
+            return record
         boxes = self.every_step()
         if before.shape != after.shape:
             cells: set[tuple[int, int]] = set()
@@ -304,6 +324,11 @@ def record_line(record: dict[str, Any]) -> str:
     else:
         head = f"step {record['step']} · {record['action']}"
     parts = [head]
+    if record.get("level_change"):  # #23
+        if record.get("game_over"):
+            parts.append("game over")
+        parts.append(record["level_change"])
+        return " · ".join(parts)
     if record.get("frame_size_changed"):
         parts.append("frame size changed")
     elif not record["changed"]:
@@ -348,7 +373,11 @@ def render(recorder: ActionRecorder, last_n: int = 20, max_locations: int = 40) 
     clicks_changed: Counter = Counter()
     others: Counter = Counter()
     others_changed: Counter = Counter()
-    for record in records:
+    # #23: after a level change the summaries count the current level only
+    since = records[recorder.level_start:]
+    where_text = "this episode" if recorder.level_start == 0 else (
+        f"on this level (since step {since[0]['step']})" if since else "on this level")
+    for record in since:
         if "x" in record:
             where = (record["x"], record["y"])
             clicks[where] += 1
@@ -363,9 +392,9 @@ def render(recorder: ActionRecorder, last_n: int = 20, max_locations: int = 40) 
         if tail:
             items.append(f"... {len(tail)} more locations ({sum(n for _w, n in tail)} clicks, "
                          f"{sum(clicks_changed[w] for w, _n in tail)} changed)")
-        lines.append(f"Clicks this episode: {sum(clicks.values())} on {len(clicks)} locations, "
+        lines.append(f"Clicks {where_text}: {sum(clicks.values())} on {len(clicks)} locations, "
                      f"{sum(clicks_changed.values())} changed something. By location: " + ", ".join(items))
     if others:
-        lines.append("Other actions this episode: " + ", ".join(
+        lines.append(f"Other actions {where_text}: " + ", ".join(
             f"{name} ×{n} ({others_changed[name]} changed)" for name, n in sorted(others.items())))
     return "\n".join(lines)

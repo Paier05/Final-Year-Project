@@ -164,7 +164,7 @@ class ModelClient:
     # fallback actions, which look like legitimate "unsolved" results and
     # silently poison the dataset. Failing loudly is the whole point.
     abort_after_consecutive_call_failures: int = 5
-    global_token_cap: int = 40_000_000
+    global_token_cap: int | None = 40_000_000  # None (#23): no cap
     # Sent as the request's `seed` when set. Issue #12 fixes seeds 1..5 per
     # episode; the endpoint was found to ignore it (2026-11-02), but it is
     # sent so the run would be seeded on an endpoint that honours it.
@@ -289,7 +289,7 @@ class ModelClient:
     def complete(
         self, messages: list[dict[str, Any]], max_tokens: int | None = None
     ) -> ModelResponse:
-        if self.usage.tokens_total >= self.global_token_cap:
+        if self.global_token_cap is not None and self.usage.tokens_total >= self.global_token_cap:
             raise AbortExperiment(
                 f"Global token cap reached ({self.usage.tokens_total} >= "
                 f"{self.global_token_cap}). Stopping the experiment."

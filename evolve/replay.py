@@ -25,6 +25,7 @@ import threading
 from dataclasses import dataclass, field
 from typing import Any, Callable
 
+from evolve import levels
 from evolve.action_loop import EpisodeAPI, action_record_cfg, build_sandbox
 from evolve.harness import Harness
 from evolve.sandbox import TurnOver
@@ -77,7 +78,9 @@ def replay(
         env,
         actions_per_turn=int(budget["actions_per_turn"]),
         max_actions=int(budget["max_actions"]),
-        max_resets=int(budget["max_resets"]),
+        max_resets=levels.limit(budget.get("max_resets")),
+        # #23: past Level 1 when the run plays past it
+        target_level=levels.target_level(cfg),
         # #16: replayed cells see the same action_log the player's cells saw
         action_record=action_record_cfg(cfg) is not None,
     )
@@ -150,6 +153,7 @@ def api_at_state(
         actions_per_turn=10**9,
         max_actions=10**9,
         max_resets=10**9,
+        target_level=levels.target_level(cfg),  # #23
         probe=probe,
         action_record=action_record_cfg(cfg) is not None if action_record is None else action_record,
         known_every_step=known_every_step,
@@ -159,11 +163,16 @@ def api_at_state(
         action_id = 0 if action == "RESET" else int(action.replace("ACTION", ""))
         try:
             api.action(action_id, **({"x": args["x"], "y": args["y"]} if args else {}))
-        except (TurnOver, ValueError):  # a clear or an exhausted cap ends the prefix
+        except TurnOver:
+            # a clear or an exhausted cap ends the prefix; #23: a level change
+            # only ends the cell it happened in, so the prefix goes on
+            if api.done_reason:
+                break
+        except ValueError:
             break
     api.actions_per_turn = int(budget["actions_per_turn"])
     api.max_actions = int(budget["max_actions"])
-    api.max_resets = int(budget["max_resets"])
+    api.max_resets = levels.limit(budget.get("max_resets"))
     api.done_reason = None
     api.begin_turn(0)
     return api

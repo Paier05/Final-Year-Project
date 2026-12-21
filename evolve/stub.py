@@ -23,7 +23,7 @@ from dataclasses import dataclass, field
 from harness.model import ModelResponse, Usage
 
 AVAILABLE_RE = re.compile(r"^AVAILABLE ACTIONS: (.*)$", re.MULTILINE)
-TURN_RE = re.compile(r"^STATUS: turn (\d+)/", re.MULTILINE)
+TURN_RE = re.compile(r"^STATUS: turn (\d+)[/ ]", re.MULTILINE)  # #23: "turn N" when there is no turn cap
 
 HELPER = '''def mover_centre(g=None):
     """Centroid of the smallest object (stub helper)."""
