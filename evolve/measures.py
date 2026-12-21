@@ -35,6 +35,24 @@ after round S's gate.
 Wall time of a round = the sum of its stages' durations in run_state.json
 (evaluate = the parallel batch). Time spent on episodes cut by the end of a
 job and replayed in the next is not in it; the run's total (time_used_s) is.
+
+Issue #23 (episodes played past Level 1), added to a version's efficiency as
+`levels` (`level_measures`):
+    levels completed per episode, highest level reached
+    per level: episodes that reached it, clears, actions, tokens, game overs
+    tokens per level cleared   all player tokens / all levels cleared
+    Level 1 only (comparable with #18): clear rate, tokens per clear, the
+                               action of each clear, clears after action 200
+                               (#18's budget would have missed them)
+    per-level efficiency       min(1, human actions / agent actions)^2 per
+                               level reached (0 if not cleared), the agent's
+                               actions = from the level's first action to its
+                               first clear; human baselines from the SDK
+    end reasons                how each episode ended
+"tokens_per_clear" etc. above stay about Level 1 (`solved` = Level 1 cleared;
+#18's episodes ended there, so its "per clear" numbers compare with these).
+The run summary's blocks follow the snapshots (#23: 1-5, 6-10, 11-15,
+16-20; #18: 1-5, 6-10).
 """
 
 from __future__ import annotations
@@ -64,7 +82,7 @@ def player_tokens(episode: dict[str, Any]) -> int:
 
 
 def clear_actions(episode: dict[str, Any]) -> int:
-    """Actions to the clear (the episode ends at the clear on Level 1)."""
+    """Actions to the Level-1 clear (#18: the episode ended there)."""
     steps = episode.get("steps_to_clear")
     return int(steps if steps is not None else episode.get("actions_used") or 0)
 
@@ -91,6 +109,72 @@ def efficiency(episodes: list[dict[str, Any]]) -> dict[str, Any]:
         "actions_per_episode": _median([int(e.get("actions_used") or 0) for e in episodes]),
         "score_mean": round(statistics.fmean(scores), 4) if scores else None,
         "score_per_1m_tokens": round(sum(scores) / total * 1e6, 4) if total else None,
+        **({"levels": level_measures(episodes)} if episodes and "level1_score" in episodes[0] else {}),
+    }
+
+
+# #18's action budget: a Level-1 clear after this action would have been missed.
+BUDGET_18 = 200
+
+
+def level_efficiency(episode: dict[str, Any], level: int) -> float | None:
+    """min(1, human / agent)^2 for one level the episode reached; 0 if it did
+    not clear it; None without a human baseline. The agent's actions run from
+    the level's first action to its first clear."""
+    stats = (episode.get("per_level") or {}).get(str(level))
+    baselines = episode.get("human_baselines") or []
+    if stats is None or level > len(baselines):
+        return None
+    if stats.get("cleared_at") is None:
+        return 0.0
+    agent = int(stats["cleared_at"]) - int(stats["first_action"]) + 1
+    return round(min(1.0, baselines[level - 1] / max(1, agent)) ** 2, 4)
+
+
+def level_measures(episodes: list[dict[str, Any]]) -> dict[str, Any]:
+    """#23: what an episode did on each level (see the module docstring)."""
+    total = sum(player_tokens(e) for e in episodes)
+    cleared = sum(int(e.get("levels_completed") or 0) for e in episodes)
+    numbers = sorted({int(k) for e in episodes for k in (e.get("per_level") or {})})
+    per_level = {}
+    for level in numbers:
+        mine = [e for e in episodes if str(level) in (e.get("per_level") or {})]
+        stats = [e["per_level"][str(level)] for e in mine]
+        eff = [x for x in (level_efficiency(e, level) for e in mine) if x is not None]
+        per_level[str(level)] = {
+            "episodes_reached": len(mine),
+            "clears": sum(1 for x in stats if x.get("cleared_at") is not None),
+            "actions": sum(int(x.get("actions") or 0) for x in stats),
+            "tokens": sum(int(x.get("tokens") or 0) for x in stats),
+            "turns": sum(int(x.get("turns") or 0) for x in stats),
+            "game_overs": sum(int(x.get("game_overs") or 0) for x in stats),
+            "resets": sum(int(x.get("resets") or 0) for x in stats),
+            "actions_to_clear": [int(x["cleared_at"]) - int(x["first_action"]) + 1 for x in stats
+                                 if x.get("cleared_at") is not None],
+            "efficiency": eff,
+            "efficiency_mean": round(statistics.fmean(eff), 4) if eff else None,
+            "human_baseline": next((e["human_baselines"][level - 1] for e in mine
+                                    if len(e.get("human_baselines") or []) >= level), None),
+        }
+    l1 = [e for e in episodes if e.get("solved")]
+    l1_steps = [int(e["steps_to_clear"]) for e in l1 if e.get("steps_to_clear") is not None]
+    return {
+        "levels_completed": [int(e.get("levels_completed") or 0) for e in episodes],
+        "highest_level": [int(e.get("highest_level") or 1) for e in episodes],
+        "levels_cleared": cleared,
+        "tokens_per_level_cleared": round(total / cleared) if cleared else None,
+        "per_level": per_level,
+        "level1": {
+            "clears": len(l1),
+            "clear_rate": round(len(l1) / len(episodes), 4) if episodes else None,
+            "tokens_per_clear": round(total / len(l1)) if l1 else None,
+            "clear_actions": sorted(l1_steps),
+            "clears_after_action_200": sum(1 for n in l1_steps if n > BUDGET_18),
+        },
+        "end_reasons": dict(Counter(str(e.get("end_reason")) for e in episodes)),
+        "game_overs": sum(int(e.get("game_overs") or 0) for e in episodes),
+        "game_restarts": sum(int(e.get("game_restarts") or 0) for e in episodes),
+        "wall_time_s": [float(e.get("wall_time_s") or 0.0) for e in episodes],
     }
 
 
@@ -279,9 +363,17 @@ def _block(archive: dict[str, Any], first: int, last: int) -> dict[str, Any]:
     drops: Counter = Counter()
     for m in measures:
         drops.update((m.get("edits") or {}).get("dropped_by_check") or {})
+    def levels(entry: dict[str, Any]) -> dict[str, Any]:  # #23
+        lv = (entry.get("efficiency") or {}).get("levels")
+        return {} if not lv else {"levels_cleared": lv["levels_cleared"],
+                                  "tokens_per_level_cleared": lv["tokens_per_level_cleared"],
+                                  "level1_clears": lv["level1"]["clears"]}
+
     out |= {
-        "best_before": {"version": start["version"], "score_mean": start["score_mean"], "tokens_per_clear": tpc_start},
-        "best_after": {"version": end["version"], "score_mean": end["score_mean"], "tokens_per_clear": tpc_end},
+        "best_before": {"version": start["version"], "score_mean": start["score_mean"], "tokens_per_clear": tpc_start,
+                        **levels(start)},
+        "best_after": {"version": end["version"], "score_mean": end["score_mean"], "tokens_per_clear": tpc_end,
+                       **levels(end)},
         "gain": gain,
         "tokens_per_clear_change": (tpc_end - tpc_start) if tpc_start is not None and tpc_end is not None else None,
         "player_tokens": player,
@@ -297,16 +389,27 @@ def _block(archive: dict[str, Any], first: int, last: int) -> dict[str, Any]:
     return out
 
 
+def block_bounds(cfg: dict[str, Any], total_rounds: int) -> list[tuple[int, int]]:
+    """Blocks of rounds between the snapshots: #18 (5, 10) -> 1-5, 6-10; #23
+    (5, 10, 15, 20) -> 1-5, 6-10, 11-15, 16-20. Rounds after the last
+    snapshot are one more block."""
+    ends = sorted({int(s) for s in cfg.get("snapshots") or [5] if 0 < int(s) < total_rounds}) + [total_rounds]
+    out, first = [], 1
+    for end in ends:
+        if end >= first:
+            out.append((first, end))
+            first = end + 1
+    return out
+
+
 def run_summary(archive: dict[str, Any], cfg: dict[str, Any], state: dict[str, Any] | None = None) -> dict[str, Any]:
     rounds = sorted(archive["rounds"], key=lambda r: r["round"])
     total_rounds = int(cfg.get("rounds") or (rounds[-1]["round"] if rounds else 0))
-    split = int((cfg.get("snapshots") or [5])[0])
     measures = [r.get("measures") or {} for r in rounds]
     last = measures[-1] if measures else {}
     return {
         "rounds_played": [r["round"] for r in rounds],
-        "blocks": {f"rounds 1-{split}": _block(archive, 1, split),
-                   f"rounds {split + 1}-{total_rounds}": _block(archive, split + 1, total_rounds)},
+        "blocks": {f"rounds {a}-{b}": _block(archive, a, b) for a, b in block_bounds(cfg, total_rounds)},
         "plateau_start": plateau_start(rounds),
         "plateau_window": PLATEAU_WINDOW,
         "last_accepted_round": last.get("last_accepted_round"),

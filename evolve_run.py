@@ -6,6 +6,7 @@
     python evolve_run.py --stage status --run-dir runs/v3   # where a run is; consistency check
     python evolve_run.py --stage smoke --run-dir DIR   # cluster preflight: game, model, checkpoint
     python evolve_run.py --stage final_check --game G --run-dir runs/G-v6 --resume   # #18: new seeds
+    python evolve_run.py --stage control --game G --run-dir runs/G-v8 --resume   # #23: #18's parent, 500 moves
     python evolve_run.py --stage figures               # figures from archive.json
     python evolve_run.py --stage rescore9              # #9's episodes on #12's score
     python evolve_run.py --stub --rounds 2 --run-dir DIR   # offline self-test, no model
@@ -227,16 +228,18 @@ def job_limits(cfg: dict, time_limit_min: float | None, elapsed_min: float) -> t
     return limit_min, stop_by_min
 
 
-def stage_final_check(cfg: dict, run_dir: str, args: argparse.Namespace) -> int:
+def stage_final_check(cfg: dict, run_dir: str | None, args: argparse.Namespace, control: bool = False) -> int:
     """#18: v0, best@r5 and best@r10 of this game's run on the final-check
     seeds, no evolution (evolve/final_check.py). Resumable like the run; a
-    finished check resumes to nothing. Exit codes as the run's."""
+    finished check resumes to nothing. Exit codes as the run's.
+    #23 `control`: the config's control harness for this game instead
+    (`--stage control`, no run dir), the same way."""
     from evolve import final_check
     from scorer import short_name
 
     global EVENT_LOG
-    check_cfg = final_check.check_cfg(cfg)
-    out_root = final_check.settings(cfg)["root"]
+    check_cfg = final_check.control_cfg(cfg) if control else final_check.check_cfg(cfg)
+    out_root = (final_check.control_settings(cfg) if control else final_check.settings(cfg))["root"]
     root = os.path.join(out_root, short_name(cfg["game"]))
     state = read_json(os.path.join(root, STATE_FILE))
     if state is not None and not args.resume:
@@ -250,7 +253,8 @@ def stage_final_check(cfg: dict, run_dir: str, args: argparse.Namespace) -> int:
         print(f"*** {root} was started with a different config. Refusing to resume.", file=sys.stderr)
         return 3
     # The versions are compared on the model their run used (its run_state.json).
-    run_state = read_json(os.path.join(run_dir, STATE_FILE)) or {}
+    # #23: the control uses the model of this config's run of the game.
+    run_state = (read_json(os.path.join(run_dir, STATE_FILE)) or {}) if run_dir else {}
     for section, pinned in ((state or {}).get("models") or run_state.get("models") or {}).items():
         if pinned and pinned != check_cfg[section]["model"]:
             check_cfg[section]["fallback_model"], check_cfg[section]["model"] = check_cfg[section]["model"], pinned
@@ -290,10 +294,14 @@ def stage_final_check(cfg: dict, run_dir: str, args: argparse.Namespace) -> int:
         ckpt.arm(usr1_grace_s=float(guard.get("signal_grace_s", 10)),
                  guard_grace_s=float(guard.get("stop_grace_s", 120)))
         ckpt.save()
-        log(f"--- final check {'resumed' if ckpt.resumed else 'started'}: {cfg['game']} from {run_dir}, out {root}, "
+        log(f"--- {'control' if control else 'final check'} {'resumed' if ckpt.resumed else 'started'}: "
+            f"{cfg['game']} from {run_dir}, out {root}, "
             f"commit={ckpt.state['git_commit']}, job={os.environ.get('SLURM_JOB_ID')}, time limit={limit_min} min")
         try:
-            lines = final_check.run(check_cfg, run_dir, out_root, factory, log, ckpt)
+            if control:
+                lines = final_check.run_control(check_cfg, out_root, factory, log, ckpt)
+            else:
+                lines = final_check.run(check_cfg, run_dir, out_root, factory, log, ckpt)
         except StopRun as stop:
             ckpt.finish("paused", stop.reason)
             log(f"*** FINAL CHECK PAUSED: {stop.reason}. Resume with --resume.")
@@ -398,7 +406,7 @@ def start_from(path: str, root: str) -> str:
 def main() -> None:
     parser = argparse.ArgumentParser(description="evo-harness run (#9, #12, #14)")
     parser.add_argument("--stage", choices=["preflight", "pilot", "figures", "rescore9", "status", "smoke",
-                                            "baseline", "final_check"])
+                                            "baseline", "final_check", "control"])
     parser.add_argument("--rounds", type=int, default=None)
     parser.add_argument("--config", default="config_evolve.yaml")
     parser.add_argument("--game", default=None,
@@ -472,6 +480,8 @@ def main() -> None:
         if not args.harness or not args.root:
             parser.error("--stage baseline needs --harness and --run-dir")
         raise SystemExit(stage_baseline(cfg, args.root, args.harness, stub=args.stub))
+    if args.stage == "control":  # #23
+        raise SystemExit(stage_final_check(cfg, args.root, args, control=True))
     if args.stage == "final_check":
         if not args.root:
             parser.error("--stage final_check needs --run-dir (the game's run)")

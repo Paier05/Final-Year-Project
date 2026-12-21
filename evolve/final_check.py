@@ -25,6 +25,13 @@ lines copy the earlier label's episodes, with `same_as` set to that label.
 The labels' episodes are checkpointed as the run's are (evolve/loop.evaluate
 with a Checkpoint): "round" i of the state file is label i, an episode cut by
 the end of a job is replayed on --resume, finished ones are kept.
+
+Issue #23: the labels come from the config (v0, best@r5, best@r10, best@r15,
+best@r20), and a line also carries the Level-1 score, the levels completed,
+the highest level, each level's first clear and the game overs. The control
+(config `control`, `evolve_run.py --stage control`) plays one fixed harness
+per game, #18's final parent copied into baselines/, the same way: label
+"control", one "round", output under <control root>/<game>/.
 """
 
 from __future__ import annotations
@@ -41,7 +48,9 @@ from scorer import short_name
 
 LABELS = ("v0", "best@r5", "best@r10")
 FIELDS = ("game", "version_label", "version_id", "seed", "score", "cleared", "actions", "player_tokens",
-          "tokens_in", "tokens_out", "steps_to_clear", "end_reason", "player_model", "same_as")
+          "tokens_in", "tokens_out", "steps_to_clear", "end_reason", "player_model", "same_as",
+          # #23: past Level 1
+          "level1_score", "levels_completed", "highest_level", "level_clears", "game_overs", "wall_time_s")
 
 
 def settings(cfg: dict[str, Any]) -> dict[str, Any]:
@@ -91,6 +100,9 @@ def result_lines(game: str, item: dict[str, Any], episodes: list[dict[str, Any]]
             "player_tokens": tokens_in + tokens_out, "tokens_in": tokens_in, "tokens_out": tokens_out,
             "steps_to_clear": e.get("steps_to_clear"), "end_reason": e.get("end_reason"),
             "player_model": e.get("player_model"), "same_as": same_as,
+            "level1_score": e.get("level1_score", e["score"]), "levels_completed": e.get("levels_completed"),
+            "highest_level": e.get("highest_level"), "level_clears": e.get("level_clears"),
+            "game_overs": e.get("game_overs"), "wall_time_s": e.get("wall_time_s"),
         })
     return lines
 
@@ -119,6 +131,55 @@ def merge(out_root: str) -> str:
     path = os.path.join(out_root, "results.jsonl")
     write_lines(path, lines)
     return path
+
+
+def control_settings(cfg: dict[str, Any]) -> dict[str, Any]:
+    """#23: the control's seeds, output root and harness per game."""
+    control = cfg.get("control") or {}
+    if not control.get("harnesses"):
+        raise ValueError("the config has no control.harnesses")
+    return {"seeds": [int(s) for s in control.get("seeds") or [6, 7, 8, 9, 10]],
+            "root": control.get("root") or os.path.join("runs", "control"),
+            "harnesses": dict(control["harnesses"])}
+
+
+def control_cfg(cfg: dict[str, Any]) -> dict[str, Any]:
+    out = copy.deepcopy(cfg)
+    seeds = control_settings(cfg)["seeds"]
+    out["seeds"] = seeds
+    out["episodes_per_round"] = len(seeds)
+    out["parallel_episodes"] = len(seeds)
+    return out
+
+
+def run_control(cfg: dict[str, Any], out_root: str, player_factory: Callable[[int], Any],
+                log: Callable[[str], None], ckpt: Checkpoint) -> list[dict[str, Any]]:
+    """#23: play the game's control harness on the control seeds, no
+    evolution. `cfg` is control_cfg(run config)."""
+    from evolve import loop
+
+    game = short_name(cfg["game"])
+    source = os.path.normpath(control_settings(cfg)["harnesses"][game])
+    harness = load_harness(os.path.basename(source), os.path.dirname(source))
+    root = os.path.join(out_root, game)
+    paths = loop.Paths(root, title="control")
+    item = {"label": "control", "version": os.path.basename(source), "same_as": None}
+    write_json_atomic(os.path.join(root, "manifest.json"), {
+        "game": game, "game_id": cfg["game"], "harness": source.replace(os.sep, "/"),
+        "harness_version": harness.version, "seeds": cfg["seeds"], "budget": cfg["budget"],
+    })
+    log(f"--- control of {game}: {source} (version {harness.version}); seeds {cfg['seeds']}")
+    started = time.monotonic()
+    episodes = loop.evaluate(harness, 0, cfg, paths, player_factory, log, ckpt)
+    if not ckpt.stage_was_completed(0, "evaluate"):
+        ckpt.stage_done(0, "evaluate", time.monotonic() - started)
+    lines = result_lines(game, item, episodes)
+    write_lines(os.path.join(root, "results.jsonl"), lines)
+    merge(out_root)
+    log(f"  control ({harness.version}): Level-1 clears {sum(1 for line in lines if line['cleared'])}/{len(lines)}, "
+        f"levels completed {[line['levels_completed'] for line in lines]}")
+    ckpt.position(0, "evaluate", "done", None, seeds_done=[])
+    return lines
 
 
 def run(cfg: dict[str, Any], run_dir: str, out_root: str, player_factory: Callable[[int], Any],

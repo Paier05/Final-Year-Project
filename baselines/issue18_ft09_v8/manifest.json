@@ -1,0 +1,29 @@
+{
+  "version": "v8",
+  "parent": "v6",
+  "round": 8,
+  "prompt_order": [
+    "system",
+    "format",
+    "strategy"
+  ],
+  "skills": [
+    "apply_pattern",
+    "check_blocks",
+    "check_group",
+    "get_block",
+    "get_block_colors",
+    "get_reference_pattern",
+    "grid_region",
+    "obstacle_map"
+  ],
+  "n_steps": 6,
+  "edits": [
+    {
+      "id": "r8-e2",
+      "source": "meta",
+      "what": "edit skill check_blocks",
+      "rationale": "The `check_blocks` skill also uses incorrect coordinates (38, 46, 54) to check the block states. This leads to incorrect readings of the current pattern, causing the player to make wrong decisions. Fixing the coordinates to the actual centers (39, 47, 55) ensures accurate state checking."
+    }
+  ]
+}

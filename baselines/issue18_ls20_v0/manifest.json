@@ -1,0 +1,30 @@
+{
+  "version": "v0",
+  "parent": null,
+  "round": 0,
+  "prompt_order": [
+    "system",
+    "format"
+  ],
+  "skills": [
+    "bfs_to_target",
+    "grid_region",
+    "obstacle_map",
+    "player_detector"
+  ],
+  "n_steps": 6,
+  "edits": [
+    {
+      "op": "seed",
+      "source": "issue #8 harness",
+      "note": "Build harness v0: issue #8's harness, ported to code-acting."
+    },
+    {
+      "op": "delete",
+      "target": "prompt",
+      "name": "knowledge",
+      "source": "user (issue #15 v0 audit)",
+      "note": "ls20-specific; left out of v0 for this game"
+    }
+  ]
+}
