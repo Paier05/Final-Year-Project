@@ -348,3 +348,59 @@ removed limits). A job id and a progress comment after each part.
 - **New part 1 = job 76569** (`sbatch --export=ALL,EVO_ROUND0_OK=1
   cluster/job_v8.sh`, commit cc6a695, all three games, fresh `runs/<game>-v8`).
   It runs to its 6-hour limit; the owner will say "continue".
+
+### 2026-12-22 00:55 — part 1 (job 76569) results; part 2 = job 76580, part 3 = job 76581 queued after it
+
+- The owner asked (00:47) for the progress and to "reset the timer" so the
+  run goes on all night. Job 76569 had already ended: COMPLETED 0:0 after
+  3 h 43 min (19:39–23:23), well before its 6-hour limit, so nothing was
+  running and nothing needed stopping.
+  - **ls20 and vc33**: round 0 done, then round 1's Analyze, Propose,
+    Validate and Write (v1 written); the time guard then paused both
+    before v1's episodes ("needs about 331 min (longest episode 221 min x
+    1.5), 116 min left"). As expected with 3 h 40 episodes, a part fits
+    one evaluation, and only if it starts at the beginning of the part.
+  - **ft09 FAILED at 22:14** (2 h 34 min): "5 model calls failed in a
+    row", all HTTP 524 (the endpoint's proxy timeout). Round 0 had 1 of 5
+    episodes done (seed 4: 400 actions in 101 min, no clear); seeds 1, 2,
+    3, 5 are replayed from the start. Before resubmitting I sent one
+    request to the endpoint from here: HTTP 200 in 0.4 s. A "failed" run
+    resumes like a paused one (the checkpoint sets it running again), so
+    ft09 went into part 2 with the others: the failure was the endpoint,
+    not the run.
+  - Failed player calls (HTTP 524) in part 1: ls20 4, ft09 14, vc33 5.
+- **Round 0 (v0, 400 actions, past Level 1):**
+  - ls20: progress 0.8057, gate 0.5885, Level 1 cleared 1/5 (seed 1, at
+    action 117; Level 2 not cleared). Ends: 4 on the time limit (seeds 1,
+    2, 4, 5 at 152–385 actions), 1 at 400 actions (seed 3, 193 min).
+    0.7–2.1 actions per minute, 164–196 turns and 0.94–1.25 M tokens per
+    episode, 1–3 game overs.
+  - vc33: progress 0.1333, gate -0.1041, 0/5 clears. Ends: 4 at 400
+    actions (114–215 min), 1 on the time limit (seed 4, 381 actions);
+    7–8 game overs per episode.
+  - Compared with the cut 500-action attempt (job 76555, 4/15 Level-1
+    clears at 2 h 44, incl. ls20 s2/s3 and vc33 s3/s4): the same seeds
+    did not clear this time; the player runs at temperature 0.2, so single
+    episodes vary.
+- **Round 1 versions (to be evaluated in part 2):** ls20 v1 = v0 + skill
+  `snap_to_grid` (claim "moves in 5-cell increments" unverifiable); the
+  strategy prompt was dropped (claimed black cells are the target, but
+  black is the rotation switch). vc33 v1 = v0 + skill `find_orange_cells`
+  + a system-prompt edit (both unverifiable: the claim extractor returned
+  no JSON); the rule-based skill `find_path` was dropped by the skill-name
+  check: it calls `deque` without importing it, so the check was right.
+- **Part 2 = job 76580** (`sbatch --export=ALL,EVO_ROUND0_OK=1
+  cluster/job_v8.sh`, commit cc6a695 unchanged on TC1), started 00:48 on
+  TC1N06; all three resumed after the preflight (ls20 and vc33 evaluate
+  v1, ft09 replays v0 seeds 1, 2, 3, 5).
+- **Part 3 = job 76581**, queued with `--dependency=afterany:76580` so the
+  run goes on through the night without a gap: part 2 will pause ls20 and
+  vc33 after ~3 h 45 (the time guard), ~4:35, and the cluster would
+  otherwise sit idle until the owner is back. MaxSubmit 2 allows exactly
+  this one queued job. If a game fails in part 2, part 3 resumes it too;
+  to be checked at the next "continue".
+- Fetched part 1's runs and logs (and the 500-action attempt's
+  `runs/<game>-v8-500a`, to be reported later).
+- Pace: one round per part for each game (an episode up to 3 h 40 x 1.5 =
+  331 min fits only at the start of a part), so 15 rounds take about 15
+  parts.
