@@ -16,6 +16,12 @@ what the real run depends on there:
    checked on #20's saved episodes), the claims-review paragraph, and, with
    Run B's start harness as the parent, the "unverified" header; that input
    is sent to the Meta LLM once and the reply's claims_review must parse.
+6. (#23, episodes played until WIN) the short episodes run with no turn,
+   token or reset cap (they end on 12 actions, or 300 s); the removed limits
+   read as none; a forced Level-1 clear (ft09, vc33: the tests' scripted
+   clicks) plays on into Level 2; on vc33 a game over on Level 2 and the
+   harness's reset (which level it restarts); the frame evidence per level
+   and a leak scan of that Meta input.
 
 The GPU check of the issue applies "if the model runs on the node". It does
 not: the model is called over an API, so the job requests no GPU and the check
@@ -37,6 +43,7 @@ import time
 from typing import Any, Callable
 
 from harness.model import AbortExperiment
+from evolve import levels
 from evolve.checkpoint import STATE_FILE, Checkpoint, RunLock, StopRun, read_json, write_json_atomic
 
 
@@ -108,7 +115,11 @@ def main(cfg: dict[str, Any], root: str, log: Callable[[str], None], redact: Cal
     small = copy.deepcopy(cfg)
     small["seeds"] = [int(s) for s in cfg["seeds"]] if issue16 else [1, 2]
     small["parallel_episodes"] = len(small["seeds"]) if issue16 else 1
-    small["budget"] |= {"max_turns": 3, "max_actions": 12}
+    if levels.target_level(cfg) is None:
+        # #23: the config's limits (no turn cap); 12 actions or 300 s end it
+        small["budget"] |= {"max_actions": 12, "wall_clock_s": 300}
+    else:
+        small["budget"] |= {"max_turns": 3, "max_actions": 12}
     small["meta"]["enabled"] = False
     if os.path.exists(root):
         shutil.rmtree(root)
@@ -184,6 +195,8 @@ def main(cfg: dict[str, Any], root: str, log: Callable[[str], None], redact: Cal
         _issue22_checks(cfg, root, paths, archive, check, lambda: loop.make_client(cfg, "meta"))
         if cfg.get("measures"):
             _issue18_checks(cfg, root, archive, check)
+        if levels.target_level(cfg) is None:
+            _issue23_checks(cfg, root, archive, seen, check)
     except Exception as error:  # noqa: BLE001 - a failed check, reported
         lock.release()
         check("short episode + checkpoint + resume", False, redact(f"{type(error).__name__}: {error}")[:300])
@@ -237,7 +250,7 @@ def _issue16_checks(cfg: dict[str, Any], root: str, archive: dict[str, Any], see
 
     api = EpisodeAPI(make_env(cfg["game"], seed=1), int(cfg["budget"]["actions_per_turn"]), 10, 10,
                      action_record=True)
-    sandbox, _counter, failed = build_sandbox(api, build_v0(cfg.get("v0_drop_prompts") or ()), 10)
+    sandbox, _counter, failed = build_sandbox(api, build_v0(cfg.get("v0_drop_prompts") or (), cfg.get("v0_task")), 10)
     api.begin_turn(0)
     api.restore(sandbox.namespace)
     move = sorted(api.available)[0] if api.available else 6
@@ -252,7 +265,7 @@ def _issue16_checks(cfg: dict[str, Any], root: str, archive: dict[str, Any], see
             f'def smoke_click():\n    """Takes action {move} once."""\n    action({move})\n')
     edit = normalise({"op": "add", "target": "skill", "name": "smoke_click", "test": "smoke_click()",
                       "content": body}, "meta")
-    harness = build_v0(cfg.get("v0_drop_prompts") or ())
+    harness = build_v0(cfg.get("v0_drop_prompts") or (), cfg.get("v0_task"))
     harness.skills["smoke_click"] = edit["content"]
     checker = StateChangeChecker(cfg, episodes, for_game(cfg["game"]).read_state)
     outcome = checker.check(edit, harness)
@@ -474,6 +487,73 @@ def split_leaks(game: str, text: str, observed: str) -> tuple[list[str], list[st
             for match in re.finditer(pattern, text, re.IGNORECASE):
                 (theirs if norm(match.group(0)) in seen else ours).append(f"{fact}: {match.group(0)!r}")
     return ours, theirs
+
+
+def _issue23_checks(cfg: dict[str, Any], root: str, archive: dict[str, Any], seen: dict[int, list[str]],
+                    check: Callable[[str, bool | None, str], None]) -> None:
+    """#23: the removed limits; a forced Level-1 clear played on into Level 2
+    and (vc33) the game-over reset there, with the tests' own scripts
+    (scorer/tests23.py); the frame evidence per level of that episode and a
+    leak scan of its Meta input."""
+    import re
+
+    from evolve.analyze import load_episodes
+    from evolve.propose import meta_messages
+    from evolve.seed_v0 import build_v0
+    from scorer import short_name
+    from scorer.tests import WIN
+    from scorer.tests23 import forced_clear, forced_clear_checks, report_for
+
+    budget = cfg["budget"]
+    nulls = {k: budget.get(k) for k in ("target_level", "max_turns", "max_tokens_per_episode", "max_resets")}
+    nulls["global_token_cap"] = (cfg.get("limits") or {}).get("global_token_cap")
+    episodes = archive["versions"][0]["episodes"]
+    ends = sorted({e["end_reason"] for e in episodes})
+    status = [line for turns in seen.values() for m in turns for line in m.splitlines() if line.startswith("STATUS:")]
+    capped = [line for line in status if not re.match(r"STATUS: turn \d+ \|", line)]
+    ok = (all(v is None for v in nulls.values()) and all(levels.limit(v) is None for v in nulls.values())
+          and set(ends) <= {"budget_actions", "budget_wall_clock", "game_won"} and status and not capped
+          and all(e.get("per_level") for e in episodes))
+    check("removed limits", ok,
+          f"config {nulls} (null = none); the short episodes ended by {ends} "
+          f"({[(e['seed'], e['turns'], e['actions_used']) for e in episodes]} seed/turns/actions); "
+          f"{len(status)} turn messages, none with a turn cap {capped[:1] or ''}; levels per episode "
+          f"{[e.get('levels_completed') for e in episodes]}")
+
+    game = short_name(cfg["game"])
+    if game not in WIN:
+        check("forced Level-1 clear plays on into Level 2", None,
+              f"no scripted Level-1 solution for {game} in the tests; checked on ft09 and vc33 in this job")
+        return
+    run = forced_clear(game, os.path.join(root, "forced_clear"), cfg)
+    problems = forced_clear_checks(game, run)
+    out = run["outcome"]
+    acts = [a for r in run["records"] if r.get("type") == "tool_call" for a in r.get("actions") or []]
+    over = next((a for a in acts if a.get("auto_reset")), None)
+    check("forced Level-1 clear plays on into Level 2", not problems,
+          f"{game} seed 1: Level 1 cleared at action {out.steps_to_clear} ({acts[run['win'] - 1].get('effect')!r}), "
+          f"then {out.actions_used - run['win']} actions; levels completed {out.levels_completed}, highest level "
+          f"{out.highest_level} of {out.win_levels}; per level {out.per_level}; end {out.end_reason}"
+          + (f"; problems: {problems}" if problems else ""))
+    if game == "vc33":
+        resets = [(a["action_index"], a.get("level_change") or a["effect"]) for a in acts if a["action"] == "RESET"]
+        check("game over on Level 2: the harness's reset", over is not None and over.get("auto_reset") == "level",
+              f"game over at action {over and over['action_index']} on Level 2; the harness's reset restarted the "
+              f"{over and over.get('auto_reset')} (levels completed after it: "
+              f"{over and over.get('auto_reset_levels_completed')}); then RESET, RESET: {resets}")
+    report = report_for(run)
+    sections = report["frame_evidence"]["levels"]
+    player = build_v0(cfg["v0_drop_prompts"], cfg.get("v0_task"))
+    full = "\n\n".join(m["content"] for m in meta_messages(report, player, cfg))
+    observed = "\n".join([player_text(load_episodes({"episodes": [run["row"]]})), report["frame_evidence"]["text"]])
+    ours, theirs = split_leaks(game, full, observed)
+    with open(os.path.join(root, "smoke_meta_input_levels.txt"), "w", encoding="utf-8", newline="\n") as handle:
+        handle.write(full)
+    check("frame evidence per level; leak scan of that Meta input", sorted(sections) == ["1", "2"] and not ours,
+          f"levels {sorted(sections)}, steps {[s['n_steps'] for s in sections.values()]}; {len(full)} chars, "
+          f"game-notes facts in the harness's own text: {ours or 'none'}"
+          + (f"; only in the scripted clicks and their frame evidence: {len(theirs)}" if theirs else "")
+          + "; saved to smoke_meta_input_levels.txt")
 
 
 def _finish(root: str, checks: list[dict[str, Any]], log: Callable[[str], None]) -> int:

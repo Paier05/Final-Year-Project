@@ -22,6 +22,9 @@ episode sections, the cite check, leaks).
 header, the claims review and its retry, --start-harness, leaks).
 #18 adds scorer/tests18.py (10 rounds, the measures and snapshots, ls20 under
 #16's rules and its leak test, the final check, the final-check graphs).
+#23 adds scorer/tests23.py (play past Level 1: the removed limits, a forced
+Level-1 clear played on, the game-over reset, the gate's progress and cost,
+Analyze per level, the fact-check, the measures, the control, leaks).
 """
 
 from __future__ import annotations
@@ -353,6 +356,9 @@ def main() -> None:
     from scorer import tests18 as selftest18
 
     selftest18.main()
+    from scorer import tests23 as selftest23
+
+    selftest23.main()
     print("all self-tests passed")
 
 
