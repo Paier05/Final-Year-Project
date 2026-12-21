@@ -67,7 +67,7 @@ import numpy as np
 
 from evolve import clear_block as clear_mod
 from evolve import fix_c, fix_d
-from evolve import frame_evidence
+from evolve import frame_evidence, levels
 from evolve.action_loop import load_frames, read_records
 from evolve.goal_score import PARTS, describe_failure
 from evolve.harness import Harness
@@ -103,6 +103,9 @@ def action_effects(episodes: list[dict[str, Any]]) -> dict[str, Any]:
             for item in record.get("actions") or []:
                 name = item["action"]
                 totals[name] += 1
+                if item.get("level_change"):  # #23: two levels' screens, not compared
+                    stats[name]["level change"] += 1
+                    continue
                 if not item.get("n_changed"):
                     stats[name]["no change"] += 1
                     continue
@@ -256,6 +259,19 @@ def episode_digest(episode: dict[str, Any], disclose_parts: bool = True,
         "action_sequence": _run_length(actions)[:600],
         "final_notes": fix_c.final_notes(records),
     }
+    if "level1_score" in episode:  # #23: past Level 1
+        notes = digest.pop("final_notes")
+        digest |= {
+            "level1_score": episode["level1_score"],
+            "levels_after_level1": episode["levels_after_level1"],
+            "levels_completed": episode.get("levels_completed"),
+            "highest_level": episode.get("highest_level"),
+            "level_clears": episode.get("level_clears"),
+            "level_changes": [f"step {c['step']}: {c['text']}" for c in levels.changes(episode["records"])],
+            "per_level": {k: {f: v[f] for f in ("actions", "turns", "tokens", "game_overs", "resets")}
+                          for k, v in sorted((episode.get("per_level") or {}).items(), key=lambda kv: int(kv[0]))},
+            "final_notes": notes,
+        }
     if labelled:  # #20: the notes and the block are in the episode sections
         del digest["final_notes"]
         return digest
@@ -315,11 +331,15 @@ def load_episodes(entry: dict[str, Any]) -> list[dict[str, Any]]:
 
 def frame_evidence_section(version: str, episodes: list[dict[str, Any]],
                            clears: dict[Any, dict[str, Any]] | None = None,
-                           dependence: bool = False, sentence: bool = False) -> dict[str, Any]:
+                           dependence: bool = False, sentence: bool = False,
+                           per_level: bool = False) -> dict[str, Any]:
     """The Frame evidence section for one version's episodes: the rendered
     text the Meta LLM reads, the data behind it, and the per-step files.
     `clears` (#17): per seed, {"step": the clearing step, "after": the last
-    restart's step, or 0}. `dependence` and `sentence`: #22's D1 and D1c."""
+    restart's step, or 0}. `dependence` and `sentence`: #22's D1 and D1c.
+    `per_level` (#23): see per_level_section."""
+    if per_level:
+        return per_level_section(version, episodes, dependence, sentence)
     clears = clears or {}
     evidence = frame_evidence.build([
         {"seed": e.get("seed", e["episode"]), "records": e["records"], "frames": load_frames(e["frames"]),
@@ -333,6 +353,47 @@ def frame_evidence_section(version: str, episodes: list[dict[str, Any]],
     section["text"] = frame_evidence.render(evidence, version)
     section["per_step_files"] = files
     return section
+
+
+def per_level_section(version: str, episodes: list[dict[str, Any]],
+                      dependence: bool = False, sentence: bool = False) -> dict[str, Any]:
+    """#23: the frame evidence once per level. Each episode is split at its
+    level changes (evolve/levels.py) and each level's evidence is built from
+    that level's actions only, so one level's screen is never compared with
+    another's. An action that changed the level is left out of both and shown
+    as "level cleared at step N". The top-level keys are Level 1's (as
+    before); `levels` holds every level's; `text` is all of them in order.
+    Per-step files: Level 1's as before, later levels' with ".levelN"."""
+    loaded = []
+    for e in episodes:
+        seed = e.get("seed", e["episode"])
+        loaded.append((seed, e, levels.split(e["records"]), load_frames(e["frames"])))
+    numbers = sorted({n for _seed, _e, parts, _f in loaded for n in parts})
+    sections: dict[str, dict[str, Any]] = {}
+    texts = []
+    for level in numbers:
+        mine = [(seed, e, parts[level], frames) for seed, e, parts, frames in loaded if level in parts]
+        evidence = frame_evidence.build([{"seed": seed, "records": records, "frames": frames}
+                                         for seed, _e, records, frames in mine],
+                                        dependence=dependence,
+                                        sentence=fix_d.REGION_SENTENCE if sentence else None)
+        cleared = [{"seed": seed, "step": c["step"]} for seed, e, _r, _f in mine
+                   for c in levels.clears(e["records"]) if c["level"] == level]
+        if cleared:
+            evidence["cleared"] = cleared
+        evidence["level"] = level
+        suffix = "" if level == 1 else f".level{level}"
+        files = frame_evidence.write_per_step(evidence, {
+            seed: os.path.splitext(e["trajectory"])[0] + suffix + ".jsonl" for seed, e, _r, _f in mine})
+        section = {k: v for k, v in evidence.items() if k != "per_step"}
+        section["text"] = frame_evidence.render(evidence, f"{version}, Level {level}")
+        section["per_step_files"] = files
+        sections[str(level)] = section
+        texts.append(section["text"])
+    out = dict(sections["1"]) if "1" in sections else {}
+    out["levels"] = sections
+    out["text"] = "\n\n".join(texts)
+    return out
 
 
 def run_bars(entries: list[dict[str, Any]]) -> list[tuple[int, int, int, int]]:
@@ -417,6 +478,8 @@ def analyze(
     if disclose is None:
         disclose = discloses_parts(game)
     episodes = load_episodes(parent_entry)
+    # #23: episodes played past Level 1 carry a Level-1 score of their own
+    past_level1 = any("level1_score" in e for e in episodes)
     ranked = sorted(episodes, key=lambda e: e["score"])
     bars: list[tuple[int, int, int, int]] = []
     blocks: dict[Any, dict[str, Any]] = {}
@@ -469,12 +532,15 @@ def analyze(
         if labels:
             groups.append({"version": entry["version"], "rejected": True, "entries": _section_entries(
                 entry["version"], child, child_blocks, _child_evidence(child, child_blocks))})
-    evidence = frame_evidence_section(parent.version, episodes, clears, region_dependence, region_sentence)
+    evidence = frame_evidence_section(parent.version, episodes, clears, region_dependence, region_sentence,
+                                      per_level=past_level1)
     report = {
         "version": parent.version,
         "summary": {k: parent_entry.get(k) for k in
                     ("score_mean", "score_worst", "score_std", "cost_mean", "gate_mean", "gate_worst",
-                     "clear_rate", "avg_steps", "avg_steps_to_clear", "tokens_mean", "llm_calls_mean")},
+                     "clear_rate", "avg_steps", "avg_steps_to_clear", "tokens_mean", "llm_calls_mean")}
+        | ({k: parent_entry.get(k) for k in ("level1_score_mean", "levels_completed_mean", "highest_level_max",
+                                              "game_won")} if past_level1 else {}),  # #23
         "goal_parts": goal_parts_summary(episodes) if disclose else {},
         "episodes": [episode_digest(e, disclose, (blocks.get(e["episode"]) or {}).get("lines"), labels)
                      for e in episodes],

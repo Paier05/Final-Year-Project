@@ -23,6 +23,13 @@ is dropped; an edit with unverifiable claims is kept and flagged in the
 CHANGELOG. The Meta LLM's retry feedback says only that a claim is false (the
 user's choice, 2026-11-02): the evidence, which states the true value, goes to
 validation.json, archive.json and the CHANGELOG, not back to the Meta LLM.
+
+Issue #23 (config `past_level1`): the ground truth covers Level 1 only. Each
+claim also gets the level it is about (the extractor's `level` field, and the
+quote's own words as a check, `claim_level`); a claim about a later level is
+labelled unverifiable (flagged, not dropped) without being checked. Claims
+with no level are checked against Level 1 as before and keep `level: null`,
+so the report can list the false ones that may hold on a later level.
 """
 
 from __future__ import annotations
@@ -339,7 +346,36 @@ One claim per fact: a sentence with two facts gives two claims. An edit with
 no factual claims gives none."""
 
 
-def extract_messages(items: list[dict[str, Any]]) -> list[dict[str, str]]:
+# #23: added to the extractor's instructions when episodes go past Level 1.
+LEVEL_FIELD = """
+
+Every claim also gets "level": the level the text says the claim is about, as
+an integer (1 for Level 1, 2 for Level 2, ...), "later" if the text says it is
+about levels after the first without a number, or null if the text names no
+level (a claim about the game in general)."""
+
+LATER_LEVEL_RE = re.compile(
+    r"\blevels?\s*(?:#\s*)?([2-9]|1\d)\b|\b(?:later|higher|next|subsequent|following|second|third|"
+    r"fourth|fifth|sixth|seventh)\s+levels?\b|\blevels?\s+(?:two|three|four|five|six|seven)\b",
+    re.IGNORECASE)
+
+
+def claim_level(claim: dict[str, Any]) -> str | None:
+    """#23: "later" when a claim is about a level after the first (its
+    `level` field, or its quote names one), else None."""
+    level = claim.get("level")
+    if isinstance(level, str) and level.strip().lower() in ("later", "later levels"):
+        return "later"
+    try:
+        if level is not None and int(level) > 1:
+            return f"Level {int(level)}"
+    except (TypeError, ValueError):
+        pass
+    match = LATER_LEVEL_RE.search(str(claim.get("quote") or ""))
+    return match.group(0) if match else None
+
+
+def extract_messages(items: list[dict[str, Any]], levels: bool = False) -> list[dict[str, str]]:
     colours = ", ".join(sorted(COLOUR_NAMES.values()))
     blocks = []
     for item in items:
@@ -348,7 +384,7 @@ def extract_messages(items: list[dict[str, Any]]) -> list[dict[str, str]]:
             f"{item['content']}"
         )
     return [
-        {"role": "system", "content": EXTRACT_SYSTEM.format(colours=colours)},
+        {"role": "system", "content": EXTRACT_SYSTEM.format(colours=colours) + (LEVEL_FIELD if levels else "")},
         {"role": "user", "content": "\n\n".join(blocks) + "\n\nExtract the claims now. JSON only."},
     ]
 
@@ -368,13 +404,14 @@ def parse_claims(text: str) -> list[dict[str, Any]]:
     raise ValueError("no JSON object with a 'claims' list in the extractor reply")
 
 
-def extract_claims(items: list[dict[str, Any]], client: Any, max_tokens: int) -> dict[str, Any]:
+def extract_claims(items: list[dict[str, Any]], client: Any, max_tokens: int,
+                   levels: bool = False) -> dict[str, Any]:
     """{edit id: [claims]} plus the call's cost, from one model call."""
     out: dict[str, Any] = {"by_edit": {i["id"]: [] for i in items}, "tokens_in": 0, "tokens_out": 0,
                            "calls": 0, "error": None}
     if not items:
         return out
-    messages = extract_messages(items)
+    messages = extract_messages(items, levels)
     for _attempt in range(2):
         response = client.complete(messages, max_tokens=max_tokens)
         out["calls"] += 1
@@ -688,6 +725,7 @@ class FactChecker:
         self.truth = ground_truth(cfg["game"])
         self.observed = observed_moves(episodes)
         self.extraction: dict[str, Any] = {"by_edit": {}, "tokens_in": 0, "tokens_out": 0, "calls": 0}
+        self.levels = bool(cfg.get("past_level1"))  # #23
 
     def prepare(self, edits: list[dict[str, Any]]) -> None:
         items = [dict(e, content=edit_text(e)) for e in edits if edit_text(e)]
@@ -695,7 +733,8 @@ class FactChecker:
             self.extraction = {"by_edit": {}, "tokens_in": 0, "tokens_out": 0, "calls": 0,
                                "error": "no extractor model configured"}
             return
-        self.extraction = extract_claims(items, self.client, int(self.cfg["factcheck"]["max_tokens"]))
+        self.extraction = extract_claims(items, self.client, int(self.cfg["factcheck"]["max_tokens"]),
+                                         levels=self.levels)
 
     def check(self, edit: dict[str, Any], harness: Any, test_states: list[tuple[str, list]]) -> dict[str, Any]:
         if edit_text(edit) is None:
@@ -707,13 +746,20 @@ class FactChecker:
         claims = []
         for claim in self.extraction["by_edit"].get(edit["id"], []):
             claim = normalise_claim(claim)
-            try:
-                label, evidence = check_claim(claim, self.truth, self.observed, runner)
-            except (TypeError, ValueError, KeyError) as error:  # a malformed claim is not a false one
-                label, evidence = "unverifiable", f"malformed claim: {type(error).__name__}: {error}"
-            claims.append({"quote": str(claim.get("quote", ""))[:200], "kind": claim.get("kind"),
-                           "claim": {k: v for k, v in claim.items() if k not in ("edit", "quote")},
-                           "label": label, "evidence": evidence})
+            later = claim_level(claim) if self.levels else None
+            if later:  # #23: the ground truth is Level 1's
+                label, evidence = "unverifiable", f"about a later level ({later}); the ground truth covers Level 1 only"
+            else:
+                try:
+                    label, evidence = check_claim(claim, self.truth, self.observed, runner)
+                except (TypeError, ValueError, KeyError) as error:  # a malformed claim is not a false one
+                    label, evidence = "unverifiable", f"malformed claim: {type(error).__name__}: {error}"
+            item = {"quote": str(claim.get("quote", ""))[:200], "kind": claim.get("kind"),
+                    "claim": {k: v for k, v in claim.items() if k not in ("edit", "quote")},
+                    "label": label, "evidence": evidence}
+            if self.levels:
+                item["later_level"] = later
+            claims.append(item)
         counts = Counter(c["label"] for c in claims)
         verdict = "false" if counts["false"] else "unverifiable" if counts["unverifiable"] else "true"
         return {
