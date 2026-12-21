@@ -261,3 +261,20 @@ removed limits). A job id and a progress comment after each part.
 - Note: smoke 76551 runs commit 8d6b9c4. Part 1 will run 23ab560, which
   adds only this guard, its test and comments; the guard's own path runs
   between round 0 and round 1 only.
+
+### 2026-12-21 17:15 — smoke 76551 passed; part 1 submitted
+
+- Smoke job 76551 (commit 8d6b9c4, TC1N07, 16:27–16:45, COMPLETED 0:0):
+  test suite passed; ls20, ft09, vc33 `smoke test: PASSED`. Removed limits
+  pass (archive episodes now carry the level fields); forced Level-1 clears
+  on ft09 (action 4) and vc33 (action 3) go on into Level 2; vc33's game
+  over on Level 2: the harness's reset restarted Level 2 (`auto_reset:
+  level`, levels completed 1), RESET RESET restarted the game at Level 1;
+  frame evidence per level; leak scans clean; 12 earlier run dirs untouched.
+  **Answer to the issue's game-over question, from the smoke job on TC1:
+  the auto-reset restarts the current level, not Level 1.**
+- Uploaded HEAD 8643b30 (adds the round-0 guard) and submitted **part 1 =
+  job 76555** (`sbatch cluster/job_v8.sh`, all three games). Comment posted.
+- Next step: when part 1 ends (or on "continue"): `sacct`, each game's log,
+  `run_state.json` and lock, fetch, progress comment, resubmit. Check round
+  0's longest episodes against 10,560 s (the guard pauses the run if so).
