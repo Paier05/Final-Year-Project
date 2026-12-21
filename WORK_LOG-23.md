@@ -293,3 +293,23 @@ removed limits). A job id and a progress comment after each part.
   round 0 is likely to have episodes ended by the time limit. The round-0
   guard would then pause those games before round 1 (around 20:30 TC1 time)
   and the question goes to the owner.
+
+### 2026-12-21 19:35 — part 1 at 2 h 44 min: round 0 will end on the time limit
+
+- Checked (owner asked): job 76555 RUNNING; all 15 round-0 episodes still
+  playing, none finished, locks held. Actions so far (of 500) / levels:
+  - ls20: 199/0, 132/1, 178/1, 130/0, 231/0 (seeds 1–5);
+  - ft09: 134/0, 327/0, 201/0, 345/0, 252/0;
+  - vc33: 189/0, 360/0, 47/1, 205/1, 369/0.
+  Level-1 clears: 4 of 15 (ls20 seeds 2 and 3, vc33 seeds 3 and 4), all
+  now on Level 2; none past Level 2. Game overs with the harness's reset
+  restarting the level: up to 7 per vc33 episode.
+- vc33 seed 3 has played 84 turns but only 47 actions: it reached Level 2
+  by action ~46 and has taken about 1 action in its last 55 turns. That is
+  the no-turn-cap risk noted on 2026-12-21: only the time limit ends it.
+- Projection: 55 min remain before the 13,200 s limit (episodes started
+  ~16:48, limit ~20:28). At the current 0.8–2.3 actions per minute none
+  reaches 500 actions (the fastest, vc33 seed 5 and seed 2 and ft09 seed 4,
+  get to about 460–490). So round 0 will very likely end on the time limit
+  in all three games, the round-0 guard will pause each run before round 1
+  (~20:30), and the decision goes to the owner.
