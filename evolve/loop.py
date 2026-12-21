@@ -259,6 +259,17 @@ EPISODE_FIELDS = (
     "turns", "resets_used", "tokens_in", "tokens_out", "llm_calls", "wall_time_s", "parse_failures",
     "cell_errors", "timeouts", "goal", "cost", "trajectory", "frames", "player_model",
 )
+# #23 (playing past Level 1): kept too, so Analyze and the measures, which
+# read archive.json, see the levels. Only for an episode scored past Level 1
+# (it has a Level-1 score of its own): other configs' entries stay as they were.
+LEVEL_FIELDS = (
+    "level1_score", "levels_after_level1", "levels_completed", "highest_level", "win_levels", "level_clears",
+    "game_overs", "game_restarts", "per_level", "human_baselines",
+)
+
+
+def level_fields(episode: dict[str, Any]) -> dict[str, Any]:
+    return {k: episode.get(k) for k in LEVEL_FIELDS} if "level1_score" in episode else {}
 
 
 class _EitherEvent:
@@ -369,7 +380,7 @@ def version_entry(
         "round": round_index,
         "harness_path": os.path.join(paths.harnesses, harness.version).replace(os.sep, "/"),
         "evaluated_at": _now(),
-        "episodes": [{k: e.get(k) for k in EPISODE_FIELDS} for e in episodes],
+        "episodes": [{k: e.get(k) for k in EPISODE_FIELDS} | level_fields(e) for e in episodes],
         "tokens": sum(e["tokens_in"] + e["tokens_out"] for e in episodes),
         "skill_usage": analyze_mod.skill_usage_for_entry(harness, loaded),
         # Per version, not only per run: a resumed run may switch models

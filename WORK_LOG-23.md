@@ -211,3 +211,37 @@ removed limits). A job id and a progress comment after each part.
   job scripts, smoke checks and tests.
 - Next step: upload to `~/evo-harness-23`, rewrite the secrets file, smoke
   job.
+
+### 2026-12-21 16:45 — smoke job 76548: one check failed; fixed
+
+- What I did: submitted the smoke job (76548, commit 995fe3a, TC1N07,
+  15:58–16:16, FAILED exit 1) and read every check line.
+- Result: the test suite passed on TC1. Per game, every check passed
+  (game, endpoint, stop/checkpoint/resume with 5 seeds, action record,
+  state-change and repeat checks, player vs Meta tokens with one real Meta
+  call, leak scan of the real Meta input) **except "removed limits"**. The
+  #23 checks that passed:
+  - forced Level-1 clear: ft09 cleared at action 4 and vc33 at action 3,
+    each going on into Level 2;
+  - vc33's game over on Level 2: **the harness's reset restarted Level 2**
+    (levels completed stayed 1), and RESET, RESET restarted the game at
+    Level 1, as found locally;
+  - the frame evidence per level, and the leak scan of that Meta input.
+  Earlier runs' directories were untouched.
+- The failure: the short episodes ended as they should (`budget_actions`,
+  and on vc33 `budget_wall_clock` at 300 s; no turn cap in any of 115 turn
+  messages), but archive.json's episodes had no `levels_completed` /
+  `per_level`. **Cause:** `loop.version_entry` keeps only a fixed list of
+  episode fields (`EPISODE_FIELDS`), so the level fields were in
+  episodes.json but not in archive.json. Analyze and the measures read the
+  archive, so the real run would have fallen back silently to #18's
+  frame evidence (no per-level split) and no level measures. My tests built
+  the report from the full rows and missed it; the smoke check caught it.
+- Fix: `loop.level_fields` keeps the #23 fields in the archive for an
+  episode scored past Level 1 (other configs' entries unchanged). New test
+  `archive_checks` in tests23 sends the forced clear through `loop.run` and
+  checks archive.json, Analyze from the archive entry (per-level evidence)
+  and the measures. tests23, tests18 and tests16 pass locally.
+- Speed seen in the smoke: about 40–60 s per player turn with 15 episodes
+  calling the 27B at once (vc33 seed 1: 5 turns, 4 actions in 318 s).
+- Next step: commit, upload, smoke again.

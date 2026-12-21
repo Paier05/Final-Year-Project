@@ -358,6 +358,39 @@ def analyze_checks(runs: dict[str, dict[str, Any]]) -> None:
           "a state restored 40 actions in (on Level 2) lands on the recorded frame")
 
 
+def archive_checks() -> None:
+    """Smoke job 76548 found the archive kept only #18's episode fields, so
+    Analyze and the measures (which read archive.json) never saw the levels.
+    Here the same forced clear goes through the real loop and archive."""
+    print("the levels reach archive.json, Analyze and the measures through the real loop (#23)")
+    from evolve import loop
+
+    cfg = load(CONFIG, "vc33")
+    cfg["seeds"], cfg["parallel_episodes"], cfg["episodes_per_round"] = [1], 1, 1
+    cfg["budget"] |= {"max_actions": 59, "wall_clock_s": 600}
+    script = list(WIN["vc33"]) + [DEAD] * 51 + [0, 0, DEAD] + [DEAD] * 3
+    root = tempfile.mkdtemp(prefix="t23_loop_")
+    archive = loop.run(cfg, loop.Paths(root, title="t23"), 0, lambda _s: ScriptedPlayer(list(script), per_turn=3),
+                       None, log=lambda _m: None)
+    entry = archive["versions"][0]
+    episode = entry["episodes"][0]
+    check(all(k in episode for k in loop.LEVEL_FIELDS) and episode["levels_completed"] == 1
+          and episode["per_level"]["2"]["game_overs"] == 1 and entry["levels_completed_mean"] == 1.0,
+          f"archive.json's episode keeps the level fields ({sorted(set(loop.LEVEL_FIELDS) & set(episode))})")
+    report = analyze_mod.analyze(build_v0(cfg["v0_drop_prompts"], cfg["v0_task"]), entry, archive["versions"],
+                                 game=cfg["game"], disclose=parts_disclosed(cfg))
+    check(sorted(report["frame_evidence"].get("levels") or {}) == ["1", "2"]
+          and report["episodes"][0].get("levels_completed") == 1,
+          "Analyze from the archive entry: the frame evidence per level and the digest's levels")
+    measures.refresh(archive, root, cfg)
+    check((entry.get("efficiency") or {}).get("levels", {}).get("levels_cleared") == 1,
+          "the measures from the archive entry: efficiency.levels")
+    unscored = {k: v for k, v in episode.items() if k not in ("level1_score", "levels_after_level1")}
+    check(loop.level_fields(unscored) == {} and loop.level_fields(episode)["per_level"] == episode["per_level"],
+          "an episode not scored past Level 1 (every other config) keeps #18's archive fields only")
+    shutil.rmtree(root, ignore_errors=True)
+
+
 def _per_step(section: dict[str, Any]) -> list[dict[str, Any]]:
     import csv
 
@@ -546,6 +579,7 @@ def main() -> None:
     runs = episode_checks()
     score_checks(runs)
     analyze_checks(runs)
+    archive_checks()
     factcheck_checks(runs)
     measures_checks()
     final_check_checks(runs)
