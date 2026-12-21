@@ -278,3 +278,18 @@ removed limits). A job id and a progress comment after each part.
 - Next step: when part 1 ends (or on "continue"): `sacct`, each game's log,
   `run_state.json` and lock, fetch, progress comment, resubmit. Check round
   0's longest episodes against 10,560 s (the guard pauses the run if so).
+
+### 2026-12-21 17:35 — part 1 (job 76555) at 47 min: round 0 still playing
+
+- Checked (owner asked for progress): job 76555 RUNNING on TC1N07 since
+  16:48. All 15 round-0 episodes are still playing; none finished. Per
+  episode, turns / actions so far: ls20 27–41 / 32–84, ft09 27–34 / 79–180,
+  vc33 24–57 / 38–188. Two Level-1 clears already, both now on Level 2:
+  **ls20 seed 2** (cleared within its first 32 actions) and **vc33 seed 3**.
+- Speed: about 0.6–1.3 turns per minute (40–100 s per turn). #18's v0
+  episodes ran about 2 turns per minute (ls20: 96 turns in 50 min). At this
+  speed the slow episodes (ls20 seeds 2–4, vc33 seed 1: under 1 action per
+  minute) would reach only about 150–250 actions by the 13,200 s limit, so
+  round 0 is likely to have episodes ended by the time limit. The round-0
+  guard would then pause those games before round 1 (around 20:30 TC1 time)
+  and the question goes to the owner.
