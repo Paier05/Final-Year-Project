@@ -18,13 +18,13 @@
 #     mkdir -p logs
 #     sbatch cluster/job_v8.sh                                  # every game
 #     sbatch --export=ALL,GAMES=ft09:vc33 cluster/job_v8.sh     # some games
-#     sbatch --export=ALL,MODE=final_check cluster/job_v8.sh    # after round 20
-#     sbatch --export=ALL,MODE=control cluster/job_v8.sh        # #18's parents, 500 moves
+#     sbatch --export=ALL,MODE=final_check cluster/job_v8.sh    # after round 15
+#     sbatch --export=ALL,MODE=control cluster/job_v8.sh        # #18's parents, 400 moves
 #     sbatch --export=ALL,EVO_ROUND0_OK=1 cluster/job_v8.sh     # only with the owner's OK:
 #         a run whose round 0 had an episode at >= 80 % of the time limit
 #         pauses before round 1 (the issue: ask the owner first)
 # The same script runs every part: --resume starts a run if it is new and
-# continues it otherwise; a game that has finished round 20 exits at once.
+# continues it otherwise; a game that has finished round 15 exits at once.
 # The job's exit code does not say how each game ended: read each game's
 # runs/<game>-v8/run_state.json and logs/<game>-v8_<job>.log. Nothing is
 # resubmitted automatically.
@@ -56,7 +56,7 @@ for G in $GAMES; do
         --stage control --resume > "logs/${G}-v8-control_${SLURM_JOB_ID}.log" 2>&1 & ;;
     *)
       python evolve_run.py --config config_evolve_23.yaml --game "$G" --run-dir "runs/${G}-v8" \
-        --rounds 20 --resume > "logs/${G}-v8_${SLURM_JOB_ID}.log" 2>&1 & ;;
+        --rounds 15 --resume > "logs/${G}-v8_${SLURM_JOB_ID}.log" 2>&1 & ;;
   esac
   PIDS="$PIDS $!"
   echo "  $G: pid $!"

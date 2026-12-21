@@ -1,16 +1,23 @@
-# Issue #23 — evo-harness v8: ls20, ft09 and vc33, 20 rounds each, no early
-# stopping, three separate runs in parallel in one TC1 job, every episode
-# played past Level 1 until WIN, 500 actions or the time limit.
+# Issue #23 — evo-harness v8: ls20, ft09 and vc33, 15 rounds each (see the
+# owner's change below), no early stopping, three separate runs in parallel in
+# one TC1 job, every episode played past Level 1 until WIN, 400 actions or the
+# time limit.
 # Everything is #18's config_evolve_18.yaml except what is marked "#23" (the
 # issue's "Changes" table). Fix B, C and D are off: not set (no `analyze`,
 # `fix_c` or `fix_d` section).
 #
-#     python evolve_run.py --config config_evolve_23.yaml --game ls20 --run-dir runs/ls20-v8 --rounds 20 --resume
+#     python evolve_run.py --config config_evolve_23.yaml --game ls20 --run-dir runs/ls20-v8 --rounds 15 --resume
 #     python evolve_run.py --config config_evolve_23.yaml --game ls20 --run-dir runs/ls20-v8 --stage final_check --resume
 #     python evolve_run.py --config config_evolve_23.yaml --game ls20 --stage control --resume
 #
 # "None" in the issue = `null` here: the code reads a null limit as no limit
 # (evolve/levels.py `limit`); nothing stops an episode or a run for it.
+#
+# The owner's change (2026-12-21, after part 1's round 0 ran at 0.3-2.3
+# actions per minute and was heading for the time limit in all 15 episodes):
+# 15 rounds "first" (the issue: 20) and 400 actions (the issue: 500); time-
+# limit endings accepted (EVO_ROUND0_OK=1). The first attempt, at 500
+# actions, is kept aside on TC1 as runs/<game>-v8-500a (WORK_LOG-23).
 #
 # Credentials are NOT here. The endpoint URL and key are read from the
 # QWEN_BASE_URL and QWEN_API_KEY environment variables (or the gitignored
@@ -22,7 +29,7 @@ experiment: "issue #23: evo-harness v8 on {game}, past level 1"
 game: null
 root: null
 
-rounds: 20                     # #23: 20 (#18: 10); no early stopping
+rounds: 15                     # #23: 15, the owner's change (issue: 20; #18: 10); no early stopping
 episodes_per_round: 5          # #16: 5 (#15: 3)
 # One episode per fixed seed, the same seeds for every version and round.
 seeds: [1, 2, 3, 4, 5]         # #16: 1-5 (#15: 1-3)
@@ -124,10 +131,10 @@ factcheck:
   max_tokens: 6000
 
 budget:
-  # #23: an episode ends at WIN (every level cleared), 500 actions (counted
+  # #23: an episode ends at WIN (every level cleared), 400 actions (counted
   # across levels) or the time limit; no other limit.
   target_level: null             # #23: play until WIN (#18: 1, the Level-1 clear)
-  max_actions: 500               # #23: 500 (#18: 200)
+  max_actions: 400               # #23: 400, the owner's change (issue: 500; #18: 200)
   actions_per_turn: 6
   max_turns: null                # #23: none (#18: 200)
   # #23: a safety net, not a game limit: a cut part replays its unfinished
@@ -183,17 +190,17 @@ limits:
 # input size, plateau start) written into archive.json after every gate.
 measures: true
 # #18: `best@rS` = the parent after round S's gate, recorded in archive.json.
-snapshots: [5, 10, 15, 20]     # #23 (#18: 5, 10)
+snapshots: [5, 10, 15]         # #23 with 15 rounds (issue: 5, 10, 15, 20; #18: 5, 10)
 
 # #18: after the last round, v0 and the snapshots played on new seeds, no
 # evolution (evolve_run.py --stage final_check; evolve/final_check.py).
 final_check:
   seeds: [6, 7, 8, 9, 10]
-  labels: [v0, best@r5, best@r10, best@r15, best@r20]   # #23
+  labels: [v0, best@r5, best@r10, best@r15]   # #23 with 15 rounds (issue: + best@r20)
   root: runs/final_check_v8
 
 # #23 control: #18's final parents, copied from #18's run dirs into
-# baselines/, played on the final-check seeds at this config's budget (500
+# baselines/, played on the final-check seeds at this config's budget (400
 # moves, past Level 1), no evolution (evolve_run.py --stage control).
 control:
   seeds: [6, 7, 8, 9, 10]

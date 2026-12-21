@@ -165,7 +165,7 @@ SANDBOX RULES (a skill that breaks them is rejected)
 SCORE (what you are optimising)
 {score}
 COST per episode, in [0, 1]: the mean of tokens / {cap_tokens}, model calls /
-{cap_calls} and actions / {max_actions}. GATE SCORE = progress - {lam} * cost.
+{cap_calls} and actions / {cap_actions}. GATE SCORE = progress - {lam} * cost.
 A version plays {n_episodes} episodes. It is accepted if its mean gate score
 beats its parent's and its worst episode's gate score is at most {delta} below
 the parent's worst. If the two mean progress scores are within {eps}, the
@@ -364,6 +364,7 @@ def meta_messages(report: dict[str, Any], parent: Harness, cfg: dict[str, Any]) 
         n_episodes=len(cfg["seeds"]),
         cap_tokens=scale["tokens"],
         cap_calls=scale["llm_calls"],
+        cap_actions=scale["actions"],
         score=score_text(cfg),
         max_prompt_chars=limits["max_prompt_chars"],
         max_system_chars=limits["max_system_chars"],

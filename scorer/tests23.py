@@ -89,22 +89,24 @@ def config_checks() -> None:
     check(not same and set(new) - set(old) == {"control", "v0_task", "past_level1"},
           f"everything else is #18's ({same or 'no other key differs'})")
     budget = new["budget"]
-    check(new["rounds"] == 20 and budget["max_actions"] == 500 and budget["target_level"] is None
+    # the owner's change (2026-12-21): 15 rounds and 400 actions (the issue: 20 and 500)
+    check(new["rounds"] == 15 and budget["max_actions"] == 400 and budget["target_level"] is None
           and budget["max_turns"] is None and budget["max_tokens_per_episode"] is None and budget["max_resets"] is None
           and new["limits"]["global_token_cap"] is None and budget["wall_clock_s"] == 13200
           and {k: v for k, v in budget.items() if k not in ("target_level", "max_actions", "max_turns", "wall_clock_s",
                                                             "max_tokens_per_episode", "max_resets")}
           == {k: v for k, v in old["budget"].items() if k not in ("max_actions", "max_turns", "wall_clock_s",
                                                                    "max_tokens_per_episode", "max_resets")},
-          "20 rounds; 500 actions; until WIN; no turn, token, reset or global cap (null); 13,200 s time limit")
-    check(new["snapshots"] == [5, 10, 15, 20]
-          and new["final_check"]["labels"] == ["v0", "best@r5", "best@r10", "best@r15", "best@r20"]
+          "15 rounds; 400 actions; until WIN; no turn, token, reset or global cap (null); 13,200 s time limit")
+    check(new["snapshots"] == [5, 10, 15]
+          and new["final_check"]["labels"] == ["v0", "best@r5", "best@r10", "best@r15"]
           and new["final_check"]["seeds"] == [6, 7, 8, 9, 10] and new["control"]["seeds"] == [6, 7, 8, 9, 10],
-          "snapshots 5/10/15/20; final check v0 + best@r5..r20 on seeds 6-10; the control on seeds 6-10")
+          "snapshots 5/10/15; final check v0 + best@r5..r15 on seeds 6-10; the control on seeds 6-10")
     check(new["past_level1"]["cost_scale"] == {"tokens": 3_000_000, "llm_calls": 500, "actions": 500}
           and cost_scale(new) == {"tokens": 3_000_000, "llm_calls": 500, "actions": 500}
           and cost_scale(old) == {"tokens": 1_200_000, "llm_calls": 200, "actions": 200},
-          "gate cost scale 3,000,000 tokens / 500 calls / 500 actions (2.5x #18's); #18's config keeps its limits")
+          "gate cost scale 3,000,000 tokens / 500 calls / 500 actions (2.5x #18's, kept with the 400-action "
+          "budget: a scale, not a limit); #18's config keeps its limits")
     check(not any(k in new for k in ("analyze", "fix_c", "fix_d")), "Fix B, C and D off (not set)")
     check(levels.target_level(new) is None and levels.target_level(old) == 1 and levels.limit(None) is None
           and levels.limit(10) == 10, "a null target is WIN and a null limit is none; #18's config keeps Level 1")
@@ -126,7 +128,7 @@ def config_checks() -> None:
         job = handle.read()
     with open("cluster/job_smoke_v8.sh", encoding="utf-8") as handle:
         smoke = handle.read()
-    check("config_evolve_23.yaml" in job and "--rounds 20" in job and "-v8" in job and "final_check" in job
+    check("config_evolve_23.yaml" in job and "--rounds 15" in job and "-v8" in job and "final_check" in job
           and "control" in job and "ls20:ft09:vc33" in job and "config_evolve_23.yaml" in smoke
           and "evolve.selftest" in smoke, "the job scripts run config_evolve_23 (run, final check, control, smoke)")
 
@@ -338,8 +340,8 @@ def analyze_checks(runs: dict[str, dict[str, Any]]) -> None:
     old = load("config_evolve_18.yaml", "vc33")
     old_system = meta_messages(report, build_v0(old["v0_drop_prompts"]), old)[0]["content"]
     check("on Level 1 and the levels after it of an ARC-AGI-3 game" in system and LEVELS_TEXT in system
-          and "tokens / 3000000, model calls /\n500 and actions / 500" in system and "500 actions\nper episode" in system,
-          "Meta prompt: the scope, the PAST LEVEL 1 paragraph, the cost scale and the 500-action budget")
+          and "tokens / 3000000, model calls /\n500 and actions / 500" in system and "400 actions\nper episode" in system,
+          "Meta prompt: the scope, the PAST LEVEL 1 paragraph, the cost scale and the 400-action budget")
     check("on Level 1 of an ARC-AGI-3 game" in old_system and LEVELS_TEXT not in old_system
           and "tokens / 1200000" in old_system, "Meta prompt under #18's config: unchanged")
     check("FRAME EVIDENCE for v0, Level 2" in user and "level_changes" in user,
@@ -517,10 +519,12 @@ def measures_checks() -> None:
           and l2["efficiency"] == [round((18 / 23) ** 2, 4), 0.0] and lv["per_level"]["1"]["human_baseline"] == 7,
           "per-level efficiency min(1, human / agent)^2, 0 when not cleared, human baselines from the SDK")
     check(lv["end_reasons"] == {"budget_actions": 3}, "how each episode ended")
-    blocks = measures.block_bounds(load(CONFIG), 20)
-    check(blocks == [(1, 5), (6, 10), (11, 15), (16, 20)]
+    blocks = measures.block_bounds(load(CONFIG), 15)
+    check(blocks == [(1, 5), (6, 10), (11, 15)]
+          and measures.block_bounds(dict(load(CONFIG), snapshots=[5, 10, 15, 20]), 20)
+          == [(1, 5), (6, 10), (11, 15), (16, 20)]
           and measures.block_bounds(load("config_evolve_18.yaml"), 10) == [(1, 5), (6, 10)],
-          "blocks of five rounds: 1-5, 6-10, 11-15, 16-20 (#18's stay 1-5, 6-10)")
+          "blocks of five rounds: 1-5, 6-10, 11-15 (16-20 with 20 rounds; #18's stay 1-5, 6-10)")
 
 
 # ---------------------------------------------------------------------------
@@ -547,8 +551,8 @@ def final_check_checks(runs: dict[str, dict[str, Any]]) -> None:
     plan = final_check.plan(archive, final_check.settings(cfg)["labels"])
     check([(p["label"], p["version"], p["same_as"]) for p in plan]
           == [("v0", "v0", None), ("best@r5", "v3", None), ("best@r10", "v3", "best@r5"),
-              ("best@r15", "v12", None), ("best@r20", "v18", None)],
-          "final check: v0, best@r5, best@r10, best@r15, best@r20; a repeated version is not played again")
+              ("best@r15", "v12", None)],
+          "final check (15 rounds): v0, best@r5, best@r10, best@r15; a repeated version is not played again")
     line = final_check.result_lines("vc33", {"label": "control", "version": "issue18_vc33_v10"},
                                     [runs["vc33"]["row"]])[0]
     check(line["levels_completed"] == 1 and line["level1_score"] == 1.0 and line["highest_level"] == 2
@@ -558,7 +562,7 @@ def final_check_checks(runs: dict[str, dict[str, Any]]) -> None:
     ccfg = final_check.control_cfg(cfg)
     check(control["seeds"] == ccfg["seeds"] == [6, 7, 8, 9, 10] and ccfg["budget"] == cfg["budget"]
           and ccfg["parallel_episodes"] == 5,
-          "the control plays seeds 6-10 at this config's budget (500 moves, past Level 1)")
+          "the control plays seeds 6-10 at this config's budget (400 moves, past Level 1)")
     want = {"ls20": "v0", "ft09": "v8", "vc33": "v10"}
     found = {}
     for game, path in control["harnesses"].items():
