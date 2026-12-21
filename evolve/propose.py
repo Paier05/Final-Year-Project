@@ -26,6 +26,7 @@ from evolve import fix_c, fix_d
 from evolve.edits import RESERVED_NAMES
 from evolve.action_loop import action_record_cfg
 from evolve.harness import Harness, api_doc
+from evolve.score import cost_scale, past_level1
 from evolve.sandbox import ALLOWED_IMPORTS, function_key
 from scorer import parts_disclosed
 
@@ -131,7 +132,7 @@ def rule_edits(report: dict[str, Any], parent: Harness, cfg: dict[str, Any]) -> 
 
 META_SYSTEM = """\
 You improve the harness that a game-playing language model (the "player") uses
-on Level 1 of an ARC-AGI-3 game. You never play. You read evidence from the
+on {scope} of an ARC-AGI-3 game. You never play. You read evidence from the
 player's last episodes and propose edits to its harness.
 
 HOW THE PLAYER WORKS
@@ -283,6 +284,18 @@ notes were written before the last restart. The frame evidence shows the
 clearing step only as "level cleared at step N"."""
 
 
+# #23: episodes go on past Level 1 (config `past_level1`). Appended to the
+# SCORE paragraph; the Level-1 part above it is unchanged.
+LEVELS_TEXT = """PAST LEVEL 1: an episode does not end at the Level-1 clear. It goes on to the
+next level until every level is cleared, the episode's actions run out, or its
+time runs out. The progress above is the Level-1 part; each level cleared
+after Level 1 adds 1.0 (no partial credit inside those levels), so an episode
+that clears Level 1 and two more levels scores 3.0. The analysis gives each
+episode's levels completed and the action at which each level was cleared, and
+the FRAME EVIDENCE is given per level (each level's screen is compared only
+with itself)."""
+
+
 def clear_block_on(cfg: dict[str, Any]) -> bool:
     return bool((cfg.get("analyze") or {}).get("clear_block"))
 
@@ -304,7 +317,9 @@ def score_text(cfg: dict[str, Any]) -> str:
         text = SCORE_DISCLOSED.format(**{f"w_{part}": weight for part, weight in cfg["score"]["weights"].items()})
     else:
         text = SCORE_UNDISCLOSED
-    return text + "\n" + CLEAR_TEXT if clear_block_on(cfg) else text
+    if clear_block_on(cfg):
+        text += "\n" + CLEAR_TEXT
+    return text + "\n" + LEVELS_TEXT if past_level1(cfg) else text
 
 
 def _compact_report(report: dict[str, Any]) -> dict[str, Any]:
@@ -333,7 +348,9 @@ def _compact_report(report: dict[str, Any]) -> dict[str, Any]:
 def meta_messages(report: dict[str, Any], parent: Harness, cfg: dict[str, Any]) -> list[dict[str, str]]:
     budget, limits, meta = cfg["budget"], cfg["validate"], cfg["meta"]
     review = fix_d.flags(cfg)["claims_review"]
+    scale = cost_scale(cfg)  # #23: fixed scales, not the (removed) limits
     system = META_SYSTEM.format(
+        scope="Level 1 and the levels after it" if past_level1(cfg) else "Level 1",
         cap=budget["actions_per_turn"],
         max_actions=budget["max_actions"],
         min_steps=limits["min_steps"],
@@ -345,8 +362,8 @@ def meta_messages(report: dict[str, Any], parent: Harness, cfg: dict[str, Any]) 
         lam=cfg["gate"]["lambda"],
         eps=cfg["gate"]["epsilon"],
         n_episodes=len(cfg["seeds"]),
-        cap_tokens=budget["max_tokens_per_episode"],
-        cap_calls=budget["max_turns"],
+        cap_tokens=scale["tokens"],
+        cap_calls=scale["llm_calls"],
         score=score_text(cfg),
         max_prompt_chars=limits["max_prompt_chars"],
         max_system_chars=limits["max_system_chars"],

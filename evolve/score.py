@@ -22,6 +22,19 @@ Gate, child vs parent, over the same seeds:
 
 So the cheaper version wins a tie, which #9 (where ties were rejected) could
 not do. delta is #9's unchanged worst-episode guard.
+
+Issue #23 (config `past_level1`, episodes played until WIN):
+
+    progress (per episode) = Level-1 score (the game's scorer, 1.0 on the
+                             clear) + levels cleared after Level 1
+    cost  (per episode)    = the mean above with fixed scales instead of the
+                             removed limits (`past_level1.cost_scale`: 2.5x
+                             #18's, 3,000,000 tokens, 500 calls, 500 actions);
+                             nothing stops at them
+
+No partial credit inside Level 2+, which has no scorer. "Levels cleared" is
+the highest levels-completed count of the episode (the engine can restart the
+game at Level 1, evolve/levels.py; what was cleared before still counts).
 """
 
 from __future__ import annotations
@@ -32,15 +45,32 @@ from typing import Any
 from scorer import for_game
 
 
-def episode_cost(row: dict[str, Any], cfg: dict[str, Any]) -> dict[str, Any]:
+def past_level1(cfg: dict[str, Any]) -> dict[str, Any] | None:
+    """#23's settings, or None for every earlier config."""
+    return cfg.get("past_level1") or None
+
+
+def cost_scale(cfg: dict[str, Any]) -> dict[str, int]:
+    """The cost's scales: #23's fixed ones, else the budget's limits."""
+    settings = past_level1(cfg)
+    if settings and settings.get("cost_scale"):
+        scale = settings["cost_scale"]
+        return {"tokens": int(scale["tokens"]), "llm_calls": int(scale["llm_calls"]),
+                "actions": int(scale["actions"])}
     budget = cfg["budget"]
+    return {"tokens": int(budget["max_tokens_per_episode"]), "llm_calls": int(budget["max_turns"]),
+            "actions": int(budget["max_actions"])}
+
+
+def episode_cost(row: dict[str, Any], cfg: dict[str, Any]) -> dict[str, Any]:
+    scale = cost_scale(cfg)
     tokens = int(row["tokens_in"]) + int(row["tokens_out"])
     calls = int(row["llm_calls"])
     steps = int(row["actions_used"])
     parts = {
-        "tokens": min(1.0, tokens / int(budget["max_tokens_per_episode"])),
-        "llm_calls": min(1.0, calls / int(budget["max_turns"])),
-        "env_steps": min(1.0, steps / int(budget["max_actions"])),
+        "tokens": min(1.0, tokens / scale["tokens"]),
+        "llm_calls": min(1.0, calls / scale["llm_calls"]),
+        "env_steps": min(1.0, steps / scale["actions"]),
     }
     return {
         "tokens_in": int(row["tokens_in"]),
@@ -60,11 +90,18 @@ def episode_metrics(records: list[dict[str, Any]], row: dict[str, Any], cfg: dic
     progress = for_game(cfg["game"]).score_episode(records, cfg["game"], cfg["score"]["weights"])
     cost = episode_cost(row, cfg)
     lam = float(cfg["gate"]["lambda"])
+    score = progress["score"]
+    out: dict[str, Any] = {}
+    if past_level1(cfg):  # #23
+        later = max(0, int(row.get("levels_completed") or 0) - 1)
+        score = round(progress["score"] + later, 4)
+        out = {"level1_score": progress["score"], "levels_after_level1": later}
     return {
-        "score": progress["score"],
+        "score": score,
+        **out,
         "goal": progress,
         "cost": cost,
-        "gate_score": round(progress["score"] - lam * cost["cost"], 4),
+        "gate_score": round(score - lam * cost["cost"], 4),
     }
 
 
@@ -98,6 +135,19 @@ def summarise(episodes: list[dict[str, Any]]) -> dict[str, Any]:
         "tokens_mean": _mean([e["cost"]["tokens"] for e in episodes]),
         "llm_calls_mean": _mean([e["cost"]["llm_calls"] for e in episodes]),
         "wall_time_mean_s": _mean([e["cost"]["wall_time_s"] for e in episodes]),
+        **(_levels_summary(episodes) if episodes and "level1_score" in episodes[0] else {}),
+    }
+
+
+def _levels_summary(episodes: list[dict[str, Any]]) -> dict[str, Any]:
+    """#23: Level 1 apart from the levels after it. `clear_rate` above is
+    Level 1's (an episode is `solved` when it cleared Level 1)."""
+    return {
+        "level1_score_mean": _mean([e["level1_score"] for e in episodes]),
+        "levels_completed_mean": _mean([int(e.get("levels_completed") or 0) for e in episodes]),
+        "levels_completed_max": max(int(e.get("levels_completed") or 0) for e in episodes),
+        "highest_level_max": max(int(e.get("highest_level") or 1) for e in episodes),
+        "game_won": sum(1 for e in episodes if e.get("end_reason") == "game_won"),
     }
 
 

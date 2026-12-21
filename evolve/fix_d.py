@@ -74,9 +74,10 @@ def reference_v0(cfg: dict[str, Any]) -> Harness:
     from evolve.seed_v0 import build_v0
 
     drop = tuple(cfg.get("v0_drop_prompts") or ())
-    if drop not in _REFERENCE:
-        _REFERENCE[drop] = build_v0(drop)
-    return _REFERENCE[drop]
+    key = (drop, cfg.get("v0_task"))  # #23: v0's task sentence
+    if key not in _REFERENCE:
+        _REFERENCE[key] = build_v0(drop, cfg.get("v0_task"))
+    return _REFERENCE[key]
 
 
 def unverified(parent: Harness, reference: Harness) -> dict[str, Any]:

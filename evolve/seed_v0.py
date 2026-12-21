@@ -220,11 +220,24 @@ Action-effect rules (what an action tends to do):
       how to use: Use ACTION4 when you need to move right by 5 cells."""
 
 
-def build_v0(drop_prompts: tuple[str, ...] | list[str] = ()) -> Harness:
+# #23 (config `v0_task: all_levels`): the one sentence of v0 that changes when
+# episodes go on past Level 1. Nothing else in v0 changes.
+TASK_LEVEL1 = "YOUR TASK: complete LEVEL 1 of this game in as few actions as possible."
+TASK_ALL_LEVELS = "YOUR TASK: complete as many levels as you can, each in as few actions as possible."
+
+
+def build_v0(drop_prompts: tuple[str, ...] | list[str] = (), task: str | None = None) -> Harness:
     """v0. `drop_prompts` names non-core prompts to leave out: for ft09 and
     vc33 the user chose v0 without the ls20 `knowledge` prompt (#15,
-    2026-11-25; config `v0_drop_prompts`)."""
-    prompts = {"system": SYSTEM_V0, "knowledge": KNOWLEDGE_V0, "format": FORMAT_V0}
+    2026-11-25; config `v0_drop_prompts`). `task="all_levels"` (#23) gives
+    the task sentence for episodes that go on past Level 1."""
+    system = SYSTEM_V0
+    if task == "all_levels":
+        assert system.count(TASK_LEVEL1) == 1
+        system = system.replace(TASK_LEVEL1, TASK_ALL_LEVELS)
+    elif task is not None:
+        raise ValueError(f"unknown v0 task {task!r}")
+    prompts = {"system": system, "knowledge": KNOWLEDGE_V0, "format": FORMAT_V0}
     edits = [{"op": "seed", "source": "issue #8 harness", "note": __doc__.strip().splitlines()[0]}]
     for key in drop_prompts:
         if key not in prompts or key in ("system", "format"):
@@ -232,6 +245,9 @@ def build_v0(drop_prompts: tuple[str, ...] | list[str] = ()) -> Harness:
         del prompts[key]
         edits.append({"op": "delete", "target": "prompt", "name": key, "source": "user (issue #15 v0 audit)",
                       "note": "ls20-specific; left out of v0 for this game"})
+    if task == "all_levels":
+        edits.append({"op": "edit", "target": "prompt", "name": "system", "source": "issue #23",
+                      "note": "task sentence: as many levels as possible, each in as few actions as possible"})
     return Harness(
         version="v0",
         parent=None,
