@@ -245,3 +245,19 @@ removed limits). A job id and a progress comment after each part.
 - Speed seen in the smoke: about 40–60 s per player turn with 15 episodes
   calling the 27B at once (vc33 seed 1: 5 turns, 4 actions in 318 s).
 - Next step: commit, upload, smoke again.
+
+### 2026-12-21 17:05 — round-0 guard (while smoke 76551 runs)
+
+- What I did: the issue says "if round 0 has episodes near this limit, stop
+  and ask the owner before round 1", but a part runs on from round 0 into
+  round 1 by itself. Under #23's config the loop now pauses (status
+  `paused`, like the time guard) after round 0 when a round-0 episode ran
+  at least **80 %** of the 13,200 s limit (10,560 s, my reading of "near")
+  or was ended by it. `sbatch --export=ALL,EVO_ROUND0_OK=1 cluster/job_v8.sh`
+  is the owner's go-ahead (an environment variable, so the config hash, the
+  run's identity, does not change; as #22's `EVO_GUARD_FACTOR`). Commit
+  23ab560; tests23 passes (a round 0 ended by a shortened limit pauses the
+  run before round 1).
+- Note: smoke 76551 runs commit 8d6b9c4. Part 1 will run 23ab560, which
+  adds only this guard, its test and comments; the guard's own path runs
+  between round 0 and round 1 only.
