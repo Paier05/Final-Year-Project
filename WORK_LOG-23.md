@@ -455,3 +455,19 @@ removed limits). A job id and a progress comment after each part.
   for up to 12 h. It waits for the 27B, not flash: a part on the fallback
   model would mix models within the runs. When the 27B answers twice in
   a row a minute apart, part 4 and a chained part 5 are submitted.
+
+### 2026-12-22 15:55 — endpoint back; parts 4–5 resubmitted = jobs 76597, 76598
+
+- The endpoint watcher on this machine was stopped by Claude Code (the
+  computer was low on memory) after its 11:19 probe; every probe from 10:49
+  to 11:19 had returned HTTP 500. It was not restarted, so nothing ran
+  between 08:18 and 15:50.
+- Owner (15:49): the model is up again; run two consecutive parts as last
+  night. Checked first this time: three 171-token test requests to the 27B
+  all completed, then one more had to return HTTP 200 for the submit
+  command to go ahead. TC1: queue empty, all three runs paused, no locks.
+- **Part 4 = job 76597**, started 15:50:17 on TC1N07 (commit cc6a695, no
+  change). All three passed the preflight on the 27B and resumed: ls20 v3
+  (round 3), ft09 v2 (round 2), vc33 v3 (round 3), 5 seeds each.
+- **Part 5 = job 76598**, queued with `--dependency=afterany:76597`. At
+  ~3 h 45 per part: part 4 ends ~19:35, part 5 ~23:20.
