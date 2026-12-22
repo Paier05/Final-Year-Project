@@ -518,3 +518,42 @@ removed limits). A job id and a progress comment after each part.
   HTTP 200 on 4 requests; all three resumed (ls20 v8, ft09 v2, vc33 v5).
   **Part 7 = job 76639**, `--dependency=afterany:76638`. Code unchanged
   (cc6a695), so ft09 may stop on the cutoff again.
+
+### 2026-12-23 02:06 — change: the model's replies are streamed (from part 7, job 76639)
+
+- **Owner's decision (chat, 01:53):** "yes just change it and state that in
+  the worklog", after I explained the cutoff and the effects (entry above).
+- **What changed:** only `harness/model.py`, how a reply travels. The
+  request asks for a stream (`stream`, `stream_options.include_usage`), and
+  the client puts the pieces back together and returns the same whole reply,
+  finish reason and token counts as before. The player, the Meta LLM and the
+  fact-check extractor share this client, so it applies to all three.
+- **What did not change:** the evolution loop, gate, scorers, prompts,
+  skills, model, sampling settings, budgets and `config_evolve_23.yaml`
+  (same config hash, so the runs resume). The rules that stop a run (5 failed
+  calls in a row, quota, auth) are the same.
+- **Safeguards:** a reply counts only if its finish reason and its token
+  counts arrived; a stream that breaks off, carries an error or has no
+  token counts is thrown away and retried. All tries of one call share a
+  limit of 2 x `request_timeout_s` (player 360 s; a failed call took 381 s
+  before), so an episode does not overrun its time limit by more than now
+  and the time guard still lets the next part start.
+- **Tests:** 15 new checks against a local server (`stream_checks` in
+  `scorer/tests23.py`); the whole suite passes, 624 checks in three
+  parallel lanes. On the real endpoint: the same prompt streamed and not
+  streamed gave the same text and token counts (41 in, 112 out); three
+  parallel 2,400-token replies through the harness client took 291 s each
+  and arrived complete with no retry (the old cutoff: ~125 s).
+- **Deployed 02:04** (commit fd17abd): `harness/model.py`,
+  `scorer/tests23.py` and `COMMIT` replaced one by one with a rename while
+  job 76638 ran; checksums match the commit. Job 76638 (part 6) loaded the
+  old code at its start and finishes with it. **Job 76639 (part 7) is the
+  first part with streaming**, one part earlier than I had told the owner
+  (after both of tonight's jobs).
+- **For the final report:** versions evaluated in parts 1–6 were played
+  without streaming, those from part 7 on with it. The current parents were
+  played without: ls20 v1 lost 3 of 863 turns to the cutoff and vc33 v0 5 of
+  798, so their comparisons are hardly affected. ft09 v1 lost 52 of 419
+  turns (30 % of its time): a later ft09 version gets more turns, which can
+  raise its progress and also its cost. Meta replies were under the same
+  cutoff and can now be longer too.
