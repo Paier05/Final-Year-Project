@@ -471,3 +471,50 @@ removed limits). A job id and a progress comment after each part.
   (round 3), ft09 v2 (round 2), vc33 v3 (round 3), 5 seeds each.
 - **Part 5 = job 76598**, queued with `--dependency=afterany:76597`. At
   ~3 h 45 per part: part 4 ends ~19:35, part 5 ~23:20.
+
+### 2026-12-23 01:55 — parts 4–5 (jobs 76597, 76598) results; parts 6–7 = jobs 76638, 76639; why calls fail
+
+- Owner (01:38): check the progress and run two parts until the morning, as
+  the last two times.
+- **Job 76597** COMPLETED 15:50–19:54 (4 h 05), **job 76598** COMPLETED
+  19:54–23:37 (3 h 43).
+
+  | game | 76597 | 76598 | now |
+  |---|---|---|---|
+  | ls20 | v3 evaluated; rounds 4–7 without a child; v8 written; paused | FAILED 21:42, 5 failed calls in a row, v8 0/5 episodes | round 8, parent v1 |
+  | ft09 | FAILED 17:10, 5 in a row, v2 0/5 | FAILED 22:00, 5 in a row, v2 0/5 | round 2, parent v1 |
+  | vc33 | v3 evaluated; v4 written; paused | v4 evaluated; v5 written; paused | round 5, parent v0 |
+
+- **Results:** ls20 v3 (prompt "move directly to the goal") 0.6914, 0/5,
+  rejected. vc33 v3 (+ `game_state`) 0.0, rejected; v4 (+ `level_state`)
+  0.0667, rejected. No new Level-1 clear: ls20 3/20 episodes, ft09 0/10,
+  vc33 0/25.
+- **ls20 rounds 4–7 ended "without a child"**: every edit was dropped at
+  Validate in both attempts (repeats of rejected edits, claims the game
+  contradicts, `solve_level` / `navigate_to` skills that change nothing or
+  fail their test). That is the loop working as designed, not a failure,
+  but those rounds count towards the 15 with nothing evaluated.
+- **Failed player calls:** ls20 3 + 22, ft09 13 + 36, vc33 0 + 21.
+- **Cause found (correction: the cutoff is ~125 s, not the 100 s I wrote
+  earlier).** Over every recorded turn of the three games no successful
+  reply took longer than 125 s. The model writes ~9 tokens/s with our 15
+  episodes in parallel, so a reply over ~1,100 tokens is cut off (HTTP
+  524) although `max_tokens` allows 1500. Each failed call is 3 tries of
+  125 s = 381 s and a turn without an action. The retry sends the same
+  prompt with the same seed, so a reply that was too long is likely too
+  long again; 5 in a row stop the whole game's evaluation. ft09 is hit
+  hardest because its replies are the longest (median 910 tokens for v1,
+  against 540–680 for ls20 and vc33).
+- **Cost:** share of episode time spent in cut-off calls: ft09 v1 30 %
+  (5.5 of 18.5 h), ft09 v2 38 %, ls20 v8 27 %, vc33 v4 14 %. So ft09 v1's
+  46–168 actions and its low cost (0.18) are partly this cutoff.
+- **Possible fix, tested but NOT applied:** ask for the reply as a stream.
+  The cutoff is on the wait for the first byte; one streamed request got
+  its first byte after 3.7 s and was still receiving at 165 s (my limit).
+  Same model, prompt and sampling settings, and no config change (the
+  config hash, the run's identity, stays). It changes conditions between
+  rounds, so it is the owner's decision.
+- **Part 6 = job 76638**, started 01:39:21 on TC1N05 after the 27B returned
+  HTTP 200 on 4 requests; all three resumed (ls20 v8, ft09 v2, vc33 v5).
+  **Part 7 = job 76639**, `--dependency=afterany:76638`. Code unchanged
+  (cc6a695), so ft09 may stop on the cutoff again.
