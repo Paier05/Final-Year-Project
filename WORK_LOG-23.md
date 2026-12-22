@@ -472,7 +472,7 @@ removed limits). A job id and a progress comment after each part.
 - **Part 5 = job 76598**, queued with `--dependency=afterany:76597`. At
   ~3 h 45 per part: part 4 ends ~19:35, part 5 ~23:20.
 
-### 2026-12-23 01:55 — parts 4–5 (jobs 76597, 76598) results; parts 6–7 = jobs 76638, 76639; why calls fail
+### 2026-12-23 01:43 — parts 4–5 (jobs 76597, 76598) results; parts 6–7 = jobs 76638, 76639; why calls fail
 
 - Owner (01:38): check the progress and run two parts until the morning, as
   the last two times.
