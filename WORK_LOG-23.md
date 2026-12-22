@@ -404,3 +404,54 @@ removed limits). A job id and a progress comment after each part.
 - Pace: one round per part for each game (an episode up to 3 h 40 x 1.5 =
   331 min fits only at the start of a part), so 15 rounds take about 15
   parts.
+
+### 2026-12-22 11:00 — parts 2–3 (jobs 76580, 76581) done; the model endpoint is down; parts 4–5 failed preflight
+
+- Owner (10:46): "what is the progress now and continue".
+- **Job 76580** COMPLETED 00:48–04:32 (3 h 44), **job 76581** (chained)
+  COMPLETED 04:32–08:18 (3 h 46). Every game paused on the time guard,
+  as expected (one evaluation per part). States: ls20 round 3 (parent v1,
+  v3 written), vc33 round 3 (parent v0, v3 written), ft09 round 2 (parent
+  v1, v2 written). Run time so far: ls20 11.2 h, vc33 10.6 h, ft09 10.1 h.
+- Failed player calls (HTTP 524): ls20 3 + 7, ft09 14 + 52, vc33 1 + 3
+  (76580 + 76581). ft09's v1 evaluation (76581) lost 52 of ~420 calls, and
+  its turns took ~2.5 min each (46–168 actions in 220 min).
+- **Results:**
+  - ls20 v1 (+ skill `snap_to_grid`): progress 0.8171 vs 0.8057, 2/5
+    Level-1 clears (seed 2 at action 35, seed 3 at action 74); accepted
+    on the cost tie-break. v2 (+ rule skill `get_teal_pos`): 0.6229, 0/5,
+    rejected. v3 = v1 + a system-prompt edit ("move directly to the goal").
+  - ft09 v0 (round 0 finished in 76580): 0.40, 0/5, 3 at 400 actions, 2 on
+    the time limit. v1 (+ skills `get_block`, `block_state`, prompt edit
+    with the game's dynamics): 0.65, 0/5, accepted (gate +0.36). v2 = v1 +
+    3 rule skills, 1 Meta skill, 2 unused skills deleted.
+  - vc33 v1 (+ `find_orange_cells`, prompt edit): 0.0667, rejected; v2
+    (only an unused skill deleted): 0.0667, rejected. A version that
+    changes nothing the player uses scored 0.067 below v0: the noise
+    between evaluations is at least that. v3 = v0 + skill `game_state`
+    (three repeats dropped by the repeat check).
+  - Level-1 clears so far: ls20 3 (all before action 200), ft09 0, vc33
+    0. No episode has cleared Level 2.
+- **Something to report, not to fix now:** with episodes ending on the
+  time limit, a slow endpoint lowers the gate's cost: fewer actions and
+  tokens fit in 3 h 40. ft09 v1's cost fell from 0.40 to 0.18 while the
+  endpoint was at its slowest. Its progress gain (+0.25, five times epsilon)
+  carries the acceptance on its own, but cost comparisons between rounds
+  now partly measure the endpoint. Also, the progress script showed
+  "lock PRESENT": stale `run.lock` copies from the first fetch, taken while
+  job 76569 ran (fetch does not delete files). TC1 has no locks, so I
+  deleted the local copies.
+- **Endpoint down, and a mistake of mine:** at 10:47 I sent the endpoint
+  one test request, then submitted part 4 (76588) and part 5 (76589,
+  `afterany`) in the same command. The `&&` did not check the HTTP code,
+  and the probe had returned **HTTP 500**: the gateway is up but both model
+  backends refuse connections ("dial tcp 127.0.0.1:1167 / :1090:
+  connection refused", the 27B and flash). Both jobs started at once and
+  stopped at the preflight after 16 and 14 s ("PREFLIGHT FAILED ... the
+  gateway is up but its model backend is not"). Nothing changed: run
+  states still paused at 08:16–08:18 with 3 segments each, and no locks.
+  From now on I read the probe's code before submitting.
+- A local loop (on this machine, not TC1) now probes the 27B every 5 min
+  for up to 12 h. It waits for the 27B, not flash: a part on the fallback
+  model would mix models within the runs. When the 27B answers twice in
+  a row a minute apart, part 4 and a chained part 5 are submitted.
