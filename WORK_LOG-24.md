@@ -205,4 +205,4 @@ shown to the owner at step 2.
   (614 + 3), 106 s with 7 parts at a time.
 - Not uploaded, nothing resubmitted: the issue says to stop on a failed smoke
   check, and to report and wait. The local timer that was to read the results
-  died with the session at ~18:50; read by hand at 19:29.
+  stopped when the session closed; read by hand at 19:29.
