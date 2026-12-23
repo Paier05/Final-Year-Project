@@ -148,3 +148,19 @@ shown to the owner at step 2.
   episodes (a short smoke run does not fill the bar twice).
 - `python -m evolve.selftest --jobs N` runs the suite in 17 independent parts
   (160 s here with 5; the smoke job has 15 min). **614 checks pass.**
+
+### 2026-12-23 17:40 — Step 2 answered; TC1 checked, waiting for #23's job
+
+- **Owner's answer (in chat):** (a) yes, show the counts in the feedback line;
+  (b) yes, Run B with citations required. No code change: both are what was
+  built and posted.
+- The owner's words were a citation "for every proposed change"; C3 asks for
+  one when an edit states a goal or rule. On #22's 120 saved outputs (181
+  edits, one reply not parsed) C3 covers **166 (92 %)**; the other 15 are 3
+  deletes and 12 edits with no goal or rule claim (8 skill, 1 prompt, 3 step).
+  C3 is kept as the issue defines it; reported to the owner.
+- TC1 (one read-only connection, 17:29): QoS normal, 20 CPUs / 64 GB, 2
+  submitted jobs, 6 h. **#23's part 9 (job 76648) is running** since 14:40;
+  parts 6-8 took 3 h 46 to 3 h 52, so its end is expected about 18:30.
+  **Nothing submitted**: the issue says not to while #23 has a job.
+- Endpoint: HTTP 200, the 27B answers.
