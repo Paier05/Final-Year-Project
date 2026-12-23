@@ -149,7 +149,7 @@ shown to the owner at step 2.
 - `python -m evolve.selftest --jobs N` runs the suite in 17 independent parts
   (160 s here with 5; the smoke job has 15 min). **614 checks pass.**
 
-### 2026-12-23 17:40 — Step 2 answered; TC1 checked, waiting for #23's job
+### 2026-12-23 17:30 — Step 2 answered; TC1 checked, waiting for #23's job
 
 - **Owner's answer (in chat):** (a) yes, show the counts in the feedback line;
   (b) yes, Run B with citations required. No code change: both are what was
@@ -164,3 +164,10 @@ shown to the owner at step 2.
   parts 6-8 took 3 h 46 to 3 h 52, so its end is expected about 18:30.
   **Nothing submitted**: the issue says not to while #23 has a job.
 - Endpoint: HTTP 200, the 27B answers.
+- Step 3 done: commit 32c0aaa uploaded to `~/evo-harness-24`;
+  `~/.evo_harness_env` already holds the right key and URL (compared by hash),
+  so it was not rewritten. The `evo-harness` env is reused.
+- `analysis/issue24_review.py`: the hand review's criteria and tables,
+  **committed before any result exists**. It writes nothing until every output
+  is judged and the flags agree with each other. Tried on stub outputs only.
+  Runs here, not on TC1, so the upload stays as it is.
