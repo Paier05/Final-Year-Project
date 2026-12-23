@@ -83,3 +83,45 @@ shown to the owner at step 2.
   those lines removed. 17 of 17 = the edits of #20's replay condition C (the
   repeat check reads only the content, so a citation in the rationale changes
   nothing).
+
+### 2026-12-23 15:04 — Step 1: Fix E written and tested
+
+- **E1** `evolve/goal_check.py` (4ef1459), the `goal_state` kind in
+  `evolve/factcheck.py`; **E2** in `evolve/rejected.py` (9820a6e); wiring and
+  the two configs (5a71b44); `scorer/tests24.py` (854511b).
+- Choices the issue leaves open (all shown to the owner at step 2):
+  - two more field values for the extractor: region `counter` (a bar named
+    without its place: looked up only if the run has exactly one every-step
+    region) and test `other` (a pattern or match: always `untested`);
+  - what cannot be measured is `untested`, never dropped: no changing region at
+    the place given, blocks that are not one colour, a bar never seen full;
+  - "one action" at a clear = the most cells (or regions) any single action of
+    the run changed there: 2 bar cells, 1 block on ft09;
+  - full and empty at a clear both pass near either end, as a bar can also run
+    down (only relevant to games other than ft09).
+- Known limits: the state an attempt *starts* in is not counted (the issue's
+  counts), so "empty the bar" is `untested` until there is a clear; a region
+  that never changed in the run so far is not seen.
+- **Flags off = #22**, checked against #22's own code (a temporary worktree at
+  bf5e231, removed after): a scripted 2-round run gives the same bytes for the
+  Meta calls, extraction calls, validation.json, rejected_edits.jsonl,
+  CHANGELOG and archive (162,648 chars, times masked).
+- Full suite: **600 checks pass** (478 of #22's, 15 stream, 107 new), run in 11
+  parts, 3 at a time. One part first stopped on Windows' cp1252 console (an
+  arrow in a printed label), not on a check; passes with `PYTHONUTF8=1`.
+- Dead ends: the first synthetic fixture had blocks one cell apart, which the
+  region finder joins; rebuilt with ft09's two-cell gap.
+
+### 2026-12-23 15:04 — Step 2: E1 on saved data, no new play, no model call
+
+- `analysis/issue24_step2.py` -> `results/issue24/step2.json`, `step2.md`,
+  `extract_prompt.txt`. The claims' fields are filled in by hand, so this
+  shows the code's part only; offline test 1 measures the extraction.
+- The issue's counts come out exactly (116/134/348; 4/7/23 for v0). In #20
+  the wrong goals are `contradicted` from round 1. In **#16 "bar full" is
+  still `untested` in round 1** (one attempt had filled it by then) and
+  contradicted from round 2, by 15 attempts and both clears.
+- The scorer's win condition is never contradicted: `untested` in #20 (0
+  times), `supported` in #16 from its first clear on.
+- Next: the owner's answer on (a) counts in the feedback line and (b) Run B.
+  Nothing sent to the cluster or the model endpoint; credentials unused.

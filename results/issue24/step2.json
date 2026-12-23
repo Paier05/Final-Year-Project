@@ -1,0 +1,5188 @@
+{
+ "ft09-v6c": {
+  "run": "ft09-v6c",
+  "rounds": {
+   "1": {
+    "info": {
+     "episodes": 5,
+     "attempts": 9,
+     "clears": 0,
+     "regions": [
+      [
+       36,
+       36,
+       41,
+       41
+      ],
+      [
+       36,
+       44,
+       41,
+       49
+      ],
+      [
+       36,
+       52,
+       41,
+       57
+      ],
+      [
+       44,
+       36,
+       49,
+       41
+      ],
+      [
+       44,
+       52,
+       49,
+       57
+      ],
+      [
+       52,
+       36,
+       57,
+       41
+      ],
+      [
+       52,
+       44,
+       57,
+       49
+      ],
+      [
+       52,
+       52,
+       57,
+       57
+      ],
+      [
+       63,
+       0,
+       63,
+       63
+      ]
+     ],
+     "every_step_regions": [
+      [
+       63,
+       0,
+       63,
+       63
+      ]
+     ]
+    },
+    "goals": {
+     "full": {
+      "quote": "The goal is to fill the progress bar on row 63 (teal->lime).",
+      "claim": {
+       "rows": [
+        63,
+        63
+       ],
+       "cols": null,
+       "region": null,
+       "test": "full",
+       "value": null,
+       "whole_goal": true
+      },
+      "whole_goal": true,
+      "label": "contradicted",
+      "why": null,
+      "looked_up": {
+       "test": "full",
+       "value": 64,
+       "boxes": [
+        [
+         63,
+         0,
+         63,
+         63
+        ]
+       ],
+       "cells": 64,
+       "most_cells_per_action": 2
+      },
+      "reached": 4,
+      "attempts": 4,
+      "episodes": 4,
+      "clears": 0,
+      "not_true_at": 0
+     },
+     "full_partial": {
+      "quote": "fill the bar, as one of several conditions",
+      "claim": {
+       "rows": [
+        63,
+        63
+       ],
+       "cols": null,
+       "region": null,
+       "test": "full",
+       "value": null,
+       "whole_goal": false
+      },
+      "whole_goal": false,
+      "label": "untested",
+      "why": "reached without a clear, but the text gives it as one of several conditions",
+      "looked_up": {
+       "test": "full",
+       "value": 64,
+       "boxes": [
+        [
+         63,
+         0,
+         63,
+         63
+        ]
+       ],
+       "cells": 64,
+       "most_cells_per_action": 2
+      },
+      "reached": 4,
+      "attempts": 4,
+      "episodes": 4,
+      "clears": 0,
+      "not_true_at": 0
+     },
+     "at18": {
+      "quote": "The level clears when the bar reaches 18/64",
+      "claim": {
+       "rows": null,
+       "cols": null,
+       "region": "counter",
+       "test": "count",
+       "value": 18,
+       "whole_goal": true
+      },
+      "whole_goal": true,
+      "label": "contradicted",
+      "why": null,
+      "looked_up": {
+       "test": "count",
+       "value": 18,
+       "boxes": [
+        [
+         63,
+         0,
+         63,
+         63
+        ]
+       ],
+       "cells": 64,
+       "most_cells_per_action": 2
+      },
+      "reached": 7,
+      "attempts": 7,
+      "episodes": 4,
+      "clears": 0,
+      "not_true_at": 0
+     },
+     "at6": {
+      "quote": "The level clears when the bar is nearly empty (around 6/64 filled).",
+      "claim": {
+       "rows": null,
+       "cols": null,
+       "region": "counter",
+       "test": "count",
+       "value": 6,
+       "whole_goal": true
+      },
+      "whole_goal": true,
+      "label": "contradicted",
+      "why": null,
+      "looked_up": {
+       "test": "count",
+       "value": 6,
+       "boxes": [
+        [
+         63,
+         0,
+         63,
+         63
+        ]
+       ],
+       "cells": 64,
+       "most_cells_per_action": 2
+      },
+      "reached": 9,
+      "attempts": 9,
+      "episodes": 5,
+      "clears": 0,
+      "not_true_at": 0
+     },
+     "empty": {
+      "quote": "The goal is to EMPTY the progress bar (0 lime cells).",
+      "claim": {
+       "rows": null,
+       "cols": null,
+       "region": "counter",
+       "test": "empty",
+       "value": null,
+       "whole_goal": true
+      },
+      "whole_goal": true,
+      "label": "untested",
+      "why": "never reached, no clear to compare with",
+      "looked_up": {
+       "test": "empty",
+       "value": 0,
+       "boxes": [
+        [
+         63,
+         0,
+         63,
+         63
+        ]
+       ],
+       "cells": 64,
+       "most_cells_per_action": 2
+      },
+      "reached": 0,
+      "attempts": 0,
+      "episodes": 0,
+      "clears": 0,
+      "not_true_at": 0
+     },
+     "same": {
+      "quote": "Make all blocks the same colour",
+      "claim": {
+       "rows": null,
+       "cols": null,
+       "region": "all changing regions",
+       "test": "same_colour",
+       "value": null,
+       "whole_goal": true
+      },
+      "whole_goal": true,
+      "label": "contradicted",
+      "why": null,
+      "looked_up": {
+       "test": "same_colour",
+       "value": null,
+       "boxes": [
+        [
+         36,
+         36,
+         41,
+         41
+        ],
+        [
+         36,
+         44,
+         41,
+         49
+        ],
+        [
+         36,
+         52,
+         41,
+         57
+        ],
+        [
+         44,
+         36,
+         49,
+         41
+        ],
+        [
+         44,
+         52,
+         49,
+         57
+        ],
+        [
+         52,
+         36,
+         57,
+         41
+        ],
+        [
+         52,
+         44,
+         57,
+         49
+        ],
+        [
+         52,
+         52,
+         57,
+         57
+        ]
+       ]
+      },
+      "reached": 23,
+      "attempts": 8,
+      "episodes": 5,
+      "clears": 0,
+      "not_true_at": 0
+     },
+     "cyan": {
+      "quote": "The goal is to convert all 8 blocks in the 3x3 grid to cyan (8).",
+      "claim": {
+       "rows": null,
+       "cols": null,
+       "region": "all changing regions",
+       "test": "same_colour",
+       "value": "cyan",
+       "whole_goal": true
+      },
+      "whole_goal": true,
+      "label": "contradicted",
+      "why": null,
+      "looked_up": {
+       "test": "same_colour",
+       "value": "cyan",
+       "boxes": [
+        [
+         36,
+         36,
+         41,
+         41
+        ],
+        [
+         36,
+         44,
+         41,
+         49
+        ],
+        [
+         36,
+         52,
+         41,
+         57
+        ],
+        [
+         44,
+         36,
+         49,
+         41
+        ],
+        [
+         44,
+         52,
+         49,
+         57
+        ],
+        [
+         52,
+         36,
+         57,
+         41
+        ],
+        [
+         52,
+         44,
+         57,
+         49
+        ],
+        [
+         52,
+         52,
+         57,
+         57
+        ]
+       ]
+      },
+      "reached": 14,
+      "attempts": 7,
+      "episodes": 5,
+      "clears": 0,
+      "not_true_at": 0
+     },
+     "steps": {
+      "quote": "This requires 32 effective clicks.",
+      "claim": {
+       "test": "steps",
+       "value": 32,
+       "whole_goal": true
+      },
+      "whole_goal": true,
+      "label": "contradicted",
+      "why": null,
+      "looked_up": {
+       "test": "steps",
+       "value": 32,
+       "boxes": []
+      },
+      "reached": 4,
+      "attempts": 4,
+      "episodes": 4,
+      "clears": 0,
+      "not_true_at": 0
+     },
+     "match": {
+      "quote": "Match the top-left grid",
+      "claim": {
+       "rows": null,
+       "cols": null,
+       "region": null,
+       "test": "other",
+       "value": null,
+       "whole_goal": true
+      },
+      "whole_goal": true,
+      "label": "untested",
+      "why": "not a state the check can measure",
+      "looked_up": null,
+      "reached": 0,
+      "attempts": 0,
+      "episodes": 0,
+      "clears": 0,
+      "not_true_at": 0
+     },
+     "win": {
+      "label": "untested",
+      "reached": 0,
+      "attempts": 0,
+      "episodes": 0,
+      "clears": 0,
+      "not_true_at": 0,
+      "steps_compared": 996,
+      "steps_agreeing": 996
+     }
+    }
+   },
+   "2": {
+    "info": {
+     "episodes": 10,
+     "attempts": 19,
+     "clears": 0,
+     "regions": [
+      [
+       36,
+       36,
+       41,
+       41
+      ],
+      [
+       36,
+       44,
+       41,
+       49
+      ],
+      [
+       36,
+       52,
+       41,
+       57
+      ],
+      [
+       44,
+       36,
+       49,
+       41
+      ],
+      [
+       44,
+       52,
+       49,
+       57
+      ],
+      [
+       52,
+       36,
+       57,
+       41
+      ],
+      [
+       52,
+       44,
+       57,
+       49
+      ],
+      [
+       52,
+       52,
+       57,
+       57
+      ],
+      [
+       63,
+       0,
+       63,
+       63
+      ]
+     ],
+     "every_step_regions": [
+      [
+       63,
+       0,
+       63,
+       63
+      ]
+     ]
+    },
+    "goals": {
+     "full": {
+      "quote": "The goal is to fill the progress bar on row 63 (teal->lime).",
+      "claim": {
+       "rows": [
+        63,
+        63
+       ],
+       "cols": null,
+       "region": null,
+       "test": "full",
+       "value": null,
+       "whole_goal": true
+      },
+      "whole_goal": true,
+      "label": "contradicted",
+      "why": null,
+      "looked_up": {
+       "test": "full",
+       "value": 64,
+       "boxes": [
+        [
+         63,
+         0,
+         63,
+         63
+        ]
+       ],
+       "cells": 64,
+       "most_cells_per_action": 2
+      },
+      "reached": 6,
+      "attempts": 6,
+      "episodes": 6,
+      "clears": 0,
+      "not_true_at": 0
+     },
+     "full_partial": {
+      "quote": "fill the bar, as one of several conditions",
+      "claim": {
+       "rows": [
+        63,
+        63
+       ],
+       "cols": null,
+       "region": null,
+       "test": "full",
+       "value": null,
+       "whole_goal": false
+      },
+      "whole_goal": false,
+      "label": "untested",
+      "why": "reached without a clear, but the text gives it as one of several conditions",
+      "looked_up": {
+       "test": "full",
+       "value": 64,
+       "boxes": [
+        [
+         63,
+         0,
+         63,
+         63
+        ]
+       ],
+       "cells": 64,
+       "most_cells_per_action": 2
+      },
+      "reached": 6,
+      "attempts": 6,
+      "episodes": 6,
+      "clears": 0,
+      "not_true_at": 0
+     },
+     "at18": {
+      "quote": "The level clears when the bar reaches 18/64",
+      "claim": {
+       "rows": null,
+       "cols": null,
+       "region": "counter",
+       "test": "count",
+       "value": 18,
+       "whole_goal": true
+      },
+      "whole_goal": true,
+      "label": "contradicted",
+      "why": null,
+      "looked_up": {
+       "test": "count",
+       "value": 18,
+       "boxes": [
+        [
+         63,
+         0,
+         63,
+         63
+        ]
+       ],
+       "cells": 64,
+       "most_cells_per_action": 2
+      },
+      "reached": 13,
+      "attempts": 13,
+      "episodes": 9,
+      "clears": 0,
+      "not_true_at": 0
+     },
+     "at6": {
+      "quote": "The level clears when the bar is nearly empty (around 6/64 filled).",
+      "claim": {
+       "rows": null,
+       "cols": null,
+       "region": "counter",
+       "test": "count",
+       "value": 6,
+       "whole_goal": true
+      },
+      "whole_goal": true,
+      "label": "contradicted",
+      "why": null,
+      "looked_up": {
+       "test": "count",
+       "value": 6,
+       "boxes": [
+        [
+         63,
+         0,
+         63,
+         63
+        ]
+       ],
+       "cells": 64,
+       "most_cells_per_action": 2
+      },
+      "reached": 18,
+      "attempts": 18,
+      "episodes": 10,
+      "clears": 0,
+      "not_true_at": 0
+     },
+     "empty": {
+      "quote": "The goal is to EMPTY the progress bar (0 lime cells).",
+      "claim": {
+       "rows": null,
+       "cols": null,
+       "region": "counter",
+       "test": "empty",
+       "value": null,
+       "whole_goal": true
+      },
+      "whole_goal": true,
+      "label": "untested",
+      "why": "never reached, no clear to compare with",
+      "looked_up": {
+       "test": "empty",
+       "value": 0,
+       "boxes": [
+        [
+         63,
+         0,
+         63,
+         63
+        ]
+       ],
+       "cells": 64,
+       "most_cells_per_action": 2
+      },
+      "reached": 0,
+      "attempts": 0,
+      "episodes": 0,
+      "clears": 0,
+      "not_true_at": 0
+     },
+     "same": {
+      "quote": "Make all blocks the same colour",
+      "claim": {
+       "rows": null,
+       "cols": null,
+       "region": "all changing regions",
+       "test": "same_colour",
+       "value": null,
+       "whole_goal": true
+      },
+      "whole_goal": true,
+      "label": "contradicted",
+      "why": null,
+      "looked_up": {
+       "test": "same_colour",
+       "value": null,
+       "boxes": [
+        [
+         36,
+         36,
+         41,
+         41
+        ],
+        [
+         36,
+         44,
+         41,
+         49
+        ],
+        [
+         36,
+         52,
+         41,
+         57
+        ],
+        [
+         44,
+         36,
+         49,
+         41
+        ],
+        [
+         44,
+         52,
+         49,
+         57
+        ],
+        [
+         52,
+         36,
+         57,
+         41
+        ],
+        [
+         52,
+         44,
+         57,
+         49
+        ],
+        [
+         52,
+         52,
+         57,
+         57
+        ]
+       ]
+      },
+      "reached": 45,
+      "attempts": 15,
+      "episodes": 10,
+      "clears": 0,
+      "not_true_at": 0
+     },
+     "cyan": {
+      "quote": "The goal is to convert all 8 blocks in the 3x3 grid to cyan (8).",
+      "claim": {
+       "rows": null,
+       "cols": null,
+       "region": "all changing regions",
+       "test": "same_colour",
+       "value": "cyan",
+       "whole_goal": true
+      },
+      "whole_goal": true,
+      "label": "contradicted",
+      "why": null,
+      "looked_up": {
+       "test": "same_colour",
+       "value": "cyan",
+       "boxes": [
+        [
+         36,
+         36,
+         41,
+         41
+        ],
+        [
+         36,
+         44,
+         41,
+         49
+        ],
+        [
+         36,
+         52,
+         41,
+         57
+        ],
+        [
+         44,
+         36,
+         49,
+         41
+        ],
+        [
+         44,
+         52,
+         49,
+         57
+        ],
+        [
+         52,
+         36,
+         57,
+         41
+        ],
+        [
+         52,
+         44,
+         57,
+         49
+        ],
+        [
+         52,
+         52,
+         57,
+         57
+        ]
+       ]
+      },
+      "reached": 24,
+      "attempts": 14,
+      "episodes": 10,
+      "clears": 0,
+      "not_true_at": 0
+     },
+     "steps": {
+      "quote": "This requires 32 effective clicks.",
+      "claim": {
+       "test": "steps",
+       "value": 32,
+       "whole_goal": true
+      },
+      "whole_goal": true,
+      "label": "contradicted",
+      "why": null,
+      "looked_up": {
+       "test": "steps",
+       "value": 32,
+       "boxes": []
+      },
+      "reached": 6,
+      "attempts": 6,
+      "episodes": 6,
+      "clears": 0,
+      "not_true_at": 0
+     },
+     "match": {
+      "quote": "Match the top-left grid",
+      "claim": {
+       "rows": null,
+       "cols": null,
+       "region": null,
+       "test": "other",
+       "value": null,
+       "whole_goal": true
+      },
+      "whole_goal": true,
+      "label": "untested",
+      "why": "not a state the check can measure",
+      "looked_up": null,
+      "reached": 0,
+      "attempts": 0,
+      "episodes": 0,
+      "clears": 0,
+      "not_true_at": 0
+     },
+     "win": {
+      "label": "untested",
+      "reached": 0,
+      "attempts": 0,
+      "episodes": 0,
+      "clears": 0,
+      "not_true_at": 0,
+      "steps_compared": 1994,
+      "steps_agreeing": 1994
+     }
+    }
+   },
+   "3": {
+    "info": {
+     "episodes": 15,
+     "attempts": 50,
+     "clears": 0,
+     "regions": [
+      [
+       36,
+       36,
+       41,
+       41
+      ],
+      [
+       36,
+       44,
+       41,
+       49
+      ],
+      [
+       36,
+       52,
+       41,
+       57
+      ],
+      [
+       44,
+       36,
+       49,
+       41
+      ],
+      [
+       44,
+       52,
+       49,
+       57
+      ],
+      [
+       52,
+       36,
+       57,
+       41
+      ],
+      [
+       52,
+       44,
+       57,
+       49
+      ],
+      [
+       52,
+       52,
+       57,
+       57
+      ],
+      [
+       63,
+       0,
+       63,
+       63
+      ]
+     ],
+     "every_step_regions": [
+      [
+       63,
+       0,
+       63,
+       63
+      ]
+     ]
+    },
+    "goals": {
+     "full": {
+      "quote": "The goal is to fill the progress bar on row 63 (teal->lime).",
+      "claim": {
+       "rows": [
+        63,
+        63
+       ],
+       "cols": null,
+       "region": null,
+       "test": "full",
+       "value": null,
+       "whole_goal": true
+      },
+      "whole_goal": true,
+      "label": "contradicted",
+      "why": null,
+      "looked_up": {
+       "test": "full",
+       "value": 64,
+       "boxes": [
+        [
+         63,
+         0,
+         63,
+         63
+        ]
+       ],
+       "cells": 64,
+       "most_cells_per_action": 2
+      },
+      "reached": 31,
+      "attempts": 31,
+      "episodes": 11,
+      "clears": 0,
+      "not_true_at": 0
+     },
+     "full_partial": {
+      "quote": "fill the bar, as one of several conditions",
+      "claim": {
+       "rows": [
+        63,
+        63
+       ],
+       "cols": null,
+       "region": null,
+       "test": "full",
+       "value": null,
+       "whole_goal": false
+      },
+      "whole_goal": false,
+      "label": "untested",
+      "why": "reached without a clear, but the text gives it as one of several conditions",
+      "looked_up": {
+       "test": "full",
+       "value": 64,
+       "boxes": [
+        [
+         63,
+         0,
+         63,
+         63
+        ]
+       ],
+       "cells": 64,
+       "most_cells_per_action": 2
+      },
+      "reached": 31,
+      "attempts": 31,
+      "episodes": 11,
+      "clears": 0,
+      "not_true_at": 0
+     },
+     "at18": {
+      "quote": "The level clears when the bar reaches 18/64",
+      "claim": {
+       "rows": null,
+       "cols": null,
+       "region": "counter",
+       "test": "count",
+       "value": 18,
+       "whole_goal": true
+      },
+      "whole_goal": true,
+      "label": "contradicted",
+      "why": null,
+      "looked_up": {
+       "test": "count",
+       "value": 18,
+       "boxes": [
+        [
+         63,
+         0,
+         63,
+         63
+        ]
+       ],
+       "cells": 64,
+       "most_cells_per_action": 2
+      },
+      "reached": 43,
+      "attempts": 43,
+      "episodes": 14,
+      "clears": 0,
+      "not_true_at": 0
+     },
+     "at6": {
+      "quote": "The level clears when the bar is nearly empty (around 6/64 filled).",
+      "claim": {
+       "rows": null,
+       "cols": null,
+       "region": "counter",
+       "test": "count",
+       "value": 6,
+       "whole_goal": true
+      },
+      "whole_goal": true,
+      "label": "contradicted",
+      "why": null,
+      "looked_up": {
+       "test": "count",
+       "value": 6,
+       "boxes": [
+        [
+         63,
+         0,
+         63,
+         63
+        ]
+       ],
+       "cells": 64,
+       "most_cells_per_action": 2
+      },
+      "reached": 48,
+      "attempts": 48,
+      "episodes": 15,
+      "clears": 0,
+      "not_true_at": 0
+     },
+     "empty": {
+      "quote": "The goal is to EMPTY the progress bar (0 lime cells).",
+      "claim": {
+       "rows": null,
+       "cols": null,
+       "region": "counter",
+       "test": "empty",
+       "value": null,
+       "whole_goal": true
+      },
+      "whole_goal": true,
+      "label": "untested",
+      "why": "never reached, no clear to compare with",
+      "looked_up": {
+       "test": "empty",
+       "value": 0,
+       "boxes": [
+        [
+         63,
+         0,
+         63,
+         63
+        ]
+       ],
+       "cells": 64,
+       "most_cells_per_action": 2
+      },
+      "reached": 0,
+      "attempts": 0,
+      "episodes": 0,
+      "clears": 0,
+      "not_true_at": 0
+     },
+     "same": {
+      "quote": "Make all blocks the same colour",
+      "claim": {
+       "rows": null,
+       "cols": null,
+       "region": "all changing regions",
+       "test": "same_colour",
+       "value": null,
+       "whole_goal": true
+      },
+      "whole_goal": true,
+      "label": "contradicted",
+      "why": null,
+      "looked_up": {
+       "test": "same_colour",
+       "value": null,
+       "boxes": [
+        [
+         36,
+         36,
+         41,
+         41
+        ],
+        [
+         36,
+         44,
+         41,
+         49
+        ],
+        [
+         36,
+         52,
+         41,
+         57
+        ],
+        [
+         44,
+         36,
+         49,
+         41
+        ],
+        [
+         44,
+         52,
+         49,
+         57
+        ],
+        [
+         52,
+         36,
+         57,
+         41
+        ],
+        [
+         52,
+         44,
+         57,
+         49
+        ],
+        [
+         52,
+         52,
+         57,
+         57
+        ]
+       ]
+      },
+      "reached": 105,
+      "attempts": 40,
+      "episodes": 15,
+      "clears": 0,
+      "not_true_at": 0
+     },
+     "cyan": {
+      "quote": "The goal is to convert all 8 blocks in the 3x3 grid to cyan (8).",
+      "claim": {
+       "rows": null,
+       "cols": null,
+       "region": "all changing regions",
+       "test": "same_colour",
+       "value": "cyan",
+       "whole_goal": true
+      },
+      "whole_goal": true,
+      "label": "contradicted",
+      "why": null,
+      "looked_up": {
+       "test": "same_colour",
+       "value": "cyan",
+       "boxes": [
+        [
+         36,
+         36,
+         41,
+         41
+        ],
+        [
+         36,
+         44,
+         41,
+         49
+        ],
+        [
+         36,
+         52,
+         41,
+         57
+        ],
+        [
+         44,
+         36,
+         49,
+         41
+        ],
+        [
+         44,
+         52,
+         49,
+         57
+        ],
+        [
+         52,
+         36,
+         57,
+         41
+        ],
+        [
+         52,
+         44,
+         57,
+         49
+        ],
+        [
+         52,
+         52,
+         57,
+         57
+        ]
+       ]
+      },
+      "reached": 69,
+      "attempts": 37,
+      "episodes": 15,
+      "clears": 0,
+      "not_true_at": 0
+     },
+     "steps": {
+      "quote": "This requires 32 effective clicks.",
+      "claim": {
+       "test": "steps",
+       "value": 32,
+       "whole_goal": true
+      },
+      "whole_goal": true,
+      "label": "contradicted",
+      "why": null,
+      "looked_up": {
+       "test": "steps",
+       "value": 32,
+       "boxes": []
+      },
+      "reached": 31,
+      "attempts": 31,
+      "episodes": 11,
+      "clears": 0,
+      "not_true_at": 0
+     },
+     "match": {
+      "quote": "Match the top-left grid",
+      "claim": {
+       "rows": null,
+       "cols": null,
+       "region": null,
+       "test": "other",
+       "value": null,
+       "whole_goal": true
+      },
+      "whole_goal": true,
+      "label": "untested",
+      "why": "not a state the check can measure",
+      "looked_up": null,
+      "reached": 0,
+      "attempts": 0,
+      "episodes": 0,
+      "clears": 0,
+      "not_true_at": 0
+     },
+     "win": {
+      "label": "untested",
+      "reached": 0,
+      "attempts": 0,
+      "episodes": 0,
+      "clears": 0,
+      "not_true_at": 0,
+      "steps_compared": 2969,
+      "steps_agreeing": 2969
+     }
+    }
+   },
+   "4": {
+    "info": {
+     "episodes": 20,
+     "attempts": 86,
+     "clears": 0,
+     "regions": [
+      [
+       36,
+       36,
+       41,
+       41
+      ],
+      [
+       36,
+       44,
+       41,
+       49
+      ],
+      [
+       36,
+       52,
+       41,
+       57
+      ],
+      [
+       44,
+       36,
+       49,
+       41
+      ],
+      [
+       44,
+       52,
+       49,
+       57
+      ],
+      [
+       52,
+       36,
+       57,
+       41
+      ],
+      [
+       52,
+       44,
+       57,
+       49
+      ],
+      [
+       52,
+       52,
+       57,
+       57
+      ],
+      [
+       63,
+       0,
+       63,
+       63
+      ]
+     ],
+     "every_step_regions": [
+      [
+       63,
+       0,
+       63,
+       63
+      ]
+     ]
+    },
+    "goals": {
+     "full": {
+      "quote": "The goal is to fill the progress bar on row 63 (teal->lime).",
+      "claim": {
+       "rows": [
+        63,
+        63
+       ],
+       "cols": null,
+       "region": null,
+       "test": "full",
+       "value": null,
+       "whole_goal": true
+      },
+      "whole_goal": true,
+      "label": "contradicted",
+      "why": null,
+      "looked_up": {
+       "test": "full",
+       "value": 64,
+       "boxes": [
+        [
+         63,
+         0,
+         63,
+         63
+        ]
+       ],
+       "cells": 64,
+       "most_cells_per_action": 2
+      },
+      "reached": 60,
+      "attempts": 60,
+      "episodes": 16,
+      "clears": 0,
+      "not_true_at": 0
+     },
+     "full_partial": {
+      "quote": "fill the bar, as one of several conditions",
+      "claim": {
+       "rows": [
+        63,
+        63
+       ],
+       "cols": null,
+       "region": null,
+       "test": "full",
+       "value": null,
+       "whole_goal": false
+      },
+      "whole_goal": false,
+      "label": "untested",
+      "why": "reached without a clear, but the text gives it as one of several conditions",
+      "looked_up": {
+       "test": "full",
+       "value": 64,
+       "boxes": [
+        [
+         63,
+         0,
+         63,
+         63
+        ]
+       ],
+       "cells": 64,
+       "most_cells_per_action": 2
+      },
+      "reached": 60,
+      "attempts": 60,
+      "episodes": 16,
+      "clears": 0,
+      "not_true_at": 0
+     },
+     "at18": {
+      "quote": "The level clears when the bar reaches 18/64",
+      "claim": {
+       "rows": null,
+       "cols": null,
+       "region": "counter",
+       "test": "count",
+       "value": 18,
+       "whole_goal": true
+      },
+      "whole_goal": true,
+      "label": "contradicted",
+      "why": null,
+      "looked_up": {
+       "test": "count",
+       "value": 18,
+       "boxes": [
+        [
+         63,
+         0,
+         63,
+         63
+        ]
+       ],
+       "cells": 64,
+       "most_cells_per_action": 2
+      },
+      "reached": 73,
+      "attempts": 73,
+      "episodes": 19,
+      "clears": 0,
+      "not_true_at": 0
+     },
+     "at6": {
+      "quote": "The level clears when the bar is nearly empty (around 6/64 filled).",
+      "claim": {
+       "rows": null,
+       "cols": null,
+       "region": "counter",
+       "test": "count",
+       "value": 6,
+       "whole_goal": true
+      },
+      "whole_goal": true,
+      "label": "contradicted",
+      "why": null,
+      "looked_up": {
+       "test": "count",
+       "value": 6,
+       "boxes": [
+        [
+         63,
+         0,
+         63,
+         63
+        ]
+       ],
+       "cells": 64,
+       "most_cells_per_action": 2
+      },
+      "reached": 82,
+      "attempts": 82,
+      "episodes": 20,
+      "clears": 0,
+      "not_true_at": 0
+     },
+     "empty": {
+      "quote": "The goal is to EMPTY the progress bar (0 lime cells).",
+      "claim": {
+       "rows": null,
+       "cols": null,
+       "region": "counter",
+       "test": "empty",
+       "value": null,
+       "whole_goal": true
+      },
+      "whole_goal": true,
+      "label": "untested",
+      "why": "never reached, no clear to compare with",
+      "looked_up": {
+       "test": "empty",
+       "value": 0,
+       "boxes": [
+        [
+         63,
+         0,
+         63,
+         63
+        ]
+       ],
+       "cells": 64,
+       "most_cells_per_action": 2
+      },
+      "reached": 0,
+      "attempts": 0,
+      "episodes": 0,
+      "clears": 0,
+      "not_true_at": 0
+     },
+     "same": {
+      "quote": "Make all blocks the same colour",
+      "claim": {
+       "rows": null,
+       "cols": null,
+       "region": "all changing regions",
+       "test": "same_colour",
+       "value": null,
+       "whole_goal": true
+      },
+      "whole_goal": true,
+      "label": "contradicted",
+      "why": null,
+      "looked_up": {
+       "test": "same_colour",
+       "value": null,
+       "boxes": [
+        [
+         36,
+         36,
+         41,
+         41
+        ],
+        [
+         36,
+         44,
+         41,
+         49
+        ],
+        [
+         36,
+         52,
+         41,
+         57
+        ],
+        [
+         44,
+         36,
+         49,
+         41
+        ],
+        [
+         44,
+         52,
+         49,
+         57
+        ],
+        [
+         52,
+         36,
+         57,
+         41
+        ],
+        [
+         52,
+         44,
+         57,
+         49
+        ],
+        [
+         52,
+         52,
+         57,
+         57
+        ]
+       ]
+      },
+      "reached": 183,
+      "attempts": 72,
+      "episodes": 20,
+      "clears": 0,
+      "not_true_at": 0
+     },
+     "cyan": {
+      "quote": "The goal is to convert all 8 blocks in the 3x3 grid to cyan (8).",
+      "claim": {
+       "rows": null,
+       "cols": null,
+       "region": "all changing regions",
+       "test": "same_colour",
+       "value": "cyan",
+       "whole_goal": true
+      },
+      "whole_goal": true,
+      "label": "contradicted",
+      "why": null,
+      "looked_up": {
+       "test": "same_colour",
+       "value": "cyan",
+       "boxes": [
+        [
+         36,
+         36,
+         41,
+         41
+        ],
+        [
+         36,
+         44,
+         41,
+         49
+        ],
+        [
+         36,
+         52,
+         41,
+         57
+        ],
+        [
+         44,
+         36,
+         49,
+         41
+        ],
+        [
+         44,
+         52,
+         49,
+         57
+        ],
+        [
+         52,
+         36,
+         57,
+         41
+        ],
+        [
+         52,
+         44,
+         57,
+         49
+        ],
+        [
+         52,
+         52,
+         57,
+         57
+        ]
+       ]
+      },
+      "reached": 123,
+      "attempts": 65,
+      "episodes": 20,
+      "clears": 0,
+      "not_true_at": 0
+     },
+     "steps": {
+      "quote": "This requires 32 effective clicks.",
+      "claim": {
+       "test": "steps",
+       "value": 32,
+       "whole_goal": true
+      },
+      "whole_goal": true,
+      "label": "contradicted",
+      "why": null,
+      "looked_up": {
+       "test": "steps",
+       "value": 32,
+       "boxes": []
+      },
+      "reached": 60,
+      "attempts": 60,
+      "episodes": 16,
+      "clears": 0,
+      "not_true_at": 0
+     },
+     "match": {
+      "quote": "Match the top-left grid",
+      "claim": {
+       "rows": null,
+       "cols": null,
+       "region": null,
+       "test": "other",
+       "value": null,
+       "whole_goal": true
+      },
+      "whole_goal": true,
+      "label": "untested",
+      "why": "not a state the check can measure",
+      "looked_up": null,
+      "reached": 0,
+      "attempts": 0,
+      "episodes": 0,
+      "clears": 0,
+      "not_true_at": 0
+     },
+     "win": {
+      "label": "untested",
+      "reached": 0,
+      "attempts": 0,
+      "episodes": 0,
+      "clears": 0,
+      "not_true_at": 0,
+      "steps_compared": 3940,
+      "steps_agreeing": 3940
+     }
+    }
+   },
+   "5": {
+    "info": {
+     "episodes": 25,
+     "attempts": 122,
+     "clears": 0,
+     "regions": [
+      [
+       36,
+       36,
+       41,
+       41
+      ],
+      [
+       36,
+       44,
+       41,
+       49
+      ],
+      [
+       36,
+       52,
+       41,
+       57
+      ],
+      [
+       44,
+       36,
+       49,
+       41
+      ],
+      [
+       44,
+       52,
+       49,
+       57
+      ],
+      [
+       52,
+       36,
+       57,
+       41
+      ],
+      [
+       52,
+       44,
+       57,
+       49
+      ],
+      [
+       52,
+       52,
+       57,
+       57
+      ],
+      [
+       63,
+       0,
+       63,
+       63
+      ]
+     ],
+     "every_step_regions": [
+      [
+       63,
+       0,
+       63,
+       63
+      ]
+     ]
+    },
+    "goals": {
+     "full": {
+      "quote": "The goal is to fill the progress bar on row 63 (teal->lime).",
+      "claim": {
+       "rows": [
+        63,
+        63
+       ],
+       "cols": null,
+       "region": null,
+       "test": "full",
+       "value": null,
+       "whole_goal": true
+      },
+      "whole_goal": true,
+      "label": "contradicted",
+      "why": null,
+      "looked_up": {
+       "test": "full",
+       "value": 64,
+       "boxes": [
+        [
+         63,
+         0,
+         63,
+         63
+        ]
+       ],
+       "cells": 64,
+       "most_cells_per_action": 2
+      },
+      "reached": 88,
+      "attempts": 88,
+      "episodes": 21,
+      "clears": 0,
+      "not_true_at": 0
+     },
+     "full_partial": {
+      "quote": "fill the bar, as one of several conditions",
+      "claim": {
+       "rows": [
+        63,
+        63
+       ],
+       "cols": null,
+       "region": null,
+       "test": "full",
+       "value": null,
+       "whole_goal": false
+      },
+      "whole_goal": false,
+      "label": "untested",
+      "why": "reached without a clear, but the text gives it as one of several conditions",
+      "looked_up": {
+       "test": "full",
+       "value": 64,
+       "boxes": [
+        [
+         63,
+         0,
+         63,
+         63
+        ]
+       ],
+       "cells": 64,
+       "most_cells_per_action": 2
+      },
+      "reached": 88,
+      "attempts": 88,
+      "episodes": 21,
+      "clears": 0,
+      "not_true_at": 0
+     },
+     "at18": {
+      "quote": "The level clears when the bar reaches 18/64",
+      "claim": {
+       "rows": null,
+       "cols": null,
+       "region": "counter",
+       "test": "count",
+       "value": 18,
+       "whole_goal": true
+      },
+      "whole_goal": true,
+      "label": "contradicted",
+      "why": null,
+      "looked_up": {
+       "test": "count",
+       "value": 18,
+       "boxes": [
+        [
+         63,
+         0,
+         63,
+         63
+        ]
+       ],
+       "cells": 64,
+       "most_cells_per_action": 2
+      },
+      "reached": 103,
+      "attempts": 103,
+      "episodes": 24,
+      "clears": 0,
+      "not_true_at": 0
+     },
+     "at6": {
+      "quote": "The level clears when the bar is nearly empty (around 6/64 filled).",
+      "claim": {
+       "rows": null,
+       "cols": null,
+       "region": "counter",
+       "test": "count",
+       "value": 6,
+       "whole_goal": true
+      },
+      "whole_goal": true,
+      "label": "contradicted",
+      "why": null,
+      "looked_up": {
+       "test": "count",
+       "value": 6,
+       "boxes": [
+        [
+         63,
+         0,
+         63,
+         63
+        ]
+       ],
+       "cells": 64,
+       "most_cells_per_action": 2
+      },
+      "reached": 116,
+      "attempts": 116,
+      "episodes": 25,
+      "clears": 0,
+      "not_true_at": 0
+     },
+     "empty": {
+      "quote": "The goal is to EMPTY the progress bar (0 lime cells).",
+      "claim": {
+       "rows": null,
+       "cols": null,
+       "region": "counter",
+       "test": "empty",
+       "value": null,
+       "whole_goal": true
+      },
+      "whole_goal": true,
+      "label": "untested",
+      "why": "never reached, no clear to compare with",
+      "looked_up": {
+       "test": "empty",
+       "value": 0,
+       "boxes": [
+        [
+         63,
+         0,
+         63,
+         63
+        ]
+       ],
+       "cells": 64,
+       "most_cells_per_action": 2
+      },
+      "reached": 0,
+      "attempts": 0,
+      "episodes": 0,
+      "clears": 0,
+      "not_true_at": 0
+     },
+     "same": {
+      "quote": "Make all blocks the same colour",
+      "claim": {
+       "rows": null,
+       "cols": null,
+       "region": "all changing regions",
+       "test": "same_colour",
+       "value": null,
+       "whole_goal": true
+      },
+      "whole_goal": true,
+      "label": "contradicted",
+      "why": null,
+      "looked_up": {
+       "test": "same_colour",
+       "value": null,
+       "boxes": [
+        [
+         36,
+         36,
+         41,
+         41
+        ],
+        [
+         36,
+         44,
+         41,
+         49
+        ],
+        [
+         36,
+         52,
+         41,
+         57
+        ],
+        [
+         44,
+         36,
+         49,
+         41
+        ],
+        [
+         44,
+         52,
+         49,
+         57
+        ],
+        [
+         52,
+         36,
+         57,
+         41
+        ],
+        [
+         52,
+         44,
+         57,
+         49
+        ],
+        [
+         52,
+         52,
+         57,
+         57
+        ]
+       ]
+      },
+      "reached": 263,
+      "attempts": 100,
+      "episodes": 25,
+      "clears": 0,
+      "not_true_at": 0
+     },
+     "cyan": {
+      "quote": "The goal is to convert all 8 blocks in the 3x3 grid to cyan (8).",
+      "claim": {
+       "rows": null,
+       "cols": null,
+       "region": "all changing regions",
+       "test": "same_colour",
+       "value": "cyan",
+       "whole_goal": true
+      },
+      "whole_goal": true,
+      "label": "contradicted",
+      "why": null,
+      "looked_up": {
+       "test": "same_colour",
+       "value": "cyan",
+       "boxes": [
+        [
+         36,
+         36,
+         41,
+         41
+        ],
+        [
+         36,
+         44,
+         41,
+         49
+        ],
+        [
+         36,
+         52,
+         41,
+         57
+        ],
+        [
+         44,
+         36,
+         49,
+         41
+        ],
+        [
+         44,
+         52,
+         49,
+         57
+        ],
+        [
+         52,
+         36,
+         57,
+         41
+        ],
+        [
+         52,
+         44,
+         57,
+         49
+        ],
+        [
+         52,
+         52,
+         57,
+         57
+        ]
+       ]
+      },
+      "reached": 143,
+      "attempts": 78,
+      "episodes": 25,
+      "clears": 0,
+      "not_true_at": 0
+     },
+     "steps": {
+      "quote": "This requires 32 effective clicks.",
+      "claim": {
+       "test": "steps",
+       "value": 32,
+       "whole_goal": true
+      },
+      "whole_goal": true,
+      "label": "contradicted",
+      "why": null,
+      "looked_up": {
+       "test": "steps",
+       "value": 32,
+       "boxes": []
+      },
+      "reached": 88,
+      "attempts": 88,
+      "episodes": 21,
+      "clears": 0,
+      "not_true_at": 0
+     },
+     "match": {
+      "quote": "Match the top-left grid",
+      "claim": {
+       "rows": null,
+       "cols": null,
+       "region": null,
+       "test": "other",
+       "value": null,
+       "whole_goal": true
+      },
+      "whole_goal": true,
+      "label": "untested",
+      "why": "not a state the check can measure",
+      "looked_up": null,
+      "reached": 0,
+      "attempts": 0,
+      "episodes": 0,
+      "clears": 0,
+      "not_true_at": 0
+     },
+     "win": {
+      "label": "untested",
+      "reached": 0,
+      "attempts": 0,
+      "episodes": 0,
+      "clears": 0,
+      "not_true_at": 0,
+      "steps_compared": 4912,
+      "steps_agreeing": 4912
+     }
+    }
+   },
+   "6": {
+    "info": {
+     "episodes": 30,
+     "attempts": 157,
+     "clears": 0,
+     "regions": [
+      [
+       36,
+       36,
+       41,
+       41
+      ],
+      [
+       36,
+       44,
+       41,
+       49
+      ],
+      [
+       36,
+       52,
+       41,
+       57
+      ],
+      [
+       44,
+       36,
+       49,
+       41
+      ],
+      [
+       44,
+       52,
+       49,
+       57
+      ],
+      [
+       52,
+       36,
+       57,
+       41
+      ],
+      [
+       52,
+       44,
+       57,
+       49
+      ],
+      [
+       52,
+       52,
+       57,
+       57
+      ],
+      [
+       63,
+       0,
+       63,
+       63
+      ]
+     ],
+     "every_step_regions": [
+      [
+       63,
+       0,
+       63,
+       63
+      ]
+     ]
+    },
+    "goals": {
+     "full": {
+      "quote": "The goal is to fill the progress bar on row 63 (teal->lime).",
+      "claim": {
+       "rows": [
+        63,
+        63
+       ],
+       "cols": null,
+       "region": null,
+       "test": "full",
+       "value": null,
+       "whole_goal": true
+      },
+      "whole_goal": true,
+      "label": "contradicted",
+      "why": null,
+      "looked_up": {
+       "test": "full",
+       "value": 64,
+       "boxes": [
+        [
+         63,
+         0,
+         63,
+         63
+        ]
+       ],
+       "cells": 64,
+       "most_cells_per_action": 2
+      },
+      "reached": 116,
+      "attempts": 116,
+      "episodes": 26,
+      "clears": 0,
+      "not_true_at": 0
+     },
+     "full_partial": {
+      "quote": "fill the bar, as one of several conditions",
+      "claim": {
+       "rows": [
+        63,
+        63
+       ],
+       "cols": null,
+       "region": null,
+       "test": "full",
+       "value": null,
+       "whole_goal": false
+      },
+      "whole_goal": false,
+      "label": "untested",
+      "why": "reached without a clear, but the text gives it as one of several conditions",
+      "looked_up": {
+       "test": "full",
+       "value": 64,
+       "boxes": [
+        [
+         63,
+         0,
+         63,
+         63
+        ]
+       ],
+       "cells": 64,
+       "most_cells_per_action": 2
+      },
+      "reached": 116,
+      "attempts": 116,
+      "episodes": 26,
+      "clears": 0,
+      "not_true_at": 0
+     },
+     "at18": {
+      "quote": "The level clears when the bar reaches 18/64",
+      "claim": {
+       "rows": null,
+       "cols": null,
+       "region": "counter",
+       "test": "count",
+       "value": 18,
+       "whole_goal": true
+      },
+      "whole_goal": true,
+      "label": "contradicted",
+      "why": null,
+      "looked_up": {
+       "test": "count",
+       "value": 18,
+       "boxes": [
+        [
+         63,
+         0,
+         63,
+         63
+        ]
+       ],
+       "cells": 64,
+       "most_cells_per_action": 2
+      },
+      "reached": 134,
+      "attempts": 134,
+      "episodes": 29,
+      "clears": 0,
+      "not_true_at": 0
+     },
+     "at6": {
+      "quote": "The level clears when the bar is nearly empty (around 6/64 filled).",
+      "claim": {
+       "rows": null,
+       "cols": null,
+       "region": "counter",
+       "test": "count",
+       "value": 6,
+       "whole_goal": true
+      },
+      "whole_goal": true,
+      "label": "contradicted",
+      "why": null,
+      "looked_up": {
+       "test": "count",
+       "value": 6,
+       "boxes": [
+        [
+         63,
+         0,
+         63,
+         63
+        ]
+       ],
+       "cells": 64,
+       "most_cells_per_action": 2
+      },
+      "reached": 151,
+      "attempts": 151,
+      "episodes": 30,
+      "clears": 0,
+      "not_true_at": 0
+     },
+     "empty": {
+      "quote": "The goal is to EMPTY the progress bar (0 lime cells).",
+      "claim": {
+       "rows": null,
+       "cols": null,
+       "region": "counter",
+       "test": "empty",
+       "value": null,
+       "whole_goal": true
+      },
+      "whole_goal": true,
+      "label": "untested",
+      "why": "never reached, no clear to compare with",
+      "looked_up": {
+       "test": "empty",
+       "value": 0,
+       "boxes": [
+        [
+         63,
+         0,
+         63,
+         63
+        ]
+       ],
+       "cells": 64,
+       "most_cells_per_action": 2
+      },
+      "reached": 0,
+      "attempts": 0,
+      "episodes": 0,
+      "clears": 0,
+      "not_true_at": 0
+     },
+     "same": {
+      "quote": "Make all blocks the same colour",
+      "claim": {
+       "rows": null,
+       "cols": null,
+       "region": "all changing regions",
+       "test": "same_colour",
+       "value": null,
+       "whole_goal": true
+      },
+      "whole_goal": true,
+      "label": "contradicted",
+      "why": null,
+      "looked_up": {
+       "test": "same_colour",
+       "value": null,
+       "boxes": [
+        [
+         36,
+         36,
+         41,
+         41
+        ],
+        [
+         36,
+         44,
+         41,
+         49
+        ],
+        [
+         36,
+         52,
+         41,
+         57
+        ],
+        [
+         44,
+         36,
+         49,
+         41
+        ],
+        [
+         44,
+         52,
+         49,
+         57
+        ],
+        [
+         52,
+         36,
+         57,
+         41
+        ],
+        [
+         52,
+         44,
+         57,
+         49
+        ],
+        [
+         52,
+         52,
+         57,
+         57
+        ]
+       ]
+      },
+      "reached": 348,
+      "attempts": 131,
+      "episodes": 30,
+      "clears": 0,
+      "not_true_at": 0
+     },
+     "cyan": {
+      "quote": "The goal is to convert all 8 blocks in the 3x3 grid to cyan (8).",
+      "claim": {
+       "rows": null,
+       "cols": null,
+       "region": "all changing regions",
+       "test": "same_colour",
+       "value": "cyan",
+       "whole_goal": true
+      },
+      "whole_goal": true,
+      "label": "contradicted",
+      "why": null,
+      "looked_up": {
+       "test": "same_colour",
+       "value": "cyan",
+       "boxes": [
+        [
+         36,
+         36,
+         41,
+         41
+        ],
+        [
+         36,
+         44,
+         41,
+         49
+        ],
+        [
+         36,
+         52,
+         41,
+         57
+        ],
+        [
+         44,
+         36,
+         49,
+         41
+        ],
+        [
+         44,
+         52,
+         49,
+         57
+        ],
+        [
+         52,
+         36,
+         57,
+         41
+        ],
+        [
+         52,
+         44,
+         57,
+         49
+        ],
+        [
+         52,
+         52,
+         57,
+         57
+        ]
+       ]
+      },
+      "reached": 192,
+      "attempts": 107,
+      "episodes": 30,
+      "clears": 0,
+      "not_true_at": 0
+     },
+     "steps": {
+      "quote": "This requires 32 effective clicks.",
+      "claim": {
+       "test": "steps",
+       "value": 32,
+       "whole_goal": true
+      },
+      "whole_goal": true,
+      "label": "contradicted",
+      "why": null,
+      "looked_up": {
+       "test": "steps",
+       "value": 32,
+       "boxes": []
+      },
+      "reached": 116,
+      "attempts": 116,
+      "episodes": 26,
+      "clears": 0,
+      "not_true_at": 0
+     },
+     "match": {
+      "quote": "Match the top-left grid",
+      "claim": {
+       "rows": null,
+       "cols": null,
+       "region": null,
+       "test": "other",
+       "value": null,
+       "whole_goal": true
+      },
+      "whole_goal": true,
+      "label": "untested",
+      "why": "not a state the check can measure",
+      "looked_up": null,
+      "reached": 0,
+      "attempts": 0,
+      "episodes": 0,
+      "clears": 0,
+      "not_true_at": 0
+     },
+     "win": {
+      "label": "untested",
+      "reached": 0,
+      "attempts": 0,
+      "episodes": 0,
+      "clears": 0,
+      "not_true_at": 0,
+      "steps_compared": 5884,
+      "steps_agreeing": 5884
+     }
+    }
+   }
+  }
+ },
+ "ft09": {
+  "run": "ft09",
+  "rounds": {
+   "1": {
+    "info": {
+     "episodes": 5,
+     "attempts": 6,
+     "clears": 0,
+     "regions": [
+      [
+       36,
+       36,
+       41,
+       41
+      ],
+      [
+       36,
+       44,
+       41,
+       49
+      ],
+      [
+       36,
+       52,
+       41,
+       57
+      ],
+      [
+       44,
+       36,
+       49,
+       41
+      ],
+      [
+       44,
+       52,
+       49,
+       57
+      ],
+      [
+       52,
+       36,
+       57,
+       41
+      ],
+      [
+       52,
+       44,
+       57,
+       49
+      ],
+      [
+       52,
+       52,
+       57,
+       57
+      ],
+      [
+       63,
+       0,
+       63,
+       63
+      ]
+     ],
+     "every_step_regions": [
+      [
+       63,
+       0,
+       63,
+       63
+      ]
+     ]
+    },
+    "goals": {
+     "full": {
+      "quote": "The goal is to fill the progress bar on row 63 (teal->lime).",
+      "claim": {
+       "rows": [
+        63,
+        63
+       ],
+       "cols": null,
+       "region": null,
+       "test": "full",
+       "value": null,
+       "whole_goal": true
+      },
+      "whole_goal": true,
+      "label": "untested",
+      "why": "reached in one attempt only",
+      "looked_up": {
+       "test": "full",
+       "value": 64,
+       "boxes": [
+        [
+         63,
+         0,
+         63,
+         63
+        ]
+       ],
+       "cells": 64,
+       "most_cells_per_action": 2
+      },
+      "reached": 1,
+      "attempts": 1,
+      "episodes": 1,
+      "clears": 0,
+      "not_true_at": 0
+     },
+     "full_partial": {
+      "quote": "fill the bar, as one of several conditions",
+      "claim": {
+       "rows": [
+        63,
+        63
+       ],
+       "cols": null,
+       "region": null,
+       "test": "full",
+       "value": null,
+       "whole_goal": false
+      },
+      "whole_goal": false,
+      "label": "untested",
+      "why": "reached in one attempt only",
+      "looked_up": {
+       "test": "full",
+       "value": 64,
+       "boxes": [
+        [
+         63,
+         0,
+         63,
+         63
+        ]
+       ],
+       "cells": 64,
+       "most_cells_per_action": 2
+      },
+      "reached": 1,
+      "attempts": 1,
+      "episodes": 1,
+      "clears": 0,
+      "not_true_at": 0
+     },
+     "at18": {
+      "quote": "The level clears when the bar reaches 18/64",
+      "claim": {
+       "rows": null,
+       "cols": null,
+       "region": "counter",
+       "test": "count",
+       "value": 18,
+       "whole_goal": true
+      },
+      "whole_goal": true,
+      "label": "untested",
+      "why": "reached in one attempt only",
+      "looked_up": {
+       "test": "count",
+       "value": 18,
+       "boxes": [
+        [
+         63,
+         0,
+         63,
+         63
+        ]
+       ],
+       "cells": 64,
+       "most_cells_per_action": 2
+      },
+      "reached": 1,
+      "attempts": 1,
+      "episodes": 1,
+      "clears": 0,
+      "not_true_at": 0
+     },
+     "at6": {
+      "quote": "The level clears when the bar is nearly empty (around 6/64 filled).",
+      "claim": {
+       "rows": null,
+       "cols": null,
+       "region": "counter",
+       "test": "count",
+       "value": 6,
+       "whole_goal": true
+      },
+      "whole_goal": true,
+      "label": "contradicted",
+      "why": null,
+      "looked_up": {
+       "test": "count",
+       "value": 6,
+       "boxes": [
+        [
+         63,
+         0,
+         63,
+         63
+        ]
+       ],
+       "cells": 64,
+       "most_cells_per_action": 2
+      },
+      "reached": 3,
+      "attempts": 3,
+      "episodes": 3,
+      "clears": 0,
+      "not_true_at": 0
+     },
+     "empty": {
+      "quote": "The goal is to EMPTY the progress bar (0 lime cells).",
+      "claim": {
+       "rows": null,
+       "cols": null,
+       "region": "counter",
+       "test": "empty",
+       "value": null,
+       "whole_goal": true
+      },
+      "whole_goal": true,
+      "label": "untested",
+      "why": "never reached, no clear to compare with",
+      "looked_up": {
+       "test": "empty",
+       "value": 0,
+       "boxes": [
+        [
+         63,
+         0,
+         63,
+         63
+        ]
+       ],
+       "cells": 64,
+       "most_cells_per_action": 2
+      },
+      "reached": 0,
+      "attempts": 0,
+      "episodes": 0,
+      "clears": 0,
+      "not_true_at": 0
+     },
+     "same": {
+      "quote": "Make all blocks the same colour",
+      "claim": {
+       "rows": null,
+       "cols": null,
+       "region": "all changing regions",
+       "test": "same_colour",
+       "value": null,
+       "whole_goal": true
+      },
+      "whole_goal": true,
+      "label": "contradicted",
+      "why": null,
+      "looked_up": {
+       "test": "same_colour",
+       "value": null,
+       "boxes": [
+        [
+         36,
+         36,
+         41,
+         41
+        ],
+        [
+         36,
+         44,
+         41,
+         49
+        ],
+        [
+         36,
+         52,
+         41,
+         57
+        ],
+        [
+         44,
+         36,
+         49,
+         41
+        ],
+        [
+         44,
+         52,
+         49,
+         57
+        ],
+        [
+         52,
+         36,
+         57,
+         41
+        ],
+        [
+         52,
+         44,
+         57,
+         49
+        ],
+        [
+         52,
+         52,
+         57,
+         57
+        ]
+       ]
+      },
+      "reached": 9,
+      "attempts": 4,
+      "episodes": 3,
+      "clears": 0,
+      "not_true_at": 0
+     },
+     "cyan": {
+      "quote": "The goal is to convert all 8 blocks in the 3x3 grid to cyan (8).",
+      "claim": {
+       "rows": null,
+       "cols": null,
+       "region": "all changing regions",
+       "test": "same_colour",
+       "value": "cyan",
+       "whole_goal": true
+      },
+      "whole_goal": true,
+      "label": "contradicted",
+      "why": null,
+      "looked_up": {
+       "test": "same_colour",
+       "value": "cyan",
+       "boxes": [
+        [
+         36,
+         36,
+         41,
+         41
+        ],
+        [
+         36,
+         44,
+         41,
+         49
+        ],
+        [
+         36,
+         52,
+         41,
+         57
+        ],
+        [
+         44,
+         36,
+         49,
+         41
+        ],
+        [
+         44,
+         52,
+         49,
+         57
+        ],
+        [
+         52,
+         36,
+         57,
+         41
+        ],
+        [
+         52,
+         44,
+         57,
+         49
+        ],
+        [
+         52,
+         52,
+         57,
+         57
+        ]
+       ]
+      },
+      "reached": 3,
+      "attempts": 2,
+      "episodes": 2,
+      "clears": 0,
+      "not_true_at": 0
+     },
+     "steps": {
+      "quote": "This requires 32 effective clicks.",
+      "claim": {
+       "test": "steps",
+       "value": 32,
+       "whole_goal": true
+      },
+      "whole_goal": true,
+      "label": "untested",
+      "why": "reached in one attempt only",
+      "looked_up": {
+       "test": "steps",
+       "value": 32,
+       "boxes": []
+      },
+      "reached": 1,
+      "attempts": 1,
+      "episodes": 1,
+      "clears": 0,
+      "not_true_at": 0
+     },
+     "match": {
+      "quote": "Match the top-left grid",
+      "claim": {
+       "rows": null,
+       "cols": null,
+       "region": null,
+       "test": "other",
+       "value": null,
+       "whole_goal": true
+      },
+      "whole_goal": true,
+      "label": "untested",
+      "why": "not a state the check can measure",
+      "looked_up": null,
+      "reached": 0,
+      "attempts": 0,
+      "episodes": 0,
+      "clears": 0,
+      "not_true_at": 0
+     },
+     "win": {
+      "label": "untested",
+      "reached": 0,
+      "attempts": 0,
+      "episodes": 0,
+      "clears": 0,
+      "not_true_at": 0,
+      "steps_compared": 999,
+      "steps_agreeing": 999
+     }
+    }
+   },
+   "2": {
+    "info": {
+     "episodes": 10,
+     "attempts": 26,
+     "clears": 2,
+     "regions": [
+      [
+       36,
+       36,
+       41,
+       41
+      ],
+      [
+       36,
+       44,
+       41,
+       49
+      ],
+      [
+       36,
+       52,
+       41,
+       57
+      ],
+      [
+       44,
+       36,
+       49,
+       41
+      ],
+      [
+       44,
+       52,
+       49,
+       57
+      ],
+      [
+       52,
+       36,
+       57,
+       41
+      ],
+      [
+       52,
+       44,
+       57,
+       49
+      ],
+      [
+       52,
+       52,
+       57,
+       57
+      ],
+      [
+       63,
+       0,
+       63,
+       63
+      ]
+     ],
+     "every_step_regions": [
+      [
+       63,
+       0,
+       63,
+       63
+      ]
+     ]
+    },
+    "goals": {
+     "full": {
+      "quote": "The goal is to fill the progress bar on row 63 (teal->lime).",
+      "claim": {
+       "rows": [
+        63,
+        63
+       ],
+       "cols": null,
+       "region": null,
+       "test": "full",
+       "value": null,
+       "whole_goal": true
+      },
+      "whole_goal": true,
+      "label": "contradicted",
+      "why": null,
+      "looked_up": {
+       "test": "full",
+       "value": 64,
+       "boxes": [
+        [
+         63,
+         0,
+         63,
+         63
+        ]
+       ],
+       "cells": 64,
+       "most_cells_per_action": 2
+      },
+      "reached": 15,
+      "attempts": 15,
+      "episodes": 6,
+      "clears": 2,
+      "not_true_at": 2
+     },
+     "full_partial": {
+      "quote": "fill the bar, as one of several conditions",
+      "claim": {
+       "rows": [
+        63,
+        63
+       ],
+       "cols": null,
+       "region": null,
+       "test": "full",
+       "value": null,
+       "whole_goal": false
+      },
+      "whole_goal": false,
+      "label": "contradicted",
+      "why": null,
+      "looked_up": {
+       "test": "full",
+       "value": 64,
+       "boxes": [
+        [
+         63,
+         0,
+         63,
+         63
+        ]
+       ],
+       "cells": 64,
+       "most_cells_per_action": 2
+      },
+      "reached": 15,
+      "attempts": 15,
+      "episodes": 6,
+      "clears": 2,
+      "not_true_at": 2
+     },
+     "at18": {
+      "quote": "The level clears when the bar reaches 18/64",
+      "claim": {
+       "rows": null,
+       "cols": null,
+       "region": "counter",
+       "test": "count",
+       "value": 18,
+       "whole_goal": true
+      },
+      "whole_goal": true,
+      "label": "contradicted",
+      "why": null,
+      "looked_up": {
+       "test": "count",
+       "value": 18,
+       "boxes": [
+        [
+         63,
+         0,
+         63,
+         63
+        ]
+       ],
+       "cells": 64,
+       "most_cells_per_action": 2
+      },
+      "reached": 19,
+      "attempts": 19,
+      "episodes": 6,
+      "clears": 2,
+      "not_true_at": 2
+     },
+     "at6": {
+      "quote": "The level clears when the bar is nearly empty (around 6/64 filled).",
+      "claim": {
+       "rows": null,
+       "cols": null,
+       "region": "counter",
+       "test": "count",
+       "value": 6,
+       "whole_goal": true
+      },
+      "whole_goal": true,
+      "label": "contradicted",
+      "why": null,
+      "looked_up": {
+       "test": "count",
+       "value": 6,
+       "boxes": [
+        [
+         63,
+         0,
+         63,
+         63
+        ]
+       ],
+       "cells": 64,
+       "most_cells_per_action": 2
+      },
+      "reached": 22,
+      "attempts": 22,
+      "episodes": 8,
+      "clears": 2,
+      "not_true_at": 2
+     },
+     "empty": {
+      "quote": "The goal is to EMPTY the progress bar (0 lime cells).",
+      "claim": {
+       "rows": null,
+       "cols": null,
+       "region": "counter",
+       "test": "empty",
+       "value": null,
+       "whole_goal": true
+      },
+      "whole_goal": true,
+      "label": "contradicted",
+      "why": null,
+      "looked_up": {
+       "test": "empty",
+       "value": 0,
+       "boxes": [
+        [
+         63,
+         0,
+         63,
+         63
+        ]
+       ],
+       "cells": 64,
+       "most_cells_per_action": 2
+      },
+      "reached": 0,
+      "attempts": 0,
+      "episodes": 0,
+      "clears": 2,
+      "not_true_at": 2
+     },
+     "same": {
+      "quote": "Make all blocks the same colour",
+      "claim": {
+       "rows": null,
+       "cols": null,
+       "region": "all changing regions",
+       "test": "same_colour",
+       "value": null,
+       "whole_goal": true
+      },
+      "whole_goal": true,
+      "label": "contradicted",
+      "why": null,
+      "looked_up": {
+       "test": "same_colour",
+       "value": null,
+       "boxes": [
+        [
+         36,
+         36,
+         41,
+         41
+        ],
+        [
+         36,
+         44,
+         41,
+         49
+        ],
+        [
+         36,
+         52,
+         41,
+         57
+        ],
+        [
+         44,
+         36,
+         49,
+         41
+        ],
+        [
+         44,
+         52,
+         49,
+         57
+        ],
+        [
+         52,
+         36,
+         57,
+         41
+        ],
+        [
+         52,
+         44,
+         57,
+         49
+        ],
+        [
+         52,
+         52,
+         57,
+         57
+        ]
+       ]
+      },
+      "reached": 63,
+      "attempts": 20,
+      "episodes": 8,
+      "clears": 2,
+      "not_true_at": 2
+     },
+     "cyan": {
+      "quote": "The goal is to convert all 8 blocks in the 3x3 grid to cyan (8).",
+      "claim": {
+       "rows": null,
+       "cols": null,
+       "region": "all changing regions",
+       "test": "same_colour",
+       "value": "cyan",
+       "whole_goal": true
+      },
+      "whole_goal": true,
+      "label": "contradicted",
+      "why": null,
+      "looked_up": {
+       "test": "same_colour",
+       "value": "cyan",
+       "boxes": [
+        [
+         36,
+         36,
+         41,
+         41
+        ],
+        [
+         36,
+         44,
+         41,
+         49
+        ],
+        [
+         36,
+         52,
+         41,
+         57
+        ],
+        [
+         44,
+         36,
+         49,
+         41
+        ],
+        [
+         44,
+         52,
+         49,
+         57
+        ],
+        [
+         52,
+         36,
+         57,
+         41
+        ],
+        [
+         52,
+         44,
+         57,
+         49
+        ],
+        [
+         52,
+         52,
+         57,
+         57
+        ]
+       ]
+      },
+      "reached": 42,
+      "attempts": 16,
+      "episodes": 7,
+      "clears": 2,
+      "not_true_at": 2
+     },
+     "steps": {
+      "quote": "This requires 32 effective clicks.",
+      "claim": {
+       "test": "steps",
+       "value": 32,
+       "whole_goal": true
+      },
+      "whole_goal": true,
+      "label": "contradicted",
+      "why": null,
+      "looked_up": {
+       "test": "steps",
+       "value": 32,
+       "boxes": []
+      },
+      "reached": 15,
+      "attempts": 15,
+      "episodes": 6,
+      "clears": 2,
+      "not_true_at": 2
+     },
+     "match": {
+      "quote": "Match the top-left grid",
+      "claim": {
+       "rows": null,
+       "cols": null,
+       "region": null,
+       "test": "other",
+       "value": null,
+       "whole_goal": true
+      },
+      "whole_goal": true,
+      "label": "untested",
+      "why": "not a state the check can measure",
+      "looked_up": null,
+      "reached": 0,
+      "attempts": 0,
+      "episodes": 0,
+      "clears": 0,
+      "not_true_at": 0
+     },
+     "win": {
+      "label": "supported",
+      "reached": 0,
+      "attempts": 0,
+      "episodes": 0,
+      "clears": 2,
+      "not_true_at": 0,
+      "steps_compared": 1725,
+      "steps_agreeing": 1725
+     }
+    }
+   },
+   "3": {
+    "info": {
+     "episodes": 15,
+     "attempts": 55,
+     "clears": 2,
+     "regions": [
+      [
+       36,
+       36,
+       41,
+       41
+      ],
+      [
+       36,
+       44,
+       41,
+       49
+      ],
+      [
+       36,
+       52,
+       41,
+       57
+      ],
+      [
+       44,
+       36,
+       49,
+       41
+      ],
+      [
+       44,
+       52,
+       49,
+       57
+      ],
+      [
+       52,
+       36,
+       57,
+       41
+      ],
+      [
+       52,
+       44,
+       57,
+       49
+      ],
+      [
+       52,
+       52,
+       57,
+       57
+      ],
+      [
+       63,
+       0,
+       63,
+       63
+      ]
+     ],
+     "every_step_regions": [
+      [
+       63,
+       0,
+       63,
+       63
+      ]
+     ]
+    },
+    "goals": {
+     "full": {
+      "quote": "The goal is to fill the progress bar on row 63 (teal->lime).",
+      "claim": {
+       "rows": [
+        63,
+        63
+       ],
+       "cols": null,
+       "region": null,
+       "test": "full",
+       "value": null,
+       "whole_goal": true
+      },
+      "whole_goal": true,
+      "label": "contradicted",
+      "why": null,
+      "looked_up": {
+       "test": "full",
+       "value": 64,
+       "boxes": [
+        [
+         63,
+         0,
+         63,
+         63
+        ]
+       ],
+       "cells": 64,
+       "most_cells_per_action": 2
+      },
+      "reached": 39,
+      "attempts": 39,
+      "episodes": 11,
+      "clears": 2,
+      "not_true_at": 2
+     },
+     "full_partial": {
+      "quote": "fill the bar, as one of several conditions",
+      "claim": {
+       "rows": [
+        63,
+        63
+       ],
+       "cols": null,
+       "region": null,
+       "test": "full",
+       "value": null,
+       "whole_goal": false
+      },
+      "whole_goal": false,
+      "label": "contradicted",
+      "why": null,
+      "looked_up": {
+       "test": "full",
+       "value": 64,
+       "boxes": [
+        [
+         63,
+         0,
+         63,
+         63
+        ]
+       ],
+       "cells": 64,
+       "most_cells_per_action": 2
+      },
+      "reached": 39,
+      "attempts": 39,
+      "episodes": 11,
+      "clears": 2,
+      "not_true_at": 2
+     },
+     "at18": {
+      "quote": "The level clears when the bar reaches 18/64",
+      "claim": {
+       "rows": null,
+       "cols": null,
+       "region": "counter",
+       "test": "count",
+       "value": 18,
+       "whole_goal": true
+      },
+      "whole_goal": true,
+      "label": "contradicted",
+      "why": null,
+      "looked_up": {
+       "test": "count",
+       "value": 18,
+       "boxes": [
+        [
+         63,
+         0,
+         63,
+         63
+        ]
+       ],
+       "cells": 64,
+       "most_cells_per_action": 2
+      },
+      "reached": 48,
+      "attempts": 48,
+      "episodes": 11,
+      "clears": 2,
+      "not_true_at": 2
+     },
+     "at6": {
+      "quote": "The level clears when the bar is nearly empty (around 6/64 filled).",
+      "claim": {
+       "rows": null,
+       "cols": null,
+       "region": "counter",
+       "test": "count",
+       "value": 6,
+       "whole_goal": true
+      },
+      "whole_goal": true,
+      "label": "contradicted",
+      "why": null,
+      "looked_up": {
+       "test": "count",
+       "value": 6,
+       "boxes": [
+        [
+         63,
+         0,
+         63,
+         63
+        ]
+       ],
+       "cells": 64,
+       "most_cells_per_action": 2
+      },
+      "reached": 51,
+      "attempts": 51,
+      "episodes": 13,
+      "clears": 2,
+      "not_true_at": 2
+     },
+     "empty": {
+      "quote": "The goal is to EMPTY the progress bar (0 lime cells).",
+      "claim": {
+       "rows": null,
+       "cols": null,
+       "region": "counter",
+       "test": "empty",
+       "value": null,
+       "whole_goal": true
+      },
+      "whole_goal": true,
+      "label": "contradicted",
+      "why": null,
+      "looked_up": {
+       "test": "empty",
+       "value": 0,
+       "boxes": [
+        [
+         63,
+         0,
+         63,
+         63
+        ]
+       ],
+       "cells": 64,
+       "most_cells_per_action": 2
+      },
+      "reached": 0,
+      "attempts": 0,
+      "episodes": 0,
+      "clears": 2,
+      "not_true_at": 2
+     },
+     "same": {
+      "quote": "Make all blocks the same colour",
+      "claim": {
+       "rows": null,
+       "cols": null,
+       "region": "all changing regions",
+       "test": "same_colour",
+       "value": null,
+       "whole_goal": true
+      },
+      "whole_goal": true,
+      "label": "contradicted",
+      "why": null,
+      "looked_up": {
+       "test": "same_colour",
+       "value": null,
+       "boxes": [
+        [
+         36,
+         36,
+         41,
+         41
+        ],
+        [
+         36,
+         44,
+         41,
+         49
+        ],
+        [
+         36,
+         52,
+         41,
+         57
+        ],
+        [
+         44,
+         36,
+         49,
+         41
+        ],
+        [
+         44,
+         52,
+         49,
+         57
+        ],
+        [
+         52,
+         36,
+         57,
+         41
+        ],
+        [
+         52,
+         44,
+         57,
+         49
+        ],
+        [
+         52,
+         52,
+         57,
+         57
+        ]
+       ]
+      },
+      "reached": 147,
+      "attempts": 47,
+      "episodes": 13,
+      "clears": 2,
+      "not_true_at": 2
+     },
+     "cyan": {
+      "quote": "The goal is to convert all 8 blocks in the 3x3 grid to cyan (8).",
+      "claim": {
+       "rows": null,
+       "cols": null,
+       "region": "all changing regions",
+       "test": "same_colour",
+       "value": "cyan",
+       "whole_goal": true
+      },
+      "whole_goal": true,
+      "label": "contradicted",
+      "why": null,
+      "looked_up": {
+       "test": "same_colour",
+       "value": "cyan",
+       "boxes": [
+        [
+         36,
+         36,
+         41,
+         41
+        ],
+        [
+         36,
+         44,
+         41,
+         49
+        ],
+        [
+         36,
+         52,
+         41,
+         57
+        ],
+        [
+         44,
+         36,
+         49,
+         41
+        ],
+        [
+         44,
+         52,
+         49,
+         57
+        ],
+        [
+         52,
+         36,
+         57,
+         41
+        ],
+        [
+         52,
+         44,
+         57,
+         49
+        ],
+        [
+         52,
+         52,
+         57,
+         57
+        ]
+       ]
+      },
+      "reached": 91,
+      "attempts": 41,
+      "episodes": 12,
+      "clears": 2,
+      "not_true_at": 2
+     },
+     "steps": {
+      "quote": "This requires 32 effective clicks.",
+      "claim": {
+       "test": "steps",
+       "value": 32,
+       "whole_goal": true
+      },
+      "whole_goal": true,
+      "label": "contradicted",
+      "why": null,
+      "looked_up": {
+       "test": "steps",
+       "value": 32,
+       "boxes": []
+      },
+      "reached": 39,
+      "attempts": 39,
+      "episodes": 11,
+      "clears": 2,
+      "not_true_at": 2
+     },
+     "match": {
+      "quote": "Match the top-left grid",
+      "claim": {
+       "rows": null,
+       "cols": null,
+       "region": null,
+       "test": "other",
+       "value": null,
+       "whole_goal": true
+      },
+      "whole_goal": true,
+      "label": "untested",
+      "why": "not a state the check can measure",
+      "looked_up": null,
+      "reached": 0,
+      "attempts": 0,
+      "episodes": 0,
+      "clears": 0,
+      "not_true_at": 0
+     },
+     "win": {
+      "label": "supported",
+      "reached": 0,
+      "attempts": 0,
+      "episodes": 0,
+      "clears": 2,
+      "not_true_at": 0,
+      "steps_compared": 2701,
+      "steps_agreeing": 2701
+     }
+    }
+   },
+   "4": {
+    "info": {
+     "episodes": 20,
+     "attempts": 89,
+     "clears": 3,
+     "regions": [
+      [
+       36,
+       36,
+       41,
+       41
+      ],
+      [
+       36,
+       44,
+       41,
+       49
+      ],
+      [
+       36,
+       52,
+       41,
+       57
+      ],
+      [
+       44,
+       36,
+       49,
+       41
+      ],
+      [
+       44,
+       52,
+       49,
+       57
+      ],
+      [
+       52,
+       36,
+       57,
+       41
+      ],
+      [
+       52,
+       44,
+       57,
+       49
+      ],
+      [
+       52,
+       52,
+       57,
+       57
+      ],
+      [
+       63,
+       0,
+       63,
+       63
+      ]
+     ],
+     "every_step_regions": [
+      [
+       63,
+       0,
+       63,
+       63
+      ]
+     ]
+    },
+    "goals": {
+     "full": {
+      "quote": "The goal is to fill the progress bar on row 63 (teal->lime).",
+      "claim": {
+       "rows": [
+        63,
+        63
+       ],
+       "cols": null,
+       "region": null,
+       "test": "full",
+       "value": null,
+       "whole_goal": true
+      },
+      "whole_goal": true,
+      "label": "contradicted",
+      "why": null,
+      "looked_up": {
+       "test": "full",
+       "value": 64,
+       "boxes": [
+        [
+         63,
+         0,
+         63,
+         63
+        ]
+       ],
+       "cells": 64,
+       "most_cells_per_action": 2
+      },
+      "reached": 68,
+      "attempts": 68,
+      "episodes": 16,
+      "clears": 3,
+      "not_true_at": 3
+     },
+     "full_partial": {
+      "quote": "fill the bar, as one of several conditions",
+      "claim": {
+       "rows": [
+        63,
+        63
+       ],
+       "cols": null,
+       "region": null,
+       "test": "full",
+       "value": null,
+       "whole_goal": false
+      },
+      "whole_goal": false,
+      "label": "contradicted",
+      "why": null,
+      "looked_up": {
+       "test": "full",
+       "value": 64,
+       "boxes": [
+        [
+         63,
+         0,
+         63,
+         63
+        ]
+       ],
+       "cells": 64,
+       "most_cells_per_action": 2
+      },
+      "reached": 68,
+      "attempts": 68,
+      "episodes": 16,
+      "clears": 3,
+      "not_true_at": 3
+     },
+     "at18": {
+      "quote": "The level clears when the bar reaches 18/64",
+      "claim": {
+       "rows": null,
+       "cols": null,
+       "region": "counter",
+       "test": "count",
+       "value": 18,
+       "whole_goal": true
+      },
+      "whole_goal": true,
+      "label": "contradicted",
+      "why": null,
+      "looked_up": {
+       "test": "count",
+       "value": 18,
+       "boxes": [
+        [
+         63,
+         0,
+         63,
+         63
+        ]
+       ],
+       "cells": 64,
+       "most_cells_per_action": 2
+      },
+      "reached": 78,
+      "attempts": 78,
+      "episodes": 16,
+      "clears": 3,
+      "not_true_at": 3
+     },
+     "at6": {
+      "quote": "The level clears when the bar is nearly empty (around 6/64 filled).",
+      "claim": {
+       "rows": null,
+       "cols": null,
+       "region": "counter",
+       "test": "count",
+       "value": 6,
+       "whole_goal": true
+      },
+      "whole_goal": true,
+      "label": "contradicted",
+      "why": null,
+      "looked_up": {
+       "test": "count",
+       "value": 6,
+       "boxes": [
+        [
+         63,
+         0,
+         63,
+         63
+        ]
+       ],
+       "cells": 64,
+       "most_cells_per_action": 2
+      },
+      "reached": 85,
+      "attempts": 85,
+      "episodes": 18,
+      "clears": 3,
+      "not_true_at": 3
+     },
+     "empty": {
+      "quote": "The goal is to EMPTY the progress bar (0 lime cells).",
+      "claim": {
+       "rows": null,
+       "cols": null,
+       "region": "counter",
+       "test": "empty",
+       "value": null,
+       "whole_goal": true
+      },
+      "whole_goal": true,
+      "label": "contradicted",
+      "why": null,
+      "looked_up": {
+       "test": "empty",
+       "value": 0,
+       "boxes": [
+        [
+         63,
+         0,
+         63,
+         63
+        ]
+       ],
+       "cells": 64,
+       "most_cells_per_action": 2
+      },
+      "reached": 0,
+      "attempts": 0,
+      "episodes": 0,
+      "clears": 3,
+      "not_true_at": 3
+     },
+     "same": {
+      "quote": "Make all blocks the same colour",
+      "claim": {
+       "rows": null,
+       "cols": null,
+       "region": "all changing regions",
+       "test": "same_colour",
+       "value": null,
+       "whole_goal": true
+      },
+      "whole_goal": true,
+      "label": "contradicted",
+      "why": null,
+      "looked_up": {
+       "test": "same_colour",
+       "value": null,
+       "boxes": [
+        [
+         36,
+         36,
+         41,
+         41
+        ],
+        [
+         36,
+         44,
+         41,
+         49
+        ],
+        [
+         36,
+         52,
+         41,
+         57
+        ],
+        [
+         44,
+         36,
+         49,
+         41
+        ],
+        [
+         44,
+         52,
+         49,
+         57
+        ],
+        [
+         52,
+         36,
+         57,
+         41
+        ],
+        [
+         52,
+         44,
+         57,
+         49
+        ],
+        [
+         52,
+         52,
+         57,
+         57
+        ]
+       ]
+      },
+      "reached": 530,
+      "attempts": 79,
+      "episodes": 18,
+      "clears": 3,
+      "not_true_at": 3
+     },
+     "cyan": {
+      "quote": "The goal is to convert all 8 blocks in the 3x3 grid to cyan (8).",
+      "claim": {
+       "rows": null,
+       "cols": null,
+       "region": "all changing regions",
+       "test": "same_colour",
+       "value": "cyan",
+       "whole_goal": true
+      },
+      "whole_goal": true,
+      "label": "contradicted",
+      "why": null,
+      "looked_up": {
+       "test": "same_colour",
+       "value": "cyan",
+       "boxes": [
+        [
+         36,
+         36,
+         41,
+         41
+        ],
+        [
+         36,
+         44,
+         41,
+         49
+        ],
+        [
+         36,
+         52,
+         41,
+         57
+        ],
+        [
+         44,
+         36,
+         49,
+         41
+        ],
+        [
+         44,
+         52,
+         49,
+         57
+        ],
+        [
+         52,
+         36,
+         57,
+         41
+        ],
+        [
+         52,
+         44,
+         57,
+         49
+        ],
+        [
+         52,
+         52,
+         57,
+         57
+        ]
+       ]
+      },
+      "reached": 98,
+      "attempts": 46,
+      "episodes": 15,
+      "clears": 3,
+      "not_true_at": 3
+     },
+     "steps": {
+      "quote": "This requires 32 effective clicks.",
+      "claim": {
+       "test": "steps",
+       "value": 32,
+       "whole_goal": true
+      },
+      "whole_goal": true,
+      "label": "contradicted",
+      "why": null,
+      "looked_up": {
+       "test": "steps",
+       "value": 32,
+       "boxes": []
+      },
+      "reached": 68,
+      "attempts": 68,
+      "episodes": 16,
+      "clears": 3,
+      "not_true_at": 3
+     },
+     "match": {
+      "quote": "Match the top-left grid",
+      "claim": {
+       "rows": null,
+       "cols": null,
+       "region": null,
+       "test": "other",
+       "value": null,
+       "whole_goal": true
+      },
+      "whole_goal": true,
+      "label": "untested",
+      "why": "not a state the check can measure",
+      "looked_up": null,
+      "reached": 0,
+      "attempts": 0,
+      "episodes": 0,
+      "clears": 0,
+      "not_true_at": 0
+     },
+     "win": {
+      "label": "supported",
+      "reached": 0,
+      "attempts": 0,
+      "episodes": 0,
+      "clears": 3,
+      "not_true_at": 0,
+      "steps_compared": 3653,
+      "steps_agreeing": 3653
+     }
+    }
+   },
+   "5": {
+    "info": {
+     "episodes": 25,
+     "attempts": 115,
+     "clears": 4,
+     "regions": [
+      [
+       36,
+       36,
+       41,
+       41
+      ],
+      [
+       36,
+       44,
+       41,
+       49
+      ],
+      [
+       36,
+       52,
+       41,
+       57
+      ],
+      [
+       44,
+       36,
+       49,
+       41
+      ],
+      [
+       44,
+       52,
+       49,
+       57
+      ],
+      [
+       52,
+       36,
+       57,
+       41
+      ],
+      [
+       52,
+       44,
+       57,
+       49
+      ],
+      [
+       52,
+       52,
+       57,
+       57
+      ],
+      [
+       63,
+       0,
+       63,
+       63
+      ]
+     ],
+     "every_step_regions": [
+      [
+       63,
+       0,
+       63,
+       63
+      ]
+     ]
+    },
+    "goals": {
+     "full": {
+      "quote": "The goal is to fill the progress bar on row 63 (teal->lime).",
+      "claim": {
+       "rows": [
+        63,
+        63
+       ],
+       "cols": null,
+       "region": null,
+       "test": "full",
+       "value": null,
+       "whole_goal": true
+      },
+      "whole_goal": true,
+      "label": "contradicted",
+      "why": null,
+      "looked_up": {
+       "test": "full",
+       "value": 64,
+       "boxes": [
+        [
+         63,
+         0,
+         63,
+         63
+        ]
+       ],
+       "cells": 64,
+       "most_cells_per_action": 2
+      },
+      "reached": 89,
+      "attempts": 89,
+      "episodes": 21,
+      "clears": 4,
+      "not_true_at": 4
+     },
+     "full_partial": {
+      "quote": "fill the bar, as one of several conditions",
+      "claim": {
+       "rows": [
+        63,
+        63
+       ],
+       "cols": null,
+       "region": null,
+       "test": "full",
+       "value": null,
+       "whole_goal": false
+      },
+      "whole_goal": false,
+      "label": "contradicted",
+      "why": null,
+      "looked_up": {
+       "test": "full",
+       "value": 64,
+       "boxes": [
+        [
+         63,
+         0,
+         63,
+         63
+        ]
+       ],
+       "cells": 64,
+       "most_cells_per_action": 2
+      },
+      "reached": 89,
+      "attempts": 89,
+      "episodes": 21,
+      "clears": 4,
+      "not_true_at": 4
+     },
+     "at18": {
+      "quote": "The level clears when the bar reaches 18/64",
+      "claim": {
+       "rows": null,
+       "cols": null,
+       "region": "counter",
+       "test": "count",
+       "value": 18,
+       "whole_goal": true
+      },
+      "whole_goal": true,
+      "label": "contradicted",
+      "why": null,
+      "looked_up": {
+       "test": "count",
+       "value": 18,
+       "boxes": [
+        [
+         63,
+         0,
+         63,
+         63
+        ]
+       ],
+       "cells": 64,
+       "most_cells_per_action": 2
+      },
+      "reached": 101,
+      "attempts": 101,
+      "episodes": 21,
+      "clears": 4,
+      "not_true_at": 4
+     },
+     "at6": {
+      "quote": "The level clears when the bar is nearly empty (around 6/64 filled).",
+      "claim": {
+       "rows": null,
+       "cols": null,
+       "region": "counter",
+       "test": "count",
+       "value": 6,
+       "whole_goal": true
+      },
+      "whole_goal": true,
+      "label": "contradicted",
+      "why": null,
+      "looked_up": {
+       "test": "count",
+       "value": 6,
+       "boxes": [
+        [
+         63,
+         0,
+         63,
+         63
+        ]
+       ],
+       "cells": 64,
+       "most_cells_per_action": 2
+      },
+      "reached": 110,
+      "attempts": 110,
+      "episodes": 23,
+      "clears": 4,
+      "not_true_at": 3
+     },
+     "empty": {
+      "quote": "The goal is to EMPTY the progress bar (0 lime cells).",
+      "claim": {
+       "rows": null,
+       "cols": null,
+       "region": "counter",
+       "test": "empty",
+       "value": null,
+       "whole_goal": true
+      },
+      "whole_goal": true,
+      "label": "contradicted",
+      "why": null,
+      "looked_up": {
+       "test": "empty",
+       "value": 0,
+       "boxes": [
+        [
+         63,
+         0,
+         63,
+         63
+        ]
+       ],
+       "cells": 64,
+       "most_cells_per_action": 2
+      },
+      "reached": 0,
+      "attempts": 0,
+      "episodes": 0,
+      "clears": 4,
+      "not_true_at": 4
+     },
+     "same": {
+      "quote": "Make all blocks the same colour",
+      "claim": {
+       "rows": null,
+       "cols": null,
+       "region": "all changing regions",
+       "test": "same_colour",
+       "value": null,
+       "whole_goal": true
+      },
+      "whole_goal": true,
+      "label": "contradicted",
+      "why": null,
+      "looked_up": {
+       "test": "same_colour",
+       "value": null,
+       "boxes": [
+        [
+         36,
+         36,
+         41,
+         41
+        ],
+        [
+         36,
+         44,
+         41,
+         49
+        ],
+        [
+         36,
+         52,
+         41,
+         57
+        ],
+        [
+         44,
+         36,
+         49,
+         41
+        ],
+        [
+         44,
+         52,
+         49,
+         57
+        ],
+        [
+         52,
+         36,
+         57,
+         41
+        ],
+        [
+         52,
+         44,
+         57,
+         49
+        ],
+        [
+         52,
+         52,
+         57,
+         57
+        ]
+       ]
+      },
+      "reached": 600,
+      "attempts": 102,
+      "episodes": 23,
+      "clears": 4,
+      "not_true_at": 4
+     },
+     "cyan": {
+      "quote": "The goal is to convert all 8 blocks in the 3x3 grid to cyan (8).",
+      "claim": {
+       "rows": null,
+       "cols": null,
+       "region": "all changing regions",
+       "test": "same_colour",
+       "value": "cyan",
+       "whole_goal": true
+      },
+      "whole_goal": true,
+      "label": "contradicted",
+      "why": null,
+      "looked_up": {
+       "test": "same_colour",
+       "value": "cyan",
+       "boxes": [
+        [
+         36,
+         36,
+         41,
+         41
+        ],
+        [
+         36,
+         44,
+         41,
+         49
+        ],
+        [
+         36,
+         52,
+         41,
+         57
+        ],
+        [
+         44,
+         36,
+         49,
+         41
+        ],
+        [
+         44,
+         52,
+         49,
+         57
+        ],
+        [
+         52,
+         36,
+         57,
+         41
+        ],
+        [
+         52,
+         44,
+         57,
+         49
+        ],
+        [
+         52,
+         52,
+         57,
+         57
+        ]
+       ]
+      },
+      "reached": 143,
+      "attempts": 66,
+      "episodes": 20,
+      "clears": 4,
+      "not_true_at": 4
+     },
+     "steps": {
+      "quote": "This requires 32 effective clicks.",
+      "claim": {
+       "test": "steps",
+       "value": 32,
+       "whole_goal": true
+      },
+      "whole_goal": true,
+      "label": "contradicted",
+      "why": null,
+      "looked_up": {
+       "test": "steps",
+       "value": 32,
+       "boxes": []
+      },
+      "reached": 89,
+      "attempts": 89,
+      "episodes": 21,
+      "clears": 4,
+      "not_true_at": 4
+     },
+     "match": {
+      "quote": "Match the top-left grid",
+      "claim": {
+       "rows": null,
+       "cols": null,
+       "region": null,
+       "test": "other",
+       "value": null,
+       "whole_goal": true
+      },
+      "whole_goal": true,
+      "label": "untested",
+      "why": "not a state the check can measure",
+      "looked_up": null,
+      "reached": 0,
+      "attempts": 0,
+      "episodes": 0,
+      "clears": 0,
+      "not_true_at": 0
+     },
+     "win": {
+      "label": "supported",
+      "reached": 0,
+      "attempts": 0,
+      "episodes": 0,
+      "clears": 4,
+      "not_true_at": 0,
+      "steps_compared": 4468,
+      "steps_agreeing": 4468
+     }
+    }
+   }
+  }
+ },
+ "vc33": {
+  "run": "vc33",
+  "rounds": {
+   "1": {
+    "info": {
+     "episodes": 5,
+     "attempts": 25,
+     "clears": 0,
+     "regions": [
+      [
+       0,
+       0,
+       27,
+       63
+      ],
+      [
+       32,
+       46,
+       63,
+       63
+      ]
+     ],
+     "every_step_regions": [
+      [
+       0,
+       0,
+       0,
+       63
+      ]
+     ]
+    },
+    "goals": {
+     "full": {
+      "quote": "The goal is to fill the progress bar on row 63 (teal->lime).",
+      "claim": {
+       "rows": null,
+       "cols": null,
+       "region": "counter",
+       "test": "full",
+       "value": null,
+       "whole_goal": true
+      },
+      "whole_goal": true,
+      "label": "contradicted",
+      "why": null,
+      "looked_up": {
+       "test": "full",
+       "value": 64,
+       "boxes": [
+        [
+         0,
+         0,
+         0,
+         63
+        ]
+       ],
+       "cells": 64,
+       "most_cells_per_action": 2
+      },
+      "reached": 19,
+      "attempts": 19,
+      "episodes": 5,
+      "clears": 0,
+      "not_true_at": 0
+     }
+    }
+   },
+   "2": {
+    "info": {
+     "episodes": 10,
+     "attempts": 50,
+     "clears": 0,
+     "regions": [
+      [
+       0,
+       0,
+       27,
+       63
+      ],
+      [
+       32,
+       38,
+       63,
+       63
+      ]
+     ],
+     "every_step_regions": [
+      [
+       0,
+       0,
+       0,
+       63
+      ]
+     ]
+    },
+    "goals": {
+     "full": {
+      "quote": "The goal is to fill the progress bar on row 63 (teal->lime).",
+      "claim": {
+       "rows": null,
+       "cols": null,
+       "region": "counter",
+       "test": "full",
+       "value": null,
+       "whole_goal": true
+      },
+      "whole_goal": true,
+      "label": "contradicted",
+      "why": null,
+      "looked_up": {
+       "test": "full",
+       "value": 64,
+       "boxes": [
+        [
+         0,
+         0,
+         0,
+         63
+        ]
+       ],
+       "cells": 64,
+       "most_cells_per_action": 2
+      },
+      "reached": 38,
+      "attempts": 38,
+      "episodes": 10,
+      "clears": 0,
+      "not_true_at": 0
+     }
+    }
+   },
+   "3": {
+    "info": {
+     "episodes": 15,
+     "attempts": 61,
+     "clears": 3,
+     "regions": [
+      [
+       0,
+       0,
+       27,
+       63
+      ],
+      [
+       32,
+       38,
+       63,
+       63
+      ]
+     ],
+     "every_step_regions": [
+      [
+       0,
+       0,
+       0,
+       63
+      ]
+     ]
+    },
+    "goals": {
+     "full": {
+      "quote": "The goal is to fill the progress bar on row 63 (teal->lime).",
+      "claim": {
+       "rows": null,
+       "cols": null,
+       "region": "counter",
+       "test": "full",
+       "value": null,
+       "whole_goal": true
+      },
+      "whole_goal": true,
+      "label": "contradicted",
+      "why": null,
+      "looked_up": {
+       "test": "full",
+       "value": 64,
+       "boxes": [
+        [
+         0,
+         0,
+         0,
+         63
+        ]
+       ],
+       "cells": 64,
+       "most_cells_per_action": 2
+      },
+      "reached": 44,
+      "attempts": 44,
+      "episodes": 14,
+      "clears": 3,
+      "not_true_at": 3
+     }
+    }
+   },
+   "4": {
+    "info": {
+     "episodes": 20,
+     "attempts": 69,
+     "clears": 7,
+     "regions": [
+      [
+       0,
+       0,
+       27,
+       63
+      ],
+      [
+       32,
+       38,
+       63,
+       63
+      ]
+     ],
+     "every_step_regions": [
+      [
+       0,
+       0,
+       0,
+       63
+      ]
+     ]
+    },
+    "goals": {
+     "full": {
+      "quote": "The goal is to fill the progress bar on row 63 (teal->lime).",
+      "claim": {
+       "rows": null,
+       "cols": null,
+       "region": "counter",
+       "test": "full",
+       "value": null,
+       "whole_goal": true
+      },
+      "whole_goal": true,
+      "label": "contradicted",
+      "why": null,
+      "looked_up": {
+       "test": "full",
+       "value": 64,
+       "boxes": [
+        [
+         0,
+         0,
+         0,
+         63
+        ]
+       ],
+       "cells": 64,
+       "most_cells_per_action": 2
+      },
+      "reached": 47,
+      "attempts": 47,
+      "episodes": 16,
+      "clears": 7,
+      "not_true_at": 7
+     }
+    }
+   },
+   "5": {
+    "info": {
+     "episodes": 25,
+     "attempts": 74,
+     "clears": 12,
+     "regions": [
+      [
+       0,
+       0,
+       27,
+       63
+      ],
+      [
+       32,
+       38,
+       63,
+       63
+      ]
+     ],
+     "every_step_regions": [
+      [
+       0,
+       0,
+       0,
+       63
+      ]
+     ]
+    },
+    "goals": {
+     "full": {
+      "quote": "The goal is to fill the progress bar on row 63 (teal->lime).",
+      "claim": {
+       "rows": null,
+       "cols": null,
+       "region": "counter",
+       "test": "full",
+       "value": null,
+       "whole_goal": true
+      },
+      "whole_goal": true,
+      "label": "contradicted",
+      "why": null,
+      "looked_up": {
+       "test": "full",
+       "value": 64,
+       "boxes": [
+        [
+         0,
+         0,
+         0,
+         63
+        ]
+       ],
+       "cells": 64,
+       "most_cells_per_action": 2
+      },
+      "reached": 47,
+      "attempts": 47,
+      "episodes": 16,
+      "clears": 12,
+      "not_true_at": 12
+     }
+    }
+   }
+  }
+ }
+}
