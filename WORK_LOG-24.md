@@ -291,3 +291,18 @@ shown to the owner at step 2.
 - TC1 `~/evo-harness-24` is ready: commit 9b7c2d7, no `replay/` folder, the
   first run in `results/issue24/run1`.
 - If 76707 takes as long as 76692 it ends about 03:50.
+
+### 2026-12-24 00:15 — Rerun queued behind #23 = job 76710
+
+- **Owner's decision (chat):** the owner asked if the rerun could start at the
+  same time as #23. It cannot: 76707 has 18 CPUs / 60 GB and the rerun 10 /
+  30, over the account's 20 CPUs / 64 GB; and the model they share would slow
+  #23's episodes, many of which already end on their time limit. The owner
+  then said yes to queueing it behind 76707 now ("yes just set it to start").
+  This is the "unless the owner says so" of the issue's rule on #23.
+- **76710** (`cluster/job_replay24.sh`, commit 9b7c2d7, 4 h at most),
+  submitted 00:15 with `--dependency=afterany:76707`. The endpoint returned
+  HTTP 200 at 00:12. Expected start about 03:50, if 76707 takes as long as
+  76692. Both job slots are taken until 76707 ends.
+- Next: one check at 07:52, then the hand review and the tables. Runs A and B
+  wait for the owner's "continue".
