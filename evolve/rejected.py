@@ -35,6 +35,20 @@ the Meta LLM marked fix or delete and left in the harness) and
 `no_claims_review` lines, read from each attempt's "fix_d" record. Their
 types match no edit type, so the repeat check never compares edits with them.
 
+Issue #24 (Fix E, E2), with `corrected`: a corrected edit is not a repeat.
+Similarity 0.9 over a whole prompt also matches the prompt with only its false
+line changed, so the Meta LLM could not take back what it was told is false.
+
+- Dropped for a false claim (fact-check or goal-check): the quoted claims are
+  stored with the edit (`false_claims`). A later edit repeats it only if at
+  least one of the quotes is still in it (whitespace and case ignored, as the
+  repeat check compares text). A quote that is not in the dropped edit word
+  for word says nothing about a later one and is not stored; an edit with none
+  stored is matched as before.
+- Dropped as `uncited_claim`: never a repeat; the cite check looks again.
+- Dropped as a repeat of either: the same as the edit it repeated.
+- Everything else, Gate rejections included: as before.
+
 Deterministic, no model.
 """
 
@@ -238,16 +252,62 @@ class RejectedStore:
               threshold: float = DEFAULT_SIMILARITY) -> tuple[dict[str, Any], float] | None:
         """The earlier rejected edit this one repeats (the closest; the
         earliest of equals), with the similarity."""
+        return self.find(edit, parent, threshold)[0]
+
+    def find(self, edit: dict[str, Any], parent: Harness | None, threshold: float = DEFAULT_SIMILARITY,
+             corrected: bool = False) -> tuple[tuple[dict[str, Any], float] | None, list[dict[str, Any]]]:
+        """(what `match` returns, the rejected edits this one corrects). The
+        second is always empty without `corrected` (#24, E2)."""
         kind, content = content_key(edit, parent)
         kind_type, target = edit_type(edit), edit_target(edit)
         best: tuple[dict[str, Any], float] | None = None
+        corrects: list[dict[str, Any]] = []
         for entry in self.entries:
             if entry["type"] != kind_type or entry["target"] != target or entry["kind"] != kind:
                 continue
             score = matches(kind, content, entry["content"], threshold)
-            if score is not None and (best is None or score > best[1]):
+            if score is None:
+                continue
+            why = self._corrected(entry, edit) if corrected else None
+            if why is not None:
+                corrects.append({"id": entry["id"], "similarity": round(score, 4), "why": why})
+            elif best is None or score > best[1]:
                 best = (entry, score)
-        return best
+        return best, corrects
+
+    def _corrected(self, entry: dict[str, Any], edit: dict[str, Any]) -> str | None:
+        """Why `edit` is not a repeat of `entry` although it looks like it
+        (None: it is one). A repeat stands for the edit it repeated."""
+        by_id = {e["id"]: e for e in self.entries}
+        seen = set()
+        while entry.get("repeat_of") in by_id and entry["id"] not in seen:
+            seen.add(entry["id"])
+            entry = by_id[entry["repeat_of"]]
+        if entry.get("reason") == "uncited_claim":
+            return "dropped for a missing citation, checked again"
+        quotes = entry.get("false_claims") or []
+        if quotes and not quotes_in(quotes, edit):
+            return "the false claims are gone"
+        return None
+
+
+def quotes_in(quotes: list[str], edit: dict[str, Any]) -> list[str]:
+    """Those of `quotes` that are in the edit's text, whitespace and case ignored."""
+    text = normalise_text(edit.get("content") or "")
+    return [q for q in quotes if normalise_text(q) and normalise_text(q) in text]
+
+
+def false_claims(item: dict[str, Any]) -> list[str]:
+    """#24: the quoted claims a Validate drop was for, as far as they are in
+    the edit word for word."""
+    if item.get("stage") == "fact-check":
+        quotes = [c["quote"] for c in (item.get("factcheck") or {}).get("claims") or [] if c["label"] == "false"]
+    elif item.get("stage") == "goal-check":
+        quotes = [c["quote"] for c in (item.get("goal_check") or {}).get("claims") or []
+                  if c["label"] == "contradicted"]
+    else:
+        return []
+    return list(dict.fromkeys(quotes_in(quotes, item["edit"])))
 
 
 def make_entry(entry_id: str, round_index: int, version: str | None, edit: dict[str, Any],
@@ -272,11 +332,13 @@ def _attempts(rdir: str) -> list[dict[str, Any]]:
     return []
 
 
-def sync(store: RejectedStore, root: str, archive: dict[str, Any], load_parent: Any) -> int:
+def sync(store: RejectedStore, root: str, archive: dict[str, Any], load_parent: Any,
+         corrected: bool = False) -> int:
     """Bring the store up to date with what the run directory records:
     every Validate drop in every round's attempts, and every edit of every
     version rejected at the Gate. Idempotent. `load_parent(name)` returns a
-    harness (for the text of a deleted step). Returns lines added."""
+    harness (for the text of a deleted step). `corrected` (#24, E2) stores the
+    false claims an edit was dropped for. Returns lines added."""
     added = 0
     decisions = {r["round"]: r for r in archive.get("rounds") or []}
     rounds = sorted({int(d.split("_")[1]) for d in os.listdir(os.path.join(root, "reports"))
@@ -322,7 +384,10 @@ def sync(store: RejectedStore, root: str, archive: dict[str, Any], load_parent: 
                     f"validate: {item['stage']}", attempt=attempt["attempt"], edit_id=item["id"],
                     what=item.get("what"), **({"repeat_of": item["repeat_of"]} if item.get("repeat_of") else {}),
                     # #20, C3: the issue's reason name for an edit without a citation
-                    **({"reason": "uncited_claim"} if item.get("stage") == "cite-check" else {})))
+                    **({"reason": "uncited_claim"} if item.get("stage") == "cite-check" else {}),
+                    # #24, E1: likewise for a goal the run's frames contradict; E2: the claims
+                    **({"reason": "contradicted_goal"} if item.get("stage") == "goal-check" else {}),
+                    **({"false_claims": quotes} if corrected and (quotes := false_claims(item)) else {})))
         if decision and decision.get("decision") == "rejected" and attempts:
             final = attempts[-1]
             entry = next((v for v in archive["versions"] if v["version"] == decision["child"]), None)
@@ -348,6 +413,7 @@ CHECK_NAMES = {
     "applies": "tests", "static tests": "tests", "load test": "tests", "skill test": "tests",
     "replay": "replay", "fact-check": "fact-check", "skill-name check": "skill-name",
     "state-change": "state-change", "repeat": "repeat", "cite-check": "uncited_claim",
+    "goal-check": "contradicted_goal",
 }
 
 
@@ -430,7 +496,8 @@ def rejected_since_parent(archive: dict[str, Any], root: str, parent: Harness,
                     label = (item.get("factcheck") or {}).get("verdict") or "false"
                     dropped["label"] = label  # the label only, never the evidence
                 else:
-                    dropped["reason"] = str(item.get("reason") or "")[:160]
+                    # #24: the goal check's line whole, its counts come after the quote
+                    dropped["reason"] = str(item.get("reason") or "")[:None if item.get("stage") == "goal-check" else 160]
                 out["dropped"].append(dropped)
     return out
 
