@@ -35,6 +35,11 @@ claim it marks fix or delete that its edits leave in the harness gets one
 retry per round, inside the Propose stage (attempts.json keeps both replies
 under "fix_d"). What is still left, and a reply with no review, go to
 rejected_edits.jsonl when the store is brought up to date.
+
+Issue #24 (Fix E, by the config's `fix_e`): Validate's goal check
+(evolve/goal_check.py) reads the frames of every episode in the archive so
+far, and the repeat check lets corrected edits back in (evolve/rejected.py).
+Both leave their record in attempts.json, the archive and the CHANGELOG.
 """
 
 from __future__ import annotations
@@ -52,7 +57,7 @@ from evolve import analyze as analyze_mod
 from evolve.action_loop import EpisodeOutcome, frames_path, read_records, run_episode, trajectory_path
 from evolve.checkpoint import Checkpoint, StopRun, move_partial, read_json, write_json_atomic
 from evolve.factcheck import FactChecker
-from evolve import fix_c, fix_d
+from evolve import fix_c, fix_d, goal_check
 from scorer import for_game
 from evolve.harness import Harness, load_harness
 from evolve.propose import clear_block_on, meta_edits, rule_edits
@@ -214,6 +219,10 @@ def _state_change_lines(item: dict[str, Any]) -> list[str]:
     return lines
 
 
+def _untested_goal(item: dict[str, Any]) -> bool:
+    return (item.get("goal_check") or {}).get("verdict") == "untested"
+
+
 def changelog_section(harness: Harness, passed: list[dict[str, Any]], dropped: list[dict[str, Any]]) -> str:
     lines = [f"## {harness.version} (parent {harness.parent or '-'}, round {harness.round_index}) — {_now()}"]
     started = next((e for e in harness.edits if e.get("source") == "start-harness"), None)  # #22, Run B
@@ -226,8 +235,11 @@ def changelog_section(harness: Harness, passed: list[dict[str, Any]], dropped: l
         flag = " **UNVERIFIABLE**" if (p.get("factcheck") or {}).get("verdict") == "unverifiable" else ""
         if (p.get("state_change") or {}).get("verdict") == "unverifiable":
             flag += " **STATE-CHANGE UNVERIFIABLE**"
+        if _untested_goal(p):  # #24
+            flag += " **GOAL UNTESTED**"
         lines.append(f"- `{p['id']}` [{p['source']}]{flag} {p['what']} — {p['rationale']}".rstrip(" —"))
         lines.extend(_factcheck_lines(p))
+        lines.extend(goal_check.changelog_lines(p))
         lines.extend(_state_change_lines(p))
     if not passed:
         lines.append("- (none)")
@@ -235,6 +247,7 @@ def changelog_section(harness: Harness, passed: list[dict[str, Any]], dropped: l
     for d in dropped:
         lines.append(f"- `{d['id']}` [{d['source']}] {d['what']} — {d['stage']}: {d['reason']}")
         lines.extend(_factcheck_lines(d))
+        lines.extend(goal_check.changelog_lines(d))
         lines.extend(_missing_name_lines(d))
         lines.extend(_state_change_lines(d))
     if not dropped:
@@ -425,6 +438,9 @@ def _issue16_record(attempts: list[dict[str, Any]]) -> dict[str, Any]:
                              for r in (info.get("state_change") or {}).get("results") or []]
         repeat["edits_dropped"] += int((info.get("repeat") or {}).get("edits_dropped") or 0)
         repeat["repeats"] += [{"attempt": attempt["attempt"], **r} for r in (info.get("repeat") or {}).get("repeats") or []]
+        if "let_back" in (info.get("repeat") or {}):  # #24, E2
+            repeat.setdefault("let_back", []).extend(
+                {"attempt": attempt["attempt"], **r} for r in info["repeat"]["let_back"])
     if attempts:
         last = (attempts[-1].get("info") or {}).get("state_change") or {}
         state["every_step_regions"] = last.get("every_step_regions")
@@ -464,6 +480,9 @@ def run(
     if fix["cite_check"] and not use_factcheck:
         log("warning: fix_c.cite_check needs the fact-check's claims; with the fact-check off no edit is checked")
     fixd = fix_d.flags(cfg)  # #22
+    fixe = goal_check.flags(cfg)  # #24
+    if fixe["goal_check"] and not use_factcheck:
+        log("warning: fix_e.goal_check reads the fact-check's extraction; with the fact-check off no goal is checked")
     store = RejectedStore(os.path.join(paths.root, STORE_FILE)) if validate_cfg.get("repeat_check") else None
     if fixd["claims_review"] and store is None:
         log("warning: fix_d.claims_review logs to rejected_edits.jsonl, which only the repeat check keeps; "
@@ -471,7 +490,8 @@ def run(
 
     def sync_store() -> None:
         if store is not None:
-            added = sync_rejected(store, paths.root, archive, lambda name: load_harness(name, paths.harnesses))
+            added = sync_rejected(store, paths.root, archive, lambda name: load_harness(name, paths.harnesses),
+                                  corrected=fixe["corrected_edits"])
             if added:
                 log(f"  rejected-edit store: {added} new, {len(store.entries)} in all")
 
@@ -627,15 +647,20 @@ def run(
                     raw = current["rules"] + (meta["edits"] if meta else [])
                     checker = None
                     if use_factcheck:
-                        checker = FactChecker(cfg, fact_factory() if fact_factory else None, episodes)
+                        checker = FactChecker(cfg, fact_factory() if fact_factory else None, episodes,
+                                              goal_state=fixe["goal_check"])
                     sync_store()  # everything rejected up to here, this round's earlier attempt included
                     states = None
                     if use_state_change:
                         states = StateChangeChecker(cfg, episodes, for_game(cfg["game"]).read_state)
                     cites = fix_c.CiteChecker(report) if fix["cite_check"] else None
+                    goals = None
+                    if fixe["goal_check"] and use_factcheck:  # every episode of the run so far
+                        goals = goal_check.GoalChecker(goal_check.load_history(archive["versions"]))
                     _child, passed, dropped, info = validate(parent, raw, episodes, cfg, version, round_index,
                                                              log, factchecker=checker, rejected=store,
-                                                             state_checker=states, cite_checker=cites)
+                                                             state_checker=states, cite_checker=cites,
+                                                             goal_checker=goals)
                     over_cap = (meta or {}).get("over_cap") or []
                     for i, extra in enumerate(over_cap, start=1):
                         where = extra.get("name") or extra.get("index") or extra.get("indices")
@@ -660,6 +685,12 @@ def run(
                     cc = checked["info"]["cite_check"]
                     extra += (f"; cite check: {cc['cited']} cited, {cc['uncited']} dropped as uncited_claim, "
                               f"{cc['not checked']} not checked")
+                if "goal_check" in checked["info"]:
+                    gc = checked["info"]["goal_check"]
+                    extra += (f"; goal check: {gc['contradicted']} contradicted, {gc['supported']} supported, "
+                              f"{gc['untested']} untested over {gc['episodes']} episodes ({gc['clears']} clears)")
+                if checked["info"].get("repeat", {}).get("let_back"):
+                    extra += f"; {len(checked['info']['repeat']['let_back'])} corrected edit(s) let back in"
                 log(f"  3 validate: {len(checked['passed'])} passed, {len(checked['dropped'])} dropped "
                     f"(skill-name check: {names['edits_checked']} edits checked, "
                     f"{names['edits_rejected']} rejected{extra})")
@@ -673,6 +704,11 @@ def run(
         facts = _factcheck_record(validation["attempts"])
         names = _skill_name_record(validation["attempts"])
         checks16 = _issue16_record(validation["attempts"]) if (use_state_change or store is not None) else {}
+        fix_records: dict[str, Any] = {}
+        if fixd["claims_review"]:
+            fix_records["fix_d"] = fix_d.round_record(validation["attempts"])
+        if fixe["goal_check"]:
+            fix_records["goal_check"] = goal_check.round_record(validation["attempts"])
         sync_store()
 
         if not passed:
@@ -682,9 +718,7 @@ def run(
                 archive["rounds"].append({"round": round_index, "parent_before": parent_name, "child": None,
                                           "decision": "no valid edits", "parent_after": parent_name,
                                           "edits_dropped": _slim(all_dropped), "factcheck": facts,
-                                          "skill_names": names, **checks16,
-                                          **({"fix_d": fix_d.round_record(validation["attempts"])}
-                                             if fixd["claims_review"] else {})})
+                                          "skill_names": names, **checks16, **fix_records})
                 save_archive(paths, archive)
                 append_changelog(paths, f"## round {round_index}: no child (parent {parent_name})\n"
                                  f"Every proposed edit was dropped at Validate ({len(all_dropped)}).\n"
@@ -726,7 +760,7 @@ def run(
                       "factcheck": facts, "skill_names": names, **checks16,
                       "meta_analysis": [((a.get("meta") or {}).get("analysis")) for a in validation["attempts"]],
                       "meta_tokens": sum(_meta_tokens(a) for a in validation["attempts"]) + facts["extraction_tokens"],
-                      **({"fix_d": fix_d.round_record(validation["attempts"])} if fixd["claims_review"] else {})}
+                      **fix_records}
             archive["versions"].append(entry)
             after = version if entry["accepted"] else parent_name
             archive["rounds"].append({"round": round_index, "parent_before": parent_name, "child": version,

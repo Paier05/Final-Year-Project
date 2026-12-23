@@ -1,0 +1,202 @@
+# Issue #24 — evo-harness v9 on ft09, Level 1, on TC1 (Fix E), Run B.
+# Everything is #22's config_evolve_22.yaml (budgets, 5 seeds, gate, rules, v0,
+# scorer, checkpoint, Fix B, Fix C, Fix D, the 27B model for both roles with no
+# fallback) except what is marked "#24": Fix E (evolve/goal_check.py, E2 in
+# evolve/rejected.py) and C3 on.
+#
+#     Run B: python evolve_run.py --config config_evolve_24_c3.yaml --game ft09 \
+#                --run-dir runs/ft09-v9e-c3 --resume
+#
+# Run A is config_evolve_24.yaml. The two files differ only in
+# fix_c.cite_check, the experiment name and these comments; both runs start
+# from v0. No earlier run directory is touched.
+#
+# Credentials are NOT here. The endpoint URL and key are read from the
+# QWEN_BASE_URL and QWEN_API_KEY environment variables (or the gitignored
+# .env), and are never written to logs, archive.json or reports.
+
+experiment: "issue #24: evo-harness v9 (Fix E + C3) on {game} level 1"
+# #15: the game and the run directory come from --game and --run-dir. #24
+# runs ft09 only (Runs A and B); vc33 stays here for the tests.
+game: null
+root: null
+
+rounds: 5
+episodes_per_round: 5          # #16: 5 (#15: 3)
+# One episode per fixed seed, the same seeds for every version and round.
+seeds: [1, 2, 3, 4, 5]         # #16: 1-5 (#15: 1-3)
+parallel_episodes: 5           # #16: 5, all at once (#15: 3)
+
+# #16 change 5: after every action the player is told what it changed on
+# screen (evolve/frame_diff.py): the last `last_n` actions one line each, a
+# per-location click summary, and the full record as `action_log` in the
+# sandbox. Fixed infrastructure: the evolve loop cannot edit it.
+action_record:
+  enabled: true
+  last_n: 20
+  max_click_locations: 40
+
+# #15: the user's answer to the v0 audit (2026-11-25): v0 for ft09 and vc33 is
+# #14's v0 without its ls20 `knowledge` prompt. Nothing else in v0 changes.
+v0_drop_prompts: [knowledge]
+
+score:
+  # #15: each game has its own goal-progress scorer (scorer/<game>/score.py,
+  # documented in scorer/<game>/GAME_NOTES.md). Same contract as ls20's: a
+  # state scores sum(weight * part); an episode scores its best state; a
+  # clear = 1.0. --game picks the weights. The parts are not shown to the
+  # player or the Meta LLM.
+  by_game:
+    ft09:
+      weights:
+        tiles: 1.0        # 1 - win checks failing / failing at the start
+    vc33:
+      weights:
+        alignment: 1.0    # 1 - distance to the target / distance at the start
+
+gate:
+  # g = progress - lambda * cost per episode (evolve/score.py). As #14.
+  delta: 0.1
+  lambda: 0.5
+  epsilon: 0.05
+
+player:
+  # #20: the model #17's run actually used for both roles (flash was down;
+  # runs/ft09-v5/run_state.json). No fallback: if it is down, the part stops
+  # at its preflight and waits (the issue: do not switch models without the
+  # owner's approval).
+  model: "Qwen/Qwen3.8-27B-FP8"
+  fallback_model: null
+  temperature: 0.2
+  top_p: 0.9
+  max_tokens: 1500
+  thinking: "off"
+  request_timeout_s: 180
+  max_transient_retries: 2
+
+meta:
+  enabled: true
+  model: "Qwen/Qwen3.8-27B-FP8"    # #20: as the player
+  fallback_model: null
+  temperature: 0.3
+  top_p: 0.9
+  max_tokens: 8000
+  thinking: "off"
+  request_timeout_s: 600
+  max_transient_retries: 2
+  max_edits: 4
+  # #16 change 4: the Meta LLM's input lists every version rejected at the
+  # Gate whose parent is the current parent, and every edit dropped at
+  # Validate since that parent was accepted.
+  rejected_section: true
+
+analyze:
+  # #17 (Fix B): every cleared episode gets a "How the clear happened" block
+  # (clear step, game overs and restarts before it, actions after the last
+  # restart, the bar's fill, a notes warning) before its notes, and the rest
+  # of the Meta input shows nothing of the board of the attempt that cleared.
+  clear_block: true
+
+fix_c:
+  # #20 (Fix C, evolve/fix_c.py), every round, with or without a clear.
+  # C1: the fixed precedence paragraph (evolve/prompts/precedence.md) at the
+  # end of the Meta LLM's system prompt.
+  precedence: true
+  # C2: per episode, "### Measured facts (from game data)" (the Fix B block,
+  # then the episode's frame evidence), then "### Player notes (unverified,
+  # written by the player)" (the final notes, verbatim).
+  labels: true
+  # C3: a Meta LLM edit stating a game goal or rule must cite a measured fact
+  # (seed + step, or a quoted line) or is dropped as uncited_claim. #24: off
+  # in Run A, as in #20 and #22; on in Run B.
+  cite_check: true
+
+fix_d:
+  # #22 (Fix D, evolve/fix_d.py), every round, with or without a clear.
+  # D1: under each regular region of the frame evidence's part B, what its
+  # change depends on (actions, cells per step, per clicked cell; restarts
+  # apart) and its cells that differ from the start at every game over,
+  # after every restart and at every clear (Fix B's count).
+  region_dependence: true
+  # D1c: one fixed generic sentence (evolve/prompts/fix_d_regions.md) after
+  # the regular regions, only when there is one.
+  region_sentence: true
+  # D2a: in the CURRENT HARNESS section, text not in the seed v0 under
+  # "### Written by earlier Meta LLM rounds (unverified guesses, not measured)".
+  harness_labels: true
+  # D2b + D2c: the claims-review paragraph (evolve/prompts/fix_d_review.md)
+  # after C1's, a "claims_review" field in the reply; a claim marked fix or
+  # delete still in the child gets one retry per round, then
+  # stale_claim_kept; a reply without the field, no_claims_review (both in
+  # rejected_edits.jsonl). No edit is dropped by it.
+  claims_review: true
+
+fix_e:
+  # #24 (Fix E), every round, with or without a clear.
+  # E1 (evolve/goal_check.py): a goal an edit states as a screen state is
+  # looked up in the frames of every episode of the run so far, right after
+  # the fact-check. Reached in 2+ attempts without a clear, or not true at a
+  # clear: the edit is dropped as contradicted_goal. The claims come from the
+  # fact-check's one extraction call; no new model call.
+  goal_check: true
+  # E2 (evolve/rejected.py): an edit whose quoted false claims are gone, or
+  # that was dropped for a missing citation, is not a repeat.
+  corrected_edits: true
+
+factcheck:
+  # #15: each game's ground truth is built in scorer/<game>/ (the #14 ls20
+  # facts are not used for these games).
+  enabled: true
+  max_tokens: 6000
+
+budget:
+  # Same as #14 (the issue: "step budget per episode: same as #14").
+  max_actions: 200
+  actions_per_turn: 6
+  max_turns: 200
+  wall_clock_s: 14400
+  max_tokens_per_episode: 1200000
+  max_resets: 10
+  cell_time_limit_s: 10
+
+observation:
+  max_objects: 40
+  history_n: 10
+
+rules:
+  promote_min_episodes: 1
+  promote_min_calls: 2
+  max_promotions: 3
+  # Delete a skill never called in 10 evaluated episodes: the rule counts
+  # episodes, so with 5 seeds this is 2 rounds again (#16 change 1; #14's value).
+  delete_min_episodes: 10
+  # #16 change 3: a text edit repeats a rejected one at this similarity or above.
+  reject_similarity: 0.9
+
+validate:
+  max_system_chars: 14000
+  max_prompt_chars: 3000
+  min_steps: 3
+  max_steps: 10
+  max_step_chars: 400
+  max_skill_lines: 80
+  test_state_fractions: [0.0, 0.5, 0.9]
+  # #16 change 2: drop an action-taking skill whose actions change nothing
+  # from any of up to 5 restored states of the parent's episodes.
+  state_change: true
+  # #16 change 3: drop an edit that repeats one rejected earlier in the run
+  # (<run dir>/rejected_edits.jsonl), before the other checks.
+  repeat_check: true
+
+checkpoint:
+  job_time_limit_min: 360   # TC1 QoS normal: 6 h per job
+  stop_by_min: 340          # stop, save and exit cleanly by 5 h 40 min
+  factor: 1.5
+  stop_grace_s: 120
+  signal_grace_s: 10
+
+limits:
+  # Whole-run ceiling per game, checked before every round. Worst case
+  # 6 versions x 5 episodes x 1.2M = 36M, plus Meta and fact-check calls.
+  global_token_cap: 60000000   # #16: 60M (#15: 40M for 3 episodes)
+  abort_after_consecutive_rate_limits: 3

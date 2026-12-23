@@ -49,6 +49,13 @@ passed. An edit is kept only if every check that applies to it passes:
    or rule must cite, in its rationale, a step or a line of the measured
    facts the Meta LLM was shown; one that cites nothing that exists is
    dropped as `uncited_claim` (evolve/fix_c.py).
+11. **goal check** (#24, E1, if the config turns it on) -- between the
+   fact-check and the cite check: a goal the edit states as a screen state
+   is looked up in the frames of the run so far. Reached before without a
+   clear, or not true at a clear: dropped as `contradicted_goal`
+   (evolve/goal_check.py). With #24's `corrected_edits` (E2) the repeat
+   check lets back in an edit whose false claims are gone
+   (evolve/rejected.py).
 """
 
 from __future__ import annotations
@@ -60,6 +67,8 @@ from evolve.action_loop import action_record_cfg, build_sandbox
 from evolve.edits import EditError, Workspace, apply_edit, describe, normalise
 from evolve.factcheck import FactChecker, meta_facing_reason
 from evolve.fix_c import CiteChecker
+from evolve.goal_check import GoalChecker
+from evolve.goal_check import flags as fix_e_flags
 from evolve.harness import Harness
 from evolve.rejected import DEFAULT_SIMILARITY, RejectedStore
 from evolve.replay import ReplayResult, api_at_state, replay, states_along
@@ -261,10 +270,13 @@ def validate(
     rejected: RejectedStore | None = None,
     state_checker: StateChangeChecker | None = None,
     cite_checker: CiteChecker | None = None,
+    goal_checker: GoalChecker | None = None,
 ) -> tuple[Harness, list[dict[str, Any]], list[dict[str, Any]], dict[str, Any]]:
     ws = Workspace.from_parent(parent, version, round_index)
     threshold = float((cfg.get("rules") or {}).get("reject_similarity", DEFAULT_SIMILARITY))
+    corrected = fix_e_flags(cfg)["corrected_edits"]  # #24, E2
     repeats: list[dict[str, Any]] = []
+    let_back: list[dict[str, Any]] = []
     baselines = {e["episode"]: replay(e["records"], parent, cfg) for e in episodes}
     fidelity = {
         e: {"turns": b.turns, "reproduced": b.n_reproduced, "first_divergence": b.first_divergence}
@@ -288,7 +300,11 @@ def validate(
             edit = None
         if edit is not None and rejected is not None:
             # Repeats go first: a rejected edit is not re-tested (#16).
-            found = rejected.match(edit, parent, threshold)
+            found, let_in = rejected.find(edit, parent, threshold, corrected)
+            if found is None and let_in:
+                let_back.append({"id": edit_id, "source": source, "what": describe(edit), "corrects": let_in})
+                log(f"    let back {edit_id} [{source}] {describe(edit)}: corrects "
+                    + "; ".join(f"{c['id']} ({c['why']})" for c in let_in))
             if found is not None:
                 earlier, score = found
                 reason = (f"repeats rejected edit {earlier['id']} (round {earlier['round']}, "
@@ -364,6 +380,12 @@ def validate(
             checks.append({"check": "fact-check", "result": facts["summary"]})
             if facts["verdict"] == "false":
                 return fail("fact-check", meta_facing_reason(facts))
+        if goal_checker is not None:
+            goal = goal_checker.check(edit, out["facts"])
+            out["goal"] = goal
+            checks.append({"check": "goal-check", "result": goal["summary"]})
+            if goal["verdict"] == "contradicted":
+                return fail("goal-check", goal["reason"])
         if cite_checker is not None:
             cited = cite_checker.check(edit, out["facts"])
             out["cite"] = cited
@@ -389,7 +411,8 @@ def validate(
                            "rationale": edit.get("rationale", ""), "checks": result["checks"],
                            "replay_detail": result["detail"], "factcheck": facts,
                            **({"state_change": result["state_change"]} if result.get("state_change") else {}),
-                           **({"cite_check": result["cite"]} if result.get("cite") else {})})
+                           **({"cite_check": result["cite"]} if result.get("cite") else {}),
+                           **({"goal_check": result["goal"]} if result.get("goal") else {})})
             return
         log(f"    drop {edit_id} [{source}] {what}: {result['reason']}")
         item = {"id": edit_id, "source": source, "what": what, "stage": result["stage"],
@@ -400,6 +423,8 @@ def validate(
             item["state_change"] = result["state_change"]
         if result.get("cite"):
             item["cite_check"] = result["cite"]
+        if result.get("goal"):
+            item["goal_check"] = result["goal"]
         if result["stage"] == "skill-name check":
             item["missing_names"] = result["missing"]
             names_rejected.append({"id": edit_id, "source": source, "what": what,
@@ -458,9 +483,12 @@ def validate(
         info["factcheck_extraction"] = {k: v for k, v in factchecker.extraction.items()}
     if rejected is not None:
         info["repeat"] = {"store_entries": len(rejected.entries), "threshold": threshold,
-                          "edits_dropped": len(repeats), "repeats": repeats}
+                          "edits_dropped": len(repeats), "repeats": repeats,
+                          **({"let_back": let_back} if corrected else {})}
     if state_checker is not None:
         info["state_change"] = state_checker.info()
     if cite_checker is not None:
         info["cite_check"] = cite_checker.info()
+    if goal_checker is not None:
+        info["goal_check"] = goal_checker.info()
     return child, passed, dropped, info
