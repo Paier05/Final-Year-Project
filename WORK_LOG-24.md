@@ -252,7 +252,7 @@ shown to the owner at step 2.
   longer an independent test; test 2's F and the live runs are.
 - 48 diagnostic extraction calls were made from this computer, no Meta calls.
 
-### 2026-12-23 20:50 — Job 76690 cancelled; E1's extraction text changed; rerun waits for #23
+### 2026-12-23 20:45 — Job 76690 cancelled; E1's extraction text changed; rerun waits for #23
 
 - Owner (in chat): yes to cancelling 76690, changing the wording for the
   three cases, and rerunning tests 1 and 2 after #23's part.
@@ -272,9 +272,11 @@ shown to the owner at step 2.
   - **skills that never say they win: not fixed**, all four still dropped
     (1C_02, 1C_11, 1C_26, 1D_23). The model takes "to fill the progress bar"
     for a goal whatever the text says. That alone is 4 of 58 (7 %);
-  - every output with a bar goal in the trials (11) is still caught. 1D_11
+  - every output with a bar goal in the trials (10) is still caught. 1D_11
     (blocks one colour and the bar low) no longer is; it is not one of the 62.
 - The leak test stopped an example with a colour name ("blue"); replaced.
 - **619 checks pass** (617 + 2 on test 1's labels).
 - The rerun starts from nothing (all of test 2, D too: its "after" labels use
   the new text), once #23 has no job running or queued.
+- Commit 9b7c2d7 uploaded; the first run's results on TC1 moved to
+  `results/issue24/run1`. 76692 has run 26 min, expected to end about 00:05.
