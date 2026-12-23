@@ -150,7 +150,10 @@ class CiteChecker:
         if not facts.get("claims") and "could not be extracted" in str(facts.get("summary")):
             self.counts["not checked"] += 1
             return {"verdict": "not checked", "summary": "not checked (claims could not be extracted)"}
-        kinds = sorted({c.get("kind") for c in facts.get("claims") or [] if c.get("kind") in GOAL_RULE_KINDS})
+        kinds = {c.get("kind") for c in facts.get("claims") or [] if c.get("kind") in GOAL_RULE_KINDS}
+        if facts.get("goal_claims"):  # #24: a goal state is a stated goal, also when it is the only claim
+            kinds.add("goal_state")
+        kinds = sorted(kinds)
         if not kinds:
             return {"verdict": "n/a", "summary": "n/a (no goal or rule claim)"}
         cites = self.citations(str(edit.get("rationale") or ""))
