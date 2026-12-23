@@ -461,6 +461,34 @@ def _feedback(dropped: list[dict[str, Any]]) -> str:
     ) + "\nPropose edits that address these failures."
 
 
+def validate_edits(parent: Harness, edits: list[dict[str, Any]], over_cap: list[dict[str, Any]],
+                   episodes: list[dict[str, Any]], cfg: dict[str, Any], version: str, round_index: int,
+                   log: Callable[[str], None], *, report: dict[str, Any], versions: list[dict[str, Any]],
+                   store: RejectedStore | None, fact_factory: Callable[[], Any] | None,
+                   ) -> tuple[list[dict[str, Any]], list[dict[str, Any]], dict[str, Any]]:
+    """Validate with every check `cfg` turns on: (passed, dropped, info).
+    `episodes` are the parent's, `versions` the archive's so far. Also what
+    #24's offline replay runs (analysis/issue24_replay.py)."""
+    fix, fixe = fix_c.flags(cfg), goal_check.flags(cfg)
+    checker = states = goals = None
+    if bool((cfg.get("factcheck") or {}).get("enabled")):
+        checker = FactChecker(cfg, fact_factory() if fact_factory else None, episodes, goal_state=fixe["goal_check"])
+        if fixe["goal_check"]:  # #24: every episode of the run so far
+            goals = goal_check.GoalChecker(goal_check.load_history(versions))
+    if bool((cfg.get("validate") or {}).get("state_change")):
+        states = StateChangeChecker(cfg, episodes, for_game(cfg["game"]).read_state)
+    cites = fix_c.CiteChecker(report) if fix["cite_check"] else None
+    _child, passed, dropped, info = validate(parent, edits, episodes, cfg, version, round_index, log,
+                                             factchecker=checker, rejected=store, state_checker=states,
+                                             cite_checker=cites, goal_checker=goals)
+    for i, extra in enumerate(over_cap, start=1):
+        where = extra.get("name") or extra.get("index") or extra.get("indices")
+        dropped.append({"id": f"r{round_index}-x{i}", "source": "meta",
+                        "what": f"{extra.get('op')} {extra.get('target')} {where}", "stage": "propose",
+                        "reason": "over the per-round edit cap", "edit": extra})
+    return passed, dropped, info
+
+
 def run(
     cfg: dict[str, Any], paths: Paths, rounds: int,
     player_factory: Callable[[int], Any], meta_factory: Callable[[], Any] | None,
@@ -645,29 +673,10 @@ def run(
                     current = attempts[-1]
                     meta = current["meta"]
                     raw = current["rules"] + (meta["edits"] if meta else [])
-                    checker = None
-                    if use_factcheck:
-                        checker = FactChecker(cfg, fact_factory() if fact_factory else None, episodes,
-                                              goal_state=fixe["goal_check"])
                     sync_store()  # everything rejected up to here, this round's earlier attempt included
-                    states = None
-                    if use_state_change:
-                        states = StateChangeChecker(cfg, episodes, for_game(cfg["game"]).read_state)
-                    cites = fix_c.CiteChecker(report) if fix["cite_check"] else None
-                    goals = None
-                    if fixe["goal_check"] and use_factcheck:  # every episode of the run so far
-                        goals = goal_check.GoalChecker(goal_check.load_history(archive["versions"]))
-                    _child, passed, dropped, info = validate(parent, raw, episodes, cfg, version, round_index,
-                                                             log, factchecker=checker, rejected=store,
-                                                             state_checker=states, cite_checker=cites,
-                                                             goal_checker=goals)
-                    over_cap = (meta or {}).get("over_cap") or []
-                    for i, extra in enumerate(over_cap, start=1):
-                        where = extra.get("name") or extra.get("index") or extra.get("indices")
-                        dropped.append({"id": f"r{round_index}-x{i}", "source": "meta",
-                                        "what": f"{extra.get('op')} {extra.get('target')} {where}",
-                                        "stage": "propose", "reason": "over the per-round edit cap",
-                                        "edit": extra})
+                    passed, dropped, info = validate_edits(
+                        parent, raw, (meta or {}).get("over_cap") or [], episodes, cfg, version, round_index, log,
+                        report=report, versions=archive["versions"], store=store, fact_factory=fact_factory)
                     current.update(passed=passed, dropped=dropped, info=info)
                     _write_json(attempts_path, attempts)
                     return current

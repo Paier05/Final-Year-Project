@@ -359,5 +359,52 @@ def main() -> None:
     print("all self-tests passed")
 
 
+# The same tests in parts that do not depend on each other: --jobs N runs them
+# N at a time, each in its own process (#24: the smoke job has 15 minutes).
+BASE = ("sandbox_rules", "edit_semantics", "goal_score_rules", "gate_rule", "factcheck_rules", "parallel_isolation",
+        "validation_paths")
+PARTS = {
+    "scorer.tests22": "from scorer import tests22 as t; t.main()",
+    "scorer.tests20": "from scorer import tests20 as t; t.main()",
+    "evolve.selftest14": "from evolve import selftest14 as t; t.main()",
+    **{f"scorer.tests24 {g}": f"from scorer import tests24 as t; t.main([{g!r}])"
+       for g in ("replay", "smoke", "inputs", "loop", "off", "run20", "run16", "units", "saved")},
+    "scorer.tests16": "from scorer import tests16 as t; t.main()",
+    "scorer.tests17": "from scorer import tests17 as t; t.main()",
+    "evolve.selftest": "from evolve import selftest as t; [getattr(t, name)() for name in t.BASE]",
+    "scorer.tests": "from scorer import tests as t; t.main()",
+    "scorer.tests_stream": "from scorer import tests_stream as t; t.main()",
+}
+
+
+def parallel(jobs: int) -> int:
+    """Every part in its own process; prints each part's output when it ends.
+    Exit code 1 if any part fails."""
+    import subprocess
+    import sys
+    import time
+    from concurrent.futures import ThreadPoolExecutor, as_completed
+
+    def one(name: str) -> tuple[str, int, str, float]:
+        started = time.monotonic()
+        done = subprocess.run([sys.executable, "-c", PARTS[name]], stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                              text=True, encoding="utf-8", errors="replace", env={**os.environ, "PYTHONUTF8": "1"})
+        return name, done.returncode, done.stdout, time.monotonic() - started
+
+    results = []
+    with ThreadPoolExecutor(jobs) as pool:
+        for future in as_completed([pool.submit(one, name) for name in PARTS]):
+            name, code, output, seconds = future.result()
+            print(f"=== {name}: exit {code}, {seconds:.0f} s\n{output}", flush=True)
+            results.append((name, code, output.count("\n  ok  "), output.count("\n  FAIL")))
+    failed = [name for name, code, _ok, bad in results if code or bad]
+    print(f"{sum(r[2] for r in results)} checks ok in {len(results)} parts; failed parts: {failed or 'none'}")
+    return 1 if failed else 0
+
+
 if __name__ == "__main__":
+    import sys as _sys
+
+    if _sys.argv[1:2] == ["--jobs"]:
+        raise SystemExit(parallel(int(_sys.argv[2])))
     main()
