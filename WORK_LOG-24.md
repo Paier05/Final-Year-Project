@@ -217,7 +217,7 @@ shown to the owner at step 2.
 - A smoke check on this computer was started at 19:41 and stopped within a
   minute (not needed, the owner's question was misread); its folder removed.
 
-### 2026-12-23 20:25 — Smoke passed (76689); offline test 1 trips the stop rule: stopped, owner asked
+### 2026-12-23 20:17 — Smoke passed (76689); offline test 1 trips the stop rule: stopped, owner asked
 
 - **Job 76689 COMPLETED 0:0, 7 min 06 s**: 620 self-test checks and every
   preflight check; seed 1 finished, seeds 2-5 cut off and replayed.
