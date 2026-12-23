@@ -206,3 +206,13 @@ shown to the owner at step 2.
 - Not uploaded, nothing resubmitted: the issue says to stop on a failed smoke
   check, and to report and wait. The local timer that was to read the results
   stopped when the session closed; read by hand at 19:29.
+
+### 2026-12-23 19:44 — Smoke rerun = job 76689 (Run B's config), offline tests = job 76690
+
+- Owner (in chat): fix it and rerun. Commit d57a877 uploaded to
+  `~/evo-harness-24`; endpoint HTTP 200; queue empty right before the submit.
+- **Job 76689**: `cluster/job_smoke24.sh`, `config_evolve_24_c3.yaml`.
+  **Job 76690**: `cluster/job_replay24.sh` (tests 1 and 2, 240 min at most),
+  `--dependency=afterok:76689`: it starts only if the smoke check passes.
+- A smoke check on this computer was started at 19:41 and stopped within a
+  minute (not needed, the owner's question was misread); its folder removed.
