@@ -125,3 +125,26 @@ shown to the owner at step 2.
   times), `supported` in #16 from its first clear on.
 - Next: the owner's answer on (a) counts in the feedback line and (b) Run B.
   Nothing sent to the cluster or the model endpoint; credentials unused.
+
+### 2026-12-23 15:15 — Offline tests, smoke checks and job scripts prepared (nothing run on a model)
+
+- Step 2 posted: https://github.com/Paier05/Final-Year-Project/issues/24#issuecomment-7983220250
+- `evolve/loop.py`: the Validate step is now `validate_edits()`, called by the
+  loop and by the offline replay, so test 2 runs the real stage, not a copy.
+- `analysis/issue24_replay.py` (tests 1 and 2), `scorer/fixtures24` (#22's 120
+  replies and the rejected edits before each input's round, which the cluster
+  has no copy of; the rebuilt stores equal the runs' own files).
+- **Fixed before any result exists** (test 1's denominator, `EDIT_BAR`): of
+  #22's 78 outputs with a bar goal, 62 state one in their edits' text. The
+  other 16: only implied by a skill (3), no level given (4), one part with an
+  unknown block state (3), really a same-colour goal (3), not in the edits
+  (3). Validate reads the edits' text only. Both groups are reported.
+- **Rule-based edits left out of test 2.** At #16's round 5 the rules add two
+  skill deletes (`bfs_to_target`, `obstacle_map`) that always pass, so live
+  the "no edit survived" retry would not run there. Validating the Meta LLM's
+  edits alone is what the test is about; to be said with the results.
+- The D2c retry is off in test 2 for D, E and F, as when #22 saved D.
+- Smoke: three Fix E checks with real extraction calls, on #20's saved v0
+  episodes (a short smoke run does not fill the bar twice).
+- `python -m evolve.selftest --jobs N` runs the suite in 17 independent parts
+  (160 s here with 5; the smoke job has 15 min). **614 checks pass.**
