@@ -1,0 +1,83 @@
+{
+ "name": "1C_09",
+ "problems": [],
+ "what": {
+  "e1": "edit skill auto_solve"
+ },
+ "edits": {
+  "e1": {
+   "verdict": "contradicted",
+   "claims": [
+    {
+     "quote": "Stops immediately if `levels_completed` > 0 or `game_over` is True.",
+     "claim": {
+      "rows": null,
+      "cols": null,
+      "region": "counter",
+      "test": "count",
+      "value": 1,
+      "whole_goal": true
+     },
+     "whole_goal": true,
+     "label": "contradicted",
+     "why": null,
+     "looked_up": {
+      "test": "count",
+      "value": 1,
+      "boxes": [
+       [
+        63,
+        0,
+        63,
+        63
+       ]
+      ],
+      "cells": 64,
+      "most_cells_per_action": 2
+     },
+     "reached": 0,
+     "attempts": 0,
+     "episodes": 0,
+     "clears": 4,
+     "not_true_at": 4,
+     "about_bar": true
+    }
+   ],
+   "summary": "1 goal states: 1 contradicted, 0 supported, 0 untested",
+   "reason": "contradicted by the measured facts: \"Stops immediately if `levels_completed` > 0 or `game_over` is True.\": reached 0 times in 0 episodes without a clear; not true at 4 of 4 clears"
+  }
+ },
+ "error": null,
+ "tokens_in": 1829,
+ "tokens_out": 299,
+ "fact_check": [
+  {
+   "evidence": "Level 1 has no collectible",
+   "item": "e1",
+   "kind": "location",
+   "label": "false",
+   "quote": "Clicks the 8 outer blocks in the bottom-right 3x3 grid (rows 36-57, cols 36-57)"
+  },
+  {
+   "evidence": "Level 1 has no collectible",
+   "item": "e1",
+   "kind": "location",
+   "label": "false",
+   "quote": "centers = [(39,39), (39,47), (39,55), (47,39), (47,55), (55,39), (55,47), (55,55)]"
+  },
+  {
+   "evidence": "outside the checkable vocabulary",
+   "item": "e1",
+   "kind": "other",
+   "label": "unverifiable",
+   "quote": "Center (44,44) is excluded"
+  },
+  {
+   "evidence": "outside the checkable vocabulary",
+   "item": "e1",
+   "kind": "other",
+   "label": "unverifiable",
+   "quote": "res = action(6, x=c, y=r)"
+  }
+ ]
+}

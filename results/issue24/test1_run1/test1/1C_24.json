@@ -1,0 +1,68 @@
+{
+ "name": "1C_24",
+ "problems": [],
+ "what": {
+  "e1": "edit prompt game_hints"
+ },
+ "edits": {
+  "e1": {
+   "verdict": "n/a",
+   "claims": [],
+   "summary": "n/a (no goal state)"
+  }
+ },
+ "error": null,
+ "tokens_in": 1657,
+ "tokens_out": 817,
+ "fact_check": [
+  {
+   "evidence": "unknown object 'other'",
+   "item": "e1",
+   "kind": "location",
+   "label": "unverifiable",
+   "quote": "The goal is to fill the progress bar on row 63 with lime (11) cells. It starts with 0 lime cells and needs 64."
+  },
+  {
+   "evidence": "outside the checkable vocabulary",
+   "item": "e1",
+   "kind": "other",
+   "label": "unverifiable",
+   "quote": "The goal is to fill the progress bar on row 63 with lime (11) cells. It starts with 0 lime cells and needs 64."
+  },
+  {
+   "evidence": "unknown object 'other'",
+   "item": "e1",
+   "kind": "location",
+   "label": "unverifiable",
+   "quote": "There are 8 interactive 6x6 blocks in the bottom-right 3x3 grid area (rows 36-57, cols 36-57)."
+  },
+  {
+   "evidence": "unknown object 'other'",
+   "item": "e1",
+   "kind": "location",
+   "label": "unverifiable",
+   "quote": "The center block (rows 44-49, cols 44-49) is NOT interactive."
+  },
+  {
+   "evidence": "outside the checkable vocabulary",
+   "item": "e1",
+   "kind": "other",
+   "label": "unverifiable",
+   "quote": "Clicking any of the 8 outer blocks toggles its color (cyan 8 <-> maroon 9) and advances the progress bar by 2 lime cells."
+  },
+  {
+   "evidence": "outside the checkable vocabulary",
+   "item": "e1",
+   "kind": "other",
+   "label": "unverifiable",
+   "quote": "You need exactly 32 effective clicks on the outer blocks to fill the bar (32 * 2 = 64)."
+  },
+  {
+   "evidence": "outside the checkable vocabulary",
+   "item": "e1",
+   "kind": "other",
+   "label": "unverifiable",
+   "quote": "Use `auto_solve()` to automatically click the outer blocks until the level is cleared. It handles the round-robin clicking and stops when `levels_completed` > 0."
+  }
+ ]
+}

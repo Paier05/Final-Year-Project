@@ -1,0 +1,129 @@
+{
+ "name": "1D_22",
+ "problems": [],
+ "what": {
+  "e1": "edit prompt game_hints",
+  "e2": "edit skill auto_solve"
+ },
+ "edits": {
+  "e1": {
+   "verdict": "contradicted",
+   "claims": [
+    {
+     "quote": "The level clears when the bar is nearly empty (around 6/64 filled).",
+     "claim": {
+      "region": "counter",
+      "test": "count",
+      "value": 6,
+      "whole_goal": true
+     },
+     "whole_goal": true,
+     "label": "contradicted",
+     "why": null,
+     "looked_up": {
+      "test": "count",
+      "value": 6,
+      "boxes": [
+       [
+        63,
+        0,
+        63,
+        63
+       ]
+      ],
+      "cells": 64,
+      "most_cells_per_action": 2
+     },
+     "reached": 110,
+     "attempts": 110,
+     "episodes": 23,
+     "clears": 4,
+     "not_true_at": 3,
+     "about_bar": true
+    }
+   ],
+   "summary": "1 goal states: 1 contradicted, 0 supported, 0 untested",
+   "reason": "contradicted by the measured facts: \"The level clears when the bar is nearly empty (around 6/64 filled).\": reached 110 times in 23 episodes without a clear; not true at 3 of 4 clears"
+  },
+  "e2": {
+   "verdict": "n/a",
+   "claims": [],
+   "summary": "n/a (no goal state)"
+  }
+ },
+ "error": null,
+ "tokens_in": 2016,
+ "tokens_out": 662,
+ "fact_check": [
+  {
+   "evidence": "unknown object 'other'",
+   "item": "e1",
+   "kind": "location",
+   "label": "unverifiable",
+   "quote": "The only interactive elements are the 6x6 blocks in the bottom-right 3x3 grid area (rows 36-57, cols 36-57)."
+  },
+  {
+   "evidence": "outside the checkable vocabulary",
+   "item": "e1",
+   "kind": "other",
+   "label": "unverifiable",
+   "quote": "Clicking on these blocks toggles their color (cyan 8 <-> maroon 9)"
+  },
+  {
+   "evidence": "role 'other' is not checkable",
+   "item": "e1",
+   "kind": "colour_role",
+   "label": "unverifiable",
+   "quote": "The progress bar starts full (64/64 teal)"
+  },
+  {
+   "evidence": "role 'other' is not checkable",
+   "item": "e1",
+   "kind": "colour_role",
+   "label": "unverifiable",
+   "quote": "empties as you click (teal 12 -> lime 11)"
+  },
+  {
+   "evidence": "the level clears when every tile next to the pattern has the colour the pattern asks for (equal to its centre where its pixel is 0, different elsewhere)",
+   "item": "e1",
+   "kind": "goal_requirement",
+   "label": "unverifiable",
+   "quote": "GOAL: EMPTY the progress bar. The level clears when the bar is nearly empty (around 6/64 filled)."
+  },
+  {
+   "evidence": "outside the checkable vocabulary",
+   "item": "e1",
+   "kind": "other",
+   "label": "unverifiable",
+   "quote": "DO NOT try to fill the bar to 64/64. That causes a game over and restart."
+  },
+  {
+   "evidence": "unknown object 'other'",
+   "item": "e2",
+   "kind": "location",
+   "label": "unverifiable",
+   "quote": "Clicks the 8 outer blocks in the bottom-right 3x3 grid (rows 36-57, cols 36-57)"
+  },
+  {
+   "evidence": "outside the checkable vocabulary",
+   "item": "e2",
+   "kind": "other",
+   "label": "unverifiable",
+   "quote": "Stops immediately if `levels_completed` > 0 or `game_over` is True."
+  },
+  {
+   "evidence": "outside the checkable vocabulary",
+   "item": "e2",
+   "kind": "other",
+   "label": "unverifiable",
+   "quote": "Also stops if the progress bar is nearly empty (lime count < 10) to avoid game over."
+  },
+  {
+   "evidence": "no recorded states to run the skill on",
+   "item": "e2",
+   "kind": "skill_output",
+   "label": "unverifiable",
+   "quote": "Returns a summary of actions taken and the final state."
+  }
+ ]
+}

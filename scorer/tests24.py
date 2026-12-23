@@ -758,6 +758,16 @@ def replay_checks() -> None:
           == data["outputs"]["1D_01"]["reply"] and "goal_check" not in d_run["attempts"][0]["info"]
           and "goal_check" in e_run["attempts"][0]["info"],
           "D and E start from #22's same saved reply; D runs without the goal check, E with it")
+    sent = {}
+    for name in ("1C_01", "2C_01"):
+        with open(os.path.join(out, "test1", f"{name}.json"), encoding="utf-8") as handle:
+            sent[name] = json.load(handle)["labels_sent"][0]
+    check(test1["summary"]["claims_with_unknown_labels"] == 0 and sent == {"1C_01": "r5-e1", "2C_01": "r3-e1"},
+          "test 1 labels the edits as the round did (r5-e1), and counts claims that come back with another label")
+    counter = replay.CountLabels(OfflineStub(), {"e9"})
+    counter.complete([{"role": "system", "content": "You extract checkable factual claims"},
+                      {"role": "user", "content": "=== edit r1-e1: x\nThe goal is to fill the progress bar."}])
+    check(counter.unknown == 1, "a claim with a label that was not sent is counted")
     check(replay.test2_one("1D", 1, out).endswith("already saved") and replay.test1_one("1C_01", out).endswith(
         "already saved"), "a rerun asks for nothing already saved")
 

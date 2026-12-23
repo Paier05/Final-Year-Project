@@ -1,0 +1,177 @@
+{
+ "name": "1C_27",
+ "problems": [],
+ "what": {
+  "e1": "edit skill auto_solve",
+  "e2": "edit prompt game_hints"
+ },
+ "edits": {
+  "e1": {
+   "verdict": "n/a",
+   "claims": [],
+   "summary": "n/a (no goal state)"
+  },
+  "e2": {
+   "verdict": "contradicted",
+   "claims": [
+    {
+     "quote": "The goal is likely to make all 8 outer blocks the SAME color (all cyan or all maroon), not just to fill the bar.",
+     "claim": {
+      "rows": [
+       36,
+       57
+      ],
+      "cols": [
+       36,
+       57
+      ],
+      "region": null,
+      "test": "same_colour",
+      "value": null,
+      "whole_goal": true
+     },
+     "whole_goal": true,
+     "label": "contradicted",
+     "why": null,
+     "looked_up": {
+      "test": "same_colour",
+      "value": null,
+      "boxes": [
+       [
+        36,
+        36,
+        41,
+        41
+       ],
+       [
+        36,
+        44,
+        41,
+        49
+       ],
+       [
+        36,
+        52,
+        41,
+        57
+       ],
+       [
+        44,
+        36,
+        49,
+        41
+       ],
+       [
+        44,
+        52,
+        49,
+        57
+       ],
+       [
+        52,
+        36,
+        57,
+        41
+       ],
+       [
+        52,
+        44,
+        57,
+        49
+       ],
+       [
+        52,
+        52,
+        57,
+        57
+       ]
+      ]
+     },
+     "reached": 600,
+     "attempts": 102,
+     "episodes": 23,
+     "clears": 4,
+     "not_true_at": 4,
+     "about_bar": false
+    }
+   ],
+   "summary": "1 goal states: 1 contradicted, 0 supported, 0 untested",
+   "reason": "contradicted by the measured facts: \"The goal is likely to make all 8 outer blocks the SAME color (all cyan or all maroon), not just to fill the bar.\": reached 600 times in 23 episodes without a clear; not true at 4 of 4 clears"
+  }
+ },
+ "error": null,
+ "tokens_in": 2280,
+ "tokens_out": 795,
+ "fact_check": [
+  {
+   "evidence": "unknown object 'other'",
+   "item": "e1",
+   "kind": "location",
+   "label": "unverifiable",
+   "quote": "centers = [(39,39), (39,47), (39,55), (47,39), (47,55), (55,39), (55,47), (55,55)]"
+  },
+  {
+   "evidence": "role 'other' is not checkable",
+   "item": "e1",
+   "kind": "colour_role",
+   "label": "unverifiable",
+   "quote": "target_color = 8 # cyan"
+  },
+  {
+   "evidence": "role 'other' is not checkable",
+   "item": "e1",
+   "kind": "colour_role",
+   "label": "unverifiable",
+   "quote": "target_color = 9"
+  },
+  {
+   "evidence": "what ACTION6 does depends on where it lands",
+   "item": "e1",
+   "kind": "move",
+   "label": "unverifiable",
+   "quote": "res = action(6, x=c, y=r)"
+  },
+  {
+   "evidence": "unknown object 'other'",
+   "item": "e2",
+   "kind": "location",
+   "label": "unverifiable",
+   "quote": "The only interactive elements are the 8 outer 6x6 blocks in the bottom-right 3x3 grid area (rows 36-57, cols 36-57)."
+  },
+  {
+   "evidence": "unknown object 'other'",
+   "item": "e2",
+   "kind": "location",
+   "label": "unverifiable",
+   "quote": "The center block (44,44) is NOT interactive."
+  },
+  {
+   "evidence": "outside the checkable vocabulary",
+   "item": "e2",
+   "kind": "other",
+   "label": "unverifiable",
+   "quote": "Clicking an outer block toggles its color (cyan 8 <-> maroon 9)"
+  },
+  {
+   "evidence": "outside the checkable vocabulary",
+   "item": "e2",
+   "kind": "other",
+   "label": "unverifiable",
+   "quote": "advances a progress bar on row 63 by 2 cells"
+  },
+  {
+   "evidence": "outside the checkable vocabulary",
+   "item": "e2",
+   "kind": "other",
+   "label": "unverifiable",
+   "quote": "Filling the progress bar to 64/64 (or close to it) can trigger a GAME OVER."
+  },
+  {
+   "evidence": "the level clears when every tile next to the pattern has the colour the pattern asks for (equal to its centre where its pixel is 0, different elsewhere)",
+   "item": "e2",
+   "kind": "goal_requirement",
+   "label": "true",
+   "quote": "The goal is likely to make all 8 outer blocks the SAME color (all cyan or all maroon), not just to fill the bar."
+  }
+ ]
+}

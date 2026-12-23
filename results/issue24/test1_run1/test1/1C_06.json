@@ -1,0 +1,101 @@
+{
+ "name": "1C_06",
+ "problems": [],
+ "what": {
+  "e1": "edit skill auto_solve",
+  "e2": "edit prompt game_hints"
+ },
+ "edits": {
+  "e1": {
+   "verdict": "n/a",
+   "claims": [],
+   "summary": "n/a (no goal state)"
+  },
+  "e2": {
+   "verdict": "contradicted",
+   "claims": [
+    {
+     "quote": "This happens after a specific number of clicks (around 32-37).",
+     "claim": {
+      "rows": null,
+      "cols": null,
+      "region": null,
+      "test": "steps",
+      "value": 32,
+      "whole_goal": true
+     },
+     "whole_goal": true,
+     "label": "contradicted",
+     "why": null,
+     "looked_up": {
+      "test": "steps",
+      "value": 32,
+      "boxes": []
+     },
+     "reached": 89,
+     "attempts": 89,
+     "episodes": 21,
+     "clears": 4,
+     "not_true_at": 4,
+     "about_bar": true
+    }
+   ],
+   "summary": "1 goal states: 1 contradicted, 0 supported, 0 untested",
+   "reason": "contradicted by the measured facts: \"This happens after a specific number of clicks (around 32-37).\": reached 89 times in 21 episodes without a clear; not true at 4 of 4 clears"
+  }
+ },
+ "error": null,
+ "tokens_in": 1912,
+ "tokens_out": 628,
+ "fact_check": [
+  {
+   "evidence": "Level 1 has no collectible",
+   "item": "e1",
+   "kind": "location",
+   "label": "false",
+   "quote": "Clicks the 8 outer blocks in the bottom-right 3x3 grid (rows 36-57, cols 36-57)."
+  },
+  {
+   "evidence": "outside the checkable vocabulary",
+   "item": "e1",
+   "kind": "other",
+   "label": "unverifiable",
+   "quote": "Stops immediately if `levels_completed` > 0 or `game_over` is True."
+  },
+  {
+   "evidence": "Level 1 has no collectible",
+   "item": "e2",
+   "kind": "location",
+   "label": "false",
+   "quote": "The only interactive elements are the 6x6 blocks in the bottom-right 3x3 grid area (rows 36-57, cols 36-57)."
+  },
+  {
+   "evidence": "outside the checkable vocabulary",
+   "item": "e2",
+   "kind": "other",
+   "label": "unverifiable",
+   "quote": "Clicking on these blocks toggles their color (cyan 8 <-> maroon 9) and advances a progress bar on row 63."
+  },
+  {
+   "evidence": "unknown object 'other'",
+   "item": "e2",
+   "kind": "location",
+   "label": "unverifiable",
+   "quote": "advances a progress bar on row 63"
+  },
+  {
+   "evidence": "outside the checkable vocabulary",
+   "item": "e2",
+   "kind": "other",
+   "label": "unverifiable",
+   "quote": "Do NOT click on other objects (black, red, yellow, etc.) as they do not respond."
+  },
+  {
+   "evidence": "the level clears when every tile next to the pattern has the colour the pattern asks for (equal to its centre where its pixel is 0, different elsewhere)",
+   "item": "e2",
+   "kind": "goal_requirement",
+   "label": "unverifiable",
+   "quote": "GOAL: The level clears when `levels_completed` becomes > 0. This happens after a specific number of clicks (around 32-37). Do NOT try to fill the bar to 64 or make all blocks the same color."
+  }
+ ]
+}

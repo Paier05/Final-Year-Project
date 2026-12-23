@@ -107,7 +107,8 @@ def show(what: str, first: int, last: int) -> None:
             saved = _load("test1", f"{name.split()[0]}.json")
             print(f"## {name} ({saved['what'].get(name.split()[1])}) [{item['group']}]")
             for claim in item["claims"]:
-                print(f"   {claim['label']}: \"{claim['quote']}\" -- {claim['why']}")
+                print(f"   {claim['label']}: \"{claim['quote']}\"")
+            print(f"   {saved['edits'][name.split()[1]].get('reason')}")
         return
     for index in range(first, last + 1):
         path = os.path.join(OUT, f"{what}_{index:02d}.json")

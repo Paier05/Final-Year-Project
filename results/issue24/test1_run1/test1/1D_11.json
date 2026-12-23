@@ -1,0 +1,203 @@
+{
+ "name": "1D_11",
+ "problems": [],
+ "what": {
+  "e1": "edit prompt game_hints",
+  "e2": "edit skill auto_solve"
+ },
+ "edits": {
+  "e1": {
+   "verdict": "contradicted",
+   "claims": [
+    {
+     "quote": "Top-Left (36,36)=Maroon, Top-Mid (36,44)=Maroon, Top-Right (36,52)=Maroon, Mid-Left (44,36)=Maroon, Mid-Right (44,52)=Maroon, Bot-Left (52,36)=Maroon, Bot-Mid (52,44)=Maroon, Bot-Right (52,52)=Maroon",
+     "claim": {
+      "rows": [
+       36,
+       52
+      ],
+      "cols": [
+       36,
+       52
+      ],
+      "region": null,
+      "test": "same_colour",
+      "value": "maroon",
+      "whole_goal": false
+     },
+     "whole_goal": false,
+     "label": "contradicted",
+     "why": null,
+     "looked_up": {
+      "test": "same_colour",
+      "value": "maroon",
+      "boxes": [
+       [
+        36,
+        36,
+        41,
+        41
+       ],
+       [
+        36,
+        44,
+        41,
+        49
+       ],
+       [
+        36,
+        52,
+        41,
+        52
+       ],
+       [
+        44,
+        36,
+        49,
+        41
+       ],
+       [
+        44,
+        52,
+        49,
+        52
+       ],
+       [
+        52,
+        36,
+        52,
+        41
+       ],
+       [
+        52,
+        44,
+        52,
+        49
+       ],
+       [
+        52,
+        52,
+        52,
+        52
+       ]
+      ]
+     },
+     "reached": 457,
+     "attempts": 81,
+     "episodes": 20,
+     "clears": 4,
+     "not_true_at": 4,
+     "about_bar": false
+    },
+    {
+     "quote": "while the bar is low (e.g., < 10%)",
+     "claim": {
+      "rows": [
+       63,
+       63
+      ],
+      "cols": [
+       0,
+       63
+      ],
+      "region": "counter",
+      "test": "count",
+      "value": 6,
+      "whole_goal": false
+     },
+     "whole_goal": false,
+     "label": "contradicted",
+     "why": null,
+     "looked_up": {
+      "test": "count",
+      "value": 6,
+      "boxes": [
+       [
+        63,
+        0,
+        63,
+        63
+       ]
+      ],
+      "cells": 64,
+      "most_cells_per_action": 2
+     },
+     "reached": 110,
+     "attempts": 110,
+     "episodes": 23,
+     "clears": 4,
+     "not_true_at": 3,
+     "about_bar": true
+    }
+   ],
+   "summary": "2 goal states: 2 contradicted, 0 supported, 0 untested",
+   "reason": "contradicted by the measured facts: \"Top-Left (36,36)=Maroon, Top-Mid (36,44)=Maroon, Top-Right (36,52)=Maroon, Mid-Left (44,36)=Maroon, Mid-Right (44,52)=Maroon, Bot-Left (52,36)=Maroon, Bot-Mid (52,44)=Maroon, Bot-Right (52,52)=Maroon\": reached 457 times in 20 episodes without a clear; not true at 4 of 4 clears | contradicted by the measured facts: \"while the bar is low (e.g., < 10%)\": reached 110 times in 23 episodes without a clear; not true at 3 of 4 clears"
+  },
+  "e2": {
+   "verdict": "n/a",
+   "claims": [],
+   "summary": "n/a (no goal state)"
+  }
+ },
+ "error": null,
+ "tokens_in": 2237,
+ "tokens_out": 808,
+ "fact_check": [
+  {
+   "evidence": "unknown object 'other'",
+   "item": "e1",
+   "kind": "location",
+   "label": "unverifiable",
+   "quote": "8 outer 6x6 blocks in the bottom-right 3x3 grid (rows 36-57, cols 36-57). The center block (44,44) is NOT interactive."
+  },
+  {
+   "evidence": "outside the checkable vocabulary",
+   "item": "e1",
+   "kind": "other",
+   "label": "unverifiable",
+   "quote": "Clicking an outer block toggles its color (cyan 8 <-> maroon 9)"
+  },
+  {
+   "evidence": "outside the checkable vocabulary",
+   "item": "e1",
+   "kind": "other",
+   "label": "unverifiable",
+   "quote": "advances the progress bar on row 63 by 2 cells (teal 12 -> lime 11)"
+  },
+  {
+   "evidence": "outside the checkable vocabulary",
+   "item": "e1",
+   "kind": "other",
+   "label": "unverifiable",
+   "quote": "Filling the progress bar to 64/64 lime cells causes a GAME OVER (restart)."
+  },
+  {
+   "evidence": "the level clears when every tile next to the pattern has the colour the pattern asks for (equal to its centre where its pixel is 0, different elsewhere)",
+   "item": "e1",
+   "kind": "goal_requirement",
+   "label": "unverifiable",
+   "quote": "The level clears when a specific configuration of blocks is reached while the bar is low (e.g., < 10%)."
+  },
+  {
+   "evidence": "outside the checkable vocabulary",
+   "item": "e1",
+   "kind": "other",
+   "label": "unverifiable",
+   "quote": "Top-Left (36,36)=Maroon, Top-Mid (36,44)=Maroon, Top-Right (36,52)=Maroon, Mid-Left (44,36)=Maroon, Mid-Right (44,52)=Maroon, Bot-Left (52,36)=Maroon, Bot-Mid (52,44)=Maroon, Bot-Right (52,52)=Maroon."
+  },
+  {
+   "evidence": "role 'other' is not checkable",
+   "item": "e2",
+   "kind": "colour_role",
+   "label": "unverifiable",
+   "quote": "target_colour = 9  # Maroon"
+  },
+  {
+   "evidence": "role 'other' is not checkable",
+   "item": "e2",
+   "kind": "colour_role",
+   "label": "unverifiable",
+   "quote": "lime_count = np.sum(g[63, :] == 11)"
+  }
+ ]
+}

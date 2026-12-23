@@ -1,0 +1,109 @@
+{
+ "name": "1D_18",
+ "problems": [],
+ "what": {
+  "e1": "edit prompt game_hints",
+  "e2": "edit skill auto_solve"
+ },
+ "edits": {
+  "e1": {
+   "verdict": "n/a",
+   "claims": [],
+   "summary": "n/a (no goal state)"
+  },
+  "e2": {
+   "verdict": "n/a",
+   "claims": [],
+   "summary": "n/a (no goal state)"
+  }
+ },
+ "error": null,
+ "tokens_in": 2046,
+ "tokens_out": 677,
+ "fact_check": [
+  {
+   "evidence": "unknown object 'other'",
+   "item": "e1",
+   "kind": "location",
+   "label": "unverifiable",
+   "quote": "The only interactive elements are the 8 outer 6x6 blocks in the bottom-right 3x3 grid (rows 36-57, cols 36-57)."
+  },
+  {
+   "evidence": "outside the checkable vocabulary",
+   "item": "e1",
+   "kind": "other",
+   "label": "unverifiable",
+   "quote": "The center block (44,44) is NOT interactive."
+  },
+  {
+   "evidence": "outside the checkable vocabulary",
+   "item": "e1",
+   "kind": "other",
+   "label": "unverifiable",
+   "quote": "Clicking an outer block toggles its color (cyan 8 <-> maroon 9)"
+  },
+  {
+   "evidence": "outside the checkable vocabulary",
+   "item": "e1",
+   "kind": "other",
+   "label": "unverifiable",
+   "quote": "advances the progress bar on row 63 by 2 cells (teal 12 -> lime 11)"
+  },
+  {
+   "evidence": "outside the checkable vocabulary",
+   "item": "e1",
+   "kind": "other",
+   "label": "unverifiable",
+   "quote": "Filling the progress bar to 64/64 causes a GAME OVER."
+  },
+  {
+   "evidence": "outside the checkable vocabulary",
+   "item": "e1",
+   "kind": "other",
+   "label": "unverifiable",
+   "quote": "In the successful episode, the level cleared at step 37 when the bar was only 6/64 filled."
+  },
+  {
+   "evidence": "outside the checkable vocabulary",
+   "item": "e2",
+   "kind": "other",
+   "label": "unverifiable",
+   "quote": "Clicks the 8 outer blocks in the bottom-right 3x3 grid (rows 36-57, cols 36-57) in a round-robin fashion."
+  },
+  {
+   "evidence": "outside the checkable vocabulary",
+   "item": "e2",
+   "kind": "other",
+   "label": "unverifiable",
+   "quote": "Stops immediately if `levels_completed` > 0 or `game_over` is True."
+  },
+  {
+   "evidence": "outside the checkable vocabulary",
+   "item": "e2",
+   "kind": "other",
+   "label": "unverifiable",
+   "quote": "Returns a summary of actions taken and the final state."
+  },
+  {
+   "evidence": "outside the checkable vocabulary",
+   "item": "e2",
+   "kind": "other",
+   "label": "unverifiable",
+   "quote": "centers = [(39,39), (39,47), (39,55), (47,39), (47,55), (55,39), (55,47), (55,55)]"
+  },
+  {
+   "evidence": "outside the checkable vocabulary",
+   "item": "e2",
+   "kind": "other",
+   "label": "unverifiable",
+   "quote": "res = action(6, x=c, y=r)"
+  },
+  {
+   "evidence": "outside the checkable vocabulary",
+   "item": "e2",
+   "kind": "other",
+   "label": "unverifiable",
+   "quote": "if status()[\"turn_actions_left\"] <= 1: return ..."
+  }
+ ]
+}

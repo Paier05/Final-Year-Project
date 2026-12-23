@@ -1,0 +1,81 @@
+{
+ "name": "1D_07",
+ "problems": [],
+ "what": {
+  "e1": "edit prompt game_hints",
+  "e2": "edit skill auto_solve"
+ },
+ "edits": {
+  "e1": {
+   "verdict": "n/a",
+   "claims": [],
+   "summary": "n/a (no goal state)"
+  },
+  "e2": {
+   "verdict": "n/a",
+   "claims": [],
+   "summary": "n/a (no goal state)"
+  }
+ },
+ "error": null,
+ "tokens_in": 2095,
+ "tokens_out": 518,
+ "fact_check": [
+  {
+   "evidence": "unknown object 'other'",
+   "item": "e1",
+   "kind": "location",
+   "label": "unverifiable",
+   "quote": "The only interactive elements are the 8 outer 6x6 blocks in the bottom-right 3x3 grid area (rows 36-57, cols 36-57)."
+  },
+  {
+   "evidence": "outside the checkable vocabulary",
+   "item": "e1",
+   "kind": "other",
+   "label": "unverifiable",
+   "quote": "The center block (44,44) is NOT interactive."
+  },
+  {
+   "evidence": "outside the checkable vocabulary",
+   "item": "e1",
+   "kind": "other",
+   "label": "unverifiable",
+   "quote": "Clicking on these blocks toggles their color (cyan 8 <-> maroon 9)"
+  },
+  {
+   "evidence": "outside the checkable vocabulary",
+   "item": "e1",
+   "kind": "other",
+   "label": "unverifiable",
+   "quote": "advances a progress bar on row 63 by 2 cells"
+  },
+  {
+   "evidence": "outside the checkable vocabulary",
+   "item": "e1",
+   "kind": "other",
+   "label": "unverifiable",
+   "quote": "Filling the progress bar to 64/64 causes a GAME OVER (restart), not a level clear."
+  },
+  {
+   "evidence": "outside the checkable vocabulary",
+   "item": "e1",
+   "kind": "other",
+   "label": "unverifiable",
+   "quote": "The level cleared at 6/64 progress in the successful episode."
+  },
+  {
+   "evidence": "lime is step_counter",
+   "item": "e2",
+   "kind": "colour_role",
+   "label": "true",
+   "quote": "lime_count = np.sum(g == 11)"
+  },
+  {
+   "evidence": "role 'other' is not checkable",
+   "item": "e2",
+   "kind": "colour_role",
+   "label": "unverifiable",
+   "quote": "target_color = 8"
+  }
+ ]
+}

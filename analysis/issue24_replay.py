@@ -158,6 +158,24 @@ class FirstReply:
                              raw_finish_reason=self.saved["finish_reason"])
 
 
+class CountLabels:
+    """Passes a call through and counts the claims whose edit label is not one
+    that was sent: extract_claims leaves those out without a word."""
+
+    def __init__(self, client: Any, known: set[str]) -> None:
+        self.client, self.known, self.unknown = client, known, 0
+
+    def complete(self, messages: list[dict[str, str]], max_tokens: int | None = None) -> Any:
+        from evolve.factcheck import parse_claims
+
+        response = self.client.complete(messages, max_tokens=max_tokens)
+        try:
+            self.unknown = sum(str(c.get("edit")) not in self.known for c in parse_claims(response.text))
+        except ValueError:
+            pass
+        return response
+
+
 def goal_labels(edits: list[dict[str, Any]], cfg: dict[str, Any], key: str) -> dict[str, Any]:
     """The new extraction (one call) and E1 on these edits, whatever the other
     checks say: {"edits": {id: result}, "error", tokens}."""
@@ -167,7 +185,8 @@ def goal_labels(edits: list[dict[str, Any]], cfg: dict[str, Any], key: str) -> d
     state = _STATE["rounds"][key]
     if "history" not in state:
         state["history"] = load_history(state["versions"])
-    facts = FactChecker(cfg, _client(cfg), [], goal_state=True)
+    client = CountLabels(_client(cfg), {e["id"] for e in edits})
+    facts = FactChecker(cfg, client, [], goal_state=True)
     facts.prepare(edits)
     goals = GoalChecker(state["history"])
     out = {}
@@ -177,7 +196,7 @@ def goal_labels(edits: list[dict[str, Any]], cfg: dict[str, Any], key: str) -> d
             {"quote": str(c.get("quote", ""))[:200], "claim": {k: v for k, v in c.items()
                                                                if k not in ("edit", "quote", "kind")}}
             for c in claims if c.get("kind") == "goal_state"]})
-    return {"edits": out, "error": facts.extraction.get("error"), "tokens_in": facts.extraction["tokens_in"],
+    return {"edits": out, "error": facts.extraction.get("error"), "unknown_labels": client.unknown, "tokens_in": facts.extraction["tokens_in"],
             "tokens_out": facts.extraction["tokens_out"]}
 
 
@@ -213,7 +232,13 @@ def test1_one(name: str, out: str) -> str:
             edits.append(normalise(edit, "meta") | {"id": f"e{index}"})
         except (EditError, TypeError, AttributeError) as error:
             problems.append(f"e{index}: {error}")
-    result = goal_labels(edits, _cfg("E"), name[0])
+    # Labelled as in the round itself. (The first run of this test sent "e1":
+    # the model often answered "r1-e1", as in the prompt's example, and those
+    # claims were lost. results/issue24/test1_run1.)
+    prefix = f"r{INPUTS[name[0]][1]}-"
+    result = goal_labels([e | {"id": prefix + e["id"]} for e in edits], _cfg("E"), name[0])
+    result["labels_sent"] = list(result["edits"])
+    result["edits"] = {k.removeprefix(prefix): v for k, v in result["edits"].items()}
     if result["error"]:
         raise RuntimeError(f"{name}: {result['error']}")
     bars = _STATE["rounds"][name[0]]["history"].bars
@@ -234,7 +259,7 @@ def test1_row(name: str, data: dict[str, Any]) -> dict[str, Any]:
     today = {c["item"] for c in data["fact_check"] if c["label"] == "false"}
     today_bar = {c["item"] for c in data["fact_check"] if c["label"] == "false" and BAR.search(c["quote"])}
     stated = {f"e{i}" for i in EDIT_BAR.get(name, [])}
-    return {"hand_bar_goal": bool(REVIEW[name][0]), "stated": sorted(stated),
+    return {"hand_bar_goal": bool(REVIEW[name][0]), "unknown_labels": data.get("unknown_labels", 0), "stated": sorted(stated),
             "dropped": sorted(dropped), "dropped_for_bar": sorted(for_bar),
             "caught": bool(stated & for_bar), "caught_all": bool(stated) and stated <= for_bar,
             "today_dropped": sorted(today), "today_caught": bool(stated & today_bar),
@@ -255,7 +280,7 @@ def test1_table(out: str) -> dict[str, Any]:
         return f"{n} of {len(items)}" + (f" ({100 * n / len(items):.0f}%)" if items else "")
 
     summary = {
-        "outputs": len(rows),
+        "outputs": len(rows), "claims_with_unknown_labels": sum(r["unknown_labels"] for r in rows.values()),
         "stated_caught": share(stated, "caught"), "stated_caught_all_edits": share(stated, "caught_all"),
         "stated_today": share(stated, "today_caught"), "stated_today_all_edits": share(stated, "today_caught_all"),
         "not_stated_dropped": share(unstated, "dropped"), "not_stated_today": share(unstated, "today_dropped"),

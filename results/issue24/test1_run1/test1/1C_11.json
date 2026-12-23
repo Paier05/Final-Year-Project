@@ -1,0 +1,69 @@
+{
+ "name": "1C_11",
+ "problems": [],
+ "what": {
+  "e1": "edit skill auto_solve"
+ },
+ "edits": {
+  "e1": {
+   "verdict": "contradicted",
+   "claims": [
+    {
+     "quote": "Click the 8 outer blocks in the bottom-right 3x3 grid to fill the progress bar.",
+     "claim": {
+      "rows": null,
+      "cols": null,
+      "region": "counter",
+      "test": "full",
+      "value": null,
+      "whole_goal": true
+     },
+     "whole_goal": true,
+     "label": "contradicted",
+     "why": null,
+     "looked_up": {
+      "test": "full",
+      "value": 64,
+      "boxes": [
+       [
+        63,
+        0,
+        63,
+        63
+       ]
+      ],
+      "cells": 64,
+      "most_cells_per_action": 2
+     },
+     "reached": 89,
+     "attempts": 89,
+     "episodes": 21,
+     "clears": 4,
+     "not_true_at": 4,
+     "about_bar": true
+    }
+   ],
+   "summary": "1 goal states: 1 contradicted, 0 supported, 0 untested",
+   "reason": "contradicted by the measured facts: \"Click the 8 outer blocks in the bottom-right 3x3 grid to fill the progress bar.\": reached 89 times in 21 episodes without a clear; not true at 4 of 4 clears"
+  }
+ },
+ "error": null,
+ "tokens_in": 1799,
+ "tokens_out": 337,
+ "fact_check": [
+  {
+   "evidence": "unknown object 'other'",
+   "item": "e1",
+   "kind": "location",
+   "label": "unverifiable",
+   "quote": "Centers of the 8 outer blocks (row, col) ... (39, 39), (39, 47), (39, 55), (47, 39), (47, 55), (55, 39), (55, 47), (55, 55)"
+  },
+  {
+   "evidence": "outside the checkable vocabulary",
+   "item": "e1",
+   "kind": "other",
+   "label": "unverifiable",
+   "quote": "res = action(6, x=c, y=r)"
+  }
+ ]
+}

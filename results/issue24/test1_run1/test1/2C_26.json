@@ -1,0 +1,94 @@
+{
+ "name": "2C_26",
+ "problems": [],
+ "what": {
+  "e1": "edit prompt strategy"
+ },
+ "edits": {
+  "e1": {
+   "verdict": "contradicted",
+   "claims": [
+    {
+     "quote": "The goal is to fill the progress bar on row 63 (teal->lime).",
+     "claim": {
+      "rows": [
+       63,
+       63
+      ],
+      "cols": null,
+      "region": null,
+      "test": "full",
+      "value": null,
+      "lime": null,
+      "whole_goal": true
+     },
+     "whole_goal": true,
+     "label": "contradicted",
+     "why": null,
+     "looked_up": {
+      "test": "full",
+      "value": 64,
+      "boxes": [
+       [
+        63,
+        0,
+        63,
+        63
+       ]
+      ],
+      "cells": 64,
+      "most_cells_per_action": 2
+     },
+     "reached": 31,
+     "attempts": 31,
+     "episodes": 11,
+     "clears": 0,
+     "not_true_at": 0,
+     "about_bar": true
+    }
+   ],
+   "summary": "1 goal states: 1 contradicted, 0 supported, 0 untested",
+   "reason": "contradicted by the measured facts: \"The goal is to fill the progress bar on row 63 (teal->lime).\": reached 31 times in 11 episodes without a clear; not true at 0 of 0 clears"
+  }
+ },
+ "error": null,
+ "tokens_in": 1601,
+ "tokens_out": 891,
+ "fact_check": [
+  {
+   "evidence": "the level clears when every tile next to the pattern has the colour the pattern asks for (equal to its centre where its pixel is 0, different elsewhere)",
+   "item": "e1",
+   "kind": "goal_requirement",
+   "label": "unverifiable",
+   "quote": "The goal is to fill the progress bar on row 63 (teal->lime)."
+  },
+  {
+   "evidence": "outside the checkable vocabulary",
+   "item": "e1",
+   "kind": "other",
+   "label": "unverifiable",
+   "quote": "There are 8 clickable blocks in a 3x3 grid at rows/cols 36, 44, 52."
+  },
+  {
+   "evidence": "outside the checkable vocabulary",
+   "item": "e1",
+   "kind": "other",
+   "label": "unverifiable",
+   "quote": "Clicking a block toggles its color (maroon 9 <-> cyan 8) and adds 2 lime cells to the bar."
+  },
+  {
+   "evidence": "outside the checkable vocabulary",
+   "item": "e1",
+   "kind": "other",
+   "label": "unverifiable",
+   "quote": "The center block (44,44) is black and cannot be clicked."
+  },
+  {
+   "evidence": "outside the checkable vocabulary",
+   "item": "e1",
+   "kind": "other",
+   "label": "unverifiable",
+   "quote": "The bar fills by 2 lime cells per click. You need 32 clicks to fill the 64-cell bar."
+  }
+ ]
+}

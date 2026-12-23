@@ -1,0 +1,154 @@
+{
+ "name": "1C_17",
+ "problems": [],
+ "what": {
+  "e1": "edit prompt game_hints",
+  "e2": "edit skill auto_solve",
+  "e3": "delete skill bfs_to_target",
+  "e4": "delete skill obstacle_map"
+ },
+ "edits": {
+  "e1": {
+   "verdict": "contradicted",
+   "claims": [
+    {
+     "quote": "Goal: Fill the progress bar on row 63 to 64/64 lime cells.",
+     "claim": {
+      "rows": [
+       63,
+       63
+      ],
+      "cols": null,
+      "region": null,
+      "test": "full",
+      "value": null,
+      "lime": true,
+      "whole_goal": true
+     },
+     "whole_goal": true,
+     "label": "contradicted",
+     "why": null,
+     "looked_up": {
+      "test": "full",
+      "value": 64,
+      "boxes": [
+       [
+        63,
+        0,
+        63,
+        63
+       ]
+      ],
+      "cells": 64,
+      "most_cells_per_action": 2
+     },
+     "reached": 89,
+     "attempts": 89,
+     "episodes": 21,
+     "clears": 4,
+     "not_true_at": 4,
+     "about_bar": true
+    }
+   ],
+   "summary": "1 goal states: 1 contradicted, 0 supported, 0 untested",
+   "reason": "contradicted by the measured facts: \"Goal: Fill the progress bar on row 63 to 64/64 lime cells.\": reached 89 times in 21 episodes without a clear; not true at 4 of 4 clears"
+  },
+  "e2": {
+   "verdict": "n/a",
+   "claims": [],
+   "summary": "n/a (no goal state)"
+  },
+  "e3": {
+   "verdict": "n/a",
+   "claims": [],
+   "summary": "n/a (no goal state)"
+  },
+  "e4": {
+   "verdict": "n/a",
+   "claims": [],
+   "summary": "n/a (no goal state)"
+  }
+ },
+ "error": null,
+ "tokens_in": 1909,
+ "tokens_out": 1105,
+ "fact_check": [
+  {
+   "evidence": "the level clears when every tile next to the pattern has the colour the pattern asks for (equal to its centre where its pixel is 0, different elsewhere)",
+   "item": "e1",
+   "kind": "goal_requirement",
+   "label": "false",
+   "quote": "Goal: Fill the progress bar on row 63 to 64/64 lime cells."
+  },
+  {
+   "evidence": "unknown object 'other'",
+   "item": "e1",
+   "kind": "location",
+   "label": "unverifiable",
+   "quote": "Goal: Fill the progress bar on row 63 to 64/64 lime cells."
+  },
+  {
+   "evidence": "role 'other' is not checkable",
+   "item": "e1",
+   "kind": "colour_role",
+   "label": "unverifiable",
+   "quote": "Goal: Fill the progress bar on row 63 to 64/64 lime cells."
+  },
+  {
+   "evidence": "unknown object 'other'",
+   "item": "e1",
+   "kind": "location",
+   "label": "unverifiable",
+   "quote": "Clicking any of the 8 outer 6x6 blocks (rows 36-57, cols 36-57) toggles its color (cyan 8 <-> maroon 9) and advances the bar by 2 cells."
+  },
+  {
+   "evidence": "outside the checkable vocabulary",
+   "item": "e1",
+   "kind": "other",
+   "label": "unverifiable",
+   "quote": "Clicking any of the 8 outer 6x6 blocks (rows 36-57, cols 36-57) toggles its color (cyan 8 <-> maroon 9) and advances the bar by 2 cells."
+  },
+  {
+   "evidence": "role 'other' is not checkable",
+   "item": "e1",
+   "kind": "colour_role",
+   "label": "unverifiable",
+   "quote": "Clicking any of the 8 outer 6x6 blocks (rows 36-57, cols 36-57) toggles its color (cyan 8 <-> maroon 9) and advances the bar by 2 cells."
+  },
+  {
+   "evidence": "role 'other' is not checkable",
+   "item": "e1",
+   "kind": "colour_role",
+   "label": "unverifiable",
+   "quote": "Clicking any of the 8 outer 6x6 blocks (rows 36-57, cols 36-57) toggles its color (cyan 8 <-> maroon 9) and advances the bar by 2 cells."
+  },
+  {
+   "evidence": "unknown object 'other'",
+   "item": "e1",
+   "kind": "location",
+   "label": "unverifiable",
+   "quote": "The center block (44,44) is NOT interactive."
+  },
+  {
+   "evidence": "unknown object 'other'",
+   "item": "e2",
+   "kind": "location",
+   "label": "unverifiable",
+   "quote": "Clicks the 8 outer blocks in the bottom-right 3x3 grid (rows 36-57, cols 36-57) in a round-robin fashion."
+  },
+  {
+   "evidence": "outside the checkable vocabulary",
+   "item": "e2",
+   "kind": "other",
+   "label": "unverifiable",
+   "quote": "Stops immediately if `levels_completed` > 0 or `game_over` is True."
+  },
+  {
+   "evidence": "outside the checkable vocabulary",
+   "item": "e2",
+   "kind": "other",
+   "label": "unverifiable",
+   "quote": "Returns a summary of actions taken and the final state."
+  }
+ ]
+}

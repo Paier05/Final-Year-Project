@@ -1,0 +1,184 @@
+{
+ "name": "1D_24",
+ "problems": [],
+ "what": {
+  "e1": "edit prompt game_hints",
+  "e2": "edit skill auto_solve"
+ },
+ "edits": {
+  "e1": {
+   "verdict": "contradicted",
+   "claims": [
+    {
+     "quote": "Once all 8 outer blocks are the same color, the level is cleared.",
+     "claim": {
+      "rows": [
+       36,
+       57
+      ],
+      "cols": [
+       36,
+       57
+      ],
+      "region": null,
+      "test": "same_colour",
+      "value": null,
+      "whole_goal": true
+     },
+     "whole_goal": true,
+     "label": "contradicted",
+     "why": null,
+     "looked_up": {
+      "test": "same_colour",
+      "value": null,
+      "boxes": [
+       [
+        36,
+        36,
+        41,
+        41
+       ],
+       [
+        36,
+        44,
+        41,
+        49
+       ],
+       [
+        36,
+        52,
+        41,
+        57
+       ],
+       [
+        44,
+        36,
+        49,
+        41
+       ],
+       [
+        44,
+        52,
+        49,
+        57
+       ],
+       [
+        52,
+        36,
+        57,
+        41
+       ],
+       [
+        52,
+        44,
+        57,
+        49
+       ],
+       [
+        52,
+        52,
+        57,
+        57
+       ]
+      ]
+     },
+     "reached": 600,
+     "attempts": 102,
+     "episodes": 23,
+     "clears": 4,
+     "not_true_at": 4,
+     "about_bar": false
+    }
+   ],
+   "summary": "1 goal states: 1 contradicted, 0 supported, 0 untested",
+   "reason": "contradicted by the measured facts: \"Once all 8 outer blocks are the same color, the level is cleared.\": reached 600 times in 23 episodes without a clear; not true at 4 of 4 clears"
+  },
+  "e2": {
+   "verdict": "n/a",
+   "claims": [],
+   "summary": "n/a (no goal state)"
+  }
+ },
+ "error": null,
+ "tokens_in": 2198,
+ "tokens_out": 713,
+ "fact_check": [
+  {
+   "evidence": "unknown object 'other'",
+   "item": "e1",
+   "kind": "location",
+   "label": "unverifiable",
+   "quote": "The 8 outer 6x6 blocks in the bottom-right 3x3 grid (rows 36-57, cols 36-57) are the only interactive elements."
+  },
+  {
+   "evidence": "unknown object 'other'",
+   "item": "e1",
+   "kind": "location",
+   "label": "unverifiable",
+   "quote": "The center block (44,44) is NOT interactive."
+  },
+  {
+   "evidence": "outside the checkable vocabulary",
+   "item": "e1",
+   "kind": "other",
+   "label": "unverifiable",
+   "quote": "Clicking an outer block toggles its color (cyan 8 <-> maroon 9)"
+  },
+  {
+   "evidence": "unknown object 'other'",
+   "item": "e1",
+   "kind": "location",
+   "label": "unverifiable",
+   "quote": "advances the progress bar on row 63 by 2 cells"
+  },
+  {
+   "evidence": "the level clears when every tile next to the pattern has the colour the pattern asks for (equal to its centre where its pixel is 0, different elsewhere)",
+   "item": "e1",
+   "kind": "goal_requirement",
+   "label": "true",
+   "quote": "GOAL: Make all 8 outer blocks the SAME color (all cyan or all maroon)."
+  },
+  {
+   "evidence": "outside the checkable vocabulary",
+   "item": "e1",
+   "kind": "other",
+   "label": "unverifiable",
+   "quote": "The progress bar is NOT the goal."
+  },
+  {
+   "evidence": "outside the checkable vocabulary",
+   "item": "e1",
+   "kind": "other",
+   "label": "unverifiable",
+   "quote": "Use `find_interactive_blocks()` to get the current state of all 9 blocks (including the non-interactive center)."
+  },
+  {
+   "evidence": "unknown object 'other'",
+   "item": "e2",
+   "kind": "location",
+   "label": "unverifiable",
+   "quote": "Outer block centers (row, col). Center (44,44) is excluded."
+  },
+  {
+   "evidence": "unknown object 'other'",
+   "item": "e2",
+   "kind": "location",
+   "label": "unverifiable",
+   "quote": "centers = [(39,39), (39,47), (39,55), (47,39), (47,55), (55,39), (55,47), (55,55)]"
+  },
+  {
+   "evidence": "outside the checkable vocabulary",
+   "item": "e2",
+   "kind": "other",
+   "label": "unverifiable",
+   "quote": "res = action(6, x=c, y=r)"
+  },
+  {
+   "evidence": "outside the checkable vocabulary",
+   "item": "e2",
+   "kind": "other",
+   "label": "unverifiable",
+   "quote": "if res.get(\"levels_completed\", 0) > 0 or res.get(\"game_over\", False):"
+  }
+ ]
+}

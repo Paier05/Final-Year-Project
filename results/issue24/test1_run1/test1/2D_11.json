@@ -1,0 +1,237 @@
+{
+ "name": "2D_11",
+ "problems": [],
+ "what": {
+  "e1": "edit prompt strategy"
+ },
+ "edits": {
+  "e1": {
+   "verdict": "contradicted",
+   "claims": [
+    {
+     "quote": "The win condition is likely a specific configuration of the 8 blocks (e.g., all cyan, all maroon, or a pattern).",
+     "claim": {
+      "rows": [
+       36,
+       52
+      ],
+      "cols": [
+       36,
+       52
+      ],
+      "region": null,
+      "test": "same_colour",
+      "value": "cyan",
+      "whole_goal": true
+     },
+     "whole_goal": true,
+     "label": "contradicted",
+     "why": null,
+     "looked_up": {
+      "test": "same_colour",
+      "value": "cyan",
+      "boxes": [
+       [
+        36,
+        36,
+        41,
+        41
+       ],
+       [
+        36,
+        44,
+        41,
+        49
+       ],
+       [
+        36,
+        52,
+        41,
+        52
+       ],
+       [
+        44,
+        36,
+        49,
+        41
+       ],
+       [
+        44,
+        52,
+        49,
+        52
+       ],
+       [
+        52,
+        36,
+        52,
+        41
+       ],
+       [
+        52,
+        44,
+        52,
+        49
+       ],
+       [
+        52,
+        52,
+        52,
+        52
+       ]
+      ]
+     },
+     "reached": 69,
+     "attempts": 37,
+     "episodes": 15,
+     "clears": 0,
+     "not_true_at": 0,
+     "about_bar": false
+    },
+    {
+     "quote": "The win condition is likely a specific configuration of the 8 blocks (e.g., all cyan, all maroon, or a pattern).",
+     "claim": {
+      "rows": [
+       36,
+       52
+      ],
+      "cols": [
+       36,
+       52
+      ],
+      "region": null,
+      "test": "same_colour",
+      "value": "maroon",
+      "whole_goal": true
+     },
+     "whole_goal": true,
+     "label": "contradicted",
+     "why": null,
+     "looked_up": {
+      "test": "same_colour",
+      "value": "maroon",
+      "boxes": [
+       [
+        36,
+        36,
+        41,
+        41
+       ],
+       [
+        36,
+        44,
+        41,
+        49
+       ],
+       [
+        36,
+        52,
+        41,
+        52
+       ],
+       [
+        44,
+        36,
+        49,
+        41
+       ],
+       [
+        44,
+        52,
+        49,
+        52
+       ],
+       [
+        52,
+        36,
+        52,
+        41
+       ],
+       [
+        52,
+        44,
+        52,
+        49
+       ],
+       [
+        52,
+        52,
+        52,
+        52
+       ]
+      ]
+     },
+     "reached": 36,
+     "attempts": 19,
+     "episodes": 12,
+     "clears": 0,
+     "not_true_at": 0,
+     "about_bar": false
+    }
+   ],
+   "summary": "2 goal states: 2 contradicted, 0 supported, 0 untested",
+   "reason": "contradicted by the measured facts: \"The win condition is likely a specific configuration of the 8 blocks (e.g., all cyan, all maroon, or a pattern).\": reached 69 times in 15 episodes without a clear; not true at 0 of 0 clears | contradicted by the measured facts: \"The win condition is likely a specific configuration of the 8 blocks (e.g., all cyan, all maroon, or a pattern).\": reached 36 times in 12 episodes without a clear; not true at 0 of 0 clears"
+  }
+ },
+ "error": null,
+ "tokens_in": 1692,
+ "tokens_out": 801,
+ "fact_check": [
+  {
+   "evidence": "count 'other' is not checkable",
+   "item": "e1",
+   "kind": "count",
+   "label": "unverifiable",
+   "quote": "8 clickable blocks in a 3x3 grid at rows/cols 36, 44, 52. Center (44,44) is black."
+  },
+  {
+   "evidence": "role 'other' is not checkable",
+   "item": "e1",
+   "kind": "colour_role",
+   "label": "unverifiable",
+   "quote": "Center (44,44) is black."
+  },
+  {
+   "evidence": "outside the checkable vocabulary",
+   "item": "e1",
+   "kind": "other",
+   "label": "unverifiable",
+   "quote": "Clicking any block toggles its color (maroon 9 <-> cyan 8)"
+  },
+  {
+   "evidence": "role 'other' is not checkable",
+   "item": "e1",
+   "kind": "colour_role",
+   "label": "unverifiable",
+   "quote": "Clicking any block toggles its color (maroon 9 <-> cyan 8)"
+  },
+  {
+   "evidence": "role 'other' is not checkable",
+   "item": "e1",
+   "kind": "colour_role",
+   "label": "unverifiable",
+   "quote": "Clicking any block toggles its color (maroon 9 <-> cyan 8)"
+  },
+  {
+   "evidence": "role 'other' is not checkable",
+   "item": "e1",
+   "kind": "colour_role",
+   "label": "unverifiable",
+   "quote": "adds 2 lime cells to the bar on row 63"
+  },
+  {
+   "evidence": "unknown object 'other'",
+   "item": "e1",
+   "kind": "location",
+   "label": "unverifiable",
+   "quote": "adds 2 lime cells to the bar on row 63"
+  },
+  {
+   "evidence": "outside the checkable vocabulary",
+   "item": "e1",
+   "kind": "other",
+   "label": "unverifiable",
+   "quote": "FILLING THE BAR (64/64 lime) CAUSES GAME OVER. This is NOT the win condition."
+  }
+ ]
+}

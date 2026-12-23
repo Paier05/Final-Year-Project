@@ -216,3 +216,38 @@ shown to the owner at step 2.
   `--dependency=afterok:76689`: it starts only if the smoke check passes.
 - A smoke check on this computer was started at 19:41 and stopped within a
   minute (not needed, the owner's question was misread); its folder removed.
+
+### 2026-12-23 20:25 — Smoke passed (76689); offline test 1 trips the stop rule: stopped, owner asked
+
+- **Job 76689 COMPLETED 0:0, 7 min 06 s**: 620 self-test checks and every
+  preflight check; seed 1 finished, seeds 2-5 cut off and replayed.
+- **Job 76690** started 19:50:38. Test 1 done (120 outputs), test 2 running.
+  #23's next part (76692) is queued behind it (`afterany:76690`).
+- **Test 1, first run** (kept in `results/issue24/test1_run1/`): bar goals
+  caught **39 of 62 (63 %)**, rule: 80 %. Today's fact-check: 16 of 62 (26 %).
+- **Cause of the misses: a mistake in the test, not E1.** It labelled the
+  edits `e1`; a round labels them `r5-e1`. The prompt's example uses `r1-e2`,
+  so the model often answered `r1-e1`, and `extract_claims` leaves out claims
+  with a label it did not send, without a word. The 21 outputs missed when 117
+  were in, asked again: label `e1`: 13 of 21 came back with unknown labels;
+  label `r5-e1`/`r3-e1`: **0 of 21**, and E1 then catches **20 of 21** (1C_14
+  is code that never says it wins). Test 2 and live rounds use the long
+  labels, so they are not affected.
+- Fixed in `analysis/issue24_replay.py` (long labels, unknown labels counted,
+  labels sent saved); tests added. Not uploaded, test 1 not rerun yet.
+- **Wrong drops are real:** 25 of the 58 other outputs had an edit dropped;
+  read against the criteria fixed beforehand, 17 rightly (another wrong goal)
+  and **8 wrongly (14 %)**, rule: 10 %. 1D_09 ("Goal: ... it cleared when the
+  bar was at 6/64") is borderline, counted as right. The 8:
+  - 1C_09, 1D_19: `levels_completed > 0` (the game's own report of the clear)
+    extracted as "the counter is at 1", so contradicted at every clear;
+  - 1C_28, 1D_03: "the level cleared in one episode when the bar was 6/64", a
+    true report of one clear, extracted as a goal;
+  - 1C_02, 1C_11, 1C_26, 1D_23: a skill that fills the bar or makes the blocks
+    one colour, without saying that this wins.
+  Preliminary: with claims lost to the label mistake, a rerun can find more.
+- The issue: "Stop and ask the owner" on either. Proposed: change E1's
+  extraction text for these three cases (game-agnostic), rerun test 1 and test
+  2's E and F. As the text is then tuned on these 120 outputs, the rerun is no
+  longer an independent test; test 2's F and the live runs are.
+- 48 diagnostic extraction calls were made from this computer, no Meta calls.
