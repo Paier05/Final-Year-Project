@@ -557,3 +557,41 @@ removed limits). A job id and a progress comment after each part.
   turns (30 % of its time): a later ft09 version gets more turns, which can
   raise its progress and also its cost. Meta replies were under the same
   cutoff and can now be longer too.
+
+### 2026-12-23 10:55 — parts 6–7 (jobs 76638, 76639) results: streaming works; parts 8–9 = jobs 76647, 76648
+
+- Owner (10:51): check the progress and continue for two more.
+- **Job 76638** COMPLETED 01:39–05:31 (3 h 52, no streaming), **job 76639**
+  COMPLETED 05:31–09:17 (3 h 46, the first with streaming). No game failed;
+  all paused on the time guard. Now: ls20 round 11 (parent v1), ft09 round 4
+  (parent v1), vc33 round 10 (parent v6).
+- **Streaming did what it was for.** Failed player calls: 76638 ls20 4, ft09
+  36, vc33 2; 76639 **0, 0, 0**. Replies that took longer than 125 s and
+  would have been lost: ls20 v10 42 of 857 turns (max 183 s), ft09 v3 166 of
+  661 (max 189 s), vc33 v6 6 of 727. ft09's time lost to the cutoff: v1 30 %,
+  v2 21 %, v3 0 %. Speed is unchanged (~9 tokens/s), so ls20 and ft09
+  episodes still end on the time limit.
+- **Results:**
+
+  | game | version | progress | L1 clears | decision |
+  |---|---|---|---|---|
+  | ls20 | v8 (+ `block_pos`, `find_path`) | 0.6572 | 1/5 (s3 @96) | rejected |
+  | ls20 | v10 (+ `plan_path`) | 0.6343 | 1/5 (s1 @130) | rejected |
+  | ft09 | v2 (+ 4 skills, 2 unused deleted) | 0.55 | 0/5 | rejected |
+  | ft09 | v3 (+ `compare_all_quadrants`) | 0.40 | 0/5 | rejected |
+  | vc33 | v5 (+ `game_state`) | 0.1333 | 0/5 | accepted (tie, cheaper) |
+  | vc33 | v6 (+ `row0_state`) | 0.20 | 1/5 (s3 @237) | accepted (gate +0.058) |
+
+- **vc33's first Level-1 clear** (v6 seed 3, action 237): also the run's
+  first clear after action 200, so #18's budget would have missed it. The
+  gain rests on that one seed: the other four scored 0, and the noise seen
+  between versions is ~0.07, so v6 is not yet shown to be better.
+- **No child:** ls20 round 9, vc33 rounds 7, 8 and 9 (every edit dropped at
+  Validate). vc33's best@r5 snapshot = v5.
+- **Streaming decided no gate so far:** ft09 v2 and v3 have less progress
+  than v1 (-0.10, -0.25), so they would be rejected at equal cost too, and
+  ls20 v10 was cheaper than v1 but 0.18 lower in progress.
+- Clears so far: ls20 5/30 episodes, ft09 0/20, vc33 1/35; no Level 2.
+- **Part 8 = job 76647**, started 10:52:12 on TC1N02 after the 27B returned
+  HTTP 200 (commit fd17abd); all three resumed (ls20 v11, ft09 v4, vc33
+  v10). **Part 9 = job 76648**, `--dependency=afterany:76647`.
