@@ -640,3 +640,38 @@ removed limits). A job id and a progress comment after each part.
   `--dependency=afterany:76690`: #24's offline tests (76690, 19:50:38, 4 h at
   most) run first. **Part 11 is not submitted yet**: MaxSubmit is 2 and both
   slots are taken until 76690 ends.
+
+### 2026-12-23 20:03 — Fix: built-in tools are restored after each cell; part 10 (76692) is the first part with it
+
+- **Owner's decision (chat, ~19:54):** "yes just fix it and queue to the next
+  job", after the entry above.
+- **What changed** (commit 86f4520): `Sandbox.restore_tools`
+  (`evolve/sandbox.py`) puts back the preloaded API and modules a cell
+  replaced or deleted. `run_episode` calls it after each cell, names them in
+  the turn's record (`restored_tools`) and tells the player once, in the next
+  turn's LAST CELL block. `replay` does the same.
+- **What did not change:** the player's own variables, functions, notes and
+  its versions of skills persist as before. System prompt, loop, gate,
+  scorers and `config_evolve_23.yaml` are the same, so the runs resume. A turn
+  that replaces no built-in has the same record and message as before.
+- **Limits:** a cell that replaces `grid` and calls `grid()` later in the
+  same cell still fails, once. A skill's name overwritten by a variable
+  (`block_pos = block_pos(g)`, ls20 v8, part of its 26 failed turns) is not
+  restored: outside what the owner approved.
+- **Tests:** 9 new checks (`restore_checks` in `scorer/tests23.py`). Whole
+  suite in 9 parts, 4 at a time: 630 checks pass, 0 fail. The 3 others of last
+  time's 624 compare the baselines with #18's run folders, which this
+  separate checkout does not have; compared by hand, all three identical.
+- **On the real episodes (offline, the recorded cells run again):**
+  - Current parents ls20 v1, ft09 v1, vc33 v6 (15 episodes): identical with
+    and without the fix, 0 restores. Their scores stay valid as references.
+  - ft09 v4: turns with an error 1,690 -> 165 of 1,703. v5: 1,319 -> 443 of
+    1,344. These are the old cells, not new play: the player had no note yet.
+  - Dead end: the first version of this check called v4 and v5 "identical"
+    too. It turned the fix off inside reused worker processes, so it stayed
+    off for the "new" side. Corrected; the numbers above are from the rerun.
+- **Deployed 20:01** to `~/evo-harness-23` (4 files + `COMMIT`, checksums
+  match) with 76692 still pending, so part 10 loads it at its start.
+- **For the final report:** parts 1–9 ran without this fix, part 10 on with
+  it. ft09 v4 and v5 are not valid tests of `read_quadrants`; their rounds are
+  not replayed.
