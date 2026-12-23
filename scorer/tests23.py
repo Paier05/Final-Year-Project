@@ -28,6 +28,9 @@
    and token counts as a normal one; a stream that breaks off, has no token
    counts or runs too long is retried and never used; the stop rules (5
    failed calls in a row, quota) unchanged.
+10. a built-in tool the player's code replaced (`for name, grid in ...`) is
+   back for the next cell and the player is told once; its own variables,
+   functions and notes persist; replay does the same.
 """
 
 from __future__ import annotations
@@ -49,15 +52,17 @@ os.environ.setdefault("OPERATION_MODE", "offline")
 
 from evolve import analyze as analyze_mod  # noqa: E402
 from evolve import final_check, frame_diff, levels, measures  # noqa: E402
-from evolve.action_loop import EpisodeAPI, read_records, run_episode  # noqa: E402
+from evolve.action_loop import EpisodeAPI, build_sandbox, read_records, run_episode  # noqa: E402
 from evolve.factcheck import LEVEL_FIELD, FactChecker, claim_level, extract_messages  # noqa: E402
 from evolve.harness import load_harness  # noqa: E402
 from evolve.propose import LEVELS_TEXT, META_SYSTEM, SCORE_UNDISCLOSED, meta_messages  # noqa: E402
 from evolve.replay import api_at_state, make_env, replay  # noqa: E402
+from evolve.sandbox import Sandbox  # noqa: E402
 from evolve.score import cost_scale, episode_metrics, summarise  # noqa: E402
 from evolve.seed_v0 import SYSTEM_V0, TASK_ALL_LEVELS, TASK_LEVEL1, build_v0  # noqa: E402
 from evolve.stub import ScriptedPlayer  # noqa: E402
 from harness import model as model_mod  # noqa: E402
+from harness.model import ModelResponse  # noqa: E402
 from harness.trajectory import frame_hash  # noqa: E402
 from scorer import for_game, parts_disclosed  # noqa: E402
 from scorer.tests import LEAK_PATTERNS, WIN, leaks  # noqa: E402
@@ -748,7 +753,64 @@ def stream_checks() -> None:
         server.server_close()
 
 
+class CellPlayer:
+    """Replies with the given cells, one per turn; keeps the turn messages."""
+
+    def __init__(self, cells: list[str]) -> None:
+        self.cells, self.seen = cells, []
+
+    def complete(self, messages: list[dict[str, str]], max_tokens: int | None = None) -> ModelResponse:
+        cell = self.cells[min(len(self.seen), len(self.cells) - 1)]
+        self.seen.append(messages[-1]["content"])
+        return ModelResponse(f"```python\n{cell}\n```", tokens_in=1, tokens_out=1, latency_ms=1)
+
+
+def restore_checks() -> None:
+    print("[23] a replaced built-in tool is restored")
+    box = Sandbox(preload={"grid": lambda: 7, "COLOURS": {8: "cyan"}})
+    box.run("import numpy as np\nimport math\nfrom collections import Counter\nx = 3\n"
+            "def f():\n    return grid() + x\nnotes = 'mine'")
+    check(box.restore_tools() == [], "importing the preloaded modules and assigning notes replace nothing")
+    cell = box.run("for name, grid in {'a': [1]}.items():\n    pass\ndel math\nnp = 1")
+    broken = box.run("f()")
+    check(cell.error is None and "'list' object is not callable" in (broken.error or ""),
+          "without the restore the next cell fails as ft09 v4 did")
+    check(box.restore_tools() == ["grid", "math", "np"], "the replaced and deleted names are reported")
+    cell = box.run("print(f(), x, notes, name, math.floor(1.5), np.int8(2))")
+    check(cell.stdout == "10 3 mine a 1 2\n" and box.restore_tools() == [],
+          "the built-ins are back; the player's variables, function and notes are kept")
+
+    root = tempfile.mkdtemp(prefix="tests23r_")
+    try:
+        cfg = load(CONFIG, "ft09")
+        cfg["budget"] |= {"max_actions": 2, "wall_clock_s": 600}
+        player = CellPlayer(["for name, grid in {'a': [1]}.items():\n    pass",
+                             "print(grid_region(0, 0, 1, 1) is not None)\naction(6, 5, 5)",
+                             "action(6, 5, 5)"])
+        harness = load_harness("issue18_ft09_v8", "baselines")
+        outcome = run_episode(env=make_env(cfg["game"], seed=1), client=player, harness=harness, round_index=0,
+                              episode=1, seed=1, cfg=cfg, traj_root=root, frame_root=root, log=lambda _m: None)
+        records = read_records(outcome.trajectory)
+        turns = [r for r in records if r.get("type") == "tool_call"]
+        check(turns[0].get("restored_tools") == ["grid"] and all("restored_tools" not in t for t in turns[1:]),
+              "the turn's record names the replaced built-in, other records are unchanged")
+        check(turns[1]["error"] is None and turns[1]["skill_calls"] == {"grid_region": 1}
+              and turns[1]["stdout"].startswith("True"), "a skill that calls grid() works on the next turn")
+        told = ["built-in `grid`" in m for m in player.seen]
+        check(told == [False, True, False], "the player is told once, on the next turn")
+        again = replay(records, harness, cfg)
+        check(all(again.reproduced) and len(again.reproduced) == len(turns), "replay reproduces the episode")
+    finally:
+        shutil.rmtree(root, ignore_errors=True)
+
+    names = [n for n in sorted(os.listdir("baselines")) if os.path.isdir(os.path.join("baselines", n))]
+    api = EpisodeAPI(make_env(cfg["game"], seed=1), 6, 10, None, action_record=True)
+    touched = {n: build_sandbox(api, load_harness(n, "baselines"), 10.0)[0].restore_tools() for n in names}
+    check(bool(names) and not any(touched.values()), f"no skill of the {len(names)} kept harnesses replaces a built-in")
+
+
 def main() -> None:
+    restore_checks()
     stream_checks()
     config_checks()
     runs = episode_checks()

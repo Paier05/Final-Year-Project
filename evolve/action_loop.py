@@ -499,6 +499,10 @@ def format_cell_result(record: dict[str, Any] | None) -> str:
         lines.append(f"  cell stopped early: {record['stopped_by']}")
     if record.get("error"):
         lines.append(f"  ERROR: {record['error']}")
+    if record.get("restored_tools"):  # #23
+        names = ", ".join(f"`{n}`" for n in record["restored_tools"])
+        lines.append(f"  NOTE: your code assigned a new value to the built-in {names}. The built-in is back for "
+                     "your next cell and your value is gone; use another variable name.")
     stdout = (record.get("stdout") or "").rstrip()
     lines.append("  printed output:" if stdout else "  printed output: (nothing)")
     if stdout:
@@ -753,9 +757,11 @@ def run_episode(
                 start_frame = len(api.frames) - 1
                 calls_before, errors_before = counter.snapshot()
                 cell = None
+                restored: list[str] = []
                 if code is not None and code.strip():
                     api.restore(sandbox.namespace)
                     cell = sandbox.run(code, filename=f"<turn {turn}>")
+                    restored = sandbox.restore_tools()  # #23
                 else:
                     outcome.fallback_turns += 1
                 calls_after, errors_after = counter.snapshot()
@@ -821,6 +827,8 @@ def run_episode(
                     "env_steps": len(api.turn_actions),
                     "wall_time_s": round(time.monotonic() - turn_started, 2),
                 }
+                if restored:
+                    record["restored_tools"] = restored
                 if record_text is not None:
                     # #16: what the action record added to this turn's input
                     record["action_record_chars"] = len(record_text)

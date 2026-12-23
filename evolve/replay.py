@@ -98,6 +98,7 @@ def replay(
             code = transform(code)
         api.restore(sandbox.namespace)
         cell = sandbox.run(code, filename=f"<turn {record['turn']}>")
+        sandbox.restore_tools()  # #23: as in the episode
         now = [(a["action"], a.get("args") or {}) for a in api.turn_actions]
         then = [(a["action"], a.get("args") or {}) for a in record.get("actions") or []]
         same = now == then and bool(cell.error) == bool(record.get("error"))

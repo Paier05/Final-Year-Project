@@ -180,13 +180,15 @@ class Sandbox:
     """A persistent namespace plus a guarded `run(code)`.
 
     `preload` is the episode API (action, grid, ...); skills are added with
-    `load_skill_source`. Everything a cell defines persists to later cells.
+    `load_skill_source`. Everything a cell defines persists to later cells,
+    except a new value for a built-in tool (`restore_tools`, #23).
     """
 
     preload: dict[str, Any] = field(default_factory=dict)
     time_limit_s: float = 10.0
     namespace: dict[str, Any] = field(default_factory=dict)
     _buffer: io.StringIO = field(default_factory=io.StringIO)
+    _tools: dict[str, Any] = field(default_factory=dict)
 
     def __post_init__(self) -> None:
         self.namespace = {
@@ -201,6 +203,24 @@ class Sandbox:
             "notes": "",
         }
         self.namespace.update(self.preload)
+        # The built-in tools: the preloaded API and modules. `notes` is the
+        # player's to assign.
+        self._tools = {k: v for k, v in self.namespace.items()
+                       if k not in ("notes", "__name__", "__builtins__")}
+
+    def restore_tools(self) -> list[str]:
+        """Put back the built-in tools a cell replaced; returns their names.
+
+        #23: `for name, grid in quads.items()` left a list in `grid` for the
+        rest of the episode, so every skill that calls `grid()` raised
+        "'list' object is not callable" on 92-96 % of ft09 v4's and v5's
+        turns. Called after each cell. The player's own variables and
+        functions, and its versions of skills, stay as they are.
+        """
+        replaced = [k for k, v in self._tools.items() if self.namespace.get(k) is not v]
+        for name in replaced:
+            self.namespace[name] = self._tools[name]
+        return sorted(replaced)
 
     def _print(self, *args: Any, sep: str = " ", end: str = "\n", **_: Any) -> None:
         self._buffer.write(sep.join(str(a) for a in args) + end)
