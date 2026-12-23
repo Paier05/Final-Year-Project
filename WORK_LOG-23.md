@@ -688,3 +688,41 @@ removed limits). A job id and a progress comment after each part.
 - **Part 11 = job 76707**, submitted 23:00 after the 27B returned HTTP 200,
   `--dependency=afterany:76692`. This is the second of the two parts the
   owner asked for; the check planned for 23:57 is no longer needed.
+
+### 2026-12-24 00:20 — Part 10 (76692) done; ls20 finished its 15 rounds; part 11 (76707) running
+
+- **Part 10 = job 76692**, COMPLETED 20:19–00:05 (3 h 46), 0 failed model
+  calls. First part with the restore fix. Time-limit endings: ls20 v14 5 of 5,
+  ft09 v6 5 of 5, vc33 v14 2 of 5.
+
+| game | version | progress | cost | L1 clears | gate |
+|---|---|---|---|---|---|
+| ls20 | v14 | 0.7257 | 0.3564 | 1/5 (s5 @127) | rejected vs v1 (0.8171) |
+| ft09 | v6 | 0.6500 | 0.2965 | 0/5 | rejected vs v1 (0.6500): tie, not cheaper |
+| vc33 | v14 | 0.2667 | 0.4665 | 1/5 (s2 @109) | **accepted** vs v6 (0.2000) |
+
+- **ls20 is finished:** round 15 had no child (every edit dropped), so the run
+  ends with parent v1. ft09's round 7 had no child either.
+- **ft09 v6 is a valid test** (the crash is gone): 89–230 moves per episode,
+  90 of 685 turns with an error (v1: 41 of 419), 1 "not
+  callable" error, 2 restores, both in seed 3.
+- **The lost calls decided a gate for the first time.** v6 ties v1 on progress
+  and loses on cost. Cost per turn is about the same (v1 0.1752 / 83.8 calls,
+  v6 0.2965 / 137.6 calls, both 0.0021). v1 looks cheaper because it had fewer
+  turns: it lost 52 to the cutoff and the endpoint was slower. So this
+  rejection says little about v6's skill, and a later ft09 version that only
+  ties v1 will be rejected the same way. The earlier note "streaming has not
+  decided any gate" no longer holds. Nothing changed in the run; the final
+  check replays the round-5 snapshot (v1) with streaming, which gives its
+  cost under the new conditions.
+- **vc33 v14's gain is one seed's clear plus 0.33 in another**, gate-score
+  gain +0.0613: within the noise seen so far (~0.07).
+- **Level 2:** two more episodes reached it, none cleared it. ls20 v14 s5: 166
+  moves, two level resets. vc33 v14 s2: 217 moves, four level resets (every 50
+  moves), and it stayed on Level 2 this time (v6 s3 had fallen back).
+- Totals over 130 episodes: L1 clears ls20 6/45, ft09 0/35, vc33 2/50; Level 2
+  reached 8 times, cleared 0.
+- **Part 11 = job 76707** running since 00:05 (ft09 v8, vc33 v15; ls20 exits at
+  once), expected end about 03:55. After it vc33 is finished and ft09 has
+  rounds 9–15 left. Part 12 is not submitted: #24's 76710 holds the second
+  slot, queued behind 76707.
