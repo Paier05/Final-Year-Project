@@ -280,3 +280,14 @@ shown to the owner at step 2.
   the new text), once #23 has no job running or queued.
 - Commit 9b7c2d7 uploaded; the first run's results on TC1 moved to
   `results/issue24/run1`. 76692 has run 26 min, expected to end about 00:05.
+
+### 2026-12-24 00:12 — Rerun not submitted: #23 started its next part
+
+- The background timer set for this check was killed at about 21:25 on
+  2026-12-23 (the computer was low on memory); a session reminder replaced it.
+- One check at 00:12: the endpoint answers (HTTP 200, 3 s). #23's 76692
+  COMPLETED at 00:05:45 (3 h 46 min), and **76707, #23's next part, has been
+  running since then**. By the issue's rule nothing was submitted.
+- TC1 `~/evo-harness-24` is ready: commit 9b7c2d7, no `replay/` folder, the
+  first run in `results/issue24/run1`.
+- If 76707 takes as long as 76692 it ends about 03:50.
