@@ -171,3 +171,38 @@ shown to the owner at step 2.
   **committed before any result exists**. It writes nothing until every output
   is judged and the flags agree with each other. Tried on stub outputs only.
   Runs here, not on TC1, so the upload stays as it is.
+
+### 2026-12-23 18:37 — Step 4: smoke jobs 76684 (Run A's config), 76685 (Run B's)
+
+- #23's part 9 (76648) COMPLETED at 18:27; queue empty at 18:36 and again
+  right before the submit; endpoint HTTP 200.
+- **Job 76684**: `cluster/job_smoke24.sh` with `config_evolve_24.yaml`.
+  **Job 76685**: the same with `config_evolve_24_c3.yaml`,
+  `--dependency=afterok:76684`, so it does not start if the first one fails.
+  Run B's config gets its own check because C3 changes the Meta prompt and
+  adds a Validate stage.
+
+### 2026-12-23 19:35 — Smoke: 76684 (Run A's config) passed, 76685 (Run B's) FAILED one check; stopped
+
+- **76684 COMPLETED 0:0, 7 min 28 s**: 617 self-test checks, every preflight
+  check, 0 files changed in the earlier issues' runs. Fix E with real calls:
+  the planted "fill the bar" goal was extracted and contradicted ("reached 4
+  times in 4 episodes without a clear"), dropped as `contradicted_goal`; the
+  same edit again was a repeat; its corrected version was let back in.
+- **76685 FAILED 1:0, 6 min 02 s**: only "checkpoint written" failed; the
+  suite, the C3 check and the three Fix E checks passed.
+- **Cause: the check, not the run.** It wants at least one of the five short
+  episodes cut off by the stop. An episode looks for a stop at the start of a
+  turn; seed 1 finished at 92 s, when the others were in their last turn, so
+  all five finished (113-124 s) and none was cut. State file, resume and lock
+  were right. 76684 passed by one episode (seed 2 had a third turn). Same as
+  #16's local vc33 smoke; its fix, a fixed 30 s head start, is too short when
+  a turn takes ~45 s. C3 plays no part: no Meta call runs in that check.
+- **Fix** (`evolve/smoke.py`, `held_factory`): the others' first call waits
+  for the stop itself, not 30 s. What passes is unchanged. Test: job 76685's
+  order of events, with a barrier and no sleeps: all five finish without the
+  wait, seeds 2-5 are cut and replayed with it. **617 checks pass** here
+  (614 + 3), 106 s with 7 parts at a time.
+- Not uploaded, nothing resubmitted: the issue says to stop on a failed smoke
+  check, and to report and wait. The local timer that was to read the results
+  died with the session at ~18:50; read by hand at 19:29.

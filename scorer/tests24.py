@@ -24,6 +24,7 @@ import os
 import re
 import sys
 import tempfile
+import threading
 from dataclasses import dataclass, field
 from typing import Any
 
@@ -784,10 +785,76 @@ def smoke_checks() -> None:
               and not re.search(rb"sk-\w{8}|https?://", script), f"cluster/{name}: #24's files, no secret, Unix line ends")
 
 
+class LastTurnPlayer(ScriptedPlayer):
+    """Two turns. `together`: seed 1's last call returns only when the others
+    are in theirs, and theirs return only after the stop, as in job 76685."""
+
+    together: Any = None  # (a barrier for the five players, the stop event)
+    first: bool = False
+    calls: int = 0
+
+    def complete(self, messages, max_tokens=None):
+        self.calls += 1
+        if self.together and self.calls == 2:
+            barrier, stop = self.together
+            barrier.wait(60)
+            if not self.first:
+                stop.wait(60)
+        return super().complete(messages, max_tokens)
+
+
+def smoke_stop_checks() -> None:
+    print("the smoke job's stop, when the others are in their last turn as the first seed finishes (job 76685)")
+    from evolve import smoke
+    from evolve.checkpoint import Checkpoint, StopRun
+
+    cfg = game_cfg("ft09", CONFIG_C3)
+    cfg["budget"] |= {"max_turns": 2, "max_actions": 40}
+    cfg["meta"]["enabled"] = False
+
+    def first_part(held: bool) -> tuple[Any, ...]:
+        root = tempfile.mkdtemp(prefix="smoke24_stop_")
+        seen: dict[int, list[str]] = {}
+        part = smoke._StopAfterFirstEpisode(root, cfg, log=lambda _m: None)
+        together = None if held else (threading.Barrier(5), part.stop_event)
+
+        def make(seed: int) -> Any:
+            player = LastTurnPlayer(list(NO_SOLUTION["ft09"]))
+            player.together, player.first = together, seed == 1
+            return player
+
+        factory = smoke.held_factory(make, seen, 1, part.stop_event if held else None)
+        try:
+            loop.run(cfg, loop.Paths(root, title="self-test"), 0, factory, None, log=lambda _m: None, ckpt=part)
+        except StopRun:
+            part.finish("paused", "self-test")
+        finally:
+            part.disarm()
+        with open(os.path.join(root, "reports", "round_0", "episodes.json"), encoding="utf-8") as handle:
+            return root, factory, seen, sorted(e["seed"] for e in json.load(handle))
+
+    *_rest, finished = first_part(held=False)
+    check(finished == [1, 2, 3, 4, 5], "without the wait all five finish, the stop cuts none off (the failed check)")
+    root, factory, seen, finished = first_part(held=True)
+    check(finished == [1] and all(len(seen[s]) == 1 for s in (2, 3, 4, 5)),
+          f"with it, seeds 2-5 play one turn after seed 1 and are cut off: finished {finished}")
+    rest = Checkpoint(root, cfg, log=lambda _m: None)
+    try:
+        archive = loop.run(cfg, loop.Paths(root, title="self-test"), 0, factory, None, log=lambda _m: None, ckpt=rest)
+        rest.finish("finished", "all rounds done")
+    finally:
+        rest.disarm()
+    with open(os.path.join(root, "run_state.json"), encoding="utf-8") as handle:
+        state = json.load(handle)
+    check([e["seed"] for e in archive["versions"][0]["episodes"]] == [1, 2, 3, 4, 5]
+          and sorted(r["seed"] for r in state["replayed_after_cutoff"]) == [2, 3, 4, 5],
+          "the second part replays exactly those four, and does not wait")
+
+
 GROUPS = {"run20": [run20_checks], "run16": [run16_checks],
           "units": [config_checks, synthetic_checks, extraction_checks, rejected_checks, leak_checks],
           "saved": [saved_output_checks], "inputs": [input_checks], "loop": [loop_checks, loop_c3_checks],
-          "off": [off_checks], "replay": [replay_checks], "smoke": [smoke_checks]}
+          "off": [off_checks], "replay": [replay_checks], "smoke": [smoke_checks, smoke_stop_checks]}
 
 
 def main(groups: list[str] | None = None) -> None:

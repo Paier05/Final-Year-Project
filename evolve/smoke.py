@@ -37,6 +37,7 @@ import platform
 import shutil
 import socket
 import sys
+import threading
 import time
 from typing import Any, Callable
 
@@ -118,22 +119,12 @@ def main(cfg: dict[str, Any], root: str, log: Callable[[str], None], redact: Cal
         shutil.rmtree(root)
     paths = loop.Paths(root, title="smoke test")
     seen: dict[int, list[str]] = {}
-    first_seed = small["seeds"][0]
-    delayed: set[int] = set()
-
-    def factory(seed: int) -> Any:
-        # #16: all seeds start together, but the others' first model call
-        # waits STAGGER_S, so they are still playing when the first seed
-        # finishes and the stop is requested: the cut-off path is exercised
-        # (3-turn episodes started together all finish before a stop lands).
-        delay = STAGGER_S if issue16 and seed != first_seed and seed not in delayed else 0.0
-        delayed.add(seed)
-        return _Capture(loop.make_client(small, "player", seed=seed), seen.setdefault(seed, []), delay)
-
     lock = RunLock(root)
     try:
         lock.acquire()
         first_part = _StopAfterFirstEpisode(root, small, log=log)
+        factory = held_factory(lambda seed: loop.make_client(small, "player", seed=seed), seen,
+                               small["seeds"][0], first_part.stop_event if issue16 else None)
         started = time.monotonic()
         try:
             loop.run(small, paths, 0, factory, None, log=log, ckpt=first_part)
@@ -193,21 +184,37 @@ def main(cfg: dict[str, Any], root: str, log: Callable[[str], None], redact: Cal
     return _finish(root, checks, log)
 
 
-STAGGER_S = 30.0
+HOLD_MAX_S = 300.0
+
+
+def held_factory(make: Callable[[int], Any], seen: dict[int, list[str]], first_seed: int,
+                 stop: threading.Event | None) -> Callable[[int], Any]:
+    """Player clients for the smoke run. All seeds start together, but the
+    others' first model call waits until the first seed has finished and the
+    stop is requested. An episode looks for a stop at the start of a turn, so
+    they play one turn and are cut off: that path is always exercised. (Until
+    #24 they waited a fixed 30 s, and with slow calls all were in their last
+    turn when the stop came, so none was cut: job 76685.)"""
+
+    def factory(seed: int) -> Any:
+        return _Capture(make(seed), seen.setdefault(seed, []), stop if seed != first_seed else None)
+
+    return factory
 
 
 class _Capture:
     """Passes calls through to the player client and keeps each turn message.
-    `delay_s` holds back the first call (the first part of the smoke run only)."""
+    `hold`: the first call waits for this event (HOLD_MAX_S at most, so a first
+    seed that fails does not block the rest)."""
 
-    def __init__(self, client: Any, seen: list[str], delay_s: float = 0.0) -> None:
-        self.client, self.seen, self.delay_s = client, seen, delay_s
+    def __init__(self, client: Any, seen: list[str], hold: threading.Event | None = None) -> None:
+        self.client, self.seen, self.hold = client, seen, hold
         self.model = getattr(client, "model", None)
 
     def complete(self, messages: list[dict[str, str]], max_tokens: int | None = None) -> Any:
-        if self.delay_s:
-            time.sleep(self.delay_s)
-            self.delay_s = 0.0
+        if self.hold is not None:
+            self.hold.wait(HOLD_MAX_S)
+            self.hold = None
         self.seen.append(messages[-1]["content"])
         return self.client.complete(messages) if max_tokens is None else self.client.complete(messages, max_tokens)
 
