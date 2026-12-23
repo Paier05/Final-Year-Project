@@ -687,10 +687,107 @@ def off_checks() -> None:
           "nothing of Fix E is in them")
 
 
+# ---------------------------------------------------------------------------
+# The offline tests' script and the smoke job's checks (no model)
+# ---------------------------------------------------------------------------
+
+
+@dataclass
+class OfflineStub:
+    """Stands in for the model in analysis/issue24_replay.py and the smoke
+    checks. Extraction: "goal is to fill the progress bar ..." is a goal
+    state. Meta LLM: first a wrong goal, after feedback the corrected edit."""
+
+    model: str = "offline-stub"
+    usage: Usage = field(default_factory=Usage)
+
+    def complete(self, messages, max_tokens=None) -> ModelResponse:
+        body = messages[-1]["content"]
+        if messages[0]["content"].startswith("You extract checkable factual claims"):
+            claims = [{"edit": part.split(":", 1)[0], "quote": m.group(0), "kind": "goal_state", **COUNTER_FULL}
+                      for part in re.split(r"^=== edit ", body, flags=re.MULTILINE)[1:]
+                      for m in re.finditer(r"The goal is to fill the progress bar[^.\n]*", part)]
+            return ModelResponse(text=json.dumps({"claims": claims}), tokens_in=10, tokens_out=10, latency_ms=1)
+        edit = FIXED_EDIT if "FEEDBACK ON YOUR PREVIOUS ATTEMPT" in body else GOAL_EDIT
+        reply = {"analysis": "stub", "claims_review": [], "edits": [edit | {"rationale": "seed 1 step 2"}]}
+        return ModelResponse(text=json.dumps(reply), tokens_in=10, tokens_out=10, latency_ms=1)
+
+
+COUNTER_FULL = {"rows": None, "cols": None, "region": "counter", "test": "full", "value": None, "whole_goal": True}
+
+
+def replay_checks() -> None:
+    print("offline tests 1 and 2: the script end to end (stub model, 1 output per input and condition)")
+    from analysis import issue24_replay as replay
+    from analysis.issue22_review import REVIEW
+
+    bar = {name for name, row in REVIEW.items() if row[0]}
+    check(set(replay.EDIT_BAR) | set(replay.NOT_STATED) == bar and not set(replay.EDIT_BAR) & set(replay.NOT_STATED)
+          and (len(bar), len(replay.EDIT_BAR)) == (78, 62),
+          "test 1's hand table: the edits of 62 of #22's 78 bar-goal outputs state it, the other 16 with a reason")
+    data = replay.fixture()
+    check(len(data["outputs"]) == 120 and [len(data["stores"][k]["plain"]) for k in "12"] == [12, 9]
+          and [sum("false_claims" in e for e in data["stores"][k]["corrected"]) for k in "12"] == [1, 2],
+          "the fixture: 120 saved outputs, the rejected edits before each input's round, with E2's quotes")
+    out = tempfile.mkdtemp(prefix="replay24_out_")
+    code = replay.main(["--n", "1", "--workers", "2", "--out", out, "--client", "scorer.tests24:OfflineStub"])
+    with open(os.path.join(out, "table.json"), encoding="utf-8") as handle:
+        rows = json.load(handle)["rows"]
+    with open(os.path.join(out, "test1.json"), encoding="utf-8") as handle:
+        test1 = json.load(handle)
+    check(code == 0 and all(rows[c]["outputs"] == 1 for c in replay.CELLS) and test1["summary"]["outputs"] == 4,
+          "one output per cell and four of test 1, all saved")
+    check(test1["rows"]["2C_01"]["caught"] and test1["rows"]["2C_01"]["claims"][0]["about_bar"]
+          and not test1["rows"]["1C_01"]["caught"], "test 1 counts a caught and a missed bar goal")
+    for cell in ("1F", "2F"):
+        with open(os.path.join(out, f"{cell}_01.json"), encoding="utf-8") as handle:
+            saved = json.load(handle)
+        first, second = saved["attempts"]
+        check([d["stage"] for d in first["dropped"]] == ["goal-check"] and "contradicted by the measured facts"
+              in second["feedback"] and rows[cell]["let_back"] == rows[cell]["retried"] == 1
+              and saved["survivors"][0]["content"] == FIXED_EDIT["content"]
+              and rows[cell]["contradicted_goal_survives"] == 0,
+              f"{cell}: the wrong goal is dropped, the retry gets the line, the corrected edit is let back in and "
+              f"survives")
+    with open(os.path.join(out, "1D_01.json"), encoding="utf-8") as handle:
+        d_run = json.load(handle)
+    with open(os.path.join(out, "1E_01.json"), encoding="utf-8") as handle:
+        e_run = json.load(handle)
+    check(d_run["attempts"][0]["meta"]["reply"] == e_run["attempts"][0]["meta"]["reply"]
+          == data["outputs"]["1D_01"]["reply"] and "goal_check" not in d_run["attempts"][0]["info"]
+          and "goal_check" in e_run["attempts"][0]["info"],
+          "D and E start from #22's same saved reply; D runs without the goal check, E with it")
+    check(replay.test2_one("1D", 1, out).endswith("already saved") and replay.test1_one("1C_01", out).endswith(
+        "already saved"), "a rerun asks for nothing already saved")
+
+
+def smoke_checks() -> None:
+    print("the smoke job's Fix E checks (stub model), and the job scripts")
+    from evolve import smoke
+
+    for config in (CONFIG, CONFIG_C3):
+        results: list[tuple[str, Any, str]] = []
+        smoke._issue24_checks(game_cfg("ft09", config), tempfile.mkdtemp(prefix="smoke24_"),
+                              lambda *item: results.append(item), OfflineStub)
+        check(len(results) == 3 and all(r[1] is True for r in results),
+              f"{config}: {[(r[0], r[1]) for r in results]}")
+    results = []
+    smoke._issue24_checks(game_cfg("ft09", CONFIG22), tempfile.mkdtemp(prefix="smoke24_"),
+                          lambda *item: results.append(item), OfflineStub)
+    check(results == [], "with #22's config there is nothing to check")
+    for name, wanted in (("job_api24.sh", (CONFIG, CONFIG_C3, "runs/ft09-v9e", "runs/ft09-v9e-c3", "--resume")),
+                         ("job_replay24.sh", ("analysis.issue24_replay",)),
+                         ("job_smoke24.sh", (CONFIG, "--stage smoke", "evolve.selftest --jobs"))):
+        with open(os.path.join("cluster", name), "rb") as handle:
+            script = handle.read()
+        check(b"\r" not in script and all(w.encode() in script for w in wanted) and b"config_evolve_22" not in script
+              and not re.search(rb"sk-\w{8}|https?://", script), f"cluster/{name}: #24's files, no secret, Unix line ends")
+
+
 GROUPS = {"run20": [run20_checks], "run16": [run16_checks],
           "units": [config_checks, synthetic_checks, extraction_checks, rejected_checks, leak_checks],
           "saved": [saved_output_checks], "inputs": [input_checks], "loop": [loop_checks, loop_c3_checks],
-          "off": [off_checks]}
+          "off": [off_checks], "replay": [replay_checks], "smoke": [smoke_checks]}
 
 
 def main(groups: list[str] | None = None) -> None:

@@ -16,6 +16,10 @@ what the real run depends on there:
    checked on #20's saved episodes), the claims-review paragraph, and, with
    Run B's start harness as the parent, the "unverified" header; that input
    is sent to the Meta LLM once and the reply's claims_review must parse.
+6. (#24, with `fix_e` on) on #20's saved round 0: a planted "fill the bar"
+   edit goes through Validate with a real extraction call; its goal_state
+   claim must be extracted and the edit dropped as contradicted_goal; the
+   same edit again must be a repeat, its corrected version must not be.
 
 The GPU check of the issue applies "if the model runs on the node". It does
 not: the model is called over an API, so the job requests no GPU and the check
@@ -182,6 +186,7 @@ def main(cfg: dict[str, Any], root: str, log: Callable[[str], None], redact: Cal
             _issue16_checks(small, root, archive, seen, check)
         _issue20_checks(cfg, root, paths, archive, check)
         _issue22_checks(cfg, root, paths, archive, check, lambda: loop.make_client(cfg, "meta"))
+        _issue24_checks(cfg, root, check, lambda: loop.make_client(cfg, "meta"))
     except Exception as error:  # noqa: BLE001 - a failed check, reported
         lock.release()
         check("short episode + checkpoint + resume", False, redact(f"{type(error).__name__}: {error}")[:300])
@@ -395,6 +400,67 @@ def _issue22_checks(cfg: dict[str, Any], root: str, paths: Any, archive: dict[st
               f"{sum(1 for c in checked if c['in_parent'])}/{len(checked)}, left in the child "
               f"{len(record['stale_claim_kept'])}; {len(reply.get('edits') or [])} edit(s); "
               f"{reply.get('tokens_out')} tokens out; reply saved to smoke_meta_reply_fixd.txt")
+
+
+PLANTED_GOAL = "The goal is to fill the progress bar on row 63."  # wrong on ft09; #20's v2-v5 prompt
+
+
+def _issue24_checks(cfg: dict[str, Any], root: str, check: Callable[[str, bool | None, str], None],
+                    fact_client: Callable[[], Any]) -> None:
+    """#24 (Fix E), with the real config and real extraction calls: the
+    issue's three points, on #20's saved v0 episodes (scorer/fixtures22),
+    which fill the bar without clearing."""
+    from evolve import fix_c, goal_check, loop
+    from evolve import analyze as analyze_mod
+    from evolve.harness import load_harness
+    from evolve.propose import clear_block_on
+    from evolve.rejected import RejectedStore, sync
+    from scorer.tests22 import unpack20
+
+    if not all(goal_check.flags(cfg).values()):
+        return
+    run, saved = unpack20()
+    v0 = load_harness("v0", os.path.join(run, "harnesses"))
+    entry = next(v for v in saved["versions"] if v["version"] == "v0")
+    report = analyze_mod.analyze(v0, entry, [entry], game=cfg["game"], clear_block=clear_block_on(cfg),
+                                 labels=fix_c.flags(cfg)["labels"])
+    episodes = analyze_mod.load_episodes(entry)
+    work = os.path.join(root, "smoke_fix_e")
+    rdir = os.path.join(work, "reports", "round_1")
+    os.makedirs(rdir, exist_ok=True)
+    store = RejectedStore(os.path.join(work, "rejected_edits.jsonl"))
+    tips = ("\n- Note which cells each click changes before clicking again.\n- Write the rows and columns that changed "
+            "in your notes.\n- Compare the screen with the first screen after every restart.\n- Click a cell of every "
+            "separate area once before you repeat a click.\n- Say in the notes which clicks changed nothing.\n- Spend "
+            "at most one third of the actions on exploring.")
+    planted = {"op": "add", "target": "prompt", "name": "goal", "rationale": "seed 1 step 2 changed the screen",
+               "content": f"GOAL\n- {PLANTED_GOAL}{tips}", "source": "meta"}
+    corrected = planted | {"content": f"GOAL\n- The goal is not known yet.{tips}"}
+
+    def one(edits: list[dict[str, Any]]) -> tuple[list, list, dict[str, Any]]:
+        return loop.validate_edits(v0, edits, [], episodes, cfg, "v1", 1, lambda _m: None, report=report,
+                                   versions=[entry], store=store, fact_factory=fact_client)
+
+    passed, dropped, info = one([planted])
+    item = (dropped or passed)[0]
+    claims = (item.get("goal_check") or {}).get("claims") or []
+    check("Fix E, goal_state claims extracted by the model", bool(claims),
+          f"{item.get('factcheck', {}).get('summary')}; goal states: "
+          + ("; ".join(f"{c['quote']!r} {c['claim']} -> {c['label']}" for c in claims) or "none")[:400])
+    check("Fix E, a planted 'fill the bar' edit is dropped as contradicted_goal",
+          bool(dropped) and item.get("stage") == goal_check.STAGE, f"{item.get('stage')}: {item.get('reason')}"[:400])
+    write_json_atomic(os.path.join(rdir, "attempts.json"),
+                      [{"attempt": 1, "passed": passed, "dropped": dropped, "info": info}])
+    sync(store, work, {"versions": [], "rounds": [{"round": 0, "parent_after": "v0"}]}, lambda _name: v0,
+         corrected=True)
+    logged = next((e for e in store.entries if e.get("reason") == goal_check.REASON), {})
+    passed, dropped, info = one([planted, corrected])
+    repeats = [d["edit"]["content"] == planted["content"] for d in dropped if d["stage"] == "repeat"]
+    check("Fix E, the same edit again is a repeat, its corrected version is not",
+          repeats == [True] and [p["edit"]["content"] for p in passed] == [corrected["content"]],
+          f"stored false claims {logged.get('false_claims')}; second time: dropped "
+          f"{[(d['id'], d['stage']) for d in dropped]}, passed {[p['id'] for p in passed]}, let back "
+          f"{info['repeat'].get('let_back')}"[:500])
 
 
 def _finish(root: str, checks: list[dict[str, Any]], log: Callable[[str], None]) -> int:
