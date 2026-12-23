@@ -595,3 +595,48 @@ removed limits). A job id and a progress comment after each part.
 - **Part 8 = job 76647**, started 10:52:12 on TC1N02 after the 27B returned
   HTTP 200 (commit fd17abd); all three resumed (ls20 v11, ft09 v4, vc33
   v10). **Part 9 = job 76648**, `--dependency=afterany:76647`.
+
+### 2026-12-23 19:55 — parts 8–9 (jobs 76647, 76648) results: six versions rejected, ft09 v4 and v5 were broken by a harness bug; part 10 = job 76692
+
+- Owner (19:47): continue two more parts, record them here and on the issue.
+- **Job 76647** COMPLETED 10:52–14:40 (3 h 49), **job 76648** COMPLETED
+  14:40–18:27 (3 h 47). 0 failed model calls in all six logs. All three runs
+  paused on the time guard: ls20 round 14 (parent v1), ft09 round 6 (parent
+  v1), vc33 round 14 (parent v6), each with its next version written.
+- **Results** (no Level-1 clear in 30 episodes):
+
+  | game | version | progress | L1 clears | ends | decision |
+  |---|---|---|---|---|---|
+  | ls20 | v11 (+ `go_to_goal`) | 0.5429 | 0/5 | time limit 5 | rejected |
+  | ls20 | v13 (+ `plan_moves`) | 0.6229 | 0/5 | time limit 5 | rejected |
+  | ft09 | v4 (+ `read_quadrants`) | 0.30 | 0/5 | time limit 5 | rejected, **not a valid test** |
+  | ft09 | v5 (+ `read_quadrants`) | 0.30 | 0/5 | time limit 5 | rejected, **not a valid test** |
+  | vc33 | v10 (+ prompt `level1_click_direct`) | 0.00 | 0/5 | 400 moves 5 | rejected |
+  | vc33 | v11 (+ prompt `level1_directive`) | 0.00 | 0/5 | 400 moves 5 | rejected |
+
+- **No child:** ls20 round 12, vc33 rounds 12 and 13.
+- Clears so far: ls20 5/40 episodes, ft09 0/30, vc33 1/45; no Level 2.
+- **Found: the player can destroy a built-in tool for the whole episode.**
+  ft09 v4 made 1, 1, 9, 9, 4 moves and v5 0, 3, 13, 1, 9, in 168–555 turns
+  per episode. Cause: the player loops over the new skill's result with
+  `for name, grid in read_quadrants().items()`, which replaces the built-in
+  `grid()` with a list. The sandbox namespace persists across turns
+  (`Sandbox.run`, `evolve/sandbox.py`) and nothing restores the built-ins, so
+  from then on `block_state()` and every skill that calls `grid()` raises
+  `TypeError: 'list' object is not callable`, usually on line 2, before any
+  move. The error does not name `grid`, and the player repeats the same cell.
+- **How much:** turns with an "object is not callable" error: ft09 v4
+  1,570 of 1,703 (92 %), v5 1,290 of 1,344 (96 %). Every other version: 0–3 %
+  (ls20 v8 26 of 879, v3 10 of 1,126; ft09 v3 7 of 661, v0 1 of 652; rest 0).
+- **What it means:** 0.30 for v4 and v5 measures the crash, not the skill.
+  ft09's rounds 4 and 5 say nothing about `read_quadrants`. ft09 v6, waiting
+  to be played, adds a skill of the same name that also returns a dict of
+  grids, so it is likely to fail the same way.
+- **Not changed yet, the owner decides** (harness code, mid-run). Proposed:
+  put the built-in tools back at the start of each turn if the player's code
+  replaced them, and say so in the turn's output. Variables, functions and
+  skills the player defines keep persisting. No config value changes.
+- **Part 10 = job 76692**, submitted 19:51 after the 27B returned HTTP 200,
+  `--dependency=afterany:76690`: #24's offline tests (76690, 19:50:38, 4 h at
+  most) run first. **Part 11 is not submitted yet**: MaxSubmit is 2 and both
+  slots are taken until 76690 ends.
