@@ -675,3 +675,16 @@ removed limits). A job id and a progress comment after each part.
 - **For the final report:** parts 1–9 ran without this fix, part 10 on with
   it. ft09 v4 and v5 are not valid tests of `read_quadrants`; their rounds are
   not replayed.
+
+### 2026-12-23 23:02 — Part 10 (76692) running since 20:19; part 11 = job 76707
+
+- #24's offline tests (76690) were cancelled at 20:19 after 28 min (not from
+  this session), so **part 10 (76692)** started at 20:19:14 on TC1N02, with
+  the restore fix (`COMMIT` = 86f4520). At 23:00: all 15 episodes playing
+  (ls20 v14, ft09 v6, vc33 v14), 0 failed model calls.
+- **The fix works in real play:** ft09 v6 has made 54–183 moves per episode
+  so far (v4 and v5: 0–13 in a whole episode), with no "object is not
+  callable" error. Seed 3 replaced a built-in once; it was restored.
+- **Part 11 = job 76707**, submitted 23:00 after the 27B returned HTTP 200,
+  `--dependency=afterany:76692`. This is the second of the two parts the
+  owner asked for; the check planned for 23:57 is no longer needed.
