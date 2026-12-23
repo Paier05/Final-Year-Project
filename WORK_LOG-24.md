@@ -251,3 +251,30 @@ shown to the owner at step 2.
   2's E and F. As the text is then tuned on these 120 outputs, the rerun is no
   longer an independent test; test 2's F and the live runs are.
 - 48 diagnostic extraction calls were made from this computer, no Meta calls.
+
+### 2026-12-23 20:50 — Job 76690 cancelled; E1's extraction text changed; rerun waits for #23
+
+- Owner (in chat): yes to cancelling 76690, changing the wording for the
+  three cases, and rerunning tests 1 and 2 after #23's part.
+- **76690 cancelled 20:19:12** after 28 min 34 s: test 1 complete, 21 of 180
+  test-2 outputs. All of the first run is now in `results/issue24/run1/`
+  (moved from `test1_run1/`). #23's 76692 started at 20:19:14.
+- **Extraction text** (`evolve/goal_check.py`, no game named): not a goal
+  state are the game's own report of the win ("levels_completed > 0"), a
+  report of how things stood at one clear, and what a function does or when it
+  stops, unless the text says that it wins. "Code that takes a state for the
+  win" now needs its name, docstring or comments to say so.
+- **Two trials on saved outputs** (17 + 15 extraction calls, two at a time as
+  #23 was playing; `run1/wording_trial*.json`), then no more tuning:
+  - reports of one clear: fixed (1C_28, 1D_03);
+  - `levels_completed`: 1C_09 and 1D_19 fixed at the first try, 1C_06 only
+    after the signal was named in the text;
+  - **skills that never say they win: not fixed**, all four still dropped
+    (1C_02, 1C_11, 1C_26, 1D_23). The model takes "to fill the progress bar"
+    for a goal whatever the text says. That alone is 4 of 58 (7 %);
+  - every output with a bar goal in the trials (11) is still caught. 1D_11
+    (blocks one colour and the bar low) no longer is; it is not one of the 62.
+- The leak test stopped an example with a colour name ("blue"); replaced.
+- **619 checks pass** (617 + 2 on test 1's labels).
+- The rerun starts from nothing (all of test 2, D too: its "after" labels use
+  the new text), once #23 has no job running or queued.

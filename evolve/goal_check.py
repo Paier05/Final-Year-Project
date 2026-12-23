@@ -80,7 +80,7 @@ QUOTE_CHARS = 200  # the fact-check's cut of a quote
 
 # Added to the fact-check's extraction prompt (EXTRACT_SYSTEM) when E1 is on.
 EXTRACT_TEXT = """\
-- "goal_state": a state of the screen that, according to the text, completes
+- "goal_state": a state of the screen that the text itself says completes
   (clears, wins, solves) the level. Give it in addition to the
   goal_requirement claim, not instead of it.
   {"rows": [lo, hi] or null, "cols": [lo, hi] or null, "region": "counter"|"all changing regions"|null,
@@ -99,10 +99,19 @@ EXTRACT_TEXT = """\
   if other conditions must hold as well ("A and B": one claim each, both false).
   "A or B" gives one claim each, both true.
   An instruction to reach a state in order to win counts, also without the
-  word "goal", and so does code that takes a state for the win. For this kind
-  only, extract the claim also when the text is unsure of it ("likely",
-  "possibly"). A state that the text says does NOT complete the level, or that
-  ends the game, is not a goal_state.
+  word "goal". Code counts only if its name, docstring or comments say that
+  the state wins, clears or solves the level. For this kind only, extract the
+  claim also when the text is unsure of it ("likely", "possibly"). A state
+  that the text says does NOT complete the level, or that ends the game, is
+  not a goal_state.
+  These are not a goal_state either; give no goal_state claim for them:
+  - the game's own report of the win (a status, "levels_completed > 0"), or code
+    that stops on it: that is the win itself, not a counter on the screen;
+  - a report of how things stood when a level was once completed ("it was won
+    while the meter stood at 10"), unless the text says to reach that state;
+  - what a function does ("fills the meter", "makes the tiles alike") or when it
+    stops ("runs until the meter is full"): that is a plan. It becomes a
+    goal_state only where the text says that this completes the level.
 "quote" is always copied word for word from the edit's text.
 """
 

@@ -234,7 +234,7 @@ def test1_one(name: str, out: str) -> str:
             problems.append(f"e{index}: {error}")
     # Labelled as in the round itself. (The first run of this test sent "e1":
     # the model often answered "r1-e1", as in the prompt's example, and those
-    # claims were lost. results/issue24/test1_run1.)
+    # claims were lost. results/issue24/run1.)
     prefix = f"r{INPUTS[name[0]][1]}-"
     result = goal_labels([e | {"id": prefix + e["id"]} for e in edits], _cfg("E"), name[0])
     result["labels_sent"] = list(result["edits"])
