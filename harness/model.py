@@ -10,6 +10,11 @@ Two behaviours matter here beyond "call the API":
 2. **Token accounting.** Every call's usage is accumulated so the report can
    state total tokens and cost, and so per-episode / global caps can be
    enforced.
+
+Replies are streamed (#23): the endpoint's proxy drops a request that has sent
+nothing for ~125 s (HTTP 524), which a whole reply of ~1,100 tokens exceeded.
+Only the transport differs: same request, and `complete` returns the same
+whole reply. A stream that ends early is a transient fault, never a reply.
 """
 
 from __future__ import annotations
@@ -34,6 +39,11 @@ class AbortExperiment(RuntimeError):
 
 class ModelCallError(RuntimeError):
     """A single call failed in a way that is the model's problem, not ours."""
+
+
+class IncompleteStream(requests.RequestException):
+    """A streamed reply ended before its end marker or ran too long; retried
+    like any other dropped connection."""
 
 
 @dataclass
@@ -124,6 +134,43 @@ def grid_to_png_data_url(grid: np.ndarray, cell_pixels: int = 6) -> str:
 # ---------------------------------------------------------------------------
 
 
+def read_stream(response: requests.Response, deadline: float) -> dict[str, Any]:
+    """A streamed reply put back together in the shape of a normal one, read
+    until `deadline` (time.monotonic) at the latest.
+
+    Complete = a finish reason and the token counts (the gate's cost needs
+    them); anything less raises IncompleteStream. An error sent inside the
+    stream is returned as {"error": ...}.
+    """
+    parts: list[str] = []
+    finish_reason, usage = None, None
+    # Bytes, not str: str.splitlines would also split inside a reply at U+2028.
+    for line in response.iter_lines():
+        if time.monotonic() > deadline:
+            raise IncompleteStream("streamed reply not finished within the time limit")
+        if not line.startswith(b"data:"):
+            continue
+        data = line[len(b"data:"):].strip()
+        if data == b"[DONE]":
+            break
+        try:
+            chunk = json.loads(data.decode("utf-8"))
+        except ValueError as error:
+            raise IncompleteStream(f"unreadable stream chunk: {data[:100]!r}") from error
+        if chunk.get("error"):
+            return {"error": chunk["error"]}
+        usage = chunk.get("usage") or usage
+        for choice in chunk.get("choices") or []:
+            parts.append((choice.get("delta") or {}).get("content") or "")
+            finish_reason = choice.get("finish_reason") or finish_reason
+    if finish_reason is None or not usage:
+        raise IncompleteStream(
+            f"stream ended early ({len(''.join(parts))} characters, finish reason {finish_reason}, "
+            f"token counts {'present' if usage else 'missing'})"
+        )
+    return {"choices": [{"message": {"content": "".join(parts)}, "finish_reason": finish_reason}], "usage": usage}
+
+
 def load_api_key(env_var: str = "QWEN_API_KEY") -> str:
     """Read the key from the environment, falling back to a local .env file.
 
@@ -164,7 +211,7 @@ class ModelClient:
     # fallback actions, which look like legitimate "unsolved" results and
     # silently poison the dataset. Failing loudly is the whole point.
     abort_after_consecutive_call_failures: int = 5
-    global_token_cap: int = 40_000_000
+    global_token_cap: int | None = 40_000_000  # None (#23): no cap
     # Sent as the request's `seed` when set. Issue #12 fixes seeds 1..5 per
     # episode; the endpoint was found to ignore it (2026-11-02), but it is
     # sent so the run would be seeded on an endpoint that honours it.
@@ -263,6 +310,8 @@ class ModelClient:
             "temperature": self.temperature,
             "top_p": self.top_p,
             "max_tokens": max_tokens or self.max_tokens,
+            "stream": True,
+            "stream_options": {"include_usage": True},
         }
         if self.seed is not None:
             body["seed"] = int(self.seed)
@@ -289,7 +338,7 @@ class ModelClient:
     def complete(
         self, messages: list[dict[str, Any]], max_tokens: int | None = None
     ) -> ModelResponse:
-        if self.usage.tokens_total >= self.global_token_cap:
+        if self.global_token_cap is not None and self.usage.tokens_total >= self.global_token_cap:
             raise AbortExperiment(
                 f"Global token cap reached ({self.usage.tokens_total} >= "
                 f"{self.global_token_cap}). Stopping the experiment."
@@ -302,19 +351,30 @@ class ModelClient:
         }
         body = self._body(messages, max_tokens)
         attempt = 0
+        # The request timeout is per read of a stream, so the reply needs its own
+        # limit. All tries share it: a call must not outlast the 3 x ~125 s it
+        # could take before, which the run's time guard is sized for.
+        deadline = time.monotonic() + 2 * self.request_timeout_s
 
         while True:
             started = time.monotonic()
+            payload = None
             try:
-                response = self._session.post(
+                with self._session.post(
                     url,
                     headers=headers,
                     data=json.dumps(body),
                     timeout=self.request_timeout_s,
-                )
+                    stream=True,
+                ) as response:
+                    status = response.status_code
+                    if status == 200 and "text/event-stream" in response.headers.get("Content-Type", ""):
+                        payload, text_body = read_stream(response, deadline), ""
+                    else:
+                        text_body = response.text
             except requests.RequestException as error:
                 attempt += 1
-                if attempt > self.max_transient_retries:
+                if attempt > self.max_transient_retries or time.monotonic() > deadline:
                     raise self._call_failed(
                         f"Network failure after {attempt} attempts: {error}"
                     ) from error
@@ -323,8 +383,8 @@ class ModelClient:
                 continue
 
             latency_ms = int((time.monotonic() - started) * 1000)
-            status = response.status_code
-            text_body = response.text
+            if payload is not None and "error" in payload:
+                status, text_body = 500, json.dumps(payload["error"])
 
             # --- conditions that stop the whole experiment ------------------
             if status in (401, 403):
@@ -375,12 +435,13 @@ class ModelClient:
                 )
 
             self._consecutive_rate_limits = 0
-            try:
-                payload = response.json()
-            except ValueError as error:
-                raise self._call_failed(
-                    f"Endpoint returned non-JSON: {text_body[:200]}"
-                ) from error
+            if payload is None:
+                try:
+                    payload = json.loads(text_body)
+                except ValueError as error:
+                    raise self._call_failed(
+                        f"Endpoint returned non-JSON: {text_body[:200]}"
+                    ) from error
 
             choices = payload.get("choices") or []
             if not choices:
