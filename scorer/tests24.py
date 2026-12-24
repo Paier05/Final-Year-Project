@@ -26,6 +26,7 @@ import sys
 import tempfile
 import threading
 from dataclasses import dataclass, field
+from types import SimpleNamespace
 from typing import Any
 
 import numpy as np
@@ -35,7 +36,7 @@ os.environ.setdefault("OPERATION_MODE", "offline")
 
 from evolve import factcheck, fix_c, fix_d, goal_check, loop, rejected  # noqa: E402
 from evolve.edits import normalise  # noqa: E402
-from evolve.factcheck import FactChecker, extract_messages, extract_system  # noqa: E402
+from evolve.factcheck import FactChecker, extract_messages, extract_system, parse_claims  # noqa: E402
 from evolve.goal_check import GoalChecker, History, load_history  # noqa: E402
 from evolve.harness import load_harness  # noqa: E402
 from evolve.rejected import STORE_FILE, RejectedStore, make_entry, normalise_text, similarity  # noqa: E402
@@ -384,6 +385,25 @@ def extraction_checks() -> None:
     broken.prepare(edits)
     check(goals.check(edits[0], broken.check(edits[0], v0, []))["verdict"] == "not checked",
           "claims that could not be extracted: not checked, the edit is not dropped")
+    # Run A, round 1 (job 76735): the model gave the claims as a bare list.
+    said = GoalExtractor().complete(extract_messages(edits, True), max_tokens=100).text
+    claims = json.loads(said)["claims"]
+    bare = json.dumps(claims, indent=2)
+    check(claims and all(parse_claims(t) == claims for t in (said, bare, f"```json\n{bare}\n```", f"Claims:\n{bare}"))
+          and parse_claims("[]") == [] and parse_claims('{"claims": []}') == [],
+          "a bare list of claims is read like {\"claims\": [...]}, fenced or not")
+    refused = 0
+    for text in ("", "none [see above]", "[1, 2]", '[{"id": "e1"}]', '{"edits": []}', bare[:-40]):
+        try:
+            parse_claims(text)
+        except ValueError:
+            refused += 1
+    check(refused == 6, "anything else is still refused: other lists, other objects, a list cut off")
+    listed = FactChecker(cfg, SimpleNamespace(complete=lambda *_a, **_k: SimpleNamespace(
+        text=bare, tokens_in=0, tokens_out=0)), [], goal_state=True)
+    listed.prepare(edits)
+    check([goals.check(e, listed.check(e, v0, []))["verdict"] for e in edits] == [r["verdict"] for r in results.values()]
+          and listed.extraction["calls"] == 1, "with a bare list the goal check gives the same verdicts, in one call")
     cites = fix_c.CiteChecker({})
     check(cites.check(edits[0] | {"source": "meta"}, judged)["verdict"] == "uncited",
           "C3: a goal that is only a goal_state claim still needs a citation")

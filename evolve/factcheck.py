@@ -372,17 +372,26 @@ def extract_messages(items: list[dict[str, Any]], goal_state: bool = False) -> l
 
 
 def parse_claims(text: str) -> list[dict[str, Any]]:
+    """The claims of a reply: {"claims": [...]}, or the same list on its own.
+
+    #24, Run A round 1: the model gave the bare list, the reply was refused
+    and every edit went on without the fact-check and the goal check.
+    """
     cleaned = re.sub(r"<think>.*?</think>", "", text or "", flags=re.DOTALL).strip()
     for candidate in re.findall(r"```(?:json)?\s*\n(.*?)```", cleaned, flags=re.DOTALL) + [cleaned]:
-        start, end = candidate.find("{"), candidate.rfind("}")
-        if start < 0 or end <= start:
-            continue
-        try:
-            payload = json.loads(candidate[start:end + 1])
-        except json.JSONDecodeError:
-            continue
-        if isinstance(payload, dict) and isinstance(payload.get("claims"), list):
-            return [c for c in payload["claims"] if isinstance(c, dict)]
+        for first, last in ("{}", "[]"):
+            start, end = candidate.find(first), candidate.rfind(last)
+            if start < 0 or end <= start:
+                continue
+            try:
+                payload = json.loads(candidate[start:end + 1])
+            except json.JSONDecodeError:
+                continue
+            if isinstance(payload, dict) and isinstance(payload.get("claims"), list):
+                return [c for c in payload["claims"] if isinstance(c, dict)]
+            if isinstance(payload, list) and (candidate.strip() == "[]" or payload and all(
+                    isinstance(c, dict) and "edit" in c and "kind" in c for c in payload)):
+                return payload
     raise ValueError("no JSON object with a 'claims' list in the extractor reply")
 
 
