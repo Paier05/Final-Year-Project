@@ -354,3 +354,28 @@ shown to the owner at step 2.
 - After E the most common outcome is an edit with no goal (18 and 14 of 30).
 - Dead end: a first look at the automatic column suggested that E1 let goals
   through after finding them; it had not found them.
+
+### 2026-12-24 15:48 — Part 1 done, a parser bug fixed, part 2 running (76755, 76756)
+
+- **Part 1:** A = 76735 COMPLETED, 3 h 57 min, paused by the time guard in
+  round 2 before v2's episodes. B = 76736 COMPLETED, 3 h 21 min, paused in
+  round 1 before v1's episodes. No failed job, no clear in either run.
+- **Found: in Run A's rounds 1 and 2 the goal check never ran.** Every edit
+  passed with "claims could not be extracted (no JSON object with a 'claims'
+  list ...)". Round 1's edits resent three times from this computer: three
+  bare lists `[...]` instead of `{"claims": [...]}`; `parse_claims` cut from
+  the first `{` to the last `}` and refused them. Round 2's edits resent three
+  times gave the normal form, so round 2's cause is inferred (same error,
+  raw reply not saved). Not seen in #22's 10 rounds or in test 2.
+- **No effect on v1 and v2:** with the claims read, the fact-check finds
+  nothing false, and neither version states a goal.
+- **Fix** (14fd937, `evolve/factcheck.py`): a bare list of claims is read too;
+  other lists, objects and cut-off lists are still refused. Prompt, rules and
+  configs unchanged. 3 new checks; **622 checks pass**.
+- Dead end: the first resend sent no edits (wrong field), so it looked fine.
+- **Part 2 = 76755 (A), 76756 (B)**, submitted 15:48 from commit 14fd937
+  after the owner's "start and continue to submit the next part"; both resumed
+  at the right place.
+- **The time guard allows about one round per part** (longest episode x 1.5 =
+  236 min for A, 300 for B, of 340), so about 4 (A) and 5 (B) parts were left
+  after part 1, not 1-2 as I first told the owner.
