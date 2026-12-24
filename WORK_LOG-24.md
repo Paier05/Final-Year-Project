@@ -340,13 +340,15 @@ shown to the owner at step 2.
   read in unclear cases is written in `analysis/issue24_review.py`.
 - **A contradicted goal survives, by hand (of 30):** input 1: D 25, E 8, F 1;
   input 2: D 19, E 8, F 3. No condition ever states the right goal.
-- **Why E still lets 8 + 8 through: the extraction, not the lookup.** The
-  model gave no `goal_state` claim for those edits. For four of them it filed
-  the sentence under #20's `goal_requirement` instead (1E_14, 1E_21, 1E_25,
-  2F_27: "The goal is to fill the progress bar on row 63"); a second call
-  found it. No claim is lost by the code. The automatic count for input 2 E
-  is 1: it uses the same extraction, so it misses the same goals. Not changed:
-  the text was frozen before the rerun and the runs have started.
+- **Why E still lets 8 + 8 through: the extraction, not the lookup.** For 13
+  of the 16 the model gave no `goal_state` claim at all; in **9 of those 13**
+  it did find the sentence, but filed it only under #20's `goal_requirement`
+  (1E_05, 10, 11, 14, 21, 25; 2E_07, 08, 20). The other 3 were found and
+  labelled `untested` (1E_06, 2E_04, 2E_23). No claim is lost by the code. The
+  automatic count for input 2 E is 1 because it uses the same extraction and
+  misses the same goals. Not changed: the text was frozen before the rerun and
+  the runs have started. A possible next fix: ask for a `goal_state` claim
+  wherever a `goal_requirement` was found.
 - **C3 costs most rounds a child:** no edit survives in 22 and 18 of 30. Of
   the 8 + 12 surviving outputs' citations, 6 of 11 do not support the claim.
 - After E the most common outcome is an edit with no goal (18 and 14 of 30).
