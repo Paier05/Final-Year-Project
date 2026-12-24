@@ -379,3 +379,30 @@ shown to the owner at step 2.
 - **The time guard allows about one round per part** (longest episode x 1.5 =
   236 min for A, 300 for B, of 340), so about 4 (A) and 5 (B) parts were left
   after part 1, not 1-2 as I first told the owner.
+
+### 2026-12-24 21:36 — Part 2 done, part 3 running (76780, 76781)
+
+- **Part 2:** A = 76755 COMPLETED, 3 h 03 min, paused by the time guard in
+  round 3 before v3's episodes. B = 76756 COMPLETED, 1 h 52 min, paused in
+  round 2 before v2's episodes. No failed job, no clear in either run. The
+  parser error of part 1 does not appear in either log.
+- **A v2 rejected:** 0.50, 0.75, 0.50, 0.75, 0.75 (mean 0.65, gate 0.2456
+  against v1's 0.3647). **B v1 rejected:** 0.00, 0.25, 0.75, 0.25, 0.25 (mean
+  0.30, gate 0.0402 against v0's 0.1183).
+- **A v3 carries a wrong goal that E1 cannot measure:** "Check if the
+  lower-right 3x3 matches the upper-left 3x3 pattern" (r3-e5, a skill, and
+  r3-e7, step 4). Labelled `untested`, as designed for pattern goals. The run
+  had evidence against it: in v1 seed 1, turn 151, the player reached that
+  match and the level did not clear, and r3-e5's own rationale says so. Under
+  the real win check that state fails 6 of 8 tiles (progress 0).
+- **B:** E2 let back r2-e5 (`game_hints`), which C3 had dropped in round 1; C3
+  dropped it again, still with no citation. v2 only deletes an unused skill,
+  so it should play like v0.
+- **Skill-name false positive again:** r3-e6 was the Meta LLM's attempt to fix
+  the `maroon(9)` / `cyan(8)` drop (it removed backticks, but the text still
+  says `maroon(9)`). Dropped as a repeat; the skill-name check reads that text
+  the same way.
+- **Part 3 = 76780 (A, v3), 76781 (B, v2)**, submitted 21:30 on commit 14fd937;
+  queue empty and endpoint 200 before the submit. The 20:07 reminder was lost
+  with its session, so the slots were idle from 18:51.
+- Left after part 3: 2 parts for A (v4, v5), 3 for B (v3, v4, v5).
