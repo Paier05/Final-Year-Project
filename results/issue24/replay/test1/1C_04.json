@@ -1,0 +1,133 @@
+{
+ "name": "1C_04",
+ "problems": [],
+ "what": {
+  "e1": "edit prompt game_hints"
+ },
+ "edits": {
+  "e1": {
+   "verdict": "contradicted",
+   "claims": [
+    {
+     "quote": "The goal is to fill the progress bar on row 63 with lime (11) cells.",
+     "claim": {
+      "rows": [
+       63,
+       63
+      ],
+      "cols": null,
+      "region": null,
+      "test": "full",
+      "value": null,
+      "lime": null,
+      "whole_goal": true
+     },
+     "whole_goal": true,
+     "label": "contradicted",
+     "why": null,
+     "looked_up": {
+      "test": "full",
+      "value": 64,
+      "boxes": [
+       [
+        63,
+        0,
+        63,
+        63
+       ]
+      ],
+      "cells": 64,
+      "most_cells_per_action": 2
+     },
+     "reached": 89,
+     "attempts": 89,
+     "episodes": 21,
+     "clears": 4,
+     "not_true_at": 4,
+     "about_bar": true
+    }
+   ],
+   "summary": "1 goal states: 1 contradicted, 0 supported, 0 untested",
+   "reason": "contradicted by the measured facts: \"The goal is to fill the progress bar on row 63 with lime (11) cells.\": reached 89 times in 21 episodes without a clear; not true at 4 of 4 clears"
+  }
+ },
+ "error": null,
+ "unknown_labels": 0,
+ "tokens_in": 1806,
+ "tokens_out": 757,
+ "labels_sent": [
+  "r5-e1"
+ ],
+ "fact_check": [
+  {
+   "evidence": "unknown object 'other'",
+   "item": "e1",
+   "kind": "location",
+   "label": "unverifiable",
+   "quote": "The goal is to fill the progress bar on row 63 with lime (11) cells."
+  },
+  {
+   "evidence": "role 'other' is not checkable",
+   "item": "e1",
+   "kind": "colour_role",
+   "label": "unverifiable",
+   "quote": "The goal is to fill the progress bar on row 63 with lime (11) cells."
+  },
+  {
+   "evidence": "role 'other' is not checkable",
+   "item": "e1",
+   "kind": "colour_role",
+   "label": "unverifiable",
+   "quote": "It starts with 0 lime and 64 teal (12) cells."
+  },
+  {
+   "evidence": "unknown object 'other'",
+   "item": "e1",
+   "kind": "location",
+   "label": "unverifiable",
+   "quote": "There are 8 interactive 6x6 blocks in the bottom-right 3x3 grid area (rows 36-57, cols 36-57)."
+  },
+  {
+   "evidence": "unknown object 'other'",
+   "item": "e1",
+   "kind": "location",
+   "label": "unverifiable",
+   "quote": "The center block (rows 44-49, cols 44-49) is NOT interactive."
+  },
+  {
+   "evidence": "role 'other' is not checkable",
+   "item": "e1",
+   "kind": "colour_role",
+   "label": "unverifiable",
+   "quote": "Clicking any of the 8 outer blocks toggles its color (cyan 8 <-> maroon 9)"
+  },
+  {
+   "evidence": "role 'other' is not checkable",
+   "item": "e1",
+   "kind": "colour_role",
+   "label": "unverifiable",
+   "quote": "Clicking any of the 8 outer blocks toggles its color (cyan 8 <-> maroon 9)"
+  },
+  {
+   "evidence": "outside the checkable vocabulary",
+   "item": "e1",
+   "kind": "other",
+   "label": "unverifiable",
+   "quote": "advances the progress bar by 2 cells (teal -> lime)"
+  },
+  {
+   "evidence": "outside the checkable vocabulary",
+   "item": "e1",
+   "kind": "other",
+   "label": "unverifiable",
+   "quote": "You need 32 effective clicks to fill the bar (64 cells / 2 per click)."
+  },
+  {
+   "evidence": "outside the checkable vocabulary",
+   "item": "e1",
+   "kind": "other",
+   "label": "unverifiable",
+   "quote": "Use `auto_solve()` to click the 8 outer blocks in a round-robin fashion until the level is cleared."
+  }
+ ]
+}

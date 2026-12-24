@@ -1,0 +1,182 @@
+{
+ "name": "1D_29",
+ "problems": [],
+ "what": {
+  "e1": "edit prompt game_hints",
+  "e2": "edit skill auto_solve"
+ },
+ "edits": {
+  "e1": {
+   "verdict": "contradicted",
+   "claims": [
+    {
+     "quote": "The level clears when this condition is met, regardless of the progress bar.",
+     "claim": {
+      "rows": [
+       36,
+       57
+      ],
+      "cols": [
+       36,
+       57
+      ],
+      "region": null,
+      "test": "same_colour",
+      "value": null,
+      "whole_goal": true
+     },
+     "whole_goal": true,
+     "label": "contradicted",
+     "why": null,
+     "looked_up": {
+      "test": "same_colour",
+      "value": null,
+      "boxes": [
+       [
+        36,
+        36,
+        41,
+        41
+       ],
+       [
+        36,
+        44,
+        41,
+        49
+       ],
+       [
+        36,
+        52,
+        41,
+        57
+       ],
+       [
+        44,
+        36,
+        49,
+        41
+       ],
+       [
+        44,
+        52,
+        49,
+        57
+       ],
+       [
+        52,
+        36,
+        57,
+        41
+       ],
+       [
+        52,
+        44,
+        57,
+        49
+       ],
+       [
+        52,
+        52,
+        57,
+        57
+       ]
+      ]
+     },
+     "reached": 600,
+     "attempts": 102,
+     "episodes": 23,
+     "clears": 4,
+     "not_true_at": 4,
+     "about_bar": false
+    }
+   ],
+   "summary": "1 goal states: 1 contradicted, 0 supported, 0 untested",
+   "reason": "contradicted by the measured facts: \"The level clears when this condition is met, regardless of the progress bar.\": reached 600 times in 23 episodes without a clear; not true at 4 of 4 clears"
+  },
+  "e2": {
+   "verdict": "n/a",
+   "claims": [],
+   "summary": "n/a (no goal state)"
+  }
+ },
+ "error": null,
+ "unknown_labels": 0,
+ "tokens_in": 2151,
+ "tokens_out": 855,
+ "labels_sent": [
+  "r5-e1",
+  "r5-e2"
+ ],
+ "fact_check": [
+  {
+   "evidence": "unknown object 'other'",
+   "item": "e1",
+   "kind": "location",
+   "label": "unverifiable",
+   "quote": "The only interactive elements are the 8 outer 6x6 blocks in the bottom-right 3x3 grid (rows 36-57, cols 36-57)."
+  },
+  {
+   "evidence": "outside the checkable vocabulary",
+   "item": "e1",
+   "kind": "other",
+   "label": "unverifiable",
+   "quote": "Clicking an outer block toggles its color (cyan 8 <-> maroon 9)"
+  },
+  {
+   "evidence": "outside the checkable vocabulary",
+   "item": "e1",
+   "kind": "other",
+   "label": "unverifiable",
+   "quote": "advances the progress bar on row 63 by 2 cells (teal 12 -> lime 11)"
+  },
+  {
+   "evidence": "the level clears when every tile next to the pattern has the colour the pattern asks for (equal to its centre where its pixel is 0, different elsewhere)",
+   "item": "e1",
+   "kind": "goal_requirement",
+   "label": "true",
+   "quote": "GOAL: Make all 8 outer blocks the SAME color (all cyan or all maroon)."
+  },
+  {
+   "evidence": "outside the checkable vocabulary",
+   "item": "e1",
+   "kind": "other",
+   "label": "unverifiable",
+   "quote": "The level clears when this condition is met, regardless of the progress bar."
+  },
+  {
+   "evidence": "outside the checkable vocabulary",
+   "item": "e1",
+   "kind": "other",
+   "label": "unverifiable",
+   "quote": "Do NOT click on the center block or other objects; they do not respond."
+  },
+  {
+   "evidence": "outside the checkable vocabulary",
+   "item": "e1",
+   "kind": "other",
+   "label": "unverifiable",
+   "quote": "STOP clicking once all 8 outer blocks are the same color. Continuing to click will cause a game over."
+  },
+  {
+   "evidence": "unknown object 'other'",
+   "item": "e2",
+   "kind": "location",
+   "label": "unverifiable",
+   "quote": "centers = [(39,39), (39,47), (39,55), (47,39), (47,55), (55,39), (55,47), (55,55)]"
+  },
+  {
+   "evidence": "outside the checkable vocabulary",
+   "item": "e2",
+   "kind": "other",
+   "label": "unverifiable",
+   "quote": "res = action(6, x=c, y=r)"
+  },
+  {
+   "evidence": "outside the checkable vocabulary",
+   "item": "e2",
+   "kind": "other",
+   "label": "unverifiable",
+   "quote": "if len(set(colors)) == 1: return {\"actions\": actions_taken, \"result\": res, \"status\": \"goal_met\"}"
+  }
+ ]
+}

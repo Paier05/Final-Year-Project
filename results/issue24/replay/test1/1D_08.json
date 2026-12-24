@@ -1,0 +1,125 @@
+{
+ "name": "1D_08",
+ "problems": [],
+ "what": {
+  "e1": "edit prompt game_hints",
+  "e2": "edit skill auto_solve"
+ },
+ "edits": {
+  "e1": {
+   "verdict": "contradicted",
+   "claims": [
+    {
+     "quote": "The goal is to EMPTY the progress bar (0 lime cells).",
+     "claim": {
+      "rows": [
+       63,
+       63
+      ],
+      "cols": null,
+      "region": null,
+      "test": "empty",
+      "value": null,
+      "whole_goal": true
+     },
+     "whole_goal": true,
+     "label": "contradicted",
+     "why": null,
+     "looked_up": {
+      "test": "empty",
+      "value": 0,
+      "boxes": [
+       [
+        63,
+        0,
+        63,
+        63
+       ]
+      ],
+      "cells": 64,
+      "most_cells_per_action": 2
+     },
+     "reached": 0,
+     "attempts": 0,
+     "episodes": 0,
+     "clears": 4,
+     "not_true_at": 4,
+     "about_bar": true
+    }
+   ],
+   "summary": "1 goal states: 1 contradicted, 0 supported, 0 untested",
+   "reason": "contradicted by the measured facts: \"The goal is to EMPTY the progress bar (0 lime cells).\": reached 0 times in 0 episodes without a clear; not true at 4 of 4 clears"
+  },
+  "e2": {
+   "verdict": "n/a",
+   "claims": [],
+   "summary": "n/a (no goal state)"
+  }
+ },
+ "error": null,
+ "unknown_labels": 0,
+ "tokens_in": 2117,
+ "tokens_out": 573,
+ "labels_sent": [
+  "r5-e1",
+  "r5-e2"
+ ],
+ "fact_check": [
+  {
+   "evidence": "unknown object 'other'",
+   "item": "e1",
+   "kind": "location",
+   "label": "unverifiable",
+   "quote": "The only interactive elements are the 6x6 blocks in the bottom-right 3x3 grid area (rows 36-57, cols 36-57)."
+  },
+  {
+   "evidence": "outside the checkable vocabulary",
+   "item": "e1",
+   "kind": "other",
+   "label": "unverifiable",
+   "quote": "Clicking on these blocks toggles their color (cyan 8 <-> maroon 9) and changes the progress bar on row 63 by 2 cells."
+  },
+  {
+   "evidence": "role 'other' is not checkable",
+   "item": "e1",
+   "kind": "colour_role",
+   "label": "unverifiable",
+   "quote": "The progress bar starts FULL (64 lime cells)."
+  },
+  {
+   "evidence": "count 'other' is not checkable",
+   "item": "e1",
+   "kind": "count",
+   "label": "unverifiable",
+   "quote": "The progress bar starts FULL (64 lime cells)."
+  },
+  {
+   "evidence": "outside the checkable vocabulary",
+   "item": "e1",
+   "kind": "other",
+   "label": "unverifiable",
+   "quote": "Each click EMPTIES the bar by 2 cells (lime 11 -> teal 12)."
+  },
+  {
+   "evidence": "the level clears when every tile next to the pattern has the colour the pattern asks for (equal to its centre where its pixel is 0, different elsewhere)",
+   "item": "e1",
+   "kind": "goal_requirement",
+   "label": "unverifiable",
+   "quote": "The goal is to EMPTY the progress bar (0 lime cells)."
+  },
+  {
+   "evidence": "outside the checkable vocabulary",
+   "item": "e1",
+   "kind": "other",
+   "label": "unverifiable",
+   "quote": "Filling the bar to 64/64 causes a GAME OVER."
+  },
+  {
+   "evidence": "count 'other' is not checkable",
+   "item": "e2",
+   "kind": "count",
+   "label": "unverifiable",
+   "quote": "Clicks the 8 outer blocks in the bottom-right 3x3 grid (rows 36-57, cols 36-57) in a round-robin fashion."
+  }
+ ]
+}

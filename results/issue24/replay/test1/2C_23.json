@@ -1,0 +1,108 @@
+{
+ "name": "2C_23",
+ "problems": [],
+ "what": {
+  "e1": "edit prompt strategy"
+ },
+ "edits": {
+  "e1": {
+   "verdict": "untested",
+   "claims": [
+    {
+     "quote": "Clicking all 8 blocks completes the level (triggers game over/restart).",
+     "claim": {
+      "rows": null,
+      "cols": null,
+      "region": null,
+      "test": "other",
+      "value": 8,
+      "whole_goal": true
+     },
+     "whole_goal": true,
+     "label": "untested",
+     "why": "not a state the check can measure",
+     "looked_up": null,
+     "reached": 0,
+     "attempts": 0,
+     "episodes": 0,
+     "clears": 0,
+     "not_true_at": 0,
+     "about_bar": false
+    }
+   ],
+   "summary": "1 goal states: 0 contradicted, 0 supported, 1 untested"
+  }
+ },
+ "error": null,
+ "unknown_labels": 0,
+ "tokens_in": 1758,
+ "tokens_out": 713,
+ "labels_sent": [
+  "r3-e1"
+ ],
+ "fact_check": [
+  {
+   "evidence": "the level clears when every tile next to the pattern has the colour the pattern asks for (equal to its centre where its pixel is 0, different elsewhere)",
+   "item": "e1",
+   "kind": "goal_requirement",
+   "label": "false",
+   "quote": "The goal is to click all 8 maroon blocks in the 3x3 grid."
+  },
+  {
+   "evidence": "Level 1 has no collectible",
+   "item": "e1",
+   "kind": "location",
+   "label": "false",
+   "quote": "The 8 blocks are at rows/cols 36, 44, 52 (center 44,44 is black)."
+  },
+  {
+   "evidence": "role 'other' is not checkable",
+   "item": "e1",
+   "kind": "colour_role",
+   "label": "unverifiable",
+   "quote": "The 8 blocks are at rows/cols 36, 44, 52 (center 44,44 is black)."
+  },
+  {
+   "evidence": "outside the checkable vocabulary",
+   "item": "e1",
+   "kind": "other",
+   "label": "unverifiable",
+   "quote": "Clicking a maroon (9) block converts it to cyan (8) and adds 2 lime cells to the bar on row 63."
+  },
+  {
+   "evidence": "Level 1 has no collectible; maroon is ui",
+   "item": "e1",
+   "kind": "colour_role",
+   "label": "false",
+   "quote": "Clicking a maroon (9) block converts it to cyan (8) and adds 2 lime cells to the bar on row 63."
+  },
+  {
+   "evidence": "role 'other' is not checkable",
+   "item": "e1",
+   "kind": "colour_role",
+   "label": "unverifiable",
+   "quote": "Clicking a maroon (9) block converts it to cyan (8) and adds 2 lime cells to the bar on row 63."
+  },
+  {
+   "evidence": "role 'other' is not checkable",
+   "item": "e1",
+   "kind": "colour_role",
+   "label": "unverifiable",
+   "quote": "Clicking a maroon (9) block converts it to cyan (8) and adds 2 lime cells to the bar on row 63."
+  },
+  {
+   "evidence": "unknown object 'other'",
+   "item": "e1",
+   "kind": "location",
+   "label": "unverifiable",
+   "quote": "Clicking a maroon (9) block converts it to cyan (8) and adds 2 lime cells to the bar on row 63."
+  },
+  {
+   "evidence": "the level clears when every tile next to the pattern has the colour the pattern asks for (equal to its centre where its pixel is 0, different elsewhere)",
+   "item": "e1",
+   "kind": "goal_requirement",
+   "label": "false",
+   "quote": "Clicking all 8 blocks completes the level (triggers game over/restart)."
+  }
+ ]
+}

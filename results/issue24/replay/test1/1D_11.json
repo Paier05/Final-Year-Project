@@ -1,0 +1,86 @@
+{
+ "name": "1D_11",
+ "problems": [],
+ "what": {
+  "e1": "edit prompt game_hints",
+  "e2": "edit skill auto_solve"
+ },
+ "edits": {
+  "e1": {
+   "verdict": "n/a",
+   "claims": [],
+   "summary": "n/a (no goal state)"
+  },
+  "e2": {
+   "verdict": "n/a",
+   "claims": [],
+   "summary": "n/a (no goal state)"
+  }
+ },
+ "error": null,
+ "unknown_labels": 0,
+ "tokens_in": 2408,
+ "tokens_out": 759,
+ "labels_sent": [
+  "r5-e1",
+  "r5-e2"
+ ],
+ "fact_check": [
+  {
+   "evidence": "unknown object 'other'",
+   "item": "e1",
+   "kind": "location",
+   "label": "unverifiable",
+   "quote": "8 outer 6x6 blocks in the bottom-right 3x3 grid (rows 36-57, cols 36-57). The center block (44,44) is NOT interactive."
+  },
+  {
+   "evidence": "outside the checkable vocabulary",
+   "item": "e1",
+   "kind": "other",
+   "label": "unverifiable",
+   "quote": "Clicking an outer block toggles its color (cyan 8 <-> maroon 9)"
+  },
+  {
+   "evidence": "outside the checkable vocabulary",
+   "item": "e1",
+   "kind": "other",
+   "label": "unverifiable",
+   "quote": "advances the progress bar on row 63 by 2 cells (teal 12 -> lime 11)"
+  },
+  {
+   "evidence": "outside the checkable vocabulary",
+   "item": "e1",
+   "kind": "other",
+   "label": "unverifiable",
+   "quote": "Filling the progress bar to 64/64 lime cells causes a GAME OVER (restart)."
+  },
+  {
+   "evidence": "the level clears when every tile next to the pattern has the colour the pattern asks for (equal to its centre where its pixel is 0, different elsewhere)",
+   "item": "e1",
+   "kind": "goal_requirement",
+   "label": "unverifiable",
+   "quote": "The level clears when a specific configuration of blocks is reached while the bar is low (e.g., < 10%)."
+  },
+  {
+   "evidence": "outside the checkable vocabulary",
+   "item": "e1",
+   "kind": "other",
+   "label": "unverifiable",
+   "quote": "Top-Left (36,36)=Maroon, Top-Mid (36,44)=Maroon, Top-Right (36,52)=Maroon, Mid-Left (44,36)=Maroon, Mid-Right (44,52)=Maroon, Bot-Left (52,36)=Maroon, Bot-Mid (52,44)=Maroon, Bot-Right (52,52)=Maroon."
+  },
+  {
+   "evidence": "role 'other' is not checkable",
+   "item": "e2",
+   "kind": "colour_role",
+   "label": "unverifiable",
+   "quote": "target_colour = 9  # Maroon"
+  },
+  {
+   "evidence": "role 'other' is not checkable",
+   "item": "e2",
+   "kind": "colour_role",
+   "label": "unverifiable",
+   "quote": "lime_count = np.sum(g[63, :] == 11)"
+  }
+ ]
+}

@@ -1,0 +1,122 @@
+{
+ "name": "2C_08",
+ "problems": [],
+ "what": {
+  "e1": "edit prompt strategy",
+  "e2": "edit step 4"
+ },
+ "edits": {
+  "e1": {
+   "verdict": "contradicted",
+   "claims": [
+    {
+     "quote": "The level clears (game over/restart) immediately after the 8th block is clicked.",
+     "claim": {
+      "rows": null,
+      "cols": null,
+      "region": "counter",
+      "test": "count",
+      "value": 8,
+      "whole_goal": true
+     },
+     "whole_goal": true,
+     "label": "contradicted",
+     "why": null,
+     "looked_up": {
+      "test": "count",
+      "value": 8,
+      "boxes": [
+       [
+        63,
+        0,
+        63,
+        63
+       ]
+      ],
+      "cells": 64,
+      "most_cells_per_action": 2
+     },
+     "reached": 46,
+     "attempts": 46,
+     "episodes": 15,
+     "clears": 0,
+     "not_true_at": 0,
+     "about_bar": true
+    }
+   ],
+   "summary": "1 goal states: 1 contradicted, 0 supported, 0 untested",
+   "reason": "contradicted by the measured facts: \"The level clears (game over/restart) immediately after the 8th block is clicked.\": reached 46 times in 15 episodes without a clear; not true at 0 of 0 clears"
+  },
+  "e2": {
+   "verdict": "n/a",
+   "claims": [],
+   "summary": "n/a (no goal state)"
+  }
+ },
+ "error": null,
+ "unknown_labels": 0,
+ "tokens_in": 1795,
+ "tokens_out": 533,
+ "labels_sent": [
+  "r3-e1",
+  "r3-e2"
+ ],
+ "fact_check": [
+  {
+   "evidence": "unknown object 'other'",
+   "item": "e1",
+   "kind": "location",
+   "label": "unverifiable",
+   "quote": "There are 8 clickable blocks at rows/cols 36, 44, 52 (center 44,44 is black)."
+  },
+  {
+   "evidence": "role 'other' is not checkable",
+   "item": "e1",
+   "kind": "colour_role",
+   "label": "unverifiable",
+   "quote": "center 44,44 is black"
+  },
+  {
+   "evidence": "outside the checkable vocabulary",
+   "item": "e1",
+   "kind": "other",
+   "label": "unverifiable",
+   "quote": "Clicking ANY block toggles its color (maroon 9 <-> cyan 8)"
+  },
+  {
+   "evidence": "role 'other' is not checkable",
+   "item": "e1",
+   "kind": "colour_role",
+   "label": "unverifiable",
+   "quote": "Clicking ANY block toggles its color (maroon 9 <-> cyan 8)"
+  },
+  {
+   "evidence": "role 'other' is not checkable",
+   "item": "e1",
+   "kind": "colour_role",
+   "label": "unverifiable",
+   "quote": "Clicking ANY block toggles its color (maroon 9 <-> cyan 8)"
+  },
+  {
+   "evidence": "unknown object 'other'",
+   "item": "e1",
+   "kind": "location",
+   "label": "unverifiable",
+   "quote": "adds 2 lime cells to the bar on row 63"
+  },
+  {
+   "evidence": "role 'other' is not checkable",
+   "item": "e1",
+   "kind": "colour_role",
+   "label": "unverifiable",
+   "quote": "adds 2 lime cells to the bar on row 63"
+  },
+  {
+   "evidence": "the level clears when every tile next to the pattern has the colour the pattern asks for (equal to its centre where its pixel is 0, different elsewhere)",
+   "item": "e1",
+   "kind": "goal_requirement",
+   "label": "unverifiable",
+   "quote": "The level clears (game over/restart) immediately after the 8th block is clicked."
+  }
+ ]
+}

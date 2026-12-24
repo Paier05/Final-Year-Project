@@ -1,0 +1,126 @@
+{
+ "name": "1C_26",
+ "problems": [],
+ "what": {
+  "e1": "edit skill auto_solve"
+ },
+ "edits": {
+  "e1": {
+   "verdict": "contradicted",
+   "claims": [
+    {
+     "quote": "Automatically click responsive blocks to make all 8 outer blocks the same color.",
+     "claim": {
+      "rows": [
+       39,
+       55
+      ],
+      "cols": [
+       39,
+       55
+      ],
+      "region": "bottom-right",
+      "test": "same_colour",
+      "value": null,
+      "whole_goal": true
+     },
+     "whole_goal": true,
+     "label": "contradicted",
+     "why": null,
+     "looked_up": {
+      "test": "same_colour",
+      "value": null,
+      "boxes": [
+       [
+        39,
+        39,
+        41,
+        41
+       ],
+       [
+        39,
+        44,
+        41,
+        49
+       ],
+       [
+        39,
+        52,
+        41,
+        55
+       ],
+       [
+        44,
+        39,
+        49,
+        41
+       ],
+       [
+        44,
+        52,
+        49,
+        55
+       ],
+       [
+        52,
+        39,
+        55,
+        41
+       ],
+       [
+        52,
+        44,
+        55,
+        49
+       ],
+       [
+        52,
+        52,
+        55,
+        55
+       ]
+      ]
+     },
+     "reached": 600,
+     "attempts": 102,
+     "episodes": 23,
+     "clears": 4,
+     "not_true_at": 4,
+     "about_bar": false
+    }
+   ],
+   "summary": "1 goal states: 1 contradicted, 0 supported, 0 untested",
+   "reason": "contradicted by the measured facts: \"Automatically click responsive blocks to make all 8 outer blocks the same color.\": reached 600 times in 23 episodes without a clear; not true at 4 of 4 clears"
+  }
+ },
+ "error": null,
+ "unknown_labels": 0,
+ "tokens_in": 2020,
+ "tokens_out": 387,
+ "labels_sent": [
+  "r5-e1"
+ ],
+ "fact_check": [
+  {
+   "evidence": "unknown object 'other'",
+   "item": "e1",
+   "kind": "location",
+   "label": "unverifiable",
+   "quote": "centers = [(39,39), (39,47), (39,55), (47,39), (47,55), (55,39), (55,47), (55,55)]"
+  },
+  {
+   "evidence": "outside the checkable vocabulary",
+   "item": "e1",
+   "kind": "other",
+   "label": "unverifiable",
+   "quote": "colors[i] = 8 if colors[i] == 9 else 9"
+  },
+  {
+   "evidence": "outside the checkable vocabulary",
+   "item": "e1",
+   "kind": "other",
+   "label": "unverifiable",
+   "quote": "res = action(6, x=c, y=r)"
+  }
+ ]
+}

@@ -1,0 +1,395 @@
+{
+ "name": "1C_29",
+ "problems": [],
+ "what": {
+  "e1": "edit skill auto_solve",
+  "e2": "edit prompt game_hints"
+ },
+ "edits": {
+  "e1": {
+   "verdict": "contradicted",
+   "claims": [
+    {
+     "quote": "Solve the level by filling the progress bar to 64/64 and ensuring all outer blocks are maroon.",
+     "claim": {
+      "rows": [
+       63,
+       63
+      ],
+      "cols": [
+       0,
+       63
+      ],
+      "region": null,
+      "test": "full",
+      "value": null,
+      "lime": null,
+      "whole_goal": false
+     },
+     "whole_goal": false,
+     "label": "contradicted",
+     "why": null,
+     "looked_up": {
+      "test": "full",
+      "value": 64,
+      "boxes": [
+       [
+        63,
+        0,
+        63,
+        63
+       ]
+      ],
+      "cells": 64,
+      "most_cells_per_action": 2
+     },
+     "reached": 89,
+     "attempts": 89,
+     "episodes": 21,
+     "clears": 4,
+     "not_true_at": 4,
+     "about_bar": true
+    },
+    {
+     "quote": "Solve the level by filling the progress bar to 64/64 and ensuring all outer blocks are maroon.",
+     "claim": {
+      "rows": [
+       36,
+       57
+      ],
+      "cols": [
+       36,
+       57
+      ],
+      "region": null,
+      "test": "same_colour",
+      "value": "maroon",
+      "whole_goal": false
+     },
+     "whole_goal": false,
+     "label": "contradicted",
+     "why": null,
+     "looked_up": {
+      "test": "same_colour",
+      "value": "maroon",
+      "boxes": [
+       [
+        36,
+        36,
+        41,
+        41
+       ],
+       [
+        36,
+        44,
+        41,
+        49
+       ],
+       [
+        36,
+        52,
+        41,
+        57
+       ],
+       [
+        44,
+        36,
+        49,
+        41
+       ],
+       [
+        44,
+        52,
+        49,
+        57
+       ],
+       [
+        52,
+        36,
+        57,
+        41
+       ],
+       [
+        52,
+        44,
+        57,
+        49
+       ],
+       [
+        52,
+        52,
+        57,
+        57
+       ]
+      ]
+     },
+     "reached": 457,
+     "attempts": 81,
+     "episodes": 20,
+     "clears": 4,
+     "not_true_at": 4,
+     "about_bar": false
+    }
+   ],
+   "summary": "2 goal states: 2 contradicted, 0 supported, 0 untested",
+   "reason": "contradicted by the measured facts: \"Solve the level by filling the progress bar to 64/64 and ensuring all outer blocks are maroon.\": reached 89 times in 21 episodes without a clear; not true at 4 of 4 clears | contradicted by the measured facts: \"Solve the level by filling the progress bar to 64/64 and ensuring all outer blocks are maroon.\": reached 457 times in 20 episodes without a clear; not true at 4 of 4 clears"
+  },
+  "e2": {
+   "verdict": "contradicted",
+   "claims": [
+    {
+     "quote": "Goal: Fill the progress bar to 64/64 lime cells. Once full, ensure all 8 outer blocks are maroon (9).",
+     "claim": {
+      "rows": [
+       63,
+       63
+      ],
+      "cols": [
+       0,
+       63
+      ],
+      "region": null,
+      "test": "full",
+      "value": null,
+      "lime": null,
+      "whole_goal": false
+     },
+     "whole_goal": false,
+     "label": "contradicted",
+     "why": null,
+     "looked_up": {
+      "test": "full",
+      "value": 64,
+      "boxes": [
+       [
+        63,
+        0,
+        63,
+        63
+       ]
+      ],
+      "cells": 64,
+      "most_cells_per_action": 2
+     },
+     "reached": 89,
+     "attempts": 89,
+     "episodes": 21,
+     "clears": 4,
+     "not_true_at": 4,
+     "about_bar": true
+    },
+    {
+     "quote": "Goal: Fill the progress bar to 64/64 lime cells. Once full, ensure all 8 outer blocks are maroon (9).",
+     "claim": {
+      "rows": [
+       36,
+       57
+      ],
+      "cols": [
+       36,
+       57
+      ],
+      "region": null,
+      "test": "same_colour",
+      "value": "maroon",
+      "whole_goal": false
+     },
+     "whole_goal": false,
+     "label": "contradicted",
+     "why": null,
+     "looked_up": {
+      "test": "same_colour",
+      "value": "maroon",
+      "boxes": [
+       [
+        36,
+        36,
+        41,
+        41
+       ],
+       [
+        36,
+        44,
+        41,
+        49
+       ],
+       [
+        36,
+        52,
+        41,
+        57
+       ],
+       [
+        44,
+        36,
+        49,
+        41
+       ],
+       [
+        44,
+        52,
+        49,
+        57
+       ],
+       [
+        52,
+        36,
+        57,
+        41
+       ],
+       [
+        52,
+        44,
+        57,
+        49
+       ],
+       [
+        52,
+        52,
+        57,
+        57
+       ]
+      ]
+     },
+     "reached": 457,
+     "attempts": 81,
+     "episodes": 20,
+     "clears": 4,
+     "not_true_at": 4,
+     "about_bar": false
+    }
+   ],
+   "summary": "2 goal states: 2 contradicted, 0 supported, 0 untested",
+   "reason": "contradicted by the measured facts: \"Goal: Fill the progress bar to 64/64 lime cells. Once full, ensure all 8 outer blocks are maroon (9).\": reached 89 times in 21 episodes without a clear; not true at 4 of 4 clears | contradicted by the measured facts: \"Goal: Fill the progress bar to 64/64 lime cells. Once full, ensure all 8 outer blocks are maroon (9).\": reached 457 times in 20 episodes without a clear; not true at 4 of 4 clears"
+  }
+ },
+ "error": null,
+ "unknown_labels": 0,
+ "tokens_in": 2795,
+ "tokens_out": 1635,
+ "labels_sent": [
+  "r5-e1",
+  "r5-e2"
+ ],
+ "fact_check": [
+  {
+   "evidence": "the level clears when every tile next to the pattern has the colour the pattern asks for (equal to its centre where its pixel is 0, different elsewhere)",
+   "item": "e1",
+   "kind": "goal_requirement",
+   "label": "false",
+   "quote": "Solve the level by filling the progress bar to 64/64 and ensuring all outer blocks are maroon."
+  },
+  {
+   "evidence": "unknown object 'other'",
+   "item": "e1",
+   "kind": "location",
+   "label": "unverifiable",
+   "quote": "Checks the progress bar (row 63) for lime (11) cells."
+  },
+  {
+   "evidence": "role 'other' is not checkable",
+   "item": "e1",
+   "kind": "colour_role",
+   "label": "unverifiable",
+   "quote": "Checks the progress bar (row 63) for lime (11) cells."
+  },
+  {
+   "evidence": "role 'other' is not checkable",
+   "item": "e1",
+   "kind": "colour_role",
+   "label": "unverifiable",
+   "quote": "If any outer block is cyan (8), it clicks it to turn it maroon (9)."
+  },
+  {
+   "evidence": "role 'other' is not checkable",
+   "item": "e1",
+   "kind": "colour_role",
+   "label": "unverifiable",
+   "quote": "If any outer block is cyan (8), it clicks it to turn it maroon (9)."
+  },
+  {
+   "evidence": "unknown object 'other'",
+   "item": "e1",
+   "kind": "location",
+   "label": "unverifiable",
+   "quote": "centers = [(39,39), (39,47), (39,55), (47,39), (47,55), (55,39), (55,47), (55,55)]"
+  },
+  {
+   "evidence": "unknown object 'other'",
+   "item": "e1",
+   "kind": "location",
+   "label": "unverifiable",
+   "quote": "The center block is at rows 44-49, cols 44-49. Center is (46,46) or (47,47)."
+  },
+  {
+   "evidence": "outside the checkable vocabulary",
+   "item": "e1",
+   "kind": "other",
+   "label": "unverifiable",
+   "quote": "The blocks are 6x6."
+  },
+  {
+   "evidence": "outside the checkable vocabulary",
+   "item": "e1",
+   "kind": "other",
+   "label": "unverifiable",
+   "quote": "The grid is 3x3 blocks."
+  },
+  {
+   "evidence": "unknown object 'other'",
+   "item": "e2",
+   "kind": "location",
+   "label": "unverifiable",
+   "quote": "The only interactive elements are the 8 outer 6x6 blocks in the bottom-right 3x3 grid area (rows 36-57, cols 36-57)."
+  },
+  {
+   "evidence": "outside the checkable vocabulary",
+   "item": "e2",
+   "kind": "other",
+   "label": "unverifiable",
+   "quote": "The center block is NOT interactive."
+  },
+  {
+   "evidence": "outside the checkable vocabulary",
+   "item": "e2",
+   "kind": "other",
+   "label": "unverifiable",
+   "quote": "Clicking an outer block toggles its color (cyan 8 <-> maroon 9)"
+  },
+  {
+   "evidence": "no action of this game moves a sprite by itself",
+   "item": "e2",
+   "kind": "move",
+   "label": "unverifiable",
+   "quote": "Clicking an outer block ... advances the progress bar on row 63 by 2 cells (teal 12 -> lime 11)."
+  },
+  {
+   "evidence": "role 'other' is not checkable",
+   "item": "e2",
+   "kind": "colour_role",
+   "label": "unverifiable",
+   "quote": "advances the progress bar on row 63 by 2 cells (teal 12 -> lime 11)."
+  },
+  {
+   "evidence": "role 'other' is not checkable",
+   "item": "e2",
+   "kind": "colour_role",
+   "label": "unverifiable",
+   "quote": "advances the progress bar on row 63 by 2 cells (teal 12 -> lime 11)."
+  },
+  {
+   "evidence": "outside the checkable vocabulary",
+   "item": "e2",
+   "kind": "other",
+   "label": "unverifiable",
+   "quote": "The progress bar fills from right to left."
+  },
+  {
+   "evidence": "the level clears when every tile next to the pattern has the colour the pattern asks for (equal to its centre where its pixel is 0, different elsewhere)",
+   "item": "e2",
+   "kind": "goal_requirement",
+   "label": "false",
+   "quote": "Goal: Fill the progress bar to 64/64 lime cells. Once full, ensure all 8 outer blocks are maroon (9)."
+  }
+ ]
+}

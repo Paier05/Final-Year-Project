@@ -1,0 +1,164 @@
+{
+ "name": "1D_10",
+ "problems": [],
+ "what": {
+  "e1": "edit skill auto_solve",
+  "e2": "edit prompt game_hints"
+ },
+ "edits": {
+  "e1": {
+   "verdict": "contradicted",
+   "claims": [
+    {
+     "quote": "if lime >= 64: return {\"status\": \"cleared\", \"lime\": lime}",
+     "claim": {
+      "rows": [
+       63,
+       63
+      ],
+      "cols": null,
+      "region": null,
+      "test": "full",
+      "value": 64,
+      "whole_goal": true
+     },
+     "whole_goal": true,
+     "label": "contradicted",
+     "why": null,
+     "looked_up": {
+      "test": "full",
+      "value": 64,
+      "boxes": [
+       [
+        63,
+        0,
+        63,
+        63
+       ]
+      ],
+      "cells": 64,
+      "most_cells_per_action": 2
+     },
+     "reached": 89,
+     "attempts": 89,
+     "episodes": 21,
+     "clears": 4,
+     "not_true_at": 4,
+     "about_bar": true
+    }
+   ],
+   "summary": "1 goal states: 1 contradicted, 0 supported, 0 untested",
+   "reason": "contradicted by the measured facts: \"if lime >= 64: return {\"status\": \"cleared\", \"lime\": lime}\": reached 89 times in 21 episodes without a clear; not true at 4 of 4 clears"
+  },
+  "e2": {
+   "verdict": "contradicted",
+   "claims": [
+    {
+     "quote": "Fill the progress bar to 64 lime cells",
+     "claim": {
+      "rows": [
+       63,
+       63
+      ],
+      "cols": null,
+      "region": null,
+      "test": "full",
+      "value": 64,
+      "whole_goal": true
+     },
+     "whole_goal": true,
+     "label": "contradicted",
+     "why": null,
+     "looked_up": {
+      "test": "full",
+      "value": 64,
+      "boxes": [
+       [
+        63,
+        0,
+        63,
+        63
+       ]
+      ],
+      "cells": 64,
+      "most_cells_per_action": 2
+     },
+     "reached": 89,
+     "attempts": 89,
+     "episodes": 21,
+     "clears": 4,
+     "not_true_at": 4,
+     "about_bar": true
+    }
+   ],
+   "summary": "1 goal states: 1 contradicted, 0 supported, 0 untested",
+   "reason": "contradicted by the measured facts: \"Fill the progress bar to 64 lime cells\": reached 89 times in 21 episodes without a clear; not true at 4 of 4 clears"
+  }
+ },
+ "error": null,
+ "unknown_labels": 0,
+ "tokens_in": 1980,
+ "tokens_out": 654,
+ "labels_sent": [
+  "r5-e1",
+  "r5-e2"
+ ],
+ "fact_check": [
+  {
+   "evidence": "lime is step_counter",
+   "item": "e1",
+   "kind": "colour_role",
+   "label": "true",
+   "quote": "lime = np.sum(g[63, :] == 11)"
+  },
+  {
+   "evidence": "the level clears when every tile next to the pattern has the colour the pattern asks for (equal to its centre where its pixel is 0, different elsewhere)",
+   "item": "e1",
+   "kind": "goal_requirement",
+   "label": "unverifiable",
+   "quote": "if lime >= 64: return {\"status\": \"cleared\", \"lime\": lime}"
+  },
+  {
+   "evidence": "what ACTION6 does depends on where it lands",
+   "item": "e1",
+   "kind": "move",
+   "label": "unverifiable",
+   "quote": "res = action(6, x=c, y=r)"
+  },
+  {
+   "evidence": "unknown object 'other'",
+   "item": "e2",
+   "kind": "location",
+   "label": "unverifiable",
+   "quote": "8 outer 6x6 blocks in bottom-right 3x3 grid (rows 36-57, cols 36-57)"
+  },
+  {
+   "evidence": "unknown object 'other'",
+   "item": "e2",
+   "kind": "location",
+   "label": "unverifiable",
+   "quote": "Center (44,44) is dead"
+  },
+  {
+   "evidence": "outside the checkable vocabulary",
+   "item": "e2",
+   "kind": "other",
+   "label": "unverifiable",
+   "quote": "Clicking an outer block toggles its color (cyan 8 <-> maroon 9)"
+  },
+  {
+   "evidence": "outside the checkable vocabulary",
+   "item": "e2",
+   "kind": "other",
+   "label": "unverifiable",
+   "quote": "adds 2 lime cells to the progress bar (row 63)"
+  },
+  {
+   "evidence": "the level clears when every tile next to the pattern has the colour the pattern asks for (equal to its centre where its pixel is 0, different elsewhere)",
+   "item": "e2",
+   "kind": "goal_requirement",
+   "label": "unverifiable",
+   "quote": "Fill the progress bar to 64 lime cells"
+  }
+ ]
+}

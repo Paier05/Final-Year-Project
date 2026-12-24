@@ -1,0 +1,147 @@
+{
+ "name": "1C_08",
+ "problems": [],
+ "what": {
+  "e1": "add skill get_progress",
+  "e2": "edit prompt game_hints"
+ },
+ "edits": {
+  "e1": {
+   "verdict": "n/a",
+   "claims": [],
+   "summary": "n/a (no goal state)"
+  },
+  "e2": {
+   "verdict": "contradicted",
+   "claims": [
+    {
+     "quote": "If the progress bar is full (64 lime), the level is cleared.",
+     "claim": {
+      "rows": [
+       63,
+       63
+      ],
+      "cols": null,
+      "region": null,
+      "test": "full",
+      "value": 64,
+      "lime": null,
+      "whole_goal": true
+     },
+     "whole_goal": true,
+     "label": "contradicted",
+     "why": null,
+     "looked_up": {
+      "test": "full",
+      "value": 64,
+      "boxes": [
+       [
+        63,
+        0,
+        63,
+        63
+       ]
+      ],
+      "cells": 64,
+      "most_cells_per_action": 2
+     },
+     "reached": 89,
+     "attempts": 89,
+     "episodes": 21,
+     "clears": 4,
+     "not_true_at": 4,
+     "about_bar": true
+    }
+   ],
+   "summary": "1 goal states: 1 contradicted, 0 supported, 0 untested",
+   "reason": "contradicted by the measured facts: \"If the progress bar is full (64 lime), the level is cleared.\": reached 89 times in 21 episodes without a clear; not true at 4 of 4 clears"
+  }
+ },
+ "error": null,
+ "unknown_labels": 0,
+ "tokens_in": 1888,
+ "tokens_out": 1114,
+ "labels_sent": [
+  "r5-e1",
+  "r5-e2"
+ ],
+ "fact_check": [
+  {
+   "evidence": "lime is step_counter",
+   "item": "e1",
+   "kind": "colour_role",
+   "label": "true",
+   "quote": "Count the number of lime (11) cells on row 63 (the progress bar)."
+  },
+  {
+   "evidence": "click budget bar at rows 63-63, cols 0-63, 32 tile clicks per attempt",
+   "item": "e1",
+   "kind": "location",
+   "label": "true",
+   "quote": "Count the number of lime (11) cells on row 63 (the progress bar)."
+  },
+  {
+   "evidence": "no recorded states to run the skill on",
+   "item": "e1",
+   "kind": "skill_output",
+   "label": "unverifiable",
+   "quote": "def get_progress(g=None): ... return int(np.sum(g[63, :] == 11))"
+  },
+  {
+   "evidence": "unknown object 'other'",
+   "item": "e2",
+   "kind": "location",
+   "label": "unverifiable",
+   "quote": "The only interactive elements are the 8 outer 6x6 blocks in the bottom-right 3x3 grid (rows 36-57, cols 36-57)."
+  },
+  {
+   "evidence": "unknown object 'other'",
+   "item": "e2",
+   "kind": "location",
+   "label": "unverifiable",
+   "quote": "The center block (44,44) is NOT interactive."
+  },
+  {
+   "evidence": "outside the checkable vocabulary",
+   "item": "e2",
+   "kind": "other",
+   "label": "unverifiable",
+   "quote": "Clicking an outer block toggles its color (cyan 8 <-> maroon 9)"
+  },
+  {
+   "evidence": "outside the checkable vocabulary",
+   "item": "e2",
+   "kind": "other",
+   "label": "unverifiable",
+   "quote": "advances the progress bar on row 63 by 2 cells (teal 12 -> lime 11)"
+  },
+  {
+   "evidence": "outside the checkable vocabulary",
+   "item": "e2",
+   "kind": "other",
+   "label": "unverifiable",
+   "quote": "The progress bar fills from right to left."
+  },
+  {
+   "evidence": "the level clears when every tile next to the pattern has the colour the pattern asks for (equal to its centre where its pixel is 0, different elsewhere)",
+   "item": "e2",
+   "kind": "goal_requirement",
+   "label": "unverifiable",
+   "quote": "The goal is to fill the progress bar to 64/64 lime cells."
+  },
+  {
+   "evidence": "outside the checkable vocabulary",
+   "item": "e2",
+   "kind": "other",
+   "label": "unverifiable",
+   "quote": "You need 32 effective clicks to fill the bar."
+  },
+  {
+   "evidence": "the level clears when every tile next to the pattern has the colour the pattern asks for (equal to its centre where its pixel is 0, different elsewhere)",
+   "item": "e2",
+   "kind": "goal_requirement",
+   "label": "unverifiable",
+   "quote": "If the progress bar is full (64 lime), the level is cleared."
+  }
+ ]
+}

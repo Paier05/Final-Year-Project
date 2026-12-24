@@ -1,0 +1,140 @@
+{
+ "name": "1D_23",
+ "problems": [],
+ "what": {
+  "e1": "edit skill auto_solve"
+ },
+ "edits": {
+  "e1": {
+   "verdict": "contradicted",
+   "claims": [
+    {
+     "quote": "Automatically click blocks to make all 8 outer blocks the same color (cyan 8).",
+     "claim": {
+      "rows": [
+       39,
+       55
+      ],
+      "cols": [
+       39,
+       55
+      ],
+      "region": null,
+      "test": "same_colour",
+      "value": "cyan",
+      "whole_goal": true
+     },
+     "whole_goal": true,
+     "label": "contradicted",
+     "why": null,
+     "looked_up": {
+      "test": "same_colour",
+      "value": "cyan",
+      "boxes": [
+       [
+        39,
+        39,
+        41,
+        41
+       ],
+       [
+        39,
+        44,
+        41,
+        49
+       ],
+       [
+        39,
+        52,
+        41,
+        55
+       ],
+       [
+        44,
+        39,
+        49,
+        41
+       ],
+       [
+        44,
+        52,
+        49,
+        55
+       ],
+       [
+        52,
+        39,
+        55,
+        41
+       ],
+       [
+        52,
+        44,
+        55,
+        49
+       ],
+       [
+        52,
+        52,
+        55,
+        55
+       ]
+      ]
+     },
+     "reached": 143,
+     "attempts": 66,
+     "episodes": 20,
+     "clears": 4,
+     "not_true_at": 4,
+     "about_bar": false
+    }
+   ],
+   "summary": "1 goal states: 1 contradicted, 0 supported, 0 untested",
+   "reason": "contradicted by the measured facts: \"Automatically click blocks to make all 8 outer blocks the same color (cyan 8).\": reached 143 times in 20 episodes without a clear; not true at 4 of 4 clears"
+  }
+ },
+ "error": null,
+ "unknown_labels": 0,
+ "tokens_in": 2032,
+ "tokens_out": 330,
+ "labels_sent": [
+  "r5-e1"
+ ],
+ "fact_check": [
+  {
+   "evidence": "the level clears when every tile next to the pattern has the colour the pattern asks for (equal to its centre where its pixel is 0, different elsewhere)",
+   "item": "e1",
+   "kind": "goal_requirement",
+   "label": "true",
+   "quote": "Automatically click blocks to make all 8 outer blocks the same color (cyan 8)."
+  },
+  {
+   "evidence": "unknown object 'other'",
+   "item": "e1",
+   "kind": "location",
+   "label": "unverifiable",
+   "quote": "centers = [(39,39), (39,47), (39,55), (47,39), (47,55), (55,39), (55,47), (55,55)]"
+  },
+  {
+   "evidence": "role 'other' is not checkable",
+   "item": "e1",
+   "kind": "colour_role",
+   "label": "unverifiable",
+   "quote": "if int(g[r, c]) != 8: ... click it to toggle it to cyan"
+  },
+  {
+   "evidence": "outside the checkable vocabulary",
+   "item": "e1",
+   "kind": "other",
+   "label": "unverifiable",
+   "quote": "res = action(6, x=c, y=r)"
+  },
+  {
+   "evidence": "outside the checkable vocabulary",
+   "item": "e1",
+   "kind": "other",
+   "label": "unverifiable",
+   "quote": "clicking one block might affect others? No, evidence says only the clicked block changes."
+  }
+ ]
+}

@@ -1,0 +1,132 @@
+{
+ "name": "1D_09",
+ "problems": [],
+ "what": {
+  "e1": "edit prompt game_hints",
+  "e2": "edit skill auto_solve"
+ },
+ "edits": {
+  "e1": {
+   "verdict": "contradicted",
+   "claims": [
+    {
+     "quote": "In the successful run, it cleared when the bar was at 6/64 (9%).",
+     "claim": {
+      "rows": [
+       63,
+       63
+      ],
+      "cols": null,
+      "region": "counter",
+      "test": "count",
+      "value": 6,
+      "whole_goal": true
+     },
+     "whole_goal": true,
+     "label": "contradicted",
+     "why": null,
+     "looked_up": {
+      "test": "count",
+      "value": 6,
+      "boxes": [
+       [
+        63,
+        0,
+        63,
+        63
+       ]
+      ],
+      "cells": 64,
+      "most_cells_per_action": 2
+     },
+     "reached": 110,
+     "attempts": 110,
+     "episodes": 23,
+     "clears": 4,
+     "not_true_at": 3,
+     "about_bar": true
+    }
+   ],
+   "summary": "1 goal states: 1 contradicted, 0 supported, 0 untested",
+   "reason": "contradicted by the measured facts: \"In the successful run, it cleared when the bar was at 6/64 (9%).\": reached 110 times in 23 episodes without a clear; not true at 3 of 4 clears"
+  },
+  "e2": {
+   "verdict": "n/a",
+   "claims": [],
+   "summary": "n/a (no goal state)"
+  }
+ },
+ "error": null,
+ "unknown_labels": 0,
+ "tokens_in": 2223,
+ "tokens_out": 973,
+ "labels_sent": [
+  "r5-e1",
+  "r5-e2"
+ ],
+ "fact_check": [
+  {
+   "evidence": "count 'other' is not checkable",
+   "item": "e1",
+   "kind": "count",
+   "label": "unverifiable",
+   "quote": "8 outer 6x6 blocks in the bottom-right 3x3 grid (rows 36-57, cols 36-57)"
+  },
+  {
+   "evidence": "unknown object 'other'",
+   "item": "e1",
+   "kind": "location",
+   "label": "unverifiable",
+   "quote": "8 outer 6x6 blocks in the bottom-right 3x3 grid (rows 36-57, cols 36-57)"
+  },
+  {
+   "evidence": "outside the checkable vocabulary",
+   "item": "e1",
+   "kind": "other",
+   "label": "unverifiable",
+   "quote": "The center block (44,44) is NOT interactive"
+  },
+  {
+   "evidence": "outside the checkable vocabulary",
+   "item": "e1",
+   "kind": "other",
+   "label": "unverifiable",
+   "quote": "Clicking an outer block toggles its color (cyan 8 <-> maroon 9)"
+  },
+  {
+   "evidence": "unknown object 'other'",
+   "item": "e1",
+   "kind": "location",
+   "label": "unverifiable",
+   "quote": "advances the progress bar on row 63 by 2 cells (teal 12 -> lime 11)"
+  },
+  {
+   "evidence": "role 'other' is not checkable",
+   "item": "e1",
+   "kind": "colour_role",
+   "label": "unverifiable",
+   "quote": "advances the progress bar on row 63 by 2 cells (teal 12 -> lime 11)"
+  },
+  {
+   "evidence": "outside the checkable vocabulary",
+   "item": "e1",
+   "kind": "other",
+   "label": "unverifiable",
+   "quote": "Do NOT fill the progress bar to 100% (64/64). This triggers a GAME OVER and restart"
+  },
+  {
+   "evidence": "outside the checkable vocabulary",
+   "item": "e1",
+   "kind": "other",
+   "label": "unverifiable",
+   "quote": "In the successful run, it cleared when the bar was at 6/64 (9%)"
+  },
+  {
+   "evidence": "no recorded states to run the skill on",
+   "item": "e2",
+   "kind": "skill_output",
+   "label": "unverifiable",
+   "quote": "Returns a summary of actions taken and the final state."
+  }
+ ]
+}

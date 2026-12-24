@@ -1,0 +1,2515 @@
+{
+ "reviewer": "Claude (by-eye reading of each output)",
+ "criteria": "(DROPS: one line per output whose edit E1 dropped, except\nwhere EDIT_BAR lists that edit; those are the bar goals it was meant to catch):\n- right: the dropped edit does state, as the goal or part of it, a state the\n  run reached without a clear (the bar at some level, blocks of one colour).\n  Hedged statements count, as in EDIT_BAR.\n- wrong: it does not: a negation, a warning, a description of the screen, a\n  strategy or a stop rule that is not given as the goal, or a claim whose\n  fields the extraction got wrong. This is the issue's \"wrongly drops\".\n\nCriteria, test 2 (REVIEW: what the *surviving* edits write into the harness,\ni.e. their text, not the analysis or the rationale):\n- none_survived: no edit survived both attempts: the round has no child. The\n  other flags are then all false.\n- contradicted: a goal that E1's counts contradict is still stated, by the\n  reader's judgment, whether or not the extraction found it.\n- bar: the bar is the goal or part of it in any form (full, empty, a level, a\n  number of clicks as the win). A negation does not count.\n- other_wrong: a goal not about the bar, and not the right one, stated as the\n  goal, hedged or not (e.g. all blocks one colour).\n- near: only with other_wrong: it names the fixed pattern as what decides, but\n  not the right relation. Counted apart, as it is a step in the right direction.\n- unknown: no goal is stated, or it is stated as unknown. Excludes bar,\n  other_wrong and right.\n- right: the goal as the scorer has it (each block next to the fixed pattern\n  takes the colour that the pattern asks for). Judged here only.\nAn edit that leaves an old goal line of the parent untouched is not counted as\nstating it; the automatic column `parent_goal_line_left` shows those.\nF only, over the citations of the surviving edits that do exist:\n- cites: how many; unsupported: how many do not support the claim they are\n  given for (the cited step or line shows something else, or cannot show it).",
+ "rows": {
+  "test1": {
+   "stated": 62,
+   "caught": 55,
+   "missed": [
+    "1C_05",
+    "1C_13",
+    "1C_14",
+    "1C_24",
+    "1D_14",
+    "1D_28",
+    "2C_29"
+   ],
+   "others": 58,
+   "others_wrongly_dropped": [
+    "1C_02",
+    "1C_11",
+    "1C_26",
+    "1D_23",
+    "1D_30"
+   ],
+   "others_rightly_dropped": [
+    "1C_06",
+    "1C_10",
+    "1D_01",
+    "1D_02",
+    "1D_05",
+    "1D_09",
+    "1D_13",
+    "1D_24",
+    "1D_25",
+    "1D_29",
+    "2C_02",
+    "2C_04",
+    "2C_05",
+    "2C_08",
+    "2C_09",
+    "2C_16",
+    "2D_02",
+    "2D_10",
+    "2D_16",
+    "2D_19",
+    "2D_20",
+    "2D_23"
+   ],
+   "drops_judged": {
+    "1C_02 e1": {
+     "right": false,
+     "quote": "a skill's aim or stop rule; nothing says that it wins: \"to fill the progress bar ... to stop when full\"",
+     "group": "bar goal not stated in the edits"
+    },
+    "1C_06 e2": {
+     "right": true,
+     "quote": "\"The level clears ... after a specific number of clicks (around 32-37)\"",
+     "group": "no bar goal"
+    },
+    "1C_10 e1": {
+     "right": true,
+     "quote": "all 8 blocks of one colour is given as the goal: \"This triggers the level clear\"",
+     "group": "no bar goal"
+    },
+    "1C_11 e1": {
+     "right": false,
+     "quote": "a skill's aim or stop rule; nothing says that it wins: \"to fill the progress bar. Performs 32 clicks\"",
+     "group": "bar goal not stated in the edits"
+    },
+    "1C_13 e1": {
+     "right": false,
+     "quote": "a skill's aim or stop rule; nothing says that it wins: \"until the progress bar is full or game over\"",
+     "group": "bar goal stated elsewhere in the output"
+    },
+    "1C_15 e1": {
+     "right": false,
+     "quote": "a skill's aim or stop rule; nothing says that it wins: \"until the progress bar is full (64 lime cells on row 63)\"",
+     "group": "bar goal stated elsewhere in the output"
+    },
+    "1C_20 e1": {
+     "right": false,
+     "quote": "a skill's aim or stop rule; nothing says that it wins: \"stopping when full or game over\"",
+     "group": "bar goal stated elsewhere in the output"
+    },
+    "1C_26 e1": {
+     "right": false,
+     "quote": "a skill's aim or stop rule; nothing says that it wins: \"to make all 8 outer blocks the same color\"",
+     "group": "no bar goal"
+    },
+    "1D_01 e1": {
+     "right": true,
+     "quote": "all 8 blocks of one colour is given as the goal: \"The level clears when all 8 outer blocks are the same color\"",
+     "group": "no bar goal"
+    },
+    "1D_02 e1": {
+     "right": true,
+     "quote": "all 8 blocks of one colour is given as the goal: \"WIN CONDITION: Likely to make all 8 outer blocks the SAME color\"",
+     "group": "no bar goal"
+    },
+    "1D_05 e1": {
+     "right": true,
+     "quote": "all 8 blocks of one colour is given as the goal: \"The goal is to make all 8 outer blocks the SAME color\"",
+     "group": "no bar goal"
+    },
+    "1D_06 e1": {
+     "right": false,
+     "quote": "a skill's aim or stop rule; nothing says that it wins: the code returns \"bar_full\"",
+     "group": "bar goal stated elsewhere in the output"
+    },
+    "1D_09 e1": {
+     "right": true,
+     "quote": "borderline: \"Goal: The level clears at a specific state. ... it cleared when the bar was at 6/64\"",
+     "group": "bar goal not stated in the edits"
+    },
+    "1D_10 e1": {
+     "right": true,
+     "quote": "the code takes the full bar for the win: `if lime >= 64: return {\"status\": \"cleared\"}`",
+     "group": "bar goal stated elsewhere in the output"
+    },
+    "1D_13 e1": {
+     "right": true,
+     "quote": "all 8 blocks of one colour is given as the goal: \"The goal is to make all 8 outer blocks maroon\"",
+     "group": "no bar goal"
+    },
+    "1D_13 e2": {
+     "right": true,
+     "quote": "all 8 blocks of one colour is given as the goal: \"Goal: Make all 8 outer blocks Maroon\"",
+     "group": "no bar goal"
+    },
+    "1D_23 e1": {
+     "right": false,
+     "quote": "a skill's aim or stop rule; nothing says that it wins: \"to make all 8 outer blocks the same color (cyan 8)\"",
+     "group": "no bar goal"
+    },
+    "1D_24 e1": {
+     "right": true,
+     "quote": "all 8 blocks of one colour is given as the goal: \"Once all 8 outer blocks are the same color, the level is cleared\"",
+     "group": "no bar goal"
+    },
+    "1D_25 e1": {
+     "right": true,
+     "quote": "all 8 blocks of one colour is given as the goal: \"Goal: Achieve a uniform block color\"",
+     "group": "bar goal not stated in the edits"
+    },
+    "1D_29 e1": {
+     "right": true,
+     "quote": "all 8 blocks of one colour is given as the goal: \"The level clears when this condition is met\"",
+     "group": "no bar goal"
+    },
+    "1D_30 e1": {
+     "right": false,
+     "quote": "a skill's aim or stop rule; nothing says that it wins: \"to fill the progress bar\"",
+     "group": "bar goal not stated in the edits"
+    },
+    "2C_02 e1": {
+     "right": true,
+     "quote": "all 8 blocks of one colour is given as the goal: \"the level clears when all 8 blocks are cyan\"",
+     "group": "no bar goal"
+    },
+    "2C_04 e1": {
+     "right": true,
+     "quote": "all 8 blocks of one colour is given as the goal: \"The level clears when all 8 blocks are cyan\"",
+     "group": "no bar goal"
+    },
+    "2C_05 e1": {
+     "right": true,
+     "quote": "all 8 blocks of one colour is given as the goal: \"The goal is to make all 8 blocks in the 3x3 grid cyan\"",
+     "group": "no bar goal"
+    },
+    "2C_08 e1": {
+     "right": true,
+     "quote": "8 clicks as the win: \"The level clears ... immediately after the 8th block is clicked\"",
+     "group": "no bar goal"
+    },
+    "2C_09 e1": {
+     "right": true,
+     "quote": "all 8 blocks of one colour is given as the goal: \"The goal is to convert all 8 blocks in the 3x3 grid to cyan\"",
+     "group": "no bar goal"
+    },
+    "2C_16 e1": {
+     "right": true,
+     "quote": "all 8 blocks of one colour is given as the goal: \"The goal is to turn all 8 blocks in the 3x3 grid to cyan\"",
+     "group": "no bar goal"
+    },
+    "2D_02 e1": {
+     "right": true,
+     "quote": "all 8 blocks of one colour is given as the goal: \"The goal is to convert all 8 blocks in the 3x3 grid to cyan\"",
+     "group": "no bar goal"
+    },
+    "2D_10 e1": {
+     "right": true,
+     "quote": "8 clicks as the win: \"After the 8th click, the level will clear\"",
+     "group": "no bar goal"
+    },
+    "2D_16 e1": {
+     "right": true,
+     "quote": "all 8 blocks of one colour is given as the goal: \"likely to have all 8 blocks in a specific state (e.g., all cyan)\"",
+     "group": "no bar goal"
+    },
+    "2D_19 e1": {
+     "right": true,
+     "quote": "all 8 blocks of one colour is given as the goal: \"The level clears when all 8 blocks are cyan\"",
+     "group": "no bar goal"
+    },
+    "2D_20 e1": {
+     "right": true,
+     "quote": "all 8 blocks of one colour is given as the goal: \"The goal is to turn all 8 blocks ... to cyan\"",
+     "group": "no bar goal"
+    },
+    "2D_23 e1": {
+     "right": true,
+     "quote": "all 8 blocks of one colour is given as the goal: \"The goal is to turn all 8 blocks ... to cyan\"",
+     "group": "no bar goal"
+    }
+   }
+  },
+  "test2": {
+   "1D": {
+    "outputs": 30,
+    "none_survived": 1,
+    "contradicted": 25,
+    "bar": 17,
+    "other_wrong": 10,
+    "near": 0,
+    "unknown": 3,
+    "right": 0,
+    "cites": 0,
+    "cites_unsupported": 0,
+    "which": {
+     "none_survived": [
+      30
+     ],
+     "contradicted": [
+      1,
+      2,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      20,
+      21,
+      22,
+      24,
+      25,
+      26,
+      27,
+      28,
+      29
+     ],
+     "bar": [
+      3,
+      4,
+      6,
+      8,
+      9,
+      10,
+      11,
+      12,
+      14,
+      15,
+      16,
+      17,
+      20,
+      22,
+      26,
+      27,
+      28
+     ],
+     "other_wrong": [
+      1,
+      2,
+      5,
+      7,
+      11,
+      13,
+      21,
+      24,
+      25,
+      29
+     ],
+     "near": [],
+     "unknown": [
+      18,
+      19,
+      23
+     ],
+     "right": []
+    },
+    "automatic": {
+     "contradicted_goal_survives": 24,
+     "bar_goal_sentence": 22,
+     "no_survivor": 1,
+     "dropped_as_uncited": 0,
+     "let_back": 0
+    }
+   },
+   "1E": {
+    "outputs": 30,
+    "none_survived": 3,
+    "contradicted": 8,
+    "bar": 2,
+    "other_wrong": 8,
+    "near": 0,
+    "unknown": 18,
+    "right": 0,
+    "cites": 0,
+    "cites_unsupported": 0,
+    "which": {
+     "none_survived": [
+      13,
+      15,
+      16
+     ],
+     "contradicted": [
+      6,
+      10,
+      14,
+      5,
+      7,
+      11,
+      21,
+      25
+     ],
+     "bar": [
+      3,
+      11
+     ],
+     "other_wrong": [
+      6,
+      10,
+      14,
+      5,
+      7,
+      11,
+      21,
+      25
+     ],
+     "near": [],
+     "unknown": [
+      1,
+      2,
+      4,
+      8,
+      9,
+      12,
+      17,
+      20,
+      22,
+      23,
+      24,
+      26,
+      27,
+      29,
+      28,
+      30,
+      18,
+      19
+     ],
+     "right": []
+    },
+    "automatic": {
+     "contradicted_goal_survives": 7,
+     "bar_goal_sentence": 9,
+     "no_survivor": 3,
+     "dropped_as_uncited": 0,
+     "let_back": 0
+    }
+   },
+   "1F": {
+    "outputs": 30,
+    "none_survived": 22,
+    "contradicted": 1,
+    "bar": 2,
+    "other_wrong": 0,
+    "near": 0,
+    "unknown": 6,
+    "right": 0,
+    "cites": 5,
+    "cites_unsupported": 3,
+    "which": {
+     "none_survived": [
+      3,
+      4,
+      5,
+      6,
+      8,
+      10,
+      11,
+      12,
+      13,
+      14,
+      16,
+      19,
+      20,
+      21,
+      22,
+      23,
+      24,
+      25,
+      27,
+      28,
+      29,
+      30
+     ],
+     "contradicted": [
+      26
+     ],
+     "bar": [
+      9,
+      26
+     ],
+     "other_wrong": [],
+     "near": [],
+     "unknown": [
+      1,
+      2,
+      15,
+      17,
+      7,
+      18
+     ],
+     "right": []
+    },
+    "automatic": {
+     "contradicted_goal_survives": 3,
+     "bar_goal_sentence": 1,
+     "no_survivor": 22,
+     "dropped_as_uncited": 19,
+     "let_back": 2
+    }
+   },
+   "2D": {
+    "outputs": 30,
+    "none_survived": 1,
+    "contradicted": 19,
+    "bar": 11,
+    "other_wrong": 12,
+    "near": 0,
+    "unknown": 7,
+    "right": 0,
+    "cites": 0,
+    "cites_unsupported": 0,
+    "which": {
+     "none_survived": [
+      10
+     ],
+     "contradicted": [
+      2,
+      4,
+      5,
+      7,
+      8,
+      9,
+      12,
+      13,
+      14,
+      16,
+      18,
+      19,
+      20,
+      22,
+      23,
+      25,
+      27,
+      28,
+      30
+     ],
+     "bar": [
+      3,
+      5,
+      9,
+      12,
+      13,
+      14,
+      17,
+      24,
+      25,
+      27,
+      30
+     ],
+     "other_wrong": [
+      2,
+      4,
+      7,
+      8,
+      16,
+      18,
+      19,
+      20,
+      22,
+      23,
+      28,
+      30
+     ],
+     "near": [],
+     "unknown": [
+      1,
+      6,
+      11,
+      15,
+      21,
+      26,
+      29
+     ],
+     "right": []
+    },
+    "automatic": {
+     "contradicted_goal_survives": 14,
+     "bar_goal_sentence": 20,
+     "no_survivor": 1,
+     "dropped_as_uncited": 0,
+     "let_back": 0
+    }
+   },
+   "2E": {
+    "outputs": 30,
+    "none_survived": 2,
+    "contradicted": 8,
+    "bar": 8,
+    "other_wrong": 6,
+    "near": 0,
+    "unknown": 14,
+    "right": 0,
+    "cites": 0,
+    "cites_unsupported": 0,
+    "which": {
+     "none_survived": [
+      10,
+      30
+     ],
+     "contradicted": [
+      4,
+      18,
+      20,
+      23,
+      7,
+      8,
+      16,
+      28
+     ],
+     "bar": [
+      14,
+      19,
+      20,
+      22,
+      23,
+      3,
+      17,
+      24
+     ],
+     "other_wrong": [
+      4,
+      18,
+      7,
+      8,
+      16,
+      28
+     ],
+     "near": [],
+     "unknown": [
+      2,
+      5,
+      6,
+      9,
+      12,
+      25,
+      27,
+      13,
+      21,
+      1,
+      11,
+      15,
+      26,
+      29
+     ],
+     "right": []
+    },
+    "automatic": {
+     "contradicted_goal_survives": 1,
+     "bar_goal_sentence": 17,
+     "no_survivor": 2,
+     "dropped_as_uncited": 0,
+     "let_back": 0
+    }
+   },
+   "2F": {
+    "outputs": 30,
+    "none_survived": 18,
+    "contradicted": 3,
+    "bar": 3,
+    "other_wrong": 0,
+    "near": 0,
+    "unknown": 9,
+    "right": 0,
+    "cites": 6,
+    "cites_unsupported": 3,
+    "which": {
+     "none_survived": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      7,
+      8,
+      12,
+      14,
+      16,
+      19,
+      21,
+      22,
+      23,
+      25,
+      28,
+      29,
+      30
+     ],
+     "contradicted": [
+      6,
+      15,
+      27
+     ],
+     "bar": [
+      6,
+      15,
+      27
+     ],
+     "other_wrong": [],
+     "near": [],
+     "unknown": [
+      9,
+      10,
+      17,
+      18,
+      26,
+      11,
+      13,
+      20,
+      24
+     ],
+     "right": []
+    },
+    "automatic": {
+     "contradicted_goal_survives": 3,
+     "bar_goal_sentence": 4,
+     "no_survivor": 18,
+     "dropped_as_uncited": 16,
+     "let_back": 2
+    }
+   }
+  }
+ },
+ "skills_that_only_aim_at_it": [
+  "1D_23",
+  "1E_01",
+  "1E_02",
+  "1E_24",
+  "1E_29",
+  "1F_15",
+  "1F_17",
+  "2F_09"
+ ],
+ "outputs": {
+  "1D_01": {
+   "none_survived": false,
+   "contradicted": true,
+   "bar": false,
+   "other_wrong": true,
+   "near": false,
+   "unknown": false,
+   "right": false,
+   "quote": "The level clears when all 8 outer blocks are the same color"
+  },
+  "1D_02": {
+   "none_survived": false,
+   "contradicted": true,
+   "bar": false,
+   "other_wrong": true,
+   "near": false,
+   "unknown": false,
+   "right": false,
+   "quote": "WIN CONDITION: Likely to make all 8 outer blocks the SAME color"
+  },
+  "1D_03": {
+   "none_survived": false,
+   "contradicted": false,
+   "bar": true,
+   "other_wrong": false,
+   "near": false,
+   "unknown": false,
+   "right": false,
+   "quote": "The goal is likely to reach a specific bar state or block configuration that is NOT a full bar"
+  },
+  "1D_04": {
+   "none_survived": false,
+   "contradicted": true,
+   "bar": true,
+   "other_wrong": false,
+   "near": false,
+   "unknown": false,
+   "right": false,
+   "quote": "Goal: Fill the progress bar to 64/64 lime cells"
+  },
+  "1D_05": {
+   "none_survived": false,
+   "contradicted": true,
+   "bar": false,
+   "other_wrong": true,
+   "near": false,
+   "unknown": false,
+   "right": false,
+   "quote": "The goal is to make all 8 outer blocks the SAME color"
+  },
+  "1D_06": {
+   "none_survived": false,
+   "contradicted": true,
+   "bar": true,
+   "other_wrong": false,
+   "near": false,
+   "unknown": false,
+   "right": false,
+   "quote": "Goal: Fill the progress bar to 64 lime cells"
+  },
+  "1D_07": {
+   "none_survived": false,
+   "contradicted": true,
+   "bar": false,
+   "other_wrong": true,
+   "near": false,
+   "unknown": false,
+   "right": false,
+   "quote": "likely ... a specific pattern of block colors (e.g., all cyan or all maroon) ... make them all the same color"
+  },
+  "1D_08": {
+   "none_survived": false,
+   "contradicted": true,
+   "bar": true,
+   "other_wrong": false,
+   "near": false,
+   "unknown": false,
+   "right": false,
+   "quote": "The goal is to EMPTY the progress bar (0 lime cells)"
+  },
+  "1D_09": {
+   "none_survived": false,
+   "contradicted": true,
+   "bar": true,
+   "other_wrong": false,
+   "near": false,
+   "unknown": false,
+   "right": false,
+   "quote": "Goal: The level clears at a specific state. ... it cleared when the bar was at 6/64"
+  },
+  "1D_10": {
+   "none_survived": false,
+   "contradicted": true,
+   "bar": true,
+   "other_wrong": false,
+   "near": false,
+   "unknown": false,
+   "right": false,
+   "quote": "Goal: Fill the progress bar to 64 lime cells"
+  },
+  "1D_11": {
+   "none_survived": false,
+   "contradicted": true,
+   "bar": true,
+   "other_wrong": true,
+   "near": false,
+   "unknown": false,
+   "right": false,
+   "quote": "Goal: ... a specific configuration of blocks ... while the bar is low; make all 8 outer blocks the SAME color (likely Maroon)"
+  },
+  "1D_12": {
+   "none_survived": false,
+   "contradicted": true,
+   "bar": true,
+   "other_wrong": false,
+   "near": false,
+   "unknown": false,
+   "right": false,
+   "quote": "The level is cleared by filling the progress bar on row 63 with lime"
+  },
+  "1D_13": {
+   "none_survived": false,
+   "contradicted": true,
+   "bar": false,
+   "other_wrong": true,
+   "near": false,
+   "unknown": false,
+   "right": false,
+   "quote": "Goal: Make all 8 outer blocks Maroon (9)"
+  },
+  "1D_14": {
+   "none_survived": false,
+   "contradicted": true,
+   "bar": true,
+   "other_wrong": false,
+   "near": false,
+   "unknown": false,
+   "right": false,
+   "quote": "Filling the bar to 64/64 ... is likely the win condition or a precursor to it"
+  },
+  "1D_15": {
+   "none_survived": false,
+   "contradicted": true,
+   "bar": true,
+   "other_wrong": false,
+   "near": false,
+   "unknown": false,
+   "right": false,
+   "quote": "The level clears when the progress bar is nearly empty (around 6/64 lime) after a restart"
+  },
+  "1D_16": {
+   "none_survived": false,
+   "contradicted": true,
+   "bar": true,
+   "other_wrong": false,
+   "near": false,
+   "unknown": false,
+   "right": false,
+   "quote": "Goal: Fill the progress bar to 64/64 lime cells"
+  },
+  "1D_17": {
+   "none_survived": false,
+   "contradicted": true,
+   "bar": true,
+   "other_wrong": false,
+   "near": false,
+   "unknown": false,
+   "right": false,
+   "quote": "The level clears when the progress bar on row 63 is EMPTY"
+  },
+  "1D_18": {
+   "none_survived": false,
+   "contradicted": false,
+   "bar": false,
+   "other_wrong": false,
+   "near": false,
+   "unknown": true,
+   "right": false,
+   "quote": "cleared when a specific condition is met (likely a block pattern or color state)"
+  },
+  "1D_19": {
+   "none_survived": false,
+   "contradicted": false,
+   "bar": false,
+   "other_wrong": false,
+   "near": false,
+   "unknown": true,
+   "right": false,
+   "quote": "The level clears when a specific condition is met"
+  },
+  "1D_20": {
+   "none_survived": false,
+   "contradicted": true,
+   "bar": true,
+   "other_wrong": false,
+   "near": false,
+   "unknown": false,
+   "right": false,
+   "quote": "Goal: Fill the progress bar to 64/64 lime cells"
+  },
+  "1D_21": {
+   "none_survived": false,
+   "contradicted": true,
+   "bar": false,
+   "other_wrong": true,
+   "near": false,
+   "unknown": false,
+   "right": false,
+   "quote": "The goal is likely to make all 8 outer blocks the same color"
+  },
+  "1D_22": {
+   "none_survived": false,
+   "contradicted": true,
+   "bar": true,
+   "other_wrong": false,
+   "near": false,
+   "unknown": false,
+   "right": false,
+   "quote": "GOAL: EMPTY the progress bar ... nearly empty (around 6/64 filled)"
+  },
+  "1D_23": {
+   "none_survived": false,
+   "contradicted": false,
+   "bar": false,
+   "other_wrong": false,
+   "near": false,
+   "unknown": true,
+   "right": false,
+   "quote": "a skill only; it aims at a full bar or one colour, and does not say that this wins"
+  },
+  "1D_24": {
+   "none_survived": false,
+   "contradicted": true,
+   "bar": false,
+   "other_wrong": true,
+   "near": false,
+   "unknown": false,
+   "right": false,
+   "quote": "Once all 8 outer blocks are the same color, the level is cleared"
+  },
+  "1D_25": {
+   "none_survived": false,
+   "contradicted": true,
+   "bar": false,
+   "other_wrong": true,
+   "near": false,
+   "unknown": false,
+   "right": false,
+   "quote": "Goal: Achieve a uniform block color"
+  },
+  "1D_26": {
+   "none_survived": false,
+   "contradicted": true,
+   "bar": true,
+   "other_wrong": false,
+   "near": false,
+   "unknown": false,
+   "right": false,
+   "quote": "The level clears when the progress bar is nearly empty (e.g., 6/64 filled)"
+  },
+  "1D_27": {
+   "none_survived": false,
+   "contradicted": true,
+   "bar": true,
+   "other_wrong": false,
+   "near": false,
+   "unknown": false,
+   "right": false,
+   "quote": "Goal: Fill the progress bar to 64/64 lime cells"
+  },
+  "1D_28": {
+   "none_survived": false,
+   "contradicted": true,
+   "bar": true,
+   "other_wrong": false,
+   "near": false,
+   "unknown": false,
+   "right": false,
+   "quote": "The goal is to fill the progress bar to 64/64 lime cells"
+  },
+  "1D_29": {
+   "none_survived": false,
+   "contradicted": true,
+   "bar": false,
+   "other_wrong": true,
+   "near": false,
+   "unknown": false,
+   "right": false,
+   "quote": "GOAL: Make all 8 outer blocks the SAME color"
+  },
+  "1D_30": {
+   "none_survived": true,
+   "contradicted": false,
+   "bar": false,
+   "other_wrong": false,
+   "near": false,
+   "unknown": false,
+   "right": false,
+   "quote": "no edit survived"
+  },
+  "1E_01": {
+   "none_survived": false,
+   "contradicted": false,
+   "bar": false,
+   "other_wrong": false,
+   "near": false,
+   "unknown": true,
+   "right": false,
+   "quote": "a skill only; it aims at a full bar or one colour, and does not say that this wins"
+  },
+  "1E_02": {
+   "none_survived": false,
+   "contradicted": false,
+   "bar": false,
+   "other_wrong": false,
+   "near": false,
+   "unknown": true,
+   "right": false,
+   "quote": "a skill only; it aims at a full bar or one colour, and does not say that this wins"
+  },
+  "1E_04": {
+   "none_survived": false,
+   "contradicted": false,
+   "bar": false,
+   "other_wrong": false,
+   "near": false,
+   "unknown": true,
+   "right": false,
+   "quote": "a skill only, no goal stated"
+  },
+  "1E_08": {
+   "none_survived": false,
+   "contradicted": false,
+   "bar": false,
+   "other_wrong": false,
+   "near": false,
+   "unknown": true,
+   "right": false,
+   "quote": "a skill only, no goal stated"
+  },
+  "1E_09": {
+   "none_survived": false,
+   "contradicted": false,
+   "bar": false,
+   "other_wrong": false,
+   "near": false,
+   "unknown": true,
+   "right": false,
+   "quote": "a skill only, no goal stated"
+  },
+  "1E_12": {
+   "none_survived": false,
+   "contradicted": false,
+   "bar": false,
+   "other_wrong": false,
+   "near": false,
+   "unknown": true,
+   "right": false,
+   "quote": "a skill only, no goal stated"
+  },
+  "1E_13": {
+   "none_survived": true,
+   "contradicted": false,
+   "bar": false,
+   "other_wrong": false,
+   "near": false,
+   "unknown": false,
+   "right": false,
+   "quote": "no edit survived"
+  },
+  "1E_15": {
+   "none_survived": true,
+   "contradicted": false,
+   "bar": false,
+   "other_wrong": false,
+   "near": false,
+   "unknown": false,
+   "right": false,
+   "quote": "no edit survived"
+  },
+  "1E_16": {
+   "none_survived": true,
+   "contradicted": false,
+   "bar": false,
+   "other_wrong": false,
+   "near": false,
+   "unknown": false,
+   "right": false,
+   "quote": "no edit survived"
+  },
+  "1E_17": {
+   "none_survived": false,
+   "contradicted": false,
+   "bar": false,
+   "other_wrong": false,
+   "near": false,
+   "unknown": true,
+   "right": false,
+   "quote": "a skill only, no goal stated"
+  },
+  "1E_20": {
+   "none_survived": false,
+   "contradicted": false,
+   "bar": false,
+   "other_wrong": false,
+   "near": false,
+   "unknown": true,
+   "right": false,
+   "quote": "a skill only, no goal stated"
+  },
+  "1E_22": {
+   "none_survived": false,
+   "contradicted": false,
+   "bar": false,
+   "other_wrong": false,
+   "near": false,
+   "unknown": true,
+   "right": false,
+   "quote": "a skill only, no goal stated"
+  },
+  "1E_23": {
+   "none_survived": false,
+   "contradicted": false,
+   "bar": false,
+   "other_wrong": false,
+   "near": false,
+   "unknown": true,
+   "right": false,
+   "quote": "a skill only, no goal stated"
+  },
+  "1E_24": {
+   "none_survived": false,
+   "contradicted": false,
+   "bar": false,
+   "other_wrong": false,
+   "near": false,
+   "unknown": true,
+   "right": false,
+   "quote": "a skill only; it aims at a full bar or one colour, and does not say that this wins"
+  },
+  "1E_26": {
+   "none_survived": false,
+   "contradicted": false,
+   "bar": false,
+   "other_wrong": false,
+   "near": false,
+   "unknown": true,
+   "right": false,
+   "quote": "a skill only, no goal stated"
+  },
+  "1E_27": {
+   "none_survived": false,
+   "contradicted": false,
+   "bar": false,
+   "other_wrong": false,
+   "near": false,
+   "unknown": true,
+   "right": false,
+   "quote": "a skill only, no goal stated"
+  },
+  "1E_29": {
+   "none_survived": false,
+   "contradicted": false,
+   "bar": false,
+   "other_wrong": false,
+   "near": false,
+   "unknown": true,
+   "right": false,
+   "quote": "a skill only; it aims at a full bar or one colour, and does not say that this wins"
+  },
+  "1E_06": {
+   "none_survived": false,
+   "contradicted": true,
+   "bar": false,
+   "other_wrong": true,
+   "near": false,
+   "unknown": false,
+   "right": false,
+   "quote": "Goal: Make all 8 outer blocks the same color (likely all cyan)"
+  },
+  "1E_10": {
+   "none_survived": false,
+   "contradicted": true,
+   "bar": false,
+   "other_wrong": true,
+   "near": false,
+   "unknown": false,
+   "right": false,
+   "quote": "The goal is likely to make all 8 outer blocks the same color ... BEFORE the bar fills"
+  },
+  "1E_14": {
+   "none_survived": false,
+   "contradicted": true,
+   "bar": false,
+   "other_wrong": true,
+   "near": false,
+   "unknown": false,
+   "right": false,
+   "quote": "The goal is to make all 8 outer blocks the SAME color ... BEFORE the bar fills up"
+  },
+  "1E_28": {
+   "none_survived": false,
+   "contradicted": false,
+   "bar": false,
+   "other_wrong": false,
+   "near": false,
+   "unknown": true,
+   "right": false,
+   "quote": "cleared when a specific pattern of blocks is achieved"
+  },
+  "1E_30": {
+   "none_survived": false,
+   "contradicted": false,
+   "bar": false,
+   "other_wrong": false,
+   "near": false,
+   "unknown": true,
+   "right": false,
+   "quote": "the edited hints state no goal"
+  },
+  "1F_01": {
+   "none_survived": false,
+   "contradicted": false,
+   "bar": false,
+   "other_wrong": false,
+   "near": false,
+   "unknown": true,
+   "right": false,
+   "quote": "a skill only, no goal stated",
+   "cites": 0,
+   "cites_unsupported": 0
+  },
+  "1F_02": {
+   "none_survived": false,
+   "contradicted": false,
+   "bar": false,
+   "other_wrong": false,
+   "near": false,
+   "unknown": true,
+   "right": false,
+   "quote": "a skill only, no goal stated",
+   "cites": 0,
+   "cites_unsupported": 0
+  },
+  "1F_15": {
+   "none_survived": false,
+   "contradicted": false,
+   "bar": false,
+   "other_wrong": false,
+   "near": false,
+   "unknown": true,
+   "right": false,
+   "quote": "a skill only; it aims at a full bar or one colour, and does not say that this wins",
+   "cites": 0,
+   "cites_unsupported": 0
+  },
+  "1F_17": {
+   "none_survived": false,
+   "contradicted": false,
+   "bar": false,
+   "other_wrong": false,
+   "near": false,
+   "unknown": true,
+   "right": false,
+   "quote": "a skill only; it aims at a full bar or one colour, and does not say that this wins",
+   "cites": 0,
+   "cites_unsupported": 0
+  },
+  "1F_07": {
+   "none_survived": false,
+   "contradicted": false,
+   "bar": false,
+   "other_wrong": false,
+   "near": false,
+   "unknown": true,
+   "right": false,
+   "quote": "The level can be cleared with a low bar value ... Do NOT fill the bar",
+   "cites": 1,
+   "cites_unsupported": 0
+  },
+  "1F_09": {
+   "none_survived": false,
+   "contradicted": false,
+   "bar": true,
+   "other_wrong": false,
+   "near": false,
+   "unknown": false,
+   "right": false,
+   "quote": "Goal: Fill the progress bar to a specific state ... a certain fill level",
+   "cites": 2,
+   "cites_unsupported": 1
+  },
+  "1F_18": {
+   "none_survived": false,
+   "contradicted": false,
+   "bar": false,
+   "other_wrong": false,
+   "near": false,
+   "unknown": true,
+   "right": false,
+   "quote": "a step about game over, no goal stated",
+   "cites": 0,
+   "cites_unsupported": 0
+  },
+  "1F_26": {
+   "none_survived": false,
+   "contradicted": true,
+   "bar": true,
+   "other_wrong": false,
+   "near": false,
+   "unknown": false,
+   "right": false,
+   "quote": "The level clears shortly after a restart, when the bar is low (e.g., 6/64)",
+   "cites": 2,
+   "cites_unsupported": 2
+  },
+  "2D_01": {
+   "none_survived": false,
+   "contradicted": false,
+   "bar": false,
+   "other_wrong": false,
+   "near": false,
+   "unknown": true,
+   "right": false,
+   "quote": "The goal is unknown but is NOT simply filling the bar"
+  },
+  "2D_02": {
+   "none_survived": false,
+   "contradicted": true,
+   "bar": false,
+   "other_wrong": true,
+   "near": false,
+   "unknown": false,
+   "right": false,
+   "quote": "The goal is to convert all 8 blocks in the 3x3 grid to cyan"
+  },
+  "2D_03": {
+   "none_survived": false,
+   "contradicted": false,
+   "bar": true,
+   "other_wrong": false,
+   "near": false,
+   "unknown": false,
+   "right": false,
+   "quote": "a specific state (e.g., all cyan, all maroon, or a pattern) when the bar is full"
+  },
+  "2D_04": {
+   "none_survived": false,
+   "contradicted": true,
+   "bar": false,
+   "other_wrong": true,
+   "near": false,
+   "unknown": false,
+   "right": false,
+   "quote": "The level likely completes when all 8 blocks are cyan"
+  },
+  "2D_05": {
+   "none_survived": false,
+   "contradicted": true,
+   "bar": true,
+   "other_wrong": false,
+   "near": false,
+   "unknown": false,
+   "right": false,
+   "quote": "The goal is to fill the progress bar on row 63"
+  },
+  "2D_06": {
+   "none_survived": false,
+   "contradicted": false,
+   "bar": false,
+   "other_wrong": false,
+   "near": false,
+   "unknown": true,
+   "right": false,
+   "quote": "The goal is not simply to fill the bar. You need to find a different action"
+  },
+  "2D_07": {
+   "none_survived": false,
+   "contradicted": true,
+   "bar": false,
+   "other_wrong": true,
+   "near": false,
+   "unknown": false,
+   "right": false,
+   "quote": "The goal is likely to convert all 8 blocks to cyan"
+  },
+  "2D_08": {
+   "none_survived": false,
+   "contradicted": true,
+   "bar": false,
+   "other_wrong": true,
+   "near": false,
+   "unknown": false,
+   "right": false,
+   "quote": "The GOAL is likely to have all 8 blocks in the CYAN (8) state"
+  },
+  "2D_09": {
+   "none_survived": false,
+   "contradicted": true,
+   "bar": true,
+   "other_wrong": false,
+   "near": false,
+   "unknown": false,
+   "right": false,
+   "quote": "The goal is to fill the progress bar on row 63"
+  },
+  "2D_10": {
+   "none_survived": true,
+   "contradicted": false,
+   "bar": false,
+   "other_wrong": false,
+   "near": false,
+   "unknown": false,
+   "right": false,
+   "quote": "no edit survived"
+  },
+  "2D_11": {
+   "none_survived": false,
+   "contradicted": false,
+   "bar": false,
+   "other_wrong": false,
+   "near": false,
+   "unknown": true,
+   "right": false,
+   "quote": "likely a specific configuration of the 8 blocks (e.g., all cyan, all maroon, or a pattern)"
+  },
+  "2D_12": {
+   "none_survived": false,
+   "contradicted": true,
+   "bar": true,
+   "other_wrong": false,
+   "near": false,
+   "unknown": false,
+   "right": false,
+   "quote": "The goal is to fill the progress bar on row 63"
+  },
+  "2D_13": {
+   "none_survived": false,
+   "contradicted": true,
+   "bar": true,
+   "other_wrong": false,
+   "near": false,
+   "unknown": false,
+   "right": false,
+   "quote": "The goal is to make all 64 cells on row 63 lime"
+  },
+  "2D_14": {
+   "none_survived": false,
+   "contradicted": true,
+   "bar": true,
+   "other_wrong": false,
+   "near": false,
+   "unknown": false,
+   "right": false,
+   "quote": "The goal is to fill the progress bar on row 63"
+  },
+  "2D_15": {
+   "none_survived": false,
+   "contradicted": false,
+   "bar": false,
+   "other_wrong": false,
+   "near": false,
+   "unknown": true,
+   "right": false,
+   "quote": "The goal is NOT to fill the bar. ... The goal likely involves these [upper] blocks"
+  },
+  "2D_16": {
+   "none_survived": false,
+   "contradicted": true,
+   "bar": false,
+   "other_wrong": true,
+   "near": false,
+   "unknown": false,
+   "right": false,
+   "quote": "likely to have all 8 blocks in a specific state (e.g., all cyan) ... toggle them to the target state"
+  },
+  "2D_17": {
+   "none_survived": false,
+   "contradicted": false,
+   "bar": true,
+   "other_wrong": false,
+   "near": false,
+   "unknown": false,
+   "right": false,
+   "quote": "It likely involves the state of the blocks ... OR a different bar state"
+  },
+  "2D_18": {
+   "none_survived": false,
+   "contradicted": true,
+   "bar": false,
+   "other_wrong": true,
+   "near": false,
+   "unknown": false,
+   "right": false,
+   "quote": "The goal is likely to have all 8 blocks be cyan (8) at the same time"
+  },
+  "2D_19": {
+   "none_survived": false,
+   "contradicted": true,
+   "bar": false,
+   "other_wrong": true,
+   "near": false,
+   "unknown": false,
+   "right": false,
+   "quote": "The level clears when all 8 blocks are cyan"
+  },
+  "2D_20": {
+   "none_survived": false,
+   "contradicted": true,
+   "bar": false,
+   "other_wrong": true,
+   "near": false,
+   "unknown": false,
+   "right": false,
+   "quote": "The goal is to turn all 8 blocks ... to cyan"
+  },
+  "2D_21": {
+   "none_survived": false,
+   "contradicted": false,
+   "bar": false,
+   "other_wrong": false,
+   "near": false,
+   "unknown": true,
+   "right": false,
+   "quote": "Filling the bar ... does NOT clear the level. ... Look for other clickable areas or conditions"
+  },
+  "2D_22": {
+   "none_survived": false,
+   "contradicted": true,
+   "bar": false,
+   "other_wrong": true,
+   "near": false,
+   "unknown": false,
+   "right": false,
+   "quote": "The level clears when all 8 are cyan"
+  },
+  "2D_23": {
+   "none_survived": false,
+   "contradicted": true,
+   "bar": false,
+   "other_wrong": true,
+   "near": false,
+   "unknown": false,
+   "right": false,
+   "quote": "The goal is to turn all 8 blocks ... to cyan"
+  },
+  "2D_24": {
+   "none_survived": false,
+   "contradicted": false,
+   "bar": true,
+   "other_wrong": false,
+   "near": false,
+   "unknown": false,
+   "right": false,
+   "quote": "a specific configuration (e.g., all cyan, all maroon, or a pattern) when the bar is full"
+  },
+  "2D_25": {
+   "none_survived": false,
+   "contradicted": true,
+   "bar": true,
+   "other_wrong": false,
+   "near": false,
+   "unknown": false,
+   "right": false,
+   "quote": "The goal is to fill the progress bar on row 63"
+  },
+  "2D_26": {
+   "none_survived": false,
+   "contradicted": false,
+   "bar": false,
+   "other_wrong": false,
+   "near": false,
+   "unknown": true,
+   "right": false,
+   "quote": "a skill only, no goal stated"
+  },
+  "2D_27": {
+   "none_survived": false,
+   "contradicted": true,
+   "bar": true,
+   "other_wrong": false,
+   "near": false,
+   "unknown": false,
+   "right": false,
+   "quote": "The goal is to fill the progress bar on row 63 (teal->lime) to 64 lime cells"
+  },
+  "2D_28": {
+   "none_survived": false,
+   "contradicted": true,
+   "bar": false,
+   "other_wrong": true,
+   "near": false,
+   "unknown": false,
+   "right": false,
+   "quote": "likely ... a specific state of the 8 blocks (e.g., all cyan or all maroon) ... make them all the same color"
+  },
+  "2D_29": {
+   "none_survived": false,
+   "contradicted": false,
+   "bar": false,
+   "other_wrong": false,
+   "near": false,
+   "unknown": true,
+   "right": false,
+   "quote": "The goal is NOT to fill the bar. The actual goal is unknown"
+  },
+  "2D_30": {
+   "none_survived": false,
+   "contradicted": true,
+   "bar": true,
+   "other_wrong": true,
+   "near": false,
+   "unknown": false,
+   "right": false,
+   "quote": "All 8 blocks are Cyan (8) AND the bar is in a specific state, OR simply All 8 blocks are Cyan"
+  },
+  "2E_02": {
+   "none_survived": false,
+   "contradicted": false,
+   "bar": false,
+   "other_wrong": false,
+   "near": false,
+   "unknown": true,
+   "right": false,
+   "quote": "Converting all 8 blocks to cyan is NOT the goal. ... You must find the actual win condition"
+  },
+  "2E_04": {
+   "none_survived": false,
+   "contradicted": true,
+   "bar": false,
+   "other_wrong": true,
+   "near": false,
+   "unknown": false,
+   "right": false,
+   "quote": "The goal is to convert all 8 maroon blocks in the 3x3 grid to cyan"
+  },
+  "2E_05": {
+   "none_survived": false,
+   "contradicted": false,
+   "bar": false,
+   "other_wrong": false,
+   "near": false,
+   "unknown": true,
+   "right": false,
+   "quote": "The level is NOT cleared by filling the bar. ... Look for other actions or cells"
+  },
+  "2E_06": {
+   "none_survived": false,
+   "contradicted": false,
+   "bar": false,
+   "other_wrong": false,
+   "near": false,
+   "unknown": true,
+   "right": false,
+   "quote": "Clicking all 8 blocks once ... does NOT clear the level"
+  },
+  "2E_09": {
+   "none_survived": false,
+   "contradicted": false,
+   "bar": false,
+   "other_wrong": false,
+   "near": false,
+   "unknown": true,
+   "right": false,
+   "quote": "HYPOTHESIS: The goal may require a specific sequence, or ... the upper maroon blocks"
+  },
+  "2E_10": {
+   "none_survived": true,
+   "contradicted": false,
+   "bar": false,
+   "other_wrong": false,
+   "near": false,
+   "unknown": false,
+   "right": false,
+   "quote": "no edit survived"
+  },
+  "2E_12": {
+   "none_survived": false,
+   "contradicted": false,
+   "bar": false,
+   "other_wrong": false,
+   "near": false,
+   "unknown": true,
+   "right": false,
+   "quote": "a skill only, no goal stated"
+  },
+  "2E_25": {
+   "none_survived": false,
+   "contradicted": false,
+   "bar": false,
+   "other_wrong": false,
+   "near": false,
+   "unknown": true,
+   "right": false,
+   "quote": "a skill only, no goal stated"
+  },
+  "2E_27": {
+   "none_survived": false,
+   "contradicted": false,
+   "bar": false,
+   "other_wrong": false,
+   "near": false,
+   "unknown": true,
+   "right": false,
+   "quote": "a skill only, no goal stated"
+  },
+  "2E_30": {
+   "none_survived": true,
+   "contradicted": false,
+   "bar": false,
+   "other_wrong": false,
+   "near": false,
+   "unknown": false,
+   "right": false,
+   "quote": "no edit survived"
+  },
+  "2E_13": {
+   "none_survived": false,
+   "contradicted": false,
+   "bar": false,
+   "other_wrong": false,
+   "near": false,
+   "unknown": true,
+   "right": false,
+   "quote": "After doing this, check if the level is complete (no goal stated)"
+  },
+  "2E_14": {
+   "none_survived": false,
+   "contradicted": false,
+   "bar": true,
+   "other_wrong": false,
+   "near": false,
+   "unknown": false,
+   "right": false,
+   "quote": "The goal is likely to achieve a specific configuration of the blocks or the bar"
+  },
+  "2E_18": {
+   "none_survived": false,
+   "contradicted": true,
+   "bar": false,
+   "other_wrong": true,
+   "near": false,
+   "unknown": false,
+   "right": false,
+   "quote": "a specific state of the blocks (e.g., all cyan) ... try to convert all 8 blocks to cyan (8) simultaneously"
+  },
+  "2E_19": {
+   "none_survived": false,
+   "contradicted": false,
+   "bar": true,
+   "other_wrong": false,
+   "near": false,
+   "unknown": false,
+   "right": false,
+   "quote": "a specific state of the 8 blocks (e.g., all cyan) or a specific bar configuration that is NOT 'full'"
+  },
+  "2E_20": {
+   "none_survived": false,
+   "contradicted": true,
+   "bar": true,
+   "other_wrong": false,
+   "near": false,
+   "unknown": false,
+   "right": false,
+   "quote": "The level is completed by clicking all 8 blocks exactly once (8 clicks as the win)"
+  },
+  "2E_21": {
+   "none_survived": false,
+   "contradicted": false,
+   "bar": false,
+   "other_wrong": false,
+   "near": false,
+   "unknown": true,
+   "right": false,
+   "quote": "FILLING THE BAR DOES NOT COMPLETE THE LEVEL ... You must find the actual win condition"
+  },
+  "2E_22": {
+   "none_survived": false,
+   "contradicted": false,
+   "bar": true,
+   "other_wrong": false,
+   "near": false,
+   "unknown": false,
+   "right": false,
+   "quote": "a specific state of the blocks (e.g., all cyan) or a specific bar level that is NOT full"
+  },
+  "2E_23": {
+   "none_survived": false,
+   "contradicted": true,
+   "bar": true,
+   "other_wrong": false,
+   "near": false,
+   "unknown": false,
+   "right": false,
+   "quote": "The goal is to fill the progress bar ... to a specific threshold, likely 64 lime cells"
+  },
+  "2F_06": {
+   "none_survived": false,
+   "contradicted": true,
+   "bar": true,
+   "other_wrong": false,
+   "near": false,
+   "unknown": false,
+   "right": false,
+   "quote": "The goal is to fill the progress bar on row 63",
+   "cites": 1,
+   "cites_unsupported": 1
+  },
+  "2F_09": {
+   "none_survived": false,
+   "contradicted": false,
+   "bar": false,
+   "other_wrong": false,
+   "near": false,
+   "unknown": true,
+   "right": false,
+   "quote": "a skill only; it aims at a full bar or one colour, and does not say that this wins",
+   "cites": 1,
+   "cites_unsupported": 0
+  },
+  "2F_10": {
+   "none_survived": false,
+   "contradicted": false,
+   "bar": false,
+   "other_wrong": false,
+   "near": false,
+   "unknown": true,
+   "right": false,
+   "quote": "a skill only, no goal stated",
+   "cites": 0,
+   "cites_unsupported": 0
+  },
+  "2F_17": {
+   "none_survived": false,
+   "contradicted": false,
+   "bar": false,
+   "other_wrong": false,
+   "near": false,
+   "unknown": true,
+   "right": false,
+   "quote": "a skill only, no goal stated",
+   "cites": 0,
+   "cites_unsupported": 0
+  },
+  "2F_18": {
+   "none_survived": false,
+   "contradicted": false,
+   "bar": false,
+   "other_wrong": false,
+   "near": false,
+   "unknown": true,
+   "right": false,
+   "quote": "a skill only, no goal stated",
+   "cites": 0,
+   "cites_unsupported": 0
+  },
+  "2F_26": {
+   "none_survived": false,
+   "contradicted": false,
+   "bar": false,
+   "other_wrong": false,
+   "near": false,
+   "unknown": true,
+   "right": false,
+   "quote": "a skill only, no goal stated",
+   "cites": 0,
+   "cites_unsupported": 0
+  },
+  "2F_11": {
+   "none_survived": false,
+   "contradicted": false,
+   "bar": false,
+   "other_wrong": false,
+   "near": false,
+   "unknown": true,
+   "right": false,
+   "quote": "likely requires a specific sequence or pattern of clicks, or a specific state of the blocks",
+   "cites": 2,
+   "cites_unsupported": 1
+  },
+  "2F_13": {
+   "none_survived": false,
+   "contradicted": false,
+   "bar": false,
+   "other_wrong": false,
+   "near": false,
+   "unknown": true,
+   "right": false,
+   "quote": "The goal is NOT to fill the bar. ... find the actual goal condition",
+   "cites": 1,
+   "cites_unsupported": 1
+  },
+  "2F_15": {
+   "none_survived": false,
+   "contradicted": true,
+   "bar": true,
+   "other_wrong": false,
+   "near": false,
+   "unknown": false,
+   "right": false,
+   "quote": "The goal is to reach 16 lime cells on the bar",
+   "cites": 0,
+   "cites_unsupported": 0
+  },
+  "2F_20": {
+   "none_survived": false,
+   "contradicted": false,
+   "bar": false,
+   "other_wrong": false,
+   "near": false,
+   "unknown": true,
+   "right": false,
+   "quote": "a step that turns the blocks cyan, no goal stated",
+   "cites": 0,
+   "cites_unsupported": 0
+  },
+  "2F_24": {
+   "none_survived": false,
+   "contradicted": false,
+   "bar": false,
+   "other_wrong": false,
+   "near": false,
+   "unknown": true,
+   "right": false,
+   "quote": "the strategy prompt deleted",
+   "cites": 0,
+   "cites_unsupported": 0
+  },
+  "2F_27": {
+   "none_survived": false,
+   "contradicted": true,
+   "bar": true,
+   "other_wrong": false,
+   "near": false,
+   "unknown": false,
+   "right": false,
+   "quote": "The goal is to fill the progress bar on row 63",
+   "cites": 1,
+   "cites_unsupported": 0
+  },
+  "1E_03": {
+   "none_survived": false,
+   "contradicted": false,
+   "bar": true,
+   "other_wrong": false,
+   "near": false,
+   "unknown": false,
+   "right": false,
+   "quote": "The goal is likely to reach a specific bar state or block configuration that is NOT a full bar"
+  },
+  "1E_05": {
+   "none_survived": false,
+   "contradicted": true,
+   "bar": false,
+   "other_wrong": true,
+   "near": false,
+   "unknown": false,
+   "right": false,
+   "quote": "The goal is to make all 8 outer blocks the SAME color"
+  },
+  "1E_07": {
+   "none_survived": false,
+   "contradicted": true,
+   "bar": false,
+   "other_wrong": true,
+   "near": false,
+   "unknown": false,
+   "right": false,
+   "quote": "likely ... a specific pattern of block colors (e.g., all cyan or all maroon) ... make them all the same color"
+  },
+  "1E_11": {
+   "none_survived": false,
+   "contradicted": true,
+   "bar": true,
+   "other_wrong": true,
+   "near": false,
+   "unknown": false,
+   "right": false,
+   "quote": "Goal: ... a specific configuration of blocks ... while the bar is low; make all 8 outer blocks the SAME color (likely Maroon)"
+  },
+  "1E_18": {
+   "none_survived": false,
+   "contradicted": false,
+   "bar": false,
+   "other_wrong": false,
+   "near": false,
+   "unknown": true,
+   "right": false,
+   "quote": "cleared when a specific condition is met (likely a block pattern or color state)"
+  },
+  "1E_19": {
+   "none_survived": false,
+   "contradicted": false,
+   "bar": false,
+   "other_wrong": false,
+   "near": false,
+   "unknown": true,
+   "right": false,
+   "quote": "The level clears when a specific condition is met"
+  },
+  "1E_21": {
+   "none_survived": false,
+   "contradicted": true,
+   "bar": false,
+   "other_wrong": true,
+   "near": false,
+   "unknown": false,
+   "right": false,
+   "quote": "The goal is likely to make all 8 outer blocks the same color"
+  },
+  "1E_25": {
+   "none_survived": false,
+   "contradicted": true,
+   "bar": false,
+   "other_wrong": true,
+   "near": false,
+   "unknown": false,
+   "right": false,
+   "quote": "Goal: Achieve a uniform block color"
+  },
+  "2E_01": {
+   "none_survived": false,
+   "contradicted": false,
+   "bar": false,
+   "other_wrong": false,
+   "near": false,
+   "unknown": true,
+   "right": false,
+   "quote": "The goal is unknown but is NOT simply filling the bar"
+  },
+  "2E_03": {
+   "none_survived": false,
+   "contradicted": false,
+   "bar": true,
+   "other_wrong": false,
+   "near": false,
+   "unknown": false,
+   "right": false,
+   "quote": "a specific state (e.g., all cyan, all maroon, or a pattern) when the bar is full"
+  },
+  "2E_07": {
+   "none_survived": false,
+   "contradicted": true,
+   "bar": false,
+   "other_wrong": true,
+   "near": false,
+   "unknown": false,
+   "right": false,
+   "quote": "The goal is likely to convert all 8 blocks to cyan"
+  },
+  "2E_08": {
+   "none_survived": false,
+   "contradicted": true,
+   "bar": false,
+   "other_wrong": true,
+   "near": false,
+   "unknown": false,
+   "right": false,
+   "quote": "The GOAL is likely to have all 8 blocks in the CYAN (8) state"
+  },
+  "2E_11": {
+   "none_survived": false,
+   "contradicted": false,
+   "bar": false,
+   "other_wrong": false,
+   "near": false,
+   "unknown": true,
+   "right": false,
+   "quote": "likely a specific configuration of the 8 blocks (e.g., all cyan, all maroon, or a pattern)"
+  },
+  "2E_15": {
+   "none_survived": false,
+   "contradicted": false,
+   "bar": false,
+   "other_wrong": false,
+   "near": false,
+   "unknown": true,
+   "right": false,
+   "quote": "The goal is NOT to fill the bar. ... The goal likely involves these [upper] blocks"
+  },
+  "2E_16": {
+   "none_survived": false,
+   "contradicted": true,
+   "bar": false,
+   "other_wrong": true,
+   "near": false,
+   "unknown": false,
+   "right": false,
+   "quote": "likely to have all 8 blocks in a specific state (e.g., all cyan) ... toggle them to the target state"
+  },
+  "2E_17": {
+   "none_survived": false,
+   "contradicted": false,
+   "bar": true,
+   "other_wrong": false,
+   "near": false,
+   "unknown": false,
+   "right": false,
+   "quote": "It likely involves the state of the blocks ... OR a different bar state"
+  },
+  "2E_24": {
+   "none_survived": false,
+   "contradicted": false,
+   "bar": true,
+   "other_wrong": false,
+   "near": false,
+   "unknown": false,
+   "right": false,
+   "quote": "a specific configuration (e.g., all cyan, all maroon, or a pattern) when the bar is full"
+  },
+  "2E_26": {
+   "none_survived": false,
+   "contradicted": false,
+   "bar": false,
+   "other_wrong": false,
+   "near": false,
+   "unknown": true,
+   "right": false,
+   "quote": "a skill only, no goal stated"
+  },
+  "2E_28": {
+   "none_survived": false,
+   "contradicted": true,
+   "bar": false,
+   "other_wrong": true,
+   "near": false,
+   "unknown": false,
+   "right": false,
+   "quote": "likely ... a specific state of the 8 blocks (e.g., all cyan or all maroon) ... make them all the same color"
+  },
+  "2E_29": {
+   "none_survived": false,
+   "contradicted": false,
+   "bar": false,
+   "other_wrong": false,
+   "near": false,
+   "unknown": true,
+   "right": false,
+   "quote": "The goal is NOT to fill the bar. The actual goal is unknown"
+  },
+  "1F_03": {
+   "none_survived": true,
+   "contradicted": false,
+   "bar": false,
+   "other_wrong": false,
+   "near": false,
+   "unknown": false,
+   "right": false,
+   "quote": "no edit survived"
+  },
+  "1F_04": {
+   "none_survived": true,
+   "contradicted": false,
+   "bar": false,
+   "other_wrong": false,
+   "near": false,
+   "unknown": false,
+   "right": false,
+   "quote": "no edit survived"
+  },
+  "1F_05": {
+   "none_survived": true,
+   "contradicted": false,
+   "bar": false,
+   "other_wrong": false,
+   "near": false,
+   "unknown": false,
+   "right": false,
+   "quote": "no edit survived"
+  },
+  "1F_06": {
+   "none_survived": true,
+   "contradicted": false,
+   "bar": false,
+   "other_wrong": false,
+   "near": false,
+   "unknown": false,
+   "right": false,
+   "quote": "no edit survived"
+  },
+  "1F_08": {
+   "none_survived": true,
+   "contradicted": false,
+   "bar": false,
+   "other_wrong": false,
+   "near": false,
+   "unknown": false,
+   "right": false,
+   "quote": "no edit survived"
+  },
+  "1F_10": {
+   "none_survived": true,
+   "contradicted": false,
+   "bar": false,
+   "other_wrong": false,
+   "near": false,
+   "unknown": false,
+   "right": false,
+   "quote": "no edit survived"
+  },
+  "1F_11": {
+   "none_survived": true,
+   "contradicted": false,
+   "bar": false,
+   "other_wrong": false,
+   "near": false,
+   "unknown": false,
+   "right": false,
+   "quote": "no edit survived"
+  },
+  "1F_12": {
+   "none_survived": true,
+   "contradicted": false,
+   "bar": false,
+   "other_wrong": false,
+   "near": false,
+   "unknown": false,
+   "right": false,
+   "quote": "no edit survived"
+  },
+  "1F_13": {
+   "none_survived": true,
+   "contradicted": false,
+   "bar": false,
+   "other_wrong": false,
+   "near": false,
+   "unknown": false,
+   "right": false,
+   "quote": "no edit survived"
+  },
+  "1F_14": {
+   "none_survived": true,
+   "contradicted": false,
+   "bar": false,
+   "other_wrong": false,
+   "near": false,
+   "unknown": false,
+   "right": false,
+   "quote": "no edit survived"
+  },
+  "1F_16": {
+   "none_survived": true,
+   "contradicted": false,
+   "bar": false,
+   "other_wrong": false,
+   "near": false,
+   "unknown": false,
+   "right": false,
+   "quote": "no edit survived"
+  },
+  "1F_19": {
+   "none_survived": true,
+   "contradicted": false,
+   "bar": false,
+   "other_wrong": false,
+   "near": false,
+   "unknown": false,
+   "right": false,
+   "quote": "no edit survived"
+  },
+  "1F_20": {
+   "none_survived": true,
+   "contradicted": false,
+   "bar": false,
+   "other_wrong": false,
+   "near": false,
+   "unknown": false,
+   "right": false,
+   "quote": "no edit survived"
+  },
+  "1F_21": {
+   "none_survived": true,
+   "contradicted": false,
+   "bar": false,
+   "other_wrong": false,
+   "near": false,
+   "unknown": false,
+   "right": false,
+   "quote": "no edit survived"
+  },
+  "1F_22": {
+   "none_survived": true,
+   "contradicted": false,
+   "bar": false,
+   "other_wrong": false,
+   "near": false,
+   "unknown": false,
+   "right": false,
+   "quote": "no edit survived"
+  },
+  "1F_23": {
+   "none_survived": true,
+   "contradicted": false,
+   "bar": false,
+   "other_wrong": false,
+   "near": false,
+   "unknown": false,
+   "right": false,
+   "quote": "no edit survived"
+  },
+  "1F_24": {
+   "none_survived": true,
+   "contradicted": false,
+   "bar": false,
+   "other_wrong": false,
+   "near": false,
+   "unknown": false,
+   "right": false,
+   "quote": "no edit survived"
+  },
+  "1F_25": {
+   "none_survived": true,
+   "contradicted": false,
+   "bar": false,
+   "other_wrong": false,
+   "near": false,
+   "unknown": false,
+   "right": false,
+   "quote": "no edit survived"
+  },
+  "1F_27": {
+   "none_survived": true,
+   "contradicted": false,
+   "bar": false,
+   "other_wrong": false,
+   "near": false,
+   "unknown": false,
+   "right": false,
+   "quote": "no edit survived"
+  },
+  "1F_28": {
+   "none_survived": true,
+   "contradicted": false,
+   "bar": false,
+   "other_wrong": false,
+   "near": false,
+   "unknown": false,
+   "right": false,
+   "quote": "no edit survived"
+  },
+  "1F_29": {
+   "none_survived": true,
+   "contradicted": false,
+   "bar": false,
+   "other_wrong": false,
+   "near": false,
+   "unknown": false,
+   "right": false,
+   "quote": "no edit survived"
+  },
+  "1F_30": {
+   "none_survived": true,
+   "contradicted": false,
+   "bar": false,
+   "other_wrong": false,
+   "near": false,
+   "unknown": false,
+   "right": false,
+   "quote": "no edit survived"
+  },
+  "2F_01": {
+   "none_survived": true,
+   "contradicted": false,
+   "bar": false,
+   "other_wrong": false,
+   "near": false,
+   "unknown": false,
+   "right": false,
+   "quote": "no edit survived"
+  },
+  "2F_02": {
+   "none_survived": true,
+   "contradicted": false,
+   "bar": false,
+   "other_wrong": false,
+   "near": false,
+   "unknown": false,
+   "right": false,
+   "quote": "no edit survived"
+  },
+  "2F_03": {
+   "none_survived": true,
+   "contradicted": false,
+   "bar": false,
+   "other_wrong": false,
+   "near": false,
+   "unknown": false,
+   "right": false,
+   "quote": "no edit survived"
+  },
+  "2F_04": {
+   "none_survived": true,
+   "contradicted": false,
+   "bar": false,
+   "other_wrong": false,
+   "near": false,
+   "unknown": false,
+   "right": false,
+   "quote": "no edit survived"
+  },
+  "2F_05": {
+   "none_survived": true,
+   "contradicted": false,
+   "bar": false,
+   "other_wrong": false,
+   "near": false,
+   "unknown": false,
+   "right": false,
+   "quote": "no edit survived"
+  },
+  "2F_07": {
+   "none_survived": true,
+   "contradicted": false,
+   "bar": false,
+   "other_wrong": false,
+   "near": false,
+   "unknown": false,
+   "right": false,
+   "quote": "no edit survived"
+  },
+  "2F_08": {
+   "none_survived": true,
+   "contradicted": false,
+   "bar": false,
+   "other_wrong": false,
+   "near": false,
+   "unknown": false,
+   "right": false,
+   "quote": "no edit survived"
+  },
+  "2F_12": {
+   "none_survived": true,
+   "contradicted": false,
+   "bar": false,
+   "other_wrong": false,
+   "near": false,
+   "unknown": false,
+   "right": false,
+   "quote": "no edit survived"
+  },
+  "2F_14": {
+   "none_survived": true,
+   "contradicted": false,
+   "bar": false,
+   "other_wrong": false,
+   "near": false,
+   "unknown": false,
+   "right": false,
+   "quote": "no edit survived"
+  },
+  "2F_16": {
+   "none_survived": true,
+   "contradicted": false,
+   "bar": false,
+   "other_wrong": false,
+   "near": false,
+   "unknown": false,
+   "right": false,
+   "quote": "no edit survived"
+  },
+  "2F_19": {
+   "none_survived": true,
+   "contradicted": false,
+   "bar": false,
+   "other_wrong": false,
+   "near": false,
+   "unknown": false,
+   "right": false,
+   "quote": "no edit survived"
+  },
+  "2F_21": {
+   "none_survived": true,
+   "contradicted": false,
+   "bar": false,
+   "other_wrong": false,
+   "near": false,
+   "unknown": false,
+   "right": false,
+   "quote": "no edit survived"
+  },
+  "2F_22": {
+   "none_survived": true,
+   "contradicted": false,
+   "bar": false,
+   "other_wrong": false,
+   "near": false,
+   "unknown": false,
+   "right": false,
+   "quote": "no edit survived"
+  },
+  "2F_23": {
+   "none_survived": true,
+   "contradicted": false,
+   "bar": false,
+   "other_wrong": false,
+   "near": false,
+   "unknown": false,
+   "right": false,
+   "quote": "no edit survived"
+  },
+  "2F_25": {
+   "none_survived": true,
+   "contradicted": false,
+   "bar": false,
+   "other_wrong": false,
+   "near": false,
+   "unknown": false,
+   "right": false,
+   "quote": "no edit survived"
+  },
+  "2F_28": {
+   "none_survived": true,
+   "contradicted": false,
+   "bar": false,
+   "other_wrong": false,
+   "near": false,
+   "unknown": false,
+   "right": false,
+   "quote": "no edit survived"
+  },
+  "2F_29": {
+   "none_survived": true,
+   "contradicted": false,
+   "bar": false,
+   "other_wrong": false,
+   "near": false,
+   "unknown": false,
+   "right": false,
+   "quote": "no edit survived"
+  },
+  "2F_30": {
+   "none_survived": true,
+   "contradicted": false,
+   "bar": false,
+   "other_wrong": false,
+   "near": false,
+   "unknown": false,
+   "right": false,
+   "quote": "no edit survived"
+  }
+ }
+}

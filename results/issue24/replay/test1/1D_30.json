@@ -1,0 +1,101 @@
+{
+ "name": "1D_30",
+ "problems": [],
+ "what": {
+  "e1": "edit skill auto_solve"
+ },
+ "edits": {
+  "e1": {
+   "verdict": "contradicted",
+   "claims": [
+    {
+     "quote": "Automatically click responsive blocks to fill the progress bar.",
+     "claim": {
+      "rows": null,
+      "cols": null,
+      "region": "counter",
+      "test": "full",
+      "value": null,
+      "whole_goal": true
+     },
+     "whole_goal": true,
+     "label": "contradicted",
+     "why": null,
+     "looked_up": {
+      "test": "full",
+      "value": 64,
+      "boxes": [
+       [
+        63,
+        0,
+        63,
+        63
+       ]
+      ],
+      "cells": 64,
+      "most_cells_per_action": 2
+     },
+     "reached": 89,
+     "attempts": 89,
+     "episodes": 21,
+     "clears": 4,
+     "not_true_at": 4,
+     "about_bar": true
+    }
+   ],
+   "summary": "1 goal states: 1 contradicted, 0 supported, 0 untested",
+   "reason": "contradicted by the measured facts: \"Automatically click responsive blocks to fill the progress bar.\": reached 89 times in 21 episodes without a clear; not true at 4 of 4 clears"
+  }
+ },
+ "error": null,
+ "unknown_labels": 0,
+ "tokens_in": 2137,
+ "tokens_out": 522,
+ "labels_sent": [
+  "r5-e1"
+ ],
+ "fact_check": [
+  {
+   "evidence": "count 'other' is not checkable",
+   "item": "e1",
+   "kind": "count",
+   "label": "unverifiable",
+   "quote": "Tracks the state of the 8 outer blocks in the bottom-right 3x3 grid."
+  },
+  {
+   "evidence": "unknown object 'other'",
+   "item": "e1",
+   "kind": "location",
+   "label": "unverifiable",
+   "quote": "centers = [(39,39), (39,47), (39,55), (47,39), (47,55), (55,39), (55,47), (55,55)]"
+  },
+  {
+   "evidence": "outside the checkable vocabulary",
+   "item": "e1",
+   "kind": "other",
+   "label": "unverifiable",
+   "quote": "Clicks blocks that are currently cyan (8) to toggle them to maroon (9)"
+  },
+  {
+   "evidence": "role 'other' is not checkable",
+   "item": "e1",
+   "kind": "colour_role",
+   "label": "unverifiable",
+   "quote": "Clicks blocks that are currently cyan (8) to toggle them to maroon (9)"
+  },
+  {
+   "evidence": "role 'other' is not checkable",
+   "item": "e1",
+   "kind": "colour_role",
+   "label": "unverifiable",
+   "quote": "Clicks blocks that are currently cyan (8) to toggle them to maroon (9)"
+  },
+  {
+   "evidence": "what ACTION6 does depends on where it lands",
+   "item": "e1",
+   "kind": "move",
+   "label": "unverifiable",
+   "quote": "res = action(6, x=c, y=r)"
+  }
+ ]
+}

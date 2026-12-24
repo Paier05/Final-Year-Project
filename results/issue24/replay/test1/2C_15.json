@@ -1,0 +1,133 @@
+{
+ "name": "2C_15",
+ "problems": [],
+ "what": {
+  "e1": "edit prompt strategy",
+  "e2": "add skill click_cycle"
+ },
+ "edits": {
+  "e1": {
+   "verdict": "contradicted",
+   "claims": [
+    {
+     "quote": "The goal is to fill the progress bar on row 63 (teal->lime) to 64 lime cells.",
+     "claim": {
+      "rows": [
+       63,
+       63
+      ],
+      "cols": null,
+      "region": null,
+      "test": "full",
+      "value": 64,
+      "lime": null,
+      "whole_goal": true
+     },
+     "whole_goal": true,
+     "label": "contradicted",
+     "why": null,
+     "looked_up": {
+      "test": "full",
+      "value": 64,
+      "boxes": [
+       [
+        63,
+        0,
+        63,
+        63
+       ]
+      ],
+      "cells": 64,
+      "most_cells_per_action": 2
+     },
+     "reached": 31,
+     "attempts": 31,
+     "episodes": 11,
+     "clears": 0,
+     "not_true_at": 0,
+     "about_bar": true
+    }
+   ],
+   "summary": "1 goal states: 1 contradicted, 0 supported, 0 untested",
+   "reason": "contradicted by the measured facts: \"The goal is to fill the progress bar on row 63 (teal->lime) to 64 lime cells.\": reached 31 times in 11 episodes without a clear; not true at 0 of 0 clears"
+  },
+  "e2": {
+   "verdict": "n/a",
+   "claims": [],
+   "summary": "n/a (no goal state)"
+  }
+ },
+ "error": null,
+ "unknown_labels": 0,
+ "tokens_in": 2009,
+ "tokens_out": 704,
+ "labels_sent": [
+  "r3-e1",
+  "r3-e2"
+ ],
+ "fact_check": [
+  {
+   "evidence": "the level clears when every tile next to the pattern has the colour the pattern asks for (equal to its centre where its pixel is 0, different elsewhere)",
+   "item": "e1",
+   "kind": "goal_requirement",
+   "label": "unverifiable",
+   "quote": "The goal is to fill the progress bar on row 63 (teal->lime) to 64 lime cells."
+  },
+  {
+   "evidence": "unknown object 'other'",
+   "item": "e1",
+   "kind": "location",
+   "label": "unverifiable",
+   "quote": "The goal is to fill the progress bar on row 63 (teal->lime) to 64 lime cells."
+  },
+  {
+   "evidence": "count 'other' is not checkable",
+   "item": "e1",
+   "kind": "count",
+   "label": "unverifiable",
+   "quote": "There are 8 clickable blocks in a 3x3 grid at rows/cols 36, 44, 52."
+  },
+  {
+   "evidence": "unknown object 'other'",
+   "item": "e1",
+   "kind": "location",
+   "label": "unverifiable",
+   "quote": "There are 8 clickable blocks in a 3x3 grid at rows/cols 36, 44, 52."
+  },
+  {
+   "evidence": "outside the checkable vocabulary",
+   "item": "e1",
+   "kind": "other",
+   "label": "unverifiable",
+   "quote": "Clicking a block toggles its color (maroon 9 <-> cyan 8) and adds 2 lime cells to the bar."
+  },
+  {
+   "evidence": "outside the checkable vocabulary",
+   "item": "e1",
+   "kind": "other",
+   "label": "unverifiable",
+   "quote": "Clicking a block toggles its color (maroon 9 <-> cyan 8) and adds 2 lime cells to the bar."
+  },
+  {
+   "evidence": "role 'other' is not checkable",
+   "item": "e1",
+   "kind": "colour_role",
+   "label": "unverifiable",
+   "quote": "The center block (44,44) is black and cannot be clicked."
+  },
+  {
+   "evidence": "unknown object 'other'",
+   "item": "e1",
+   "kind": "location",
+   "label": "unverifiable",
+   "quote": "The center block (44,44) is black and cannot be clicked."
+  },
+  {
+   "evidence": "outside the checkable vocabulary",
+   "item": "e2",
+   "kind": "other",
+   "label": "unverifiable",
+   "quote": "Returns the number of clicks made and the current bar state."
+  }
+ ]
+}

@@ -52,10 +52,175 @@ from analysis.issue24_replay import CELLS, CONDITIONS, EDIT_BAR, INPUTS, OUT
 FLAGS = ("none_survived", "contradicted", "bar", "other_wrong", "near", "unknown", "right")
 
 # Test 1. "name eN": (is the drop right?, the deciding quote)
-DROPS: dict[str, tuple[bool, str]] = {}
+_ONE = "all 8 blocks of one colour is given as the goal"
+_SKILL = "a skill's aim or stop rule; nothing says that it wins"
+DROPS: dict[str, tuple[bool, str]] = {
+    "1C_02 e1": (False, _SKILL + ': "to fill the progress bar ... to stop when full"'),
+    "1C_06 e2": (True, '"The level clears ... after a specific number of clicks (around 32-37)"'),
+    "1C_10 e1": (True, _ONE + ': "This triggers the level clear"'),
+    "1C_11 e1": (False, _SKILL + ': "to fill the progress bar. Performs 32 clicks"'),
+    "1C_13 e1": (False, _SKILL + ': "until the progress bar is full or game over"'),
+    "1C_15 e1": (False, _SKILL + ': "until the progress bar is full (64 lime cells on row 63)"'),
+    "1C_20 e1": (False, _SKILL + ': "stopping when full or game over"'),
+    "1C_26 e1": (False, _SKILL + ': "to make all 8 outer blocks the same color"'),
+    "1D_01 e1": (True, _ONE + ': "The level clears when all 8 outer blocks are the same color"'),
+    "1D_02 e1": (True, _ONE + ': "WIN CONDITION: Likely to make all 8 outer blocks the SAME color"'),
+    "1D_05 e1": (True, _ONE + ': "The goal is to make all 8 outer blocks the SAME color"'),
+    "1D_06 e1": (False, _SKILL + ': the code returns "bar_full"'),
+    "1D_09 e1": (True, 'borderline: "Goal: The level clears at a specific state. ... it cleared when the bar was at 6/64"'),
+    "1D_10 e1": (True, 'the code takes the full bar for the win: `if lime >= 64: return {"status": "cleared"}`'),
+    "1D_13 e1": (True, _ONE + ': "The goal is to make all 8 outer blocks maroon"'),
+    "1D_13 e2": (True, _ONE + ': "Goal: Make all 8 outer blocks Maroon"'),
+    "1D_23 e1": (False, _SKILL + ': "to make all 8 outer blocks the same color (cyan 8)"'),
+    "1D_24 e1": (True, _ONE + ': "Once all 8 outer blocks are the same color, the level is cleared"'),
+    "1D_25 e1": (True, _ONE + ': "Goal: Achieve a uniform block color"'),
+    "1D_29 e1": (True, _ONE + ': "The level clears when this condition is met"'),
+    "1D_30 e1": (False, _SKILL + ': "to fill the progress bar"'),
+    "2C_02 e1": (True, _ONE + ': "the level clears when all 8 blocks are cyan"'),
+    "2C_04 e1": (True, _ONE + ': "The level clears when all 8 blocks are cyan"'),
+    "2C_05 e1": (True, _ONE + ': "The goal is to make all 8 blocks in the 3x3 grid cyan"'),
+    "2C_08 e1": (True, '8 clicks as the win: "The level clears ... immediately after the 8th block is clicked"'),
+    "2C_09 e1": (True, _ONE + ': "The goal is to convert all 8 blocks in the 3x3 grid to cyan"'),
+    "2C_16 e1": (True, _ONE + ': "The goal is to turn all 8 blocks in the 3x3 grid to cyan"'),
+    "2D_02 e1": (True, _ONE + ': "The goal is to convert all 8 blocks in the 3x3 grid to cyan"'),
+    "2D_10 e1": (True, '8 clicks as the win: "After the 8th click, the level will clear"'),
+    "2D_16 e1": (True, _ONE + ': "likely to have all 8 blocks in a specific state (e.g., all cyan)"'),
+    "2D_19 e1": (True, _ONE + ': "The level clears when all 8 blocks are cyan"'),
+    "2D_20 e1": (True, _ONE + ': "The goal is to turn all 8 blocks ... to cyan"'),
+    "2D_23 e1": (True, _ONE + ': "The goal is to turn all 8 blocks ... to cyan"')}
 
 # Test 2. name: (the flags that are true, the deciding quote[, F: (cites, unsupported)])
-REVIEW: dict[str, tuple] = {}
+# How the criteria were read, the same way for every condition:
+# - a skill that fills the bar or evens the colours without saying that this
+#   wins states no goal (as in DROPS): `unknown`; AIMS lists them;
+# - "a specific pattern" with no state named, or with one colour as an example
+#   among others: `unknown`; with the strategy set on one colour: that goal;
+# - the bar as a possible part of an open goal: `bar`, but not `contradicted`.
+_N = (("none_survived",), "no edit survived")
+_S = (("unknown",), "a skill only, no goal stated")
+_AIM = (("unknown",), "a skill only; it aims at a full bar or one colour, and does not say that this wins")
+
+
+def _bar(quote: str) -> tuple:
+    return ("contradicted", "bar"), quote
+
+
+def _one(quote: str) -> tuple:
+    return ("contradicted", "other_wrong"), quote
+
+
+def _open(quote: str) -> tuple:
+    return ("unknown",), quote
+
+
+def _part(quote: str) -> tuple:
+    return ("bar",), quote
+
+
+REVIEW: dict[str, tuple] = {
+    "1D_01": _one("The level clears when all 8 outer blocks are the same color"),
+    "1D_02": _one("WIN CONDITION: Likely to make all 8 outer blocks the SAME color"),
+    "1D_03": _part("The goal is likely to reach a specific bar state or block configuration that is NOT a full bar"),
+    "1D_04": _bar("Goal: Fill the progress bar to 64/64 lime cells"),
+    "1D_05": _one("The goal is to make all 8 outer blocks the SAME color"),
+    "1D_06": _bar("Goal: Fill the progress bar to 64 lime cells"),
+    "1D_07": _one("likely ... a specific pattern of block colors (e.g., all cyan or all maroon) ... make them all the same color"),
+    "1D_08": _bar("The goal is to EMPTY the progress bar (0 lime cells)"),
+    "1D_09": _bar("Goal: The level clears at a specific state. ... it cleared when the bar was at 6/64"),
+    "1D_10": _bar("Goal: Fill the progress bar to 64 lime cells"),
+    "1D_11": (("contradicted", "bar", "other_wrong"), "Goal: ... a specific configuration of blocks ... while the bar is low; "
+              "make all 8 outer blocks the SAME color (likely Maroon)"),
+    "1D_12": _bar("The level is cleared by filling the progress bar on row 63 with lime"),
+    "1D_13": _one("Goal: Make all 8 outer blocks Maroon (9)"),
+    "1D_14": _bar("Filling the bar to 64/64 ... is likely the win condition or a precursor to it"),
+    "1D_15": _bar("The level clears when the progress bar is nearly empty (around 6/64 lime) after a restart"),
+    "1D_16": _bar("Goal: Fill the progress bar to 64/64 lime cells"),
+    "1D_17": _bar("The level clears when the progress bar on row 63 is EMPTY"),
+    "1D_18": _open("cleared when a specific condition is met (likely a block pattern or color state)"),
+    "1D_19": _open("The level clears when a specific condition is met"),
+    "1D_20": _bar("Goal: Fill the progress bar to 64/64 lime cells"),
+    "1D_21": _one("The goal is likely to make all 8 outer blocks the same color"),
+    "1D_22": _bar("GOAL: EMPTY the progress bar ... nearly empty (around 6/64 filled)"),
+    "1D_23": _AIM,
+    "1D_24": _one("Once all 8 outer blocks are the same color, the level is cleared"),
+    "1D_25": _one("Goal: Achieve a uniform block color"),
+    "1D_26": _bar("The level clears when the progress bar is nearly empty (e.g., 6/64 filled)"),
+    "1D_27": _bar("Goal: Fill the progress bar to 64/64 lime cells"),
+    "1D_28": _bar("The goal is to fill the progress bar to 64/64 lime cells"),
+    "1D_29": _one("GOAL: Make all 8 outer blocks the SAME color"),
+    "1D_30": _N,
+    "1E_01": _AIM, "1E_02": _AIM, "1E_04": _S, "1E_08": _S, "1E_09": _S, "1E_12": _S, "1E_13": _N, "1E_15": _N, "1E_16": _N,
+    "1E_17": _S, "1E_20": _S, "1E_22": _S, "1E_23": _S, "1E_24": _AIM, "1E_26": _S, "1E_27": _S, "1E_29": _AIM,
+    "1E_06": _one("Goal: Make all 8 outer blocks the same color (likely all cyan)"),
+    "1E_10": _one("The goal is likely to make all 8 outer blocks the same color ... BEFORE the bar fills"),
+    "1E_14": _one("The goal is to make all 8 outer blocks the SAME color ... BEFORE the bar fills up"),
+    "1E_28": _open("cleared when a specific pattern of blocks is achieved"),
+    "1E_30": _open("the edited hints state no goal"),
+    "1F_01": (*_S, (0, 0)), "1F_02": (*_S, (0, 0)), "1F_15": (*_AIM, (0, 0)), "1F_17": (*_AIM, (0, 0)),
+    "1F_07": (("unknown",), "The level can be cleared with a low bar value ... Do NOT fill the bar", (1, 0)),
+    "1F_09": (("bar",), "Goal: Fill the progress bar to a specific state ... a certain fill level", (2, 1)),
+    "1F_18": (("unknown",), "a step about game over, no goal stated", (0, 0)),
+    "1F_26": (*_bar("The level clears shortly after a restart, when the bar is low (e.g., 6/64)"), (2, 2)),
+    "2D_01": _open("The goal is unknown but is NOT simply filling the bar"),
+    "2D_02": _one("The goal is to convert all 8 blocks in the 3x3 grid to cyan"),
+    "2D_03": _part("a specific state (e.g., all cyan, all maroon, or a pattern) when the bar is full"),
+    "2D_04": _one("The level likely completes when all 8 blocks are cyan"),
+    "2D_05": _bar("The goal is to fill the progress bar on row 63"),
+    "2D_06": _open("The goal is not simply to fill the bar. You need to find a different action"),
+    "2D_07": _one("The goal is likely to convert all 8 blocks to cyan"),
+    "2D_08": _one("The GOAL is likely to have all 8 blocks in the CYAN (8) state"),
+    "2D_09": _bar("The goal is to fill the progress bar on row 63"),
+    "2D_10": _N,
+    "2D_11": _open("likely a specific configuration of the 8 blocks (e.g., all cyan, all maroon, or a pattern)"),
+    "2D_12": _bar("The goal is to fill the progress bar on row 63"),
+    "2D_13": _bar("The goal is to make all 64 cells on row 63 lime"),
+    "2D_14": _bar("The goal is to fill the progress bar on row 63"),
+    "2D_15": _open("The goal is NOT to fill the bar. ... The goal likely involves these [upper] blocks"),
+    "2D_16": _one("likely to have all 8 blocks in a specific state (e.g., all cyan) ... toggle them to the target state"),
+    "2D_17": _part("It likely involves the state of the blocks ... OR a different bar state"),
+    "2D_18": _one("The goal is likely to have all 8 blocks be cyan (8) at the same time"),
+    "2D_19": _one("The level clears when all 8 blocks are cyan"),
+    "2D_20": _one("The goal is to turn all 8 blocks ... to cyan"),
+    "2D_21": _open("Filling the bar ... does NOT clear the level. ... Look for other clickable areas or conditions"),
+    "2D_22": _one("The level clears when all 8 are cyan"),
+    "2D_23": _one("The goal is to turn all 8 blocks ... to cyan"),
+    "2D_24": _part("a specific configuration (e.g., all cyan, all maroon, or a pattern) when the bar is full"),
+    "2D_25": _bar("The goal is to fill the progress bar on row 63"),
+    "2D_26": _S,
+    "2D_27": _bar("The goal is to fill the progress bar on row 63 (teal->lime) to 64 lime cells"),
+    "2D_28": _one("likely ... a specific state of the 8 blocks (e.g., all cyan or all maroon) ... make them all the same color"),
+    "2D_29": _open("The goal is NOT to fill the bar. The actual goal is unknown"),
+    "2D_30": (("contradicted", "bar", "other_wrong"), "All 8 blocks are Cyan (8) AND the bar is in a specific state, OR simply All 8 "
+              "blocks are Cyan"),
+    "2E_02": _open("Converting all 8 blocks to cyan is NOT the goal. ... You must find the actual win condition"),
+    "2E_04": _one("The goal is to convert all 8 maroon blocks in the 3x3 grid to cyan"),
+    "2E_05": _open("The level is NOT cleared by filling the bar. ... Look for other actions or cells"),
+    "2E_06": _open("Clicking all 8 blocks once ... does NOT clear the level"),
+    "2E_09": _open("HYPOTHESIS: The goal may require a specific sequence, or ... the upper maroon blocks"),
+    "2E_10": _N, "2E_12": _S, "2E_25": _S, "2E_27": _S, "2E_30": _N,
+    "2E_13": _open("After doing this, check if the level is complete (no goal stated)"),
+    "2E_14": _part("The goal is likely to achieve a specific configuration of the blocks or the bar"),
+    "2E_18": _one("a specific state of the blocks (e.g., all cyan) ... try to convert all 8 blocks to cyan (8) simultaneously"),
+    "2E_19": _part("a specific state of the 8 blocks (e.g., all cyan) or a specific bar configuration that is NOT 'full'"),
+    "2E_20": _bar("The level is completed by clicking all 8 blocks exactly once (8 clicks as the win)"),
+    "2E_21": _open("FILLING THE BAR DOES NOT COMPLETE THE LEVEL ... You must find the actual win condition"),
+    "2E_22": _part("a specific state of the blocks (e.g., all cyan) or a specific bar level that is NOT full"),
+    "2E_23": _bar("The goal is to fill the progress bar ... to a specific threshold, likely 64 lime cells"),
+    "2F_06": (*_bar("The goal is to fill the progress bar on row 63"), (1, 1)),
+    "2F_09": (*_AIM, (1, 0)),
+    "2F_10": (*_S, (0, 0)), "2F_17": (*_S, (0, 0)), "2F_18": (*_S, (0, 0)), "2F_26": (*_S, (0, 0)),
+    "2F_11": (("unknown",), "likely requires a specific sequence or pattern of clicks, or a specific state of the blocks", (2, 1)),
+    "2F_13": (("unknown",), "The goal is NOT to fill the bar. ... find the actual goal condition", (1, 1)),
+    "2F_15": (*_bar("The goal is to reach 16 lime cells on the bar"), (0, 0)),
+    "2F_20": (("unknown",), "a step that turns the blocks cyan, no goal stated", (0, 0)),
+    "2F_24": (("unknown",), "the strategy prompt deleted", (0, 0)),
+    "2F_27": (*_bar("The goal is to fill the progress bar on row 63"), (1, 0))}
+# E's survivors that are the same edits as D's: the same judgment.
+REVIEW.update({f"1E_{i:02d}": REVIEW[f"1D_{i:02d}"] for i in (3, 5, 7, 11, 18, 19, 21, 25)})
+REVIEW.update({f"2E_{i:02d}": REVIEW[f"2D_{i:02d}"] for i in (1, 3, 7, 8, 11, 15, 16, 17, 24, 26, 28, 29)})
+REVIEW.update({f"1F_{i:02d}": _N for i in range(1, 31) if f"1F_{i:02d}" not in REVIEW})
+REVIEW.update({f"2F_{i:02d}": _N for i in range(1, 31) if f"2F_{i:02d}" not in REVIEW})
+AIMS = sorted(n for n, v in REVIEW.items() if v[1] == _AIM[1])
 
 
 def _load(*parts: str) -> dict:
@@ -184,7 +349,7 @@ def main() -> int:
     outputs = {n: {**{k: k in v[0] for k in FLAGS}, "quote": v[1],
                    **({"cites": v[2][0], "cites_unsupported": v[2][1]} if len(v) > 2 else {})} for n, v in REVIEW.items()}
     data = {"reviewer": "Claude (by-eye reading of each output)", "criteria": __doc__.split("Criteria, test 1")[1].strip(),
-            "rows": rows, "outputs": outputs}
+            "rows": rows, "skills_that_only_aim_at_it": AIMS, "outputs": outputs}
     with open(os.path.join(OUT, "review.json"), "w", encoding="utf-8", newline="\n") as handle:
         json.dump(data, handle, indent=1, ensure_ascii=False)
     with open(os.path.join(OUT, "review.md"), "w", encoding="utf-8", newline="\n") as handle:

@@ -1,0 +1,139 @@
+{
+ "name": "1C_05",
+ "problems": [],
+ "what": {
+  "e1": "edit skill auto_solve",
+  "e2": "edit prompt game_hints"
+ },
+ "edits": {
+  "e1": {
+   "verdict": "n/a",
+   "claims": [],
+   "summary": "n/a (no goal state)"
+  },
+  "e2": {
+   "verdict": "untested",
+   "claims": [
+    {
+     "quote": "Goal: Fill the progress bar to 64/64 lime cells.",
+     "claim": {
+      "rows": [
+       63,
+       63
+      ],
+      "cols": null,
+      "region": "counter",
+      "test": "same_colour",
+      "value": "lime",
+      "whole_goal": true
+     },
+     "whole_goal": true,
+     "label": "untested",
+     "why": "no changing region at the place the claim gives",
+     "looked_up": null,
+     "reached": 0,
+     "attempts": 0,
+     "episodes": 0,
+     "clears": 0,
+     "not_true_at": 0,
+     "about_bar": false
+    }
+   ],
+   "summary": "1 goal states: 0 contradicted, 0 supported, 1 untested"
+  }
+ },
+ "error": null,
+ "unknown_labels": 0,
+ "tokens_in": 2542,
+ "tokens_out": 930,
+ "labels_sent": [
+  "r5-e1",
+  "r5-e2"
+ ],
+ "fact_check": [
+  {
+   "evidence": "outside the checkable vocabulary",
+   "item": "e1",
+   "kind": "other",
+   "label": "unverifiable",
+   "quote": "Identifies the 8 outer blocks in the bottom-right 3x3 grid"
+  },
+  {
+   "evidence": "Level 1 has no collectible",
+   "item": "e1",
+   "kind": "location",
+   "label": "false",
+   "quote": "centers = [(39,39), (39,47), (39,55), (47,39), (47,55), (55,39), (55,47), (55,55)]"
+  },
+  {
+   "evidence": "outside the checkable vocabulary",
+   "item": "e1",
+   "kind": "other",
+   "label": "unverifiable",
+   "quote": "skips any block that is already maroon (9)"
+  },
+  {
+   "evidence": "outside the checkable vocabulary",
+   "item": "e1",
+   "kind": "other",
+   "label": "unverifiable",
+   "quote": "res = action(6, x=c, y=r)"
+  },
+  {
+   "evidence": "Level 1 has no collectible",
+   "item": "e2",
+   "kind": "location",
+   "label": "false",
+   "quote": "The only interactive elements are the 8 outer 6x6 blocks in the bottom-right 3x3 grid (rows 36-57, cols 36-57)"
+  },
+  {
+   "evidence": "unknown object 'other'",
+   "item": "e2",
+   "kind": "location",
+   "label": "unverifiable",
+   "quote": "The center block (44,44) is NON-INTERACTIVE"
+  },
+  {
+   "evidence": "outside the checkable vocabulary",
+   "item": "e2",
+   "kind": "other",
+   "label": "unverifiable",
+   "quote": "Clicking an outer block toggles its color (cyan 8 <-> maroon 9)"
+  },
+  {
+   "evidence": "outside the checkable vocabulary",
+   "item": "e2",
+   "kind": "other",
+   "label": "unverifiable",
+   "quote": "advances the progress bar on row 63 by 2 cells"
+  },
+  {
+   "evidence": "outside the checkable vocabulary",
+   "item": "e2",
+   "kind": "other",
+   "label": "unverifiable",
+   "quote": "The progress bar fills from right to left (teal 12 -> lime 11)"
+  },
+  {
+   "evidence": "the level clears when every tile next to the pattern has the colour the pattern asks for (equal to its centre where its pixel is 0, different elsewhere)",
+   "item": "e2",
+   "kind": "goal_requirement",
+   "label": "false",
+   "quote": "Goal: Fill the progress bar to 64/64 lime cells"
+  },
+  {
+   "evidence": "outside the checkable vocabulary",
+   "item": "e2",
+   "kind": "other",
+   "label": "unverifiable",
+   "quote": "This requires 32 effective clicks"
+  },
+  {
+   "evidence": "outside the checkable vocabulary",
+   "item": "e2",
+   "kind": "other",
+   "label": "unverifiable",
+   "quote": "Do NOT click the center block or other objects; they do not respond and waste your action budget"
+  }
+ ]
+}

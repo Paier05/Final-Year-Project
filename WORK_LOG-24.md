@@ -306,3 +306,49 @@ shown to the owner at step 2.
   76692. Both job slots are taken until 76707 ends.
 - Next: one check at 07:52, then the hand review and the tables. Runs A and B
   wait for the owner's "continue".
+
+### 2026-12-24 09:36 — Offline tests done (76710); Runs A and B started (76735, 76736)
+
+- **76710 COMPLETED** 03:49:45–05:18:22 (1 h 29 min), 300 of 300, 0 failed, 0
+  claims with unknown labels. #23's 76707 ended 03:49:45.
+- **Test 1, both limits met, the second only just:**
+  - bar goals caught: **55 of 62 (89 %)**, rule: at least 80 %. Missed: 1C_05,
+    1C_13, 1C_14, 1C_24, 1D_14, 1D_28, 2C_29;
+  - other outputs wrongly dropped (hand, criteria fixed beforehand): **5 of 58
+    (8.6 %)**, rule: at most 10 %, so 5 is the most allowed. All five are
+    skills that never say they win: 1C_02, 1C_11, 1C_26, 1D_23, 1D_30.
+    **1D_09 is borderline** ("Goal: ... it cleared when the bar was at 6/64"),
+    counted as right as in the first run; the other way it is 6 of 58
+    (10.3 %), over the limit.
+  - Not an independent check: the text was tuned on these outputs.
+- **Test 2, automatic** (contradicted goal survives, of 30): input 1 D 24, E 7,
+  F 3; input 2 D 14, E 1, F 3. **No edit survives: D 1/1, E 3/2, F 22/18.**
+- Checked that F's drops are not a fault before starting Run B: goal-check 63,
+  cite-check 53, no crash. The cite-check wants "seed S step T" or an exact
+  quote; near misses ("seed 5 cleared at step 37") are dropped too (1F_14).
+  That is #20's rule, unchanged. Run B is likely to have rounds with no child.
+- **Owner (chat, 2026-12-24):** "can start and continue run A and run B". Said
+  before seeing these results; no stop rule is met, so both were started.
+- **Run A = 76735** (`runs/ft09-v9e`, TC1N02), **Run B = 76736**
+  (`runs/ft09-v9e-c3`, TC1N04), submitted 09:35 from commit 9b7c2d7 with the
+  queue empty; both passed the preflight and are playing round 0.
+- Still to do: the hand review of test 2.
+
+### 2026-12-24 — Test 2's hand review done (`results/issue24/replay/review.md`)
+
+- All 180 outputs read against the criteria fixed beforehand; how they were
+  read in unclear cases is written in `analysis/issue24_review.py`.
+- **A contradicted goal survives, by hand (of 30):** input 1: D 25, E 8, F 1;
+  input 2: D 19, E 8, F 3. No condition ever states the right goal.
+- **Why E still lets 8 + 8 through: the extraction, not the lookup.** The
+  model gave no `goal_state` claim for those edits. For four of them it filed
+  the sentence under #20's `goal_requirement` instead (1E_14, 1E_21, 1E_25,
+  2F_27: "The goal is to fill the progress bar on row 63"); a second call
+  found it. No claim is lost by the code. The automatic count for input 2 E
+  is 1: it uses the same extraction, so it misses the same goals. Not changed:
+  the text was frozen before the rerun and the runs have started.
+- **C3 costs most rounds a child:** no edit survives in 22 and 18 of 30. Of
+  the 8 + 12 surviving outputs' citations, 6 of 11 do not support the claim.
+- After E the most common outcome is an edit with no goal (18 and 14 of 30).
+- Dead end: a first look at the automatic column suggested that E1 let goals
+  through after finding them; it had not found them.

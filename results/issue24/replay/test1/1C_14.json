@@ -1,0 +1,58 @@
+{
+ "name": "1C_14",
+ "problems": [],
+ "what": {
+  "e1": "edit skill auto_solve"
+ },
+ "edits": {
+  "e1": {
+   "verdict": "n/a",
+   "claims": [],
+   "summary": "n/a (no goal state)"
+  }
+ },
+ "error": null,
+ "unknown_labels": 0,
+ "tokens_in": 2016,
+ "tokens_out": 319,
+ "labels_sent": [
+  "r5-e1"
+ ],
+ "fact_check": [
+  {
+   "evidence": "lime is step_counter",
+   "item": "e1",
+   "kind": "colour_role",
+   "label": "true",
+   "quote": "Checks current progress (lime cells on row 63)."
+  },
+  {
+   "evidence": "click budget bar at rows 63-63, cols 0-63, 32 tile clicks per attempt",
+   "item": "e1",
+   "kind": "location",
+   "label": "true",
+   "quote": "Checks current progress (lime cells on row 63)."
+  },
+  {
+   "evidence": "outside the checkable vocabulary",
+   "item": "e1",
+   "kind": "other",
+   "label": "unverifiable",
+   "quote": "if res.get(\"game_over\", False): action(0)"
+  },
+  {
+   "evidence": "outside the checkable vocabulary",
+   "item": "e1",
+   "kind": "other",
+   "label": "unverifiable",
+   "quote": "res = action(6, x=c, y=r)"
+  },
+  {
+   "evidence": "outside the checkable vocabulary",
+   "item": "e1",
+   "kind": "other",
+   "label": "unverifiable",
+   "quote": "needed = 64 - lime_count"
+  }
+ ]
+}
