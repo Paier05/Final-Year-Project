@@ -406,3 +406,33 @@ shown to the owner at step 2.
   queue empty and endpoint 200 before the submit. The 20:07 reminder was lost
   with its session, so the slots were idle from 18:51.
 - Left after part 3: 2 parts for A (v4, v5), 3 for B (v3, v4, v5).
+
+### 2026-12-25 00:50 — Part 3 done, part 4 running (76786, 76787)
+
+- **Part 3:** A = 76780 COMPLETED, 3 h 09 min, paused by the time guard in
+  round 4 before v4's episodes. B = 76781 COMPLETED, 2 h 05 min, paused in
+  round 3 before v3's episodes. No failed job; no "claims could not be
+  extracted" in either log.
+- **A v3 rejected:** progress 0.00 on all five seeds (gate -0.4429 against
+  v1's 0.3647). From the saved per-step checks: every seed reached the
+  top-left match at action 4, the level did not clear, and 120-180 of the
+  139-200 actions of each episode ended in that same state. So one untested
+  wrong goal (r3-e5, r3-e7) cost the whole round.
+- **A v4 repeats that goal in other words:** `pattern_diff` (r4-e5) and step 4
+  ("Click only those blocks. If the list is empty, the pattern matches").
+  E1 saw 0 goal states: the extraction filed the lines as `count`, `location`,
+  `skill_output` and `other`. The repeat check did not match it to r3-e5
+  either. Expect v4 near 0 as well. Not changed mid-run.
+- **B v2 accepted:** 0.50, 0.50, 0.50, 0.50, 1.00 (mean 0.60, gate 0.3490
+  against v0's 0.1183). **First clear of this experiment:** seed 5, step 21,
+  bar 6/64 at the clear, tile clicks (row, col) (40,40), (46,38), (54,38),
+  (46,54), the shortest solution. By luck: the player was turning every block
+  cyan ("convert all maroon in yellow to cyan") and the four right ones came
+  first. v2 only deletes an unused skill, so neither Fix E nor C3 caused it.
+- **B v3:** 3 of 3 edits kept, no goal states; r3-e2 cites a measured step.
+- **Part 4 = 76786 (A, v4), 76787 (B, v3)**, submitted 00:39 on commit
+  14fd937; queue empty and endpoint 200 before the submit.
+- Left after part 4: 1 part for A (v5), 2 for B (v4, v5).
+- For the final report: a goal check that compares two regions of the frame
+  (copy goals) would have rejected this goal: 1 match without a clear was
+  already in v1 seed 1, and v3 adds five more episodes.
