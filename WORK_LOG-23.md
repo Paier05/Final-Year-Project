@@ -726,3 +726,46 @@ removed limits). A job id and a progress comment after each part.
   once), expected end about 03:55. After it vc33 is finished and ft09 has
   rounds 9–15 left. Part 12 is not submitted: #24's 76710 holds the second
   slot, queued behind 76707.
+
+### 2026-12-25 10:38 — Part 11 (76707) done, vc33 finished; does the player still chase the progress bar?
+
+- **Part 11 = job 76707**, COMPLETED 2026-12-24 00:05–03:49.
+
+| game | version | progress | cost | L1 clears | gate |
+|---|---|---|---|---|---|
+| ft09 | v8 | 0.7000 | 0.4548 | 1/5 (s1 @10) | rejected vs v1 (0.6500): tie (+0.05), not cheaper |
+| vc33 | v15 | 0.0000 | 0.3582 | 0/5 | rejected vs v14 (0.2667) |
+
+- **vc33 is finished:** 15 rounds, parent v14. ft09 is paused at round 9 with
+  v9 written, not played. Part 12 is not submitted: #24's 76797 and 76798 hold
+  both slots.
+- **ft09's first Level 1 clear of this run** (v8 s1, move 10). v8 was rejected
+  on cost again (see part 10's note on v1's cost).
+- Totals over 140 episodes: L1 clears ls20 6/45, ft09 1/40, vc33 2/55; Level 2
+  reached 9 times, cleared 0.
+
+**The owner asked whether the focus on the progress bar is gone. It is not.**
+The bar counts moves; a full bar is a game over. Share of turns whose reply or
+notes name filling the bar as something to do (regex; samples read by hand,
+some hits only ask the question or deny it, so read these as rough):
+
+| game | by round |
+|---|---|
+| vc33 (row 0) | r0 27, r1 63, r2 25, r3 68, r4 47, r5 58, r6 71, r10 81, r11 91, r14 71, r15 82 % |
+| ft09 (row 63) | r0 3, r1 29, r2 48, r3 11, r6 25, r8 15 % (r4, r5 left out: the crash) |
+| ls20 | r0, r1, r8, r14: 0 % |
+
+- **vc33 got worse, and the harness teaches it.** v14 (the final parent) has
+  the skills `row0_state` and `game_state` (orange/yellow counts of row 0) and
+  the prompt `level1_reset_strategy`, which treats converting the orange cells
+  as the task. Clicks on row 0 itself: r0 17 %, r14 29 %, r15 100 %.
+- **v15's edit rests on a false claim:** "the successful episode (seed 2)
+  cleared Level 1 by clicking orange cells in row 0 directly". Both vc33
+  clears end on a click on the maroon button (x 61, y 33) with the bar not full
+  (v14 s2: 9th move after a restart; v6 s3: 37th; the bar lasts 50). v15 told
+  the player to ignore the buttons: 1 of 2,000 clicks hit them, 0 progress in
+  5 of 5. The fact-check marked all nine of its claims unverifiable.
+- **ft09 is mixed.** v1's prompt says a full row 63 is a game over, and v6 and
+  v8 name the bar as a limit at least as often as a goal (r6 30 %, r8 19 % of
+  turns), but every episode still tries it as a goal at some point.
+- #23 has no check for this. #24's Fix E1 is the goal check, on ft09 only.
