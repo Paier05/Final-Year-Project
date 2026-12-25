@@ -407,7 +407,7 @@ shown to the owner at step 2.
   with its session, so the slots were idle from 18:51.
 - Left after part 3: 2 parts for A (v4, v5), 3 for B (v3, v4, v5).
 
-### 2026-12-25 00:50 — Part 3 done, part 4 running (76786, 76787)
+### 2026-12-25 00:42 — Part 3 done, part 4 running (76786, 76787)
 
 - **Part 3:** A = 76780 COMPLETED, 3 h 09 min, paused by the time guard in
   round 4 before v4's episodes. B = 76781 COMPLETED, 2 h 05 min, paused in
@@ -436,3 +436,36 @@ shown to the owner at step 2.
 - For the final report: a goal check that compares two regions of the frame
   (copy goals) would have rejected this goal: 1 match without a clear was
   already in v1 seed 1, and v3 adds five more episodes.
+
+### 2026-12-25 09:42 — Part 4 done, part 5 running (76797, 76798)
+
+- **Part 4:** A = 76786 COMPLETED, 3 h 29 min, paused by the time guard in
+  round 5 before v5's episodes. B = 76787 COMPLETED, 3 h 37 min, paused in
+  round 4 before v4's episodes. No failed job; no "claims could not be
+  extracted" in either log. The slots were idle from 04:17 to 09:36 (the
+  04:11 reminder did not run).
+- **A v4 rejected:** 0.00 on all five seeds (gate -0.4582). Same as v3: every
+  seed reached the top-left match at action 4 without a clear, and 155-185 of
+  each episode's 176-200 actions ended in that state.
+- **B v3 rejected:** 0.25, 0.50, 0.50, 0.50, 0.50 (mean 0.45, gate 0.0526
+  against v2's 0.3490).
+- **B v4 states a wrong goal that E1 can measure but was never asked to:**
+  `goal_hint`: "The goal is to convert all maroon (9) blocks inside the yellow
+  (4) region to cyan (8)." The extraction filed it as `goal_requirement`, so
+  there was no `goal_state` claim. Counted from the saved per-step checks: all
+  8 blocks cyan was reached 53 times in 14 of Run B's 20 episodes without a
+  clear, and at the one clear 4 of 8 were cyan. E1 would have had to reject it.
+- **C3 let it through too:** both edits cite "seed 5 step 21, level cleared",
+  a real line that does not support the claim (the lucky clear of part 3).
+- **A r5-e5 dropped, by the older fact-check, not by E1:** "If the pattern
+  matches ... and the bar is full of lime, the level is complete." Also filed
+  as `goal_requirement`. v5 = v1 + the skill `bar_progress` (r5-e4), whose
+  rationale treats the bar as the goal; the skill text does not.
+- **Leak check:** the win rule's text is in no harness, rejected-edit store,
+  analysis or proposal of either run.
+- **Part 5 = 76797 (A, v5), 76798 (B, v4)**, submitted 09:36 on commit
+  14fd937; queue empty and endpoint 200 before the submit.
+- Left after part 5: none for A, 1 for B (v5).
+- **Watch:** B's longest episode is 215 min, so v5 needs 323 of the 340 min.
+  If an episode of v4 takes more than 226 min, the time guard will refuse to
+  start v5; that would need the owner's decision.
