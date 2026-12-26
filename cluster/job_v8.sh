@@ -23,6 +23,7 @@
 #     sbatch --export=ALL,EVO_ROUND0_OK=1 cluster/job_v8.sh     # only with the owner's OK:
 #         a run whose round 0 had an episode at >= 80 % of the time limit
 #         pauses before round 1 (the issue: ask the owner first)
+#     CONFIG=config_remeasure_23.yaml MODE=control GAMES=ft09 # replay ft09's parent v1 on seeds 1-5
 # The same script runs every part: --resume starts a run if it is new and
 # continues it otherwise; a game that has finished round 15 exits at once.
 # The job's exit code does not say how each game ended: read each game's
@@ -42,20 +43,21 @@ export PYTHONUNBUFFERED=1
 GAMES=${GAMES:-"ls20:ft09:vc33"}
 GAMES=${GAMES//:/ }
 MODE=${MODE:-run}
+CONFIG=${CONFIG:-config_evolve_23.yaml}
 
-echo "=== node $(hostname), job $SLURM_JOB_ID, games $GAMES, mode $MODE, commit $(cat COMMIT), start $(date +%FT%T) ==="
+echo "=== node $(hostname), job $SLURM_JOB_ID, games $GAMES, mode $MODE, config $CONFIG, commit $(cat COMMIT), start $(date +%FT%T) ==="
 PIDS=""
 for G in $GAMES; do
   case "$MODE" in
     final_check)
-      python evolve_run.py --config config_evolve_23.yaml --game "$G" --run-dir "runs/${G}-v8" \
+      python evolve_run.py --config "$CONFIG" --game "$G" --run-dir "runs/${G}-v8" \
         --stage final_check --resume > "logs/${G}-v8-final_${SLURM_JOB_ID}.log" 2>&1 & ;;
     control)
       # --run-dir: the control uses the model this game's run used
-      python evolve_run.py --config config_evolve_23.yaml --game "$G" --run-dir "runs/${G}-v8" \
+      python evolve_run.py --config "$CONFIG" --game "$G" --run-dir "runs/${G}-v8" \
         --stage control --resume > "logs/${G}-v8-control_${SLURM_JOB_ID}.log" 2>&1 & ;;
     *)
-      python evolve_run.py --config config_evolve_23.yaml --game "$G" --run-dir "runs/${G}-v8" \
+      python evolve_run.py --config "$CONFIG" --game "$G" --run-dir "runs/${G}-v8" \
         --rounds 15 --resume > "logs/${G}-v8_${SLURM_JOB_ID}.log" 2>&1 & ;;
   esac
   PIDS="$PIDS $!"
