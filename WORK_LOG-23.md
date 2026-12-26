@@ -800,3 +800,41 @@ some hits only ask the question or deny it, so read these as rough):
   free slot first because its rounds decide when the issue is finished.
 - 10 CPUs / 30 GB is enough: 15 episodes used at most 0.5 GB and 9 CPU-minutes
   in a whole part (sacct).
+
+### 2026-12-26 21:52 — Parts 12 and 13 done; part 14 = 76945 (ft09 + control), part 15 = 76946 (ft09 + final check)
+
+- **Parts 12 and 13** = jobs 76902 (14:16–18:00) and 76917 (18:00–21:44), both
+  COMPLETED, 0 failed model calls. ft09 is at round 11, parent still v1.
+
+| version | progress | cost | turns | L1 clears | gate |
+|---|---|---|---|---|---|
+| v9 | 0.6500 | 0.4300 | 189 | 1/5 (s2 @9) | rejected: tie, not cheaper |
+| v10 | 0.6500 | 0.5485 | 225 | 0/5 | rejected: tie, not cheaper |
+
+- **ft09 cannot replace v1 any more unless it gets much better.** v6, v8, v9
+  and v10 all tie v1 on progress (0.65–0.70) and lose on cost. v1's cost
+  (0.1752, 84 turns) dates from the slow endpoint with 52 lost calls; versions
+  now get 138–225 turns in the same time. At v9's and v10's costs a version
+  needs progress above 0.78–0.84 to pass; the best so far is 0.70. This is the
+  part-10 caveat, now four gates in a row. For the owner to decide: re-measure
+  v1 on seeds 1–5 under today's conditions (one part), or leave it.
+- **v9 s2 cleared Level 1 in 9 moves, then made no move at all on Level 2:**
+  289 turns of printing the same grids until the time limit (no harness error:
+  1 syntax error in 289). All blocks were maroon there and `read_all_grids`
+  reported no difference to the target, so it had nothing to act on. Across
+  v6–v10 27–99 % of an episode's turns make no move.
+- Totals over 150 episodes: L1 clears ls20 6/45, ft09 2/50, vc33 2/55; Level 2
+  reached 10 times, cleared 0.
+- **The one-time check set for 18:14 did not run** (nothing recorded, no control
+  job on TC1), so the second slot stayed idle until now.
+- **Parts 14 and 15, one job for two tasks.** The two-job limit counts waiting
+  jobs, so to run through the night each job starts `job_v8.sh` twice (no code
+  change): `sbatch --cpus-per-task=10 --mem=30G --time=360 --export=ALL,EVO_ROUND0_OK=1 …
+  --wrap='GAMES=ft09 bash cluster/job_v8.sh & MODE=control GAMES=ls20:vc33 bash cluster/job_v8.sh & wait'`.
+  - **Part 14 = 76945**, started 21:50 on TC1N01: ft09 round 11 (v11), and the
+    control of ls20 (#18 v0) and vc33 (#18 v10) on seeds 6–10. All three
+    passed the preflight and are playing.
+  - **Part 15 = 76946**, `afterany:76945`: ft09 round 12, and the final check
+    of ls20 and vc33, v0 first (one version per game per part).
+  - No USR1 signal in a wrapped job; the runners stop by themselves at 340 min.
+  - 15 episodes on the endpoint at once, as in parts 1–11.
