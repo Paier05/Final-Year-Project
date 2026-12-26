@@ -784,3 +784,19 @@ some hits only ask the question or deny it, so read these as rough):
   #24's) instead of 15, and later perhaps 5: turns may be faster, so versions
   may get more turns and a higher cost than v1. For the final report.
 - Left idle from 2026-12-24 03:49: no part was submitted until now.
+
+### 2026-12-26 17:36 — Part 13 = job 76917 queued behind part 12; the control can run beside ft09
+
+- #24's 76899 ended at 17:05, so one slot is free. **Part 13 = job 76917**
+  (ft09, 10 CPUs / 30 GB) submitted 17:34 after HTTP 200,
+  `--dependency=afterany:76902`.
+- Part 12 (76902) at 17:33: round 9, v9, 0 failed calls. Seed 1 ended at 0.50
+  (400 actions); seed 2 has cleared Level 1; seeds 2–5 still playing.
+- **Plan for the other slot:** ls20 and vc33 have finished, and the control
+  plays #18's fixed harnesses, so it does not depend on ft09's rounds. Once
+  part 12 ends and frees a slot, the control for ls20 and vc33 (10 episodes)
+  can run beside ft09 (5): 15 episodes on the endpoint, as in parts 1–11. Then
+  their final checks the same way (ls20 2 versions, vc33 up to 4). ft09 got the
+  free slot first because its rounds decide when the issue is finished.
+- 10 CPUs / 30 GB is enough: 15 episodes used at most 0.5 GB and 9 CPU-minutes
+  in a whole part (sacct).
