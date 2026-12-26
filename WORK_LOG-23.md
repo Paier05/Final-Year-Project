@@ -838,3 +838,9 @@ some hits only ask the question or deny it, so read these as rough):
     of ls20 and vc33, v0 first (one version per game per part).
   - No USR1 signal in a wrapped job; the runners stop by themselves at 340 min.
   - 15 episodes on the endpoint at once, as in parts 1–11.
+- **v9 s2's clear was luck** (read after the entry above): the centre already
+  matched the TR grid after 4 clicks without a clear, so the player decided
+  "the goal is to fill the progress bar to 64" and clicked four more blocks;
+  the last one (45, 53) cleared the level. v10's rationale for
+  `read_all_grids` says it "cleared in 9 actions by matching center to TR",
+  which is wrong; v11 adds the same skill again.
