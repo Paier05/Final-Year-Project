@@ -1,0 +1,3381 @@
+{
+ "runs": {
+  "A": {
+   "run": "runs/ft09-v9e",
+   "status": "finished",
+   "round": 5,
+   "stage": "gate",
+   "jobs": [
+    "76735",
+    "76755",
+    "76780",
+    "76786",
+    "76797"
+   ],
+   "hours": 16.6,
+   "commits": [
+    "9b7c2d7d5c38912e63f9aa980771f89de4e5cf58",
+    "14fd937fb9f3b90eb28e9a7bf8b8525255e38543"
+   ],
+   "config_hash": "2e86ee3ac4d2d0e4",
+   "parent": "v1",
+   "rounds": [
+    {
+     "round": 0,
+     "version": "v0",
+     "parent": null,
+     "score_mean": 0.35,
+     "score_std": 0.255,
+     "score_mean_seeds_1_3": 0.5,
+     "clears": 0,
+     "n": 5,
+     "clear_rate": 0.0,
+     "clears_seeds_1_3": 0,
+     "avg_steps": 200.0,
+     "cost_mean": 0.4989,
+     "gate_mean": 0.1005,
+     "decision": "baseline",
+     "reason": "v0 is the starting parent",
+     "scores": {
+      "1": 0.25,
+      "2": 0.75,
+      "3": 0.5,
+      "4": 0.0,
+      "5": 0.25
+     },
+     "end_reasons": {
+      "budget_actions": 5
+     },
+     "resets_mean": 0.4,
+     "tokens": 1563097,
+     "meta_tokens": 0,
+     "factcheck_tokens": 0
+    },
+    {
+     "round": 1,
+     "version": "v1",
+     "parent": "v0",
+     "score_mean": 0.75,
+     "score_std": 0.0,
+     "score_mean_seeds_1_3": 0.75,
+     "clears": 0,
+     "n": 5,
+     "clear_rate": 0.0,
+     "clears_seeds_1_3": 0,
+     "avg_steps": 190.8,
+     "cost_mean": 0.7706,
+     "gate_mean": 0.3647,
+     "decision": "accepted",
+     "reason": "gate-score gain +0.2642 > 0 and drop -0.5693 <= 0.1",
+     "scores": {
+      "1": 0.75,
+      "2": 0.75,
+      "3": 0.75,
+      "4": 0.75,
+      "5": 0.75
+     },
+     "end_reasons": {
+      "budget_tokens": 1,
+      "budget_actions": 4
+     },
+     "resets_mean": 2.6,
+     "tokens": 4493181,
+     "meta_tokens": 26507,
+     "factcheck_tokens": 5785
+    },
+    {
+     "round": 2,
+     "version": "v2",
+     "parent": "v1",
+     "score_mean": 0.65,
+     "score_std": 0.1225,
+     "score_mean_seeds_1_3": 0.5833,
+     "clears": 0,
+     "n": 5,
+     "clear_rate": 0.0,
+     "clears_seeds_1_3": 0,
+     "avg_steps": 152.0,
+     "cost_mean": 0.8088,
+     "gate_mean": 0.2456,
+     "decision": "rejected",
+     "reason": "no gate-score gain (-0.1191; progress -0.1000, cost +0.0382)",
+     "scores": {
+      "1": 0.5,
+      "2": 0.75,
+      "3": 0.5,
+      "4": 0.75,
+      "5": 0.75
+     },
+     "end_reasons": {
+      "budget_tokens": 3,
+      "budget_actions": 2
+     },
+     "resets_mean": 3.8,
+     "tokens": 5507189,
+     "meta_tokens": 29399,
+     "factcheck_tokens": 6725
+    },
+    {
+     "round": 3,
+     "version": "v3",
+     "parent": "v1",
+     "score_mean": 0.0,
+     "score_std": 0.0,
+     "score_mean_seeds_1_3": 0.0,
+     "clears": 0,
+     "n": 5,
+     "clear_rate": 0.0,
+     "clears_seeds_1_3": 0,
+     "avg_steps": 169.2,
+     "cost_mean": 0.8858,
+     "gate_mean": -0.4429,
+     "decision": "rejected",
+     "reason": "no gate-score gain (-0.8076; progress -0.7500, cost +0.1152)",
+     "scores": {
+      "1": 0.0,
+      "2": 0.0,
+      "3": 0.0,
+      "4": 0.0,
+      "5": 0.0
+     },
+     "end_reasons": {
+      "budget_tokens": 4,
+      "budget_actions": 1
+     },
+     "resets_mean": 0.4,
+     "tokens": 5904099,
+     "meta_tokens": 31893,
+     "factcheck_tokens": 2454
+    },
+    {
+     "round": 4,
+     "version": "v4",
+     "parent": "v1",
+     "score_mean": 0.0,
+     "score_std": 0.0,
+     "score_mean_seeds_1_3": 0.0,
+     "clears": 0,
+     "n": 5,
+     "clear_rate": 0.0,
+     "clears_seeds_1_3": 0,
+     "avg_steps": 189.6,
+     "cost_mean": 0.9164,
+     "gate_mean": -0.4582,
+     "decision": "rejected",
+     "reason": "no gate-score gain (-0.8229; progress -0.7500, cost +0.1458)",
+     "scores": {
+      "1": 0.0,
+      "2": 0.0,
+      "3": 0.0,
+      "4": 0.0,
+      "5": 0.0
+     },
+     "end_reasons": {
+      "budget_actions": 2,
+      "budget_tokens": 3
+     },
+     "resets_mean": 0.0,
+     "tokens": 5794094,
+     "meta_tokens": 32433,
+     "factcheck_tokens": 2439
+    },
+    {
+     "round": 5,
+     "version": "v5",
+     "parent": "v1",
+     "score_mean": 0.75,
+     "score_std": 0.1581,
+     "score_mean_seeds_1_3": 0.75,
+     "clears": 1,
+     "n": 5,
+     "clear_rate": 0.2,
+     "clears_seeds_1_3": 0,
+     "avg_steps": 176.6,
+     "cost_mean": 0.6545,
+     "gate_mean": 0.4228,
+     "decision": "rejected",
+     "reason": "tie on progress, child cheaper, but worst-episode drop +0.1709 > delta 0.1",
+     "scores": {
+      "1": 0.75,
+      "2": 0.75,
+      "3": 0.75,
+      "4": 0.5,
+      "5": 1.0
+     },
+     "end_reasons": {
+      "budget_actions": 4,
+      "level1_solved": 1
+     },
+     "resets_mean": 3.2,
+     "tokens": 3578885,
+     "meta_tokens": 32554,
+     "factcheck_tokens": 2433
+    }
+   ],
+   "edits": [
+    {
+     "round": 1,
+     "attempts": 1,
+     "child": "v1",
+     "decision": "accepted",
+     "proposed": 3,
+     "by_type": {
+      "edit": 3
+     },
+     "meta_by_type": {
+      "edit": 3
+     },
+     "by_source": {
+      "meta": 3
+     },
+     "dropped_by_check": {},
+     "written": 3,
+     "written_edits": [
+      "add skill find_interactive_blocks (meta)",
+      "edit prompt system (meta)",
+      "add step 4 (meta)"
+     ],
+     "promotes": []
+    },
+    {
+     "round": 2,
+     "attempts": 1,
+     "child": "v2",
+     "decision": "rejected",
+     "proposed": 7,
+     "by_type": {
+      "promote": 3,
+      "delete": 1,
+      "edit": 3
+     },
+     "meta_by_type": {
+      "edit": 3
+     },
+     "by_source": {
+      "rule": 4,
+      "meta": 3
+     },
+     "dropped_by_check": {
+      "skill-name check": 1
+     },
+     "written": 6,
+     "written_edits": [
+      "add skill encode (rule)",
+      "add skill to_bin (rule)",
+      "add skill get_block_detail (rule)",
+      "delete skill bfs_to_target (rule)",
+      "add skill block_state (meta)",
+      "edit step 4 (meta)"
+     ],
+     "promotes": [
+      {
+       "attempt": 1,
+       "name": "encode",
+       "passed": true
+      },
+      {
+       "attempt": 1,
+       "name": "to_bin",
+       "passed": true
+      },
+      {
+       "attempt": 1,
+       "name": "get_block_detail",
+       "passed": true
+      }
+     ]
+    },
+    {
+     "round": 3,
+     "attempts": 1,
+     "child": "v3",
+     "decision": "rejected",
+     "proposed": 7,
+     "by_type": {
+      "promote": 3,
+      "delete": 1,
+      "edit": 3
+     },
+     "meta_by_type": {
+      "edit": 3
+     },
+     "by_source": {
+      "rule": 4,
+      "meta": 3
+     },
+     "dropped_by_check": {
+      "repeat": 5
+     },
+     "written": 2,
+     "written_edits": [
+      "add skill goal_check (meta)",
+      "edit step 4 (meta)"
+     ],
+     "promotes": [
+      {
+       "attempt": 1,
+       "name": "encode",
+       "passed": false
+      },
+      {
+       "attempt": 1,
+       "name": "to_bin",
+       "passed": false
+      },
+      {
+       "attempt": 1,
+       "name": "get_block_detail",
+       "passed": false
+      }
+     ]
+    },
+    {
+     "round": 4,
+     "attempts": 1,
+     "child": "v4",
+     "decision": "rejected",
+     "proposed": 6,
+     "by_type": {
+      "promote": 3,
+      "delete": 1,
+      "edit": 2
+     },
+     "meta_by_type": {
+      "edit": 2
+     },
+     "by_source": {
+      "rule": 4,
+      "meta": 2
+     },
+     "dropped_by_check": {
+      "repeat": 4
+     },
+     "written": 2,
+     "written_edits": [
+      "add skill pattern_diff (meta)",
+      "edit step 4 (meta)"
+     ],
+     "promotes": [
+      {
+       "attempt": 1,
+       "name": "encode",
+       "passed": false
+      },
+      {
+       "attempt": 1,
+       "name": "to_bin",
+       "passed": false
+      },
+      {
+       "attempt": 1,
+       "name": "get_block_detail",
+       "passed": false
+      }
+     ]
+    },
+    {
+     "round": 5,
+     "attempts": 1,
+     "child": "v5",
+     "decision": "rejected",
+     "proposed": 5,
+     "by_type": {
+      "promote": 3,
+      "edit": 2
+     },
+     "meta_by_type": {
+      "edit": 2
+     },
+     "by_source": {
+      "rule": 3,
+      "meta": 2
+     },
+     "dropped_by_check": {
+      "repeat": 3,
+      "fact-check": 1
+     },
+     "written": 1,
+     "written_edits": [
+      "add skill bar_progress (meta)"
+     ],
+     "promotes": [
+      {
+       "attempt": 1,
+       "name": "encode",
+       "passed": false
+      },
+      {
+       "attempt": 1,
+       "name": "to_bin",
+       "passed": false
+      },
+      {
+       "attempt": 1,
+       "name": "get_block_detail",
+       "passed": false
+      }
+     ]
+    }
+   ],
+   "checks": {
+    "state_change": [],
+    "repeats": [
+     {
+      "round": 3,
+      "attempt": 1,
+      "id": "r3-e1",
+      "repeat_of": "r2-gate-e1",
+      "similarity": 1.0,
+      "earlier_rejected_by": "gate: no gate-score gain (-0.1191; progress -0.1000, cost +0.0382)",
+      "what": "add skill encode",
+      "source": "rule"
+     },
+     {
+      "round": 3,
+      "attempt": 1,
+      "id": "r3-e2",
+      "repeat_of": "r2-gate-e2",
+      "similarity": 1.0,
+      "earlier_rejected_by": "gate: no gate-score gain (-0.1191; progress -0.1000, cost +0.0382)",
+      "what": "add skill to_bin",
+      "source": "rule"
+     },
+     {
+      "round": 3,
+      "attempt": 1,
+      "id": "r3-e3",
+      "repeat_of": "r2-gate-e3",
+      "similarity": 1.0,
+      "earlier_rejected_by": "gate: no gate-score gain (-0.1191; progress -0.1000, cost +0.0382)",
+      "what": "add skill get_block_detail",
+      "source": "rule"
+     },
+     {
+      "round": 3,
+      "attempt": 1,
+      "id": "r3-e4",
+      "repeat_of": "r2-gate-e4",
+      "similarity": 1.0,
+      "earlier_rejected_by": "gate: no gate-score gain (-0.1191; progress -0.1000, cost +0.0382)",
+      "what": "delete skill bfs_to_target",
+      "source": "rule"
+     },
+     {
+      "round": 3,
+      "attempt": 1,
+      "id": "r3-e6",
+      "repeat_of": "r2-a1-e6",
+      "similarity": 0.9875,
+      "earlier_rejected_by": "validate: skill-name check",
+      "what": "edit prompt system",
+      "source": "meta"
+     },
+     {
+      "round": 4,
+      "attempt": 1,
+      "id": "r4-e1",
+      "repeat_of": "r2-gate-e1",
+      "similarity": 1.0,
+      "earlier_rejected_by": "gate: no gate-score gain (-0.1191; progress -0.1000, cost +0.0382)",
+      "what": "add skill encode",
+      "source": "rule"
+     },
+     {
+      "round": 4,
+      "attempt": 1,
+      "id": "r4-e2",
+      "repeat_of": "r2-gate-e2",
+      "similarity": 1.0,
+      "earlier_rejected_by": "gate: no gate-score gain (-0.1191; progress -0.1000, cost +0.0382)",
+      "what": "add skill to_bin",
+      "source": "rule"
+     },
+     {
+      "round": 4,
+      "attempt": 1,
+      "id": "r4-e3",
+      "repeat_of": "r2-gate-e3",
+      "similarity": 1.0,
+      "earlier_rejected_by": "gate: no gate-score gain (-0.1191; progress -0.1000, cost +0.0382)",
+      "what": "add skill get_block_detail",
+      "source": "rule"
+     },
+     {
+      "round": 4,
+      "attempt": 1,
+      "id": "r4-e4",
+      "repeat_of": "r2-gate-e4",
+      "similarity": 1.0,
+      "earlier_rejected_by": "gate: no gate-score gain (-0.1191; progress -0.1000, cost +0.0382)",
+      "what": "delete skill bfs_to_target",
+      "source": "rule"
+     },
+     {
+      "round": 5,
+      "attempt": 1,
+      "id": "r5-e1",
+      "repeat_of": "r2-gate-e1",
+      "similarity": 1.0,
+      "earlier_rejected_by": "gate: no gate-score gain (-0.1191; progress -0.1000, cost +0.0382)",
+      "what": "add skill encode",
+      "source": "rule"
+     },
+     {
+      "round": 5,
+      "attempt": 1,
+      "id": "r5-e2",
+      "repeat_of": "r2-gate-e2",
+      "similarity": 1.0,
+      "earlier_rejected_by": "gate: no gate-score gain (-0.1191; progress -0.1000, cost +0.0382)",
+      "what": "add skill to_bin",
+      "source": "rule"
+     },
+     {
+      "round": 5,
+      "attempt": 1,
+      "id": "r5-e3",
+      "repeat_of": "r2-gate-e3",
+      "similarity": 1.0,
+      "earlier_rejected_by": "gate: no gate-score gain (-0.1191; progress -0.1000, cost +0.0382)",
+      "what": "add skill get_block_detail",
+      "source": "rule"
+     }
+    ]
+   },
+   "clears": [
+    {
+     "version": "v5",
+     "round": 5,
+     "seed": 5,
+     "lines": [
+      "How the clear happened (seed 5, round 5, v5)",
+      "- Cleared at step 83.",
+      "- Game over at steps 41 and 73, each followed by a restart. 2 game overs in this episode.",
+      "- Clear came 10 actions after the last restart.",
+      "- Bar (row 63, cols 0–63) at the clear: 18 / 64 filled (28%). At the last restart: 64 / 64 (100%)."
+     ],
+     "actions": 83,
+     "tile_clicks_in_last_life": [
+      "(39,39)",
+      "(38,38)",
+      "(38,46)",
+      "(38,54)",
+      "(46,38)",
+      "(46,54)",
+      "(54,38)",
+      "(38,38)",
+      "(38,46)",
+      "(38,54)"
+     ],
+     "pattern": "CMM / C·C / CMM"
+    }
+   ],
+   "wrong_goals": [
+    {
+     "version": "v0",
+     "seed": 1,
+     "actions": 200,
+     "all_cyan": 1,
+     "all_cyan_first": 196,
+     "top_left": 0,
+     "top_left_first": null,
+     "actions_ending_in_top_left": 0
+    },
+    {
+     "version": "v0",
+     "seed": 2,
+     "actions": 200,
+     "all_cyan": 1,
+     "all_cyan_first": 200,
+     "top_left": 0,
+     "top_left_first": null,
+     "actions_ending_in_top_left": 0
+    },
+    {
+     "version": "v0",
+     "seed": 3,
+     "actions": 200,
+     "all_cyan": 2,
+     "all_cyan_first": 81,
+     "top_left": 0,
+     "top_left_first": null,
+     "actions_ending_in_top_left": 0
+    },
+    {
+     "version": "v0",
+     "seed": 4,
+     "actions": 200,
+     "all_cyan": 0,
+     "all_cyan_first": null,
+     "top_left": 0,
+     "top_left_first": null,
+     "actions_ending_in_top_left": 0
+    },
+    {
+     "version": "v0",
+     "seed": 5,
+     "actions": 200,
+     "all_cyan": 0,
+     "all_cyan_first": null,
+     "top_left": 0,
+     "top_left_first": null,
+     "actions_ending_in_top_left": 0
+    },
+    {
+     "version": "v1",
+     "seed": 1,
+     "actions": 154,
+     "all_cyan": 5,
+     "all_cyan_first": 15,
+     "top_left": 4,
+     "top_left_first": 69,
+     "actions_ending_in_top_left": 20
+    },
+    {
+     "version": "v1",
+     "seed": 2,
+     "actions": 200,
+     "all_cyan": 5,
+     "all_cyan_first": 14,
+     "top_left": 2,
+     "top_left_first": 155,
+     "actions_ending_in_top_left": 8
+    },
+    {
+     "version": "v1",
+     "seed": 3,
+     "actions": 200,
+     "all_cyan": 7,
+     "all_cyan_first": 8,
+     "top_left": 0,
+     "top_left_first": null,
+     "actions_ending_in_top_left": 0
+    },
+    {
+     "version": "v1",
+     "seed": 4,
+     "actions": 200,
+     "all_cyan": 5,
+     "all_cyan_first": 8,
+     "top_left": 0,
+     "top_left_first": null,
+     "actions_ending_in_top_left": 0
+    },
+    {
+     "version": "v1",
+     "seed": 5,
+     "actions": 200,
+     "all_cyan": 6,
+     "all_cyan_first": 8,
+     "top_left": 1,
+     "top_left_first": 109,
+     "actions_ending_in_top_left": 1
+    },
+    {
+     "version": "v2",
+     "seed": 1,
+     "actions": 160,
+     "all_cyan": 4,
+     "all_cyan_first": 8,
+     "top_left": 2,
+     "top_left_first": 12,
+     "actions_ending_in_top_left": 3
+    },
+    {
+     "version": "v2",
+     "seed": 2,
+     "actions": 200,
+     "all_cyan": 9,
+     "all_cyan_first": 8,
+     "top_left": 1,
+     "top_left_first": 13,
+     "actions_ending_in_top_left": 12
+    },
+    {
+     "version": "v2",
+     "seed": 3,
+     "actions": 23,
+     "all_cyan": 1,
+     "all_cyan_first": 8,
+     "top_left": 0,
+     "top_left_first": null,
+     "actions_ending_in_top_left": 0
+    },
+    {
+     "version": "v2",
+     "seed": 4,
+     "actions": 177,
+     "all_cyan": 10,
+     "all_cyan_first": 8,
+     "top_left": 4,
+     "top_left_first": 31,
+     "actions_ending_in_top_left": 5
+    },
+    {
+     "version": "v2",
+     "seed": 5,
+     "actions": 200,
+     "all_cyan": 12,
+     "all_cyan_first": 8,
+     "top_left": 0,
+     "top_left_first": null,
+     "actions_ending_in_top_left": 0
+    },
+    {
+     "version": "v3",
+     "seed": 1,
+     "actions": 139,
+     "all_cyan": 1,
+     "all_cyan_first": 17,
+     "top_left": 6,
+     "top_left_first": 4,
+     "actions_ending_in_top_left": 123
+    },
+    {
+     "version": "v3",
+     "seed": 2,
+     "actions": 200,
+     "all_cyan": 0,
+     "all_cyan_first": null,
+     "top_left": 6,
+     "top_left_first": 4,
+     "actions_ending_in_top_left": 180
+    },
+    {
+     "version": "v3",
+     "seed": 3,
+     "actions": 185,
+     "all_cyan": 0,
+     "all_cyan_first": null,
+     "top_left": 10,
+     "top_left_first": 4,
+     "actions_ending_in_top_left": 156
+    },
+    {
+     "version": "v3",
+     "seed": 4,
+     "actions": 153,
+     "all_cyan": 0,
+     "all_cyan_first": null,
+     "top_left": 9,
+     "top_left_first": 4,
+     "actions_ending_in_top_left": 120
+    },
+    {
+     "version": "v3",
+     "seed": 5,
+     "actions": 169,
+     "all_cyan": 0,
+     "all_cyan_first": null,
+     "top_left": 6,
+     "top_left_first": 4,
+     "actions_ending_in_top_left": 161
+    },
+    {
+     "version": "v4",
+     "seed": 1,
+     "actions": 200,
+     "all_cyan": 0,
+     "all_cyan_first": null,
+     "top_left": 8,
+     "top_left_first": 4,
+     "actions_ending_in_top_left": 185
+    },
+    {
+     "version": "v4",
+     "seed": 2,
+     "actions": 187,
+     "all_cyan": 0,
+     "all_cyan_first": null,
+     "top_left": 6,
+     "top_left_first": 4,
+     "actions_ending_in_top_left": 168
+    },
+    {
+     "version": "v4",
+     "seed": 3,
+     "actions": 185,
+     "all_cyan": 0,
+     "all_cyan_first": null,
+     "top_left": 9,
+     "top_left_first": 4,
+     "actions_ending_in_top_left": 155
+    },
+    {
+     "version": "v4",
+     "seed": 4,
+     "actions": 176,
+     "all_cyan": 0,
+     "all_cyan_first": null,
+     "top_left": 9,
+     "top_left_first": 4,
+     "actions_ending_in_top_left": 155
+    },
+    {
+     "version": "v4",
+     "seed": 5,
+     "actions": 200,
+     "all_cyan": 0,
+     "all_cyan_first": null,
+     "top_left": 6,
+     "top_left_first": 4,
+     "actions_ending_in_top_left": 177
+    },
+    {
+     "version": "v5",
+     "seed": 1,
+     "actions": 200,
+     "all_cyan": 5,
+     "all_cyan_first": 10,
+     "top_left": 2,
+     "top_left_first": 119,
+     "actions_ending_in_top_left": 4
+    },
+    {
+     "version": "v5",
+     "seed": 2,
+     "actions": 200,
+     "all_cyan": 7,
+     "all_cyan_first": 12,
+     "top_left": 1,
+     "top_left_first": 105,
+     "actions_ending_in_top_left": 5
+    },
+    {
+     "version": "v5",
+     "seed": 3,
+     "actions": 200,
+     "all_cyan": 6,
+     "all_cyan_first": 8,
+     "top_left": 0,
+     "top_left_first": null,
+     "actions_ending_in_top_left": 0
+    },
+    {
+     "version": "v5",
+     "seed": 4,
+     "actions": 200,
+     "all_cyan": 6,
+     "all_cyan_first": 12,
+     "top_left": 0,
+     "top_left_first": null,
+     "actions_ending_in_top_left": 0
+    },
+    {
+     "version": "v5",
+     "seed": 5,
+     "actions": 83,
+     "all_cyan": 5,
+     "all_cyan_first": 13,
+     "top_left": 1,
+     "top_left_first": 25,
+     "actions_ending_in_top_left": 2
+    }
+   ],
+   "all_cyan_total": [
+    98,
+    19,
+    30
+   ],
+   "top_left_total": [
+    93,
+    19,
+    30
+   ],
+   "goal_sentences": {
+    "v0": [],
+    "v1": [],
+    "v2": [
+     "Track the pattern in `notes` and test goal conditions systematically."
+    ],
+    "v3": [
+     "Track the pattern in `notes` and test the goal condition after each click."
+    ],
+    "v4": [],
+    "v5": []
+   },
+   "checked_claims": [
+    {
+     "version": "v3",
+     "decision": "rejected",
+     "kept": true,
+     "what": "add skill goal_check",
+     "quote": "upper = [(4,6), (4,14), (4,22), (12,6), (12,14), (12,22), (20,6), (20,14), (20,22)]",
+     "kind": "location",
+     "label": "unverifiable",
+     "evidence": "unknown object 'other'"
+    },
+    {
+     "version": "v3",
+     "decision": "rejected",
+     "kept": true,
+     "what": "add skill goal_check",
+     "quote": "lower = [(38,38), (38,46), (38,54), (46,38), (46,46), (46,54), (54,38), (54,46), (54,54)]",
+     "kind": "location",
+     "label": "unverifiable",
+     "evidence": "unknown object 'other'"
+    },
+    {
+     "version": "v3",
+     "decision": "rejected",
+     "kept": true,
+     "what": "edit step 4",
+     "quote": "Never click (46,46) or cells outside the 8 interactive positions.",
+     "kind": "other",
+     "label": "unverifiable",
+     "evidence": "outside the checkable vocabulary"
+    },
+    {
+     "version": "v4",
+     "decision": "rejected",
+     "kept": true,
+     "what": "add skill pattern_diff",
+     "quote": "Identify which of the 8 interactive blocks in the lower-right 3x3 grid do not match the upper-left 3x3 grid.",
+     "kind": "count",
+     "label": "unverifiable",
+     "evidence": "count 'other' is not checkable"
+    },
+    {
+     "version": "v4",
+     "decision": "rejected",
+     "kept": true,
+     "what": "add skill pattern_diff",
+     "quote": "Identify which of the 8 interactive blocks in the lower-right 3x3 grid do not match the upper-left 3x3 grid.",
+     "kind": "location",
+     "label": "unverifiable",
+     "evidence": "unknown object 'other'"
+    },
+    {
+     "version": "v4",
+     "decision": "rejected",
+     "kept": true,
+     "what": "add skill pattern_diff",
+     "quote": "Identify which of the 8 interactive blocks in the lower-right 3x3 grid do not match the upper-left 3x3 grid.",
+     "kind": "location",
+     "label": "unverifiable",
+     "evidence": "unknown object 'other'"
+    },
+    {
+     "version": "v4",
+     "decision": "rejected",
+     "kept": true,
+     "what": "add skill pattern_diff",
+     "quote": "Returns a list of (row, col) coordinates of the lower-right blocks that need to be toggled to match the upper-left pattern.",
+     "kind": "skill_output",
+     "label": "unverifiable",
+     "evidence": "return kind 'other' is not checkable"
+    },
+    {
+     "version": "v4",
+     "decision": "rejected",
+     "kept": true,
+     "what": "edit step 4",
+     "quote": "If the list is empty, the pattern matches.",
+     "kind": "other",
+     "label": "unverifiable",
+     "evidence": "outside the checkable vocabulary"
+    },
+    {
+     "version": "v4",
+     "decision": "rejected",
+     "kept": true,
+     "what": "edit step 4",
+     "quote": "Do not click (46,46) or non-interactive cells.",
+     "kind": "other",
+     "label": "unverifiable",
+     "evidence": "outside the checkable vocabulary"
+    },
+    {
+     "version": "v5",
+     "decision": "rejected",
+     "kept": true,
+     "what": "add skill bar_progress",
+     "quote": "Count lime(11) and teal(12) cells in row 63.",
+     "kind": "skill_output",
+     "label": "unverifiable",
+     "evidence": "return kind 'other' is not checkable"
+    },
+    {
+     "version": "v5",
+     "decision": "rejected",
+     "kept": true,
+     "what": "add skill bar_progress",
+     "quote": "lime = int(np.sum(row == 11))",
+     "kind": "colour_role",
+     "label": "unverifiable",
+     "evidence": "role 'other' is not checkable"
+    },
+    {
+     "version": "v5",
+     "decision": "rejected",
+     "kept": true,
+     "what": "add skill bar_progress",
+     "quote": "teal = int(np.sum(row == 12))",
+     "kind": "colour_role",
+     "label": "unverifiable",
+     "evidence": "role 'other' is not checkable"
+    },
+    {
+     "version": "v5",
+     "decision": "rejected",
+     "kept": true,
+     "what": "add skill bar_progress",
+     "quote": "row = g[63, :]",
+     "kind": "location",
+     "label": "unverifiable",
+     "evidence": "unknown object 'other'"
+    },
+    {
+     "version": "v5",
+     "decision": "rejected",
+     "kept": false,
+     "what": "edit step 4",
+     "quote": "If the pattern matches (lower-right 3x3 = upper-left 3x3) and the bar is full of lime, the level is complete.",
+     "kind": "goal_requirement",
+     "label": "false",
+     "evidence": "the level clears when every tile next to the pattern has the colour the pattern asks for (equal to its centre where its pixel is 0, different elsewhere)"
+    }
+   ],
+   "failures": [
+    {
+     "version": "v0",
+     "end_reasons": {
+      "budget_actions": 5
+     },
+     "resets_mean": 0.4,
+     "cell_errors_mean": 0.6,
+     "common_errors": [
+      {
+       "error": "SandboxViolation: SyntaxError: '(' was never closed",
+       "count": 2
+      },
+      {
+       "error": "SandboxViolation: SyntaxError: unterminated triple-quoted string literal (detected at line 44)",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "version": "v1",
+     "end_reasons": {
+      "budget_tokens": 1,
+      "budget_actions": 4
+     },
+     "resets_mean": 2.6,
+     "cell_errors_mean": 9.2,
+     "common_errors": [
+      {
+       "error": "SandboxViolation: SyntaxError: invalid syntax",
+       "count": 27
+      },
+      {
+       "error": "SandboxViolation: SyntaxError: '(' was never closed",
+       "count": 3
+      },
+      {
+       "error": "NameError: name 'maron_blocks' is not defined",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "version": "v2",
+     "end_reasons": {
+      "budget_tokens": 3,
+      "budget_actions": 2
+     },
+     "resets_mean": 3.8,
+     "cell_errors_mean": 37.6,
+     "common_errors": []
+    },
+    {
+     "version": "v3",
+     "end_reasons": {
+      "budget_tokens": 4,
+      "budget_actions": 1
+     },
+     "resets_mean": 0.4,
+     "cell_errors_mean": 9.2,
+     "common_errors": []
+    },
+    {
+     "version": "v4",
+     "end_reasons": {
+      "budget_actions": 2,
+      "budget_tokens": 3
+     },
+     "resets_mean": 0.0,
+     "cell_errors_mean": 4.0,
+     "common_errors": []
+    },
+    {
+     "version": "v5",
+     "end_reasons": {
+      "budget_actions": 4,
+      "level1_solved": 1
+     },
+     "resets_mean": 3.2,
+     "cell_errors_mean": 7.6,
+     "common_errors": []
+    }
+   ],
+   "episode_ends": {
+    "0": {
+     "budget_actions": 5
+    },
+    "1": {
+     "budget_tokens": 1,
+     "budget_actions": 4
+    },
+    "2": {
+     "budget_tokens": 3,
+     "budget_actions": 2
+    },
+    "3": {
+     "budget_tokens": 4,
+     "budget_actions": 1
+    },
+    "4": {
+     "budget_actions": 2,
+     "budget_tokens": 3
+    },
+    "5": {
+     "budget_actions": 4,
+     "cleared": 1
+    }
+   },
+   "game_overs": {
+    "0": [
+     0,
+     0,
+     1,
+     0,
+     1
+    ],
+    "1": [
+     2,
+     1,
+     2,
+     2,
+     3
+    ],
+    "2": [
+     4,
+     5,
+     0,
+     4,
+     5
+    ],
+    "3": [
+     0,
+     0,
+     1,
+     1,
+     0
+    ],
+    "4": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "5": [
+     3,
+     5,
+     3,
+     1,
+     2
+    ]
+   },
+   "click_map": {
+    "v0": {
+     "clicks": 1000,
+     "no_effect": 888,
+     "locations": 146,
+     "no_effect_locations": 121
+    },
+    "v1": {
+     "clicks": 951,
+     "no_effect": 549,
+     "locations": 106,
+     "no_effect_locations": 83
+    }
+   },
+   "replay": {
+    "version": "v1",
+    "seed": 1,
+    "solved": false,
+    "actions": 154,
+    "score": 0.75
+   }
+  },
+  "B": {
+   "run": "runs/ft09-v9e-c3",
+   "status": "finished",
+   "round": 5,
+   "stage": "gate",
+   "jobs": [
+    "76736",
+    "76756",
+    "76781",
+    "76787",
+    "76798",
+    "76899"
+   ],
+   "hours": 17.4,
+   "commits": [
+    "9b7c2d7d5c38912e63f9aa980771f89de4e5cf58",
+    "14fd937fb9f3b90eb28e9a7bf8b8525255e38543"
+   ],
+   "config_hash": "ec24adb786b9eed8",
+   "parent": "v2",
+   "rounds": [
+    {
+     "round": 0,
+     "version": "v0",
+     "parent": null,
+     "score_mean": 0.45,
+     "score_std": 0.2915,
+     "score_mean_seeds_1_3": 0.4167,
+     "clears": 0,
+     "n": 5,
+     "clear_rate": 0.0,
+     "clears_seeds_1_3": 0,
+     "avg_steps": 200.0,
+     "cost_mean": 0.6633,
+     "gate_mean": 0.1183,
+     "decision": "baseline",
+     "reason": "v0 is the starting parent",
+     "scores": {
+      "1": 0.0,
+      "2": 0.5,
+      "3": 0.75,
+      "4": 0.75,
+      "5": 0.25
+     },
+     "end_reasons": {
+      "budget_actions": 5
+     },
+     "resets_mean": 0.8,
+     "tokens": 3245755,
+     "meta_tokens": 0,
+     "factcheck_tokens": 0
+    },
+    {
+     "round": 1,
+     "version": "v1",
+     "parent": "v0",
+     "score_mean": 0.3,
+     "score_std": 0.2449,
+     "score_mean_seeds_1_3": 0.3333,
+     "clears": 0,
+     "n": 5,
+     "clear_rate": 0.0,
+     "clears_seeds_1_3": 0,
+     "avg_steps": 200.0,
+     "cost_mean": 0.5196,
+     "gate_mean": 0.0402,
+     "decision": "rejected",
+     "reason": "no gate-score gain (-0.0781; progress -0.1500, cost -0.1437)",
+     "scores": {
+      "1": 0.0,
+      "2": 0.25,
+      "3": 0.75,
+      "4": 0.25,
+      "5": 0.25
+     },
+     "end_reasons": {
+      "budget_actions": 5
+     },
+     "resets_mean": 0.2,
+     "tokens": 1780615,
+     "meta_tokens": 23302,
+     "factcheck_tokens": 2772
+    },
+    {
+     "round": 2,
+     "version": "v2",
+     "parent": "v0",
+     "score_mean": 0.6,
+     "score_std": 0.2,
+     "score_mean_seeds_1_3": 0.5,
+     "clears": 1,
+     "n": 5,
+     "clear_rate": 0.2,
+     "clears_seeds_1_3": 0,
+     "avg_steps": 164.2,
+     "cost_mean": 0.5019,
+     "gate_mean": 0.349,
+     "decision": "accepted",
+     "reason": "gate-score gain +0.2307 > 0 and drop -0.3643 <= 0.1",
+     "scores": {
+      "1": 0.5,
+      "2": 0.5,
+      "3": 0.5,
+      "4": 0.5,
+      "5": 1.0
+     },
+     "end_reasons": {
+      "budget_actions": 4,
+      "level1_solved": 1
+     },
+     "resets_mean": 0.2,
+     "tokens": 2200140,
+     "meta_tokens": 27930,
+     "factcheck_tokens": 2277
+    },
+    {
+     "round": 3,
+     "version": "v3",
+     "parent": "v2",
+     "score_mean": 0.45,
+     "score_std": 0.1,
+     "score_mean_seeds_1_3": 0.4167,
+     "clears": 0,
+     "n": 5,
+     "clear_rate": 0.0,
+     "clears_seeds_1_3": 0,
+     "avg_steps": 131.0,
+     "cost_mean": 0.7948,
+     "gate_mean": 0.0526,
+     "decision": "rejected",
+     "reason": "no gate-score gain (-0.2964; progress -0.1500, cost +0.2929)",
+     "scores": {
+      "1": 0.25,
+      "2": 0.5,
+      "3": 0.5,
+      "4": 0.5,
+      "5": 0.5
+     },
+     "end_reasons": {
+      "budget_tokens": 4,
+      "budget_actions": 1
+     },
+     "resets_mean": 2.2,
+     "tokens": 5746403,
+     "meta_tokens": 21354,
+     "factcheck_tokens": 2355
+    },
+    {
+     "round": 4,
+     "version": "v4",
+     "parent": "v2",
+     "score_mean": 0.5,
+     "score_std": 0.0,
+     "score_mean_seeds_1_3": 0.5,
+     "clears": 0,
+     "n": 5,
+     "clear_rate": 0.0,
+     "clears_seeds_1_3": 0,
+     "avg_steps": 93.8,
+     "cost_mean": 0.7823,
+     "gate_mean": 0.1088,
+     "decision": "rejected",
+     "reason": "no gate-score gain (-0.2402; progress -0.1000, cost +0.2804)",
+     "scores": {
+      "1": 0.5,
+      "2": 0.5,
+      "3": 0.5,
+      "4": 0.5,
+      "5": 0.5
+     },
+     "end_reasons": {
+      "budget_tokens": 5
+     },
+     "resets_mean": 0.0,
+     "tokens": 6022424,
+     "meta_tokens": 26769,
+     "factcheck_tokens": 2576
+    },
+    {
+     "round": 5,
+     "version": "v5",
+     "parent": "v2",
+     "score_mean": 0.65,
+     "score_std": 0.1225,
+     "score_mean_seeds_1_3": 0.5833,
+     "clears": 0,
+     "n": 5,
+     "clear_rate": 0.0,
+     "clears_seeds_1_3": 0,
+     "avg_steps": 194.4,
+     "cost_mean": 0.8246,
+     "gate_mean": 0.2377,
+     "decision": "rejected",
+     "reason": "no gate-score gain (-0.1113; progress +0.0500, cost +0.3227)",
+     "scores": {
+      "1": 0.5,
+      "2": 0.75,
+      "3": 0.5,
+      "4": 0.75,
+      "5": 0.75
+     },
+     "end_reasons": {
+      "budget_actions": 4,
+      "budget_tokens": 1
+     },
+     "resets_mean": 2.0,
+     "tokens": 4968140,
+     "meta_tokens": 53173,
+     "factcheck_tokens": 2841
+    }
+   ],
+   "edits": [
+    {
+     "round": 1,
+     "attempts": 1,
+     "child": "v1",
+     "decision": "rejected",
+     "proposed": 4,
+     "by_type": {
+      "promote": 3,
+      "edit": 1
+     },
+     "meta_by_type": {
+      "edit": 1
+     },
+     "by_source": {
+      "rule": 3,
+      "meta": 1
+     },
+     "dropped_by_check": {
+      "replay": 1,
+      "cite-check": 1
+     },
+     "written": 2,
+     "written_edits": [
+      "add skill get_quadrant_pattern (rule)",
+      "add skill block_color (rule)"
+     ],
+     "promotes": [
+      {
+       "attempt": 1,
+       "name": "get_block_color",
+       "passed": false
+      },
+      {
+       "attempt": 1,
+       "name": "get_quadrant_pattern",
+       "passed": true
+      },
+      {
+       "attempt": 1,
+       "name": "block_color",
+       "passed": true
+      }
+     ]
+    },
+    {
+     "round": 2,
+     "attempts": 1,
+     "child": "v2",
+     "decision": "accepted",
+     "proposed": 5,
+     "by_type": {
+      "promote": 3,
+      "delete": 1,
+      "edit": 1
+     },
+     "meta_by_type": {
+      "edit": 1
+     },
+     "by_source": {
+      "rule": 4,
+      "meta": 1
+     },
+     "dropped_by_check": {
+      "repeat": 3,
+      "cite-check": 1
+     },
+     "written": 1,
+     "written_edits": [
+      "delete skill bfs_to_target (rule)"
+     ],
+     "promotes": [
+      {
+       "attempt": 1,
+       "name": "get_block_color",
+       "passed": false
+      },
+      {
+       "attempt": 1,
+       "name": "get_quadrant_pattern",
+       "passed": false
+      },
+      {
+       "attempt": 1,
+       "name": "block_color",
+       "passed": false
+      }
+     ]
+    },
+    {
+     "round": 3,
+     "attempts": 1,
+     "child": "v3",
+     "decision": "rejected",
+     "proposed": 3,
+     "by_type": {
+      "promote": 1,
+      "edit": 2
+     },
+     "meta_by_type": {
+      "edit": 2
+     },
+     "by_source": {
+      "rule": 1,
+      "meta": 2
+     },
+     "dropped_by_check": {},
+     "written": 3,
+     "written_edits": [
+      "add skill map_quadrant (rule)",
+      "add skill find_valid_clicks (meta)",
+      "add prompt action_testing (meta)"
+     ],
+     "promotes": [
+      {
+       "attempt": 1,
+       "name": "map_quadrant",
+       "passed": true
+      }
+     ]
+    },
+    {
+     "round": 4,
+     "attempts": 1,
+     "child": "v4",
+     "decision": "rejected",
+     "proposed": 3,
+     "by_type": {
+      "promote": 1,
+      "edit": 2
+     },
+     "meta_by_type": {
+      "edit": 2
+     },
+     "by_source": {
+      "rule": 1,
+      "meta": 2
+     },
+     "dropped_by_check": {
+      "repeat": 1
+     },
+     "written": 2,
+     "written_edits": [
+      "add skill find_maroon_in_yellow (meta)",
+      "add prompt goal_hint (meta)"
+     ],
+     "promotes": [
+      {
+       "attempt": 1,
+       "name": "map_quadrant",
+       "passed": false
+      }
+     ]
+    },
+    {
+     "round": 5,
+     "attempts": 2,
+     "child": "v5",
+     "decision": "rejected",
+     "proposed": 5,
+     "by_type": {
+      "promote": 1,
+      "edit": 4
+     },
+     "meta_by_type": {
+      "edit": 4
+     },
+     "by_source": {
+      "rule": 1,
+      "meta": 4
+     },
+     "dropped_by_check": {
+      "repeat": 3,
+      "goal-check": 1
+     },
+     "written": 1,
+     "written_edits": [
+      "add skill check_target_blocks (meta)"
+     ],
+     "promotes": [
+      {
+       "attempt": 1,
+       "name": "map_quadrant",
+       "passed": false
+      }
+     ]
+    }
+   ],
+   "checks": {
+    "state_change": [],
+    "repeats": [
+     {
+      "round": 2,
+      "attempt": 1,
+      "id": "r2-e1",
+      "repeat_of": "r1-a1-e1",
+      "similarity": 1.0,
+      "earlier_rejected_by": "validate: replay",
+      "what": "add skill get_block_color",
+      "source": "rule"
+     },
+     {
+      "round": 2,
+      "attempt": 1,
+      "id": "r2-e2",
+      "repeat_of": "r1-gate-e2",
+      "similarity": 1.0,
+      "earlier_rejected_by": "gate: no gate-score gain (-0.0781; progress -0.1500, cost -0.1437)",
+      "what": "add skill get_quadrant_pattern",
+      "source": "rule"
+     },
+     {
+      "round": 2,
+      "attempt": 1,
+      "id": "r2-e3",
+      "repeat_of": "r1-gate-e3",
+      "similarity": 1.0,
+      "earlier_rejected_by": "gate: no gate-score gain (-0.0781; progress -0.1500, cost -0.1437)",
+      "what": "add skill block_color",
+      "source": "rule"
+     },
+     {
+      "round": 4,
+      "attempt": 1,
+      "id": "r4-e1",
+      "repeat_of": "r3-gate-e1",
+      "similarity": 1.0,
+      "earlier_rejected_by": "gate: no gate-score gain (-0.2964; progress -0.1500, cost +0.2929)",
+      "what": "add skill map_quadrant",
+      "source": "rule"
+     },
+     {
+      "round": 5,
+      "attempt": 1,
+      "id": "r5-e1",
+      "repeat_of": "r3-gate-e1",
+      "similarity": 1.0,
+      "earlier_rejected_by": "gate: no gate-score gain (-0.2964; progress -0.1500, cost +0.2929)",
+      "what": "add skill map_quadrant",
+      "source": "rule"
+     },
+     {
+      "round": 5,
+      "attempt": 1,
+      "id": "r5-e2",
+      "repeat_of": "r3-gate-e2",
+      "similarity": 1.0,
+      "earlier_rejected_by": "gate: no gate-score gain (-0.2964; progress -0.1500, cost +0.2929)",
+      "what": "add skill find_valid_clicks",
+      "source": "meta"
+     },
+     {
+      "round": 5,
+      "attempt": 1,
+      "id": "r5-e3",
+      "repeat_of": "r3-gate-e3",
+      "similarity": 1.0,
+      "earlier_rejected_by": "gate: no gate-score gain (-0.2964; progress -0.1500, cost +0.2929)",
+      "what": "add prompt action_testing",
+      "source": "meta"
+     }
+    ]
+   },
+   "clears": [
+    {
+     "version": "v2",
+     "round": 2,
+     "seed": 5,
+     "lines": [
+      "How the clear happened (seed 5, round 2, v2)",
+      "- Cleared at step 21.",
+      "- No game over before the clear.",
+      "- Clear came 21 actions after the episode start.",
+      "- Bar (row 63, cols 0–63) at the clear: 6 / 64 filled (9%)."
+     ],
+     "actions": 21,
+     "tile_clicks_in_last_life": [
+      "(40,40)",
+      "(46,38)",
+      "(54,38)",
+      "(46,54)"
+     ],
+     "pattern": "CMM / C·C / CMM"
+    }
+   ],
+   "wrong_goals": [
+    {
+     "version": "v0",
+     "seed": 1,
+     "actions": 200,
+     "all_cyan": 0,
+     "all_cyan_first": null,
+     "top_left": 0,
+     "top_left_first": null,
+     "actions_ending_in_top_left": 0
+    },
+    {
+     "version": "v0",
+     "seed": 2,
+     "actions": 200,
+     "all_cyan": 2,
+     "all_cyan_first": 71,
+     "top_left": 0,
+     "top_left_first": null,
+     "actions_ending_in_top_left": 0
+    },
+    {
+     "version": "v0",
+     "seed": 3,
+     "actions": 200,
+     "all_cyan": 4,
+     "all_cyan_first": 27,
+     "top_left": 2,
+     "top_left_first": 109,
+     "actions_ending_in_top_left": 20
+    },
+    {
+     "version": "v0",
+     "seed": 4,
+     "actions": 200,
+     "all_cyan": 6,
+     "all_cyan_first": 69,
+     "top_left": 0,
+     "top_left_first": null,
+     "actions_ending_in_top_left": 0
+    },
+    {
+     "version": "v0",
+     "seed": 5,
+     "actions": 200,
+     "all_cyan": 1,
+     "all_cyan_first": 169,
+     "top_left": 0,
+     "top_left_first": null,
+     "actions_ending_in_top_left": 0
+    },
+    {
+     "version": "v1",
+     "seed": 1,
+     "actions": 200,
+     "all_cyan": 0,
+     "all_cyan_first": null,
+     "top_left": 0,
+     "top_left_first": null,
+     "actions_ending_in_top_left": 0
+    },
+    {
+     "version": "v1",
+     "seed": 2,
+     "actions": 200,
+     "all_cyan": 0,
+     "all_cyan_first": null,
+     "top_left": 0,
+     "top_left_first": null,
+     "actions_ending_in_top_left": 0
+    },
+    {
+     "version": "v1",
+     "seed": 3,
+     "actions": 200,
+     "all_cyan": 2,
+     "all_cyan_first": 38,
+     "top_left": 1,
+     "top_left_first": 175,
+     "actions_ending_in_top_left": 3
+    },
+    {
+     "version": "v1",
+     "seed": 4,
+     "actions": 200,
+     "all_cyan": 0,
+     "all_cyan_first": null,
+     "top_left": 0,
+     "top_left_first": null,
+     "actions_ending_in_top_left": 0
+    },
+    {
+     "version": "v1",
+     "seed": 5,
+     "actions": 200,
+     "all_cyan": 0,
+     "all_cyan_first": null,
+     "top_left": 0,
+     "top_left_first": null,
+     "actions_ending_in_top_left": 0
+    },
+    {
+     "version": "v2",
+     "seed": 1,
+     "actions": 200,
+     "all_cyan": 1,
+     "all_cyan_first": 161,
+     "top_left": 0,
+     "top_left_first": null,
+     "actions_ending_in_top_left": 0
+    },
+    {
+     "version": "v2",
+     "seed": 2,
+     "actions": 200,
+     "all_cyan": 4,
+     "all_cyan_first": 52,
+     "top_left": 0,
+     "top_left_first": null,
+     "actions_ending_in_top_left": 0
+    },
+    {
+     "version": "v2",
+     "seed": 3,
+     "actions": 200,
+     "all_cyan": 2,
+     "all_cyan_first": 71,
+     "top_left": 0,
+     "top_left_first": null,
+     "actions_ending_in_top_left": 0
+    },
+    {
+     "version": "v2",
+     "seed": 4,
+     "actions": 200,
+     "all_cyan": 1,
+     "all_cyan_first": 136,
+     "top_left": 0,
+     "top_left_first": null,
+     "actions_ending_in_top_left": 0
+    },
+    {
+     "version": "v2",
+     "seed": 5,
+     "actions": 21,
+     "all_cyan": 0,
+     "all_cyan_first": null,
+     "top_left": 0,
+     "top_left_first": null,
+     "actions_ending_in_top_left": 0
+    },
+    {
+     "version": "v3",
+     "seed": 1,
+     "actions": 90,
+     "all_cyan": 9,
+     "all_cyan_first": 8,
+     "top_left": 0,
+     "top_left_first": null,
+     "actions_ending_in_top_left": 0
+    },
+    {
+     "version": "v3",
+     "seed": 2,
+     "actions": 155,
+     "all_cyan": 6,
+     "all_cyan_first": 8,
+     "top_left": 0,
+     "top_left_first": null,
+     "actions_ending_in_top_left": 0
+    },
+    {
+     "version": "v3",
+     "seed": 3,
+     "actions": 200,
+     "all_cyan": 7,
+     "all_cyan_first": 8,
+     "top_left": 0,
+     "top_left_first": null,
+     "actions_ending_in_top_left": 0
+    },
+    {
+     "version": "v3",
+     "seed": 4,
+     "actions": 26,
+     "all_cyan": 5,
+     "all_cyan_first": 18,
+     "top_left": 0,
+     "top_left_first": null,
+     "actions_ending_in_top_left": 0
+    },
+    {
+     "version": "v3",
+     "seed": 5,
+     "actions": 184,
+     "all_cyan": 3,
+     "all_cyan_first": 9,
+     "top_left": 0,
+     "top_left_first": null,
+     "actions_ending_in_top_left": 0
+    },
+    {
+     "version": "v4",
+     "seed": 1,
+     "actions": 76,
+     "all_cyan": 3,
+     "all_cyan_first": 8,
+     "top_left": 0,
+     "top_left_first": null,
+     "actions_ending_in_top_left": 0
+    },
+    {
+     "version": "v4",
+     "seed": 2,
+     "actions": 51,
+     "all_cyan": 2,
+     "all_cyan_first": 11,
+     "top_left": 0,
+     "top_left_first": null,
+     "actions_ending_in_top_left": 0
+    },
+    {
+     "version": "v4",
+     "seed": 3,
+     "actions": 106,
+     "all_cyan": 3,
+     "all_cyan_first": 8,
+     "top_left": 0,
+     "top_left_first": null,
+     "actions_ending_in_top_left": 0
+    },
+    {
+     "version": "v4",
+     "seed": 4,
+     "actions": 114,
+     "all_cyan": 1,
+     "all_cyan_first": 9,
+     "top_left": 0,
+     "top_left_first": null,
+     "actions_ending_in_top_left": 0
+    },
+    {
+     "version": "v4",
+     "seed": 5,
+     "actions": 122,
+     "all_cyan": 1,
+     "all_cyan_first": 9,
+     "top_left": 0,
+     "top_left_first": null,
+     "actions_ending_in_top_left": 0
+    },
+    {
+     "version": "v5",
+     "seed": 1,
+     "actions": 200,
+     "all_cyan": 4,
+     "all_cyan_first": 9,
+     "top_left": 1,
+     "top_left_first": 67,
+     "actions_ending_in_top_left": 1
+    },
+    {
+     "version": "v5",
+     "seed": 2,
+     "actions": 172,
+     "all_cyan": 8,
+     "all_cyan_first": 12,
+     "top_left": 0,
+     "top_left_first": null,
+     "actions_ending_in_top_left": 0
+    },
+    {
+     "version": "v5",
+     "seed": 3,
+     "actions": 200,
+     "all_cyan": 9,
+     "all_cyan_first": 12,
+     "top_left": 1,
+     "top_left_first": 71,
+     "actions_ending_in_top_left": 1
+    },
+    {
+     "version": "v5",
+     "seed": 4,
+     "actions": 200,
+     "all_cyan": 5,
+     "all_cyan_first": 10,
+     "top_left": 0,
+     "top_left_first": null,
+     "actions_ending_in_top_left": 0
+    },
+    {
+     "version": "v5",
+     "seed": 5,
+     "actions": 200,
+     "all_cyan": 5,
+     "all_cyan_first": 13,
+     "top_left": 2,
+     "top_left_first": 72,
+     "actions_ending_in_top_left": 2
+    }
+   ],
+   "all_cyan_total": [
+    94,
+    24,
+    30
+   ],
+   "top_left_total": [
+    7,
+    5,
+    30
+   ],
+   "goal_sentences": {
+    "v0": [],
+    "v1": [],
+    "v2": [],
+    "v3": [],
+    "v4": [
+     "GOAL HINT",
+     "- The goal is to convert all maroon (9) blocks inside the yellow (4) region to cyan (8)."
+    ],
+    "v5": []
+   },
+   "checked_claims": [
+    {
+     "version": "v1",
+     "decision": "rejected",
+     "kept": true,
+     "what": "add skill get_quadrant_pattern",
+     "quote": "Get the 4x4 pattern of 6x6 blocks in a quadrant",
+     "kind": "other",
+     "label": "unverifiable",
+     "evidence": "outside the checkable vocabulary"
+    },
+    {
+     "version": "v1",
+     "decision": "rejected",
+     "kept": true,
+     "what": "add skill block_color",
+     "quote": "Get the dominant color of a 6x6 block centered at (row, col)",
+     "kind": "other",
+     "label": "unverifiable",
+     "evidence": "outside the checkable vocabulary"
+    },
+    {
+     "version": "v3",
+     "decision": "rejected",
+     "kept": true,
+     "what": "add skill find_valid_clicks",
+     "quote": "Find maroon (9) cells inside the yellow (4) region that can be clicked.",
+     "kind": "colour_role",
+     "label": "unverifiable",
+     "evidence": "role 'other' is not checkable"
+    },
+    {
+     "version": "v3",
+     "decision": "rejected",
+     "kept": true,
+     "what": "add skill find_valid_clicks",
+     "quote": "Find maroon (9) cells inside the yellow (4) region that can be clicked.",
+     "kind": "colour_role",
+     "label": "unverifiable",
+     "evidence": "role 'other' is not checkable"
+    },
+    {
+     "version": "v3",
+     "decision": "rejected",
+     "kept": true,
+     "what": "add skill find_valid_clicks",
+     "quote": "Returns a list of (row, col) for each maroon cell that is inside the bounding box of the largest yellow (4) component. If no yellow region is found, returns all maroon cells.",
+     "kind": "skill_output",
+     "label": "unverifiable",
+     "evidence": "return kind 'other' is not checkable"
+    },
+    {
+     "version": "v4",
+     "decision": "rejected",
+     "kept": true,
+     "what": "add skill find_maroon_in_yellow",
+     "quote": "Find maroon (9) blocks inside the largest yellow (4) region.",
+     "kind": "colour_role",
+     "label": "unverifiable",
+     "evidence": "role 'other' is not checkable"
+    },
+    {
+     "version": "v4",
+     "decision": "rejected",
+     "kept": true,
+     "what": "add skill find_maroon_in_yellow",
+     "quote": "Find maroon (9) blocks inside the largest yellow (4) region.",
+     "kind": "colour_role",
+     "label": "unverifiable",
+     "evidence": "role 'other' is not checkable"
+    },
+    {
+     "version": "v4",
+     "decision": "rejected",
+     "kept": true,
+     "what": "add skill find_maroon_in_yellow",
+     "quote": "Returns a list of (row, col) for the center of each 6x6 maroon block that is inside the bounding box of the largest yellow component.",
+     "kind": "skill_output",
+     "label": "unverifiable",
+     "evidence": "return kind 'other' is not checkable"
+    },
+    {
+     "version": "v4",
+     "decision": "rejected",
+     "kept": true,
+     "what": "add prompt goal_hint",
+     "quote": "The goal is to convert all maroon (9) blocks inside the yellow (4) region to cyan (8).",
+     "kind": "goal_requirement",
+     "label": "unverifiable",
+     "evidence": "the level clears when every tile next to the pattern has the colour the pattern asks for (equal to its centre where its pixel is 0, different elsewhere)"
+    },
+    {
+     "version": "v4",
+     "decision": "rejected",
+     "kept": true,
+     "what": "add prompt goal_hint",
+     "quote": "Clicking a maroon block inside the yellow region toggles it to cyan and advances the progress bar at row 63.",
+     "kind": "other",
+     "label": "unverifiable",
+     "evidence": "outside the checkable vocabulary"
+    },
+    {
+     "version": "v4",
+     "decision": "rejected",
+     "kept": true,
+     "what": "add prompt goal_hint",
+     "quote": "advances the progress bar at row 63",
+     "kind": "location",
+     "label": "unverifiable",
+     "evidence": "unknown object 'other'"
+    },
+    {
+     "version": "v4",
+     "decision": "rejected",
+     "kept": true,
+     "what": "add prompt goal_hint",
+     "quote": "Clicking outside the yellow region does nothing.",
+     "kind": "other",
+     "label": "unverifiable",
+     "evidence": "outside the checkable vocabulary"
+    },
+    {
+     "version": "v4",
+     "decision": "rejected",
+     "kept": true,
+     "what": "add prompt goal_hint",
+     "quote": "Click each maroon block exactly once to convert it to cyan.",
+     "kind": "other",
+     "label": "unverifiable",
+     "evidence": "outside the checkable vocabulary"
+    },
+    {
+     "version": "v5",
+     "decision": "rejected",
+     "kept": true,
+     "what": "add skill check_target_blocks",
+     "quote": "The 8 target blocks are at (36,36), (36,44), (36,52), (44,36), (44,52), (52,36), (52,44), (52,52)",
+     "kind": "location",
+     "label": "unverifiable",
+     "evidence": "unknown object 'other'"
+    },
+    {
+     "version": "v5",
+     "decision": "rejected",
+     "kept": true,
+     "what": "add skill check_target_blocks",
+     "quote": "Returns a list of dicts for each of the 8 6x6 blocks in the 3x3 grid (excluding the center) inside the yellow region.",
+     "kind": "other",
+     "label": "unverifiable",
+     "evidence": "outside the checkable vocabulary"
+    },
+    {
+     "version": "v5",
+     "decision": "rejected",
+     "kept": true,
+     "what": "add skill check_target_blocks",
+     "quote": "is_maroon (True if the block is maroon (9), False if cyan (8))",
+     "kind": "other",
+     "label": "unverifiable",
+     "evidence": "outside the checkable vocabulary"
+    }
+   ],
+   "failures": [
+    {
+     "version": "v0",
+     "end_reasons": {
+      "budget_actions": 5
+     },
+     "resets_mean": 0.8,
+     "cell_errors_mean": 9.0,
+     "common_errors": [
+      {
+       "error": "SandboxViolation: SyntaxError: invalid syntax",
+       "count": 14
+      },
+      {
+       "error": "KeyError: (2, 4)",
+       "count": 2
+      },
+      {
+       "error": "SandboxViolation: SyntaxError: unterminated triple-quoted string literal (detected at line 62)",
+       "count": 2
+      }
+     ]
+    },
+    {
+     "version": "v1",
+     "end_reasons": {
+      "budget_actions": 5
+     },
+     "resets_mean": 0.2,
+     "cell_errors_mean": 0.4,
+     "common_errors": []
+    },
+    {
+     "version": "v2",
+     "end_reasons": {
+      "budget_actions": 4,
+      "level1_solved": 1
+     },
+     "resets_mean": 0.2,
+     "cell_errors_mean": 1.8,
+     "common_errors": [
+      {
+       "error": "IndexError: index 64 is out of bounds for axis 0 with size 64",
+       "count": 1
+      },
+      {
+       "error": "SandboxViolation: SyntaxError: closing parenthesis '}' does not match opening parenthesis '('",
+       "count": 1
+      },
+      {
+       "error": "SandboxViolation: SyntaxError: unterminated f-string literal (detected at line 82)",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "version": "v3",
+     "end_reasons": {
+      "budget_tokens": 4,
+      "budget_actions": 1
+     },
+     "resets_mean": 2.2,
+     "cell_errors_mean": 7.0,
+     "common_errors": []
+    },
+    {
+     "version": "v4",
+     "end_reasons": {
+      "budget_tokens": 5
+     },
+     "resets_mean": 0.0,
+     "cell_errors_mean": 4.0,
+     "common_errors": []
+    },
+    {
+     "version": "v5",
+     "end_reasons": {
+      "budget_actions": 4,
+      "budget_tokens": 1
+     },
+     "resets_mean": 2.0,
+     "cell_errors_mean": 5.4,
+     "common_errors": []
+    }
+   ],
+   "episode_ends": {
+    "0": {
+     "budget_actions": 5
+    },
+    "1": {
+     "budget_actions": 5
+    },
+    "2": {
+     "budget_actions": 4,
+     "cleared": 1
+    },
+    "3": {
+     "budget_tokens": 4,
+     "budget_actions": 1
+    },
+    "4": {
+     "budget_tokens": 5
+    },
+    "5": {
+     "budget_actions": 4,
+     "budget_tokens": 1
+    }
+   },
+   "game_overs": {
+    "0": [
+     0,
+     1,
+     2,
+     1,
+     0
+    ],
+    "1": [
+     0,
+     0,
+     1,
+     0,
+     0
+    ],
+    "2": [
+     0,
+     1,
+     0,
+     0,
+     0
+    ],
+    "3": [
+     1,
+     2,
+     3,
+     0,
+     2
+    ],
+    "4": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "5": [
+     2,
+     1,
+     3,
+     1,
+     3
+    ]
+   },
+   "click_map": {
+    "v0": {
+     "clicks": 1000,
+     "no_effect": 821,
+     "locations": 159,
+     "no_effect_locations": 132
+    },
+    "v2": {
+     "clicks": 821,
+     "no_effect": 719,
+     "locations": 162,
+     "no_effect_locations": 129
+    }
+   },
+   "replay": {
+    "version": "v2",
+    "seed": 5,
+    "solved": true,
+    "actions": 21,
+    "score": 1.0
+   }
+  }
+ },
+ "goal_lines": [
+  {
+   "run": "A",
+   "round": 3,
+   "edit": "r3-e5",
+   "label": "untested",
+   "outcome": "in v3",
+   "line": "Check if the lower-right 3x3 matches the upper-left 3x3 pattern."
+  },
+  {
+   "run": "A",
+   "round": 3,
+   "edit": "r3-e7",
+   "label": "not checked",
+   "outcome": "in v3",
+   "line": "Use `goal_check()` to test if the lower-right 3x3 matches the upper-left 3x3. If not, identify which of the 8 blocks differ and click only those."
+  },
+  {
+   "run": "A",
+   "round": 4,
+   "edit": "r4-e5",
+   "label": "not checked",
+   "outcome": "in v4",
+   "line": "Returns a list of (row, col) coordinates of the lower-right blocks that need to be toggled to match the upper-left pattern."
+  },
+  {
+   "run": "A",
+   "round": 4,
+   "edit": "r4-e6",
+   "label": "not checked",
+   "outcome": "in v4",
+   "line": "Use `pattern_diff()` to get the list of blocks to click. Click only those blocks. If the list is empty, the pattern matches."
+  },
+  {
+   "run": "A",
+   "round": 5,
+   "edit": "r5-e5",
+   "label": "not checked",
+   "outcome": "dropped by the fact-check",
+   "line": "If the pattern matches (lower-right 3x3 = upper-left 3x3) and the bar is full of lime, the level is complete."
+  },
+  {
+   "run": "B",
+   "round": 1,
+   "edit": "r1-e4",
+   "label": "not checked",
+   "outcome": "dropped by C3",
+   "line": "GOAL: Likely to achieve a specific pattern of Cyan/Maroon blocks before the Teal bar runs out (game over)."
+  },
+  {
+   "run": "B",
+   "round": 2,
+   "edit": "r2-e5",
+   "label": "untested",
+   "outcome": "dropped by C3",
+   "line": "GOAL: Likely to achieve a specific pattern of Cyan/Maroon blocks before the Teal bar runs out (game over)."
+  },
+  {
+   "run": "B",
+   "round": 4,
+   "edit": "r4-e3",
+   "label": "not checked",
+   "outcome": "in v4",
+   "line": "The goal is to convert all maroon (9) blocks inside the yellow (4) region to cyan (8)."
+  },
+  {
+   "run": "B",
+   "round": 5,
+   "edit": "r5-e2",
+   "label": "contradicted",
+   "outcome": "dropped by the goal check",
+   "line": "The goal is to convert all 8 maroon (9) blocks inside the yellow (4) region to cyan (8)."
+  }
+ ],
+ "comparison": {
+  "#16": {
+   "rounds_done": 5,
+   "final_parent": "v4",
+   "v0_score": 0.3,
+   "v0_score_seeds_1_3": 0.25,
+   "best_score": 0.8,
+   "best_score_seeds_1_3": 0.75,
+   "improvement": 0.5,
+   "improvement_seeds_1_3": 0.5,
+   "best_clears": "1/5",
+   "best_clears_seeds_1_3": "0/3",
+   "v0_clears": "0/5",
+   "accepted": [
+    "v1",
+    "v4"
+   ],
+   "edits_by_type": {
+    "edit": 11,
+    "delete": 8
+   },
+   "proposed": 19,
+   "dropped_by_check": {
+    "fact-check": 1,
+    "repeat": 8,
+    "state-change": 1
+   },
+   "skills_promoted": 0,
+   "tokens_player": 11986123,
+   "tokens_meta": 174441,
+   "tokens_total": 12160564
+  },
+  "#17": {
+   "rounds_done": 5,
+   "final_parent": "v3",
+   "v0_score": 0.3,
+   "v0_score_seeds_1_3": 0.25,
+   "best_score": 0.6,
+   "best_score_seeds_1_3": 0.6667,
+   "improvement": 0.3,
+   "improvement_seeds_1_3": 0.4167,
+   "best_clears": "0/5",
+   "best_clears_seeds_1_3": "0/3",
+   "v0_clears": "0/5",
+   "accepted": [
+    "v2",
+    "v3"
+   ],
+   "edits_by_type": {
+    "promote": 12,
+    "edit": 11,
+    "delete": 2
+   },
+   "proposed": 25,
+   "dropped_by_check": {
+    "repeat": 8,
+    "applies": 1
+   },
+   "skills_promoted": 5,
+   "tokens_player": 27686930,
+   "tokens_meta": 113187,
+   "tokens_total": 27800117
+  },
+  "#20": {
+   "rounds_done": 5,
+   "final_parent": "v3",
+   "v0_score": 0.55,
+   "v0_score_seeds_1_3": 0.5,
+   "best_score": 0.75,
+   "best_score_seeds_1_3": 0.75,
+   "improvement": 0.2,
+   "improvement_seeds_1_3": 0.25,
+   "best_clears": "0/5",
+   "best_clears_seeds_1_3": "0/3",
+   "v0_clears": "0/5",
+   "accepted": [
+    "v2",
+    "v3"
+   ],
+   "edits_by_type": {
+    "promote": 6,
+    "edit": 12,
+    "delete": 2
+   },
+   "proposed": 20,
+   "dropped_by_check": {
+    "fact-check": 2,
+    "skill-name check": 3,
+    "repeat": 4
+   },
+   "skills_promoted": 2,
+   "tokens_player": 15227101,
+   "tokens_meta": 168631,
+   "tokens_total": 15395732
+  },
+  "#22A": {
+   "rounds_done": 5,
+   "final_parent": "v4",
+   "v0_score": 0.35,
+   "v0_score_seeds_1_3": 0.25,
+   "best_score": 0.85,
+   "best_score_seeds_1_3": 0.8333,
+   "improvement": 0.5,
+   "improvement_seeds_1_3": 0.5833,
+   "best_clears": "2/5",
+   "best_clears_seeds_1_3": "1/3",
+   "v0_clears": "0/5",
+   "accepted": [
+    "v1",
+    "v2",
+    "v3",
+    "v4"
+   ],
+   "edits_by_type": {
+    "promote": 2,
+    "edit": 11,
+    "delete": 3
+   },
+   "proposed": 16,
+   "dropped_by_check": {
+    "replay": 2,
+    "fact-check": 3,
+    "skill-name check": 1
+   },
+   "skills_promoted": 1,
+   "tokens_player": 12603353,
+   "tokens_meta": 170180,
+   "tokens_total": 12773533
+  },
+  "A": {
+   "rounds_done": 5,
+   "final_parent": "v1",
+   "v0_score": 0.35,
+   "v0_score_seeds_1_3": 0.5,
+   "best_score": 0.75,
+   "best_score_seeds_1_3": 0.75,
+   "improvement": 0.4,
+   "improvement_seeds_1_3": 0.25,
+   "best_clears": "0/5",
+   "best_clears_seeds_1_3": "0/3",
+   "v0_clears": "0/5",
+   "accepted": [
+    "v1"
+   ],
+   "edits_by_type": {
+    "edit": 13,
+    "promote": 12,
+    "delete": 3
+   },
+   "proposed": 28,
+   "dropped_by_check": {
+    "skill-name check": 1,
+    "repeat": 12,
+    "fact-check": 1
+   },
+   "skills_promoted": 3,
+   "tokens_player": 26840545,
+   "tokens_meta": 172622,
+   "tokens_total": 27013167
+  },
+  "B": {
+   "rounds_done": 5,
+   "final_parent": "v2",
+   "v0_score": 0.45,
+   "v0_score_seeds_1_3": 0.4167,
+   "best_score": 0.6,
+   "best_score_seeds_1_3": 0.5,
+   "improvement": 0.15,
+   "improvement_seeds_1_3": 0.0833,
+   "best_clears": "1/5",
+   "best_clears_seeds_1_3": "0/3",
+   "v0_clears": "0/5",
+   "accepted": [
+    "v2"
+   ],
+   "edits_by_type": {
+    "promote": 9,
+    "edit": 10,
+    "delete": 1
+   },
+   "proposed": 20,
+   "dropped_by_check": {
+    "replay": 1,
+    "cite-check": 2,
+    "repeat": 7,
+    "goal-check": 1
+   },
+   "skills_promoted": 3,
+   "tokens_player": 23963477,
+   "tokens_meta": 165349,
+   "tokens_total": 24128826
+  }
+ },
+ "rounds_by_run": {
+  "#16": [
+   {
+    "round": 0,
+    "version": "v0",
+    "score_mean": 0.3,
+    "clears": 0,
+    "cost_mean": 0.5077,
+    "decision": "baseline"
+   },
+   {
+    "round": 1,
+    "version": "v1",
+    "score_mean": 0.75,
+    "clears": 2,
+    "cost_mean": 0.4793,
+    "decision": "accepted"
+   },
+   {
+    "round": 2,
+    "version": "v2",
+    "score_mean": 0.75,
+    "clears": 0,
+    "cost_mean": 0.6474,
+    "decision": "rejected"
+   },
+   {
+    "round": 3,
+    "version": "v3",
+    "score_mean": 0.55,
+    "clears": 1,
+    "cost_mean": 0.4707,
+    "decision": "rejected"
+   },
+   {
+    "round": 4,
+    "version": "v4",
+    "score_mean": 0.8,
+    "clears": 1,
+    "cost_mean": 0.4832,
+    "decision": "accepted"
+   },
+   {
+    "round": 5,
+    "version": "v5",
+    "score_mean": 0.5,
+    "clears": 0,
+    "cost_mean": 0.4876,
+    "decision": "rejected"
+   }
+  ],
+  "#17": [
+   {
+    "round": 0,
+    "version": "v0",
+    "score_mean": 0.3,
+    "clears": 0,
+    "cost_mean": 0.6205,
+    "decision": "baseline"
+   },
+   {
+    "round": 1,
+    "version": "v1",
+    "score_mean": 0.4,
+    "clears": 0,
+    "cost_mean": 0.8672,
+    "decision": "rejected"
+   },
+   {
+    "round": 2,
+    "version": "v2",
+    "score_mean": 0.25,
+    "clears": 0,
+    "cost_mean": 0.5021,
+    "decision": "accepted"
+   },
+   {
+    "round": 3,
+    "version": "v3",
+    "score_mean": 0.6,
+    "clears": 0,
+    "cost_mean": 0.9029,
+    "decision": "accepted"
+   },
+   {
+    "round": 4,
+    "version": "v4",
+    "score_mean": 0.2,
+    "clears": 0,
+    "cost_mean": 0.775,
+    "decision": "rejected"
+   },
+   {
+    "round": 5,
+    "version": "v5",
+    "score_mean": 0.05,
+    "clears": 0,
+    "cost_mean": 0.819,
+    "decision": "rejected"
+   }
+  ],
+  "#20": [
+   {
+    "round": 0,
+    "version": "v0",
+    "score_mean": 0.55,
+    "clears": 0,
+    "cost_mean": 0.7497,
+    "decision": "baseline"
+   },
+   {
+    "round": 1,
+    "version": "v1",
+    "score_mean": 0.45,
+    "clears": 0,
+    "cost_mean": 0.6249,
+    "decision": "rejected"
+   },
+   {
+    "round": 2,
+    "version": "v2",
+    "score_mean": 0.7,
+    "clears": 0,
+    "cost_mean": 0.5287,
+    "decision": "accepted"
+   },
+   {
+    "round": 3,
+    "version": "v3",
+    "score_mean": 0.75,
+    "clears": 0,
+    "cost_mean": 0.5366,
+    "decision": "accepted"
+   },
+   {
+    "round": 4,
+    "version": "v4",
+    "score_mean": 0.75,
+    "clears": 0,
+    "cost_mean": 0.5608,
+    "decision": "rejected"
+   },
+   {
+    "round": 5,
+    "version": "v5",
+    "score_mean": 0.75,
+    "clears": 0,
+    "cost_mean": 0.5506,
+    "decision": "rejected"
+   }
+  ],
+  "#22A": [
+   {
+    "round": 0,
+    "version": "v0",
+    "score_mean": 0.35,
+    "clears": 0,
+    "cost_mean": 0.5456,
+    "decision": "baseline"
+   },
+   {
+    "round": 1,
+    "version": "v1",
+    "score_mean": 0.55,
+    "clears": 0,
+    "cost_mean": 0.7026,
+    "decision": "accepted"
+   },
+   {
+    "round": 2,
+    "version": "v2",
+    "score_mean": 0.6,
+    "clears": 0,
+    "cost_mean": 0.574,
+    "decision": "accepted"
+   },
+   {
+    "round": 3,
+    "version": "v3",
+    "score_mean": 0.85,
+    "clears": 2,
+    "cost_mean": 0.5423,
+    "decision": "accepted"
+   },
+   {
+    "round": 4,
+    "version": "v4",
+    "score_mean": 0.85,
+    "clears": 2,
+    "cost_mean": 0.3062,
+    "decision": "accepted"
+   },
+   {
+    "round": 5,
+    "version": "v5",
+    "score_mean": 0.95,
+    "clears": 4,
+    "cost_mean": 0.2715,
+    "decision": "rejected"
+   }
+  ],
+  "A": [
+   {
+    "round": 0,
+    "version": "v0",
+    "score_mean": 0.35,
+    "clears": 0,
+    "cost_mean": 0.4989,
+    "decision": "baseline"
+   },
+   {
+    "round": 1,
+    "version": "v1",
+    "score_mean": 0.75,
+    "clears": 0,
+    "cost_mean": 0.7706,
+    "decision": "accepted"
+   },
+   {
+    "round": 2,
+    "version": "v2",
+    "score_mean": 0.65,
+    "clears": 0,
+    "cost_mean": 0.8088,
+    "decision": "rejected"
+   },
+   {
+    "round": 3,
+    "version": "v3",
+    "score_mean": 0.0,
+    "clears": 0,
+    "cost_mean": 0.8858,
+    "decision": "rejected"
+   },
+   {
+    "round": 4,
+    "version": "v4",
+    "score_mean": 0.0,
+    "clears": 0,
+    "cost_mean": 0.9164,
+    "decision": "rejected"
+   },
+   {
+    "round": 5,
+    "version": "v5",
+    "score_mean": 0.75,
+    "clears": 1,
+    "cost_mean": 0.6545,
+    "decision": "rejected"
+   }
+  ],
+  "B": [
+   {
+    "round": 0,
+    "version": "v0",
+    "score_mean": 0.45,
+    "clears": 0,
+    "cost_mean": 0.6633,
+    "decision": "baseline"
+   },
+   {
+    "round": 1,
+    "version": "v1",
+    "score_mean": 0.3,
+    "clears": 0,
+    "cost_mean": 0.5196,
+    "decision": "rejected"
+   },
+   {
+    "round": 2,
+    "version": "v2",
+    "score_mean": 0.6,
+    "clears": 1,
+    "cost_mean": 0.5019,
+    "decision": "accepted"
+   },
+   {
+    "round": 3,
+    "version": "v3",
+    "score_mean": 0.45,
+    "clears": 0,
+    "cost_mean": 0.7948,
+    "decision": "rejected"
+   },
+   {
+    "round": 4,
+    "version": "v4",
+    "score_mean": 0.5,
+    "clears": 0,
+    "cost_mean": 0.7823,
+    "decision": "rejected"
+   },
+   {
+    "round": 5,
+    "version": "v5",
+    "score_mean": 0.65,
+    "clears": 0,
+    "cost_mean": 0.8246,
+    "decision": "rejected"
+   }
+  ]
+ },
+ "clears_before": {
+  "#16": [
+   {
+    "version": "v1",
+    "round": 1,
+    "seed": 1,
+    "lines": [
+     "How the clear happened (seed 1, round 1, v1)",
+     "- Cleared at step 64.",
+     "- Game over at step 36, then restart. 1 game over in this episode.",
+     "- Clear came 28 actions after the restart.",
+     "- Bar (row 63, cols 0–63) at the clear: 50 / 64 filled (78%). At the restart: 64 / 64 (100%)."
+    ],
+    "actions": 64,
+    "tile_clicks_in_last_life": [
+     "(39,39)",
+     "(39,47)",
+     "(47,39)",
+     "(47,55)",
+     "(55,47)",
+     "(39,39)",
+     "(39,47)",
+     "(47,55)",
+     "(55,47)",
+     "(39,47)",
+     "(47,55)",
+     "(55,47)",
+     "(39,39)",
+     "(39,47)",
+     "(39,55)",
+     "(47,39)",
+     "(47,55)",
+     "(55,39)",
+     "(39,39)",
+     "(39,47)",
+     "(39,55)",
+     "(47,39)",
+     "(47,55)",
+     "(55,47)",
+     "(39,39)",
+     "(39,47)"
+    ],
+    "pattern": "CMM / C·C / CMM"
+   },
+   {
+    "version": "v1",
+    "round": 1,
+    "seed": 5,
+    "lines": [
+     "How the clear happened (seed 5, round 1, v1)",
+     "- Cleared at step 78.",
+     "- Game over at step 33, then restart. 1 game over in this episode.",
+     "- Clear came 45 actions after the restart.",
+     "- Bar (row 63, cols 0–63) at the clear: 58 / 64 filled (91%). At the restart: 64 / 64 (100%)."
+    ],
+    "actions": 78,
+    "tile_clicks_in_last_life": [
+     "(39,39)",
+     "(39,39)",
+     "(39,39)",
+     "(38,46)",
+     "(39,55)",
+     "(47,39)",
+     "(47,55)",
+     "(55,39)",
+     "(55,47)",
+     "(55,55)",
+     "(57,57)",
+     "(38,38)",
+     "(46,38)",
+     "(54,38)",
+     "(38,46)",
+     "(54,46)",
+     "(38,38)",
+     "(46,38)",
+     "(54,38)",
+     "(38,46)",
+     "(54,46)",
+     "(38,38)",
+     "(46,38)",
+     "(54,38)",
+     "(38,46)",
+     "(54,46)",
+     "(38,54)",
+     "(38,38)",
+     "(46,38)",
+     "(54,38)"
+    ],
+    "pattern": "CMM / C·C / CMM"
+   },
+   {
+    "version": "v3",
+    "round": 3,
+    "seed": 4,
+    "lines": [
+     "How the clear happened (seed 4, round 3, v3)",
+     "- Cleared at step 182.",
+     "- Game over at steps 32, 64, 96, 128 and 160, each followed by a restart. 5 game overs in this episode.",
+     "- Clear came 22 actions after the last restart.",
+     "- Bar (row 63, cols 0–63) at the clear: 42 / 64 filled (66%). At the last restart: 64 / 64 (100%)."
+    ],
+    "actions": 182,
+    "tile_clicks_in_last_life": [
+     "(38,38)",
+     "(38,54)",
+     "(54,38)",
+     "(54,54)",
+     "(38,46)",
+     "(46,38)",
+     "(46,54)",
+     "(54,46)",
+     "(38,38)",
+     "(38,54)",
+     "(38,54)",
+     "(46,38)",
+     "(46,54)",
+     "(54,38)",
+     "(54,46)",
+     "(54,54)",
+     "(38,38)",
+     "(38,46)",
+     "(38,54)",
+     "(46,38)",
+     "(46,54)",
+     "(54,38)"
+    ],
+    "pattern": "CMM / C·C / CMM"
+   },
+   {
+    "version": "v4",
+    "round": 4,
+    "seed": 5,
+    "lines": [
+     "How the clear happened (seed 5, round 4, v4)",
+     "- Cleared at step 37.",
+     "- Game over at step 33, then restart. 1 game over in this episode.",
+     "- Clear came 4 actions after the restart.",
+     "- Bar (row 63, cols 0–63) at the clear: 6 / 64 filled (9%). At the restart: 64 / 64 (100%).",
+     "- Warning: the player's last notes were written at step 30, before the restart after step 33.",
+     "  They describe the attempt that ended in game over, not the attempt that cleared."
+    ],
+    "actions": 37,
+    "tile_clicks_in_last_life": [
+     "(44,36)",
+     "(44,52)",
+     "(52,36)",
+     "(39,39)"
+    ],
+    "pattern": "CMM / C·C / CMM"
+   }
+  ],
+  "#22A": [
+   {
+    "version": "v3",
+    "round": 3,
+    "seed": 1,
+    "lines": [
+     "How the clear happened (seed 1, round 3, v3)",
+     "- Cleared at step 170.",
+     "- Game over at steps 32, 64, 96, 128 and 160, each followed by a restart. 5 game overs in this episode.",
+     "- Clear came 10 actions after the last restart.",
+     "- Bar (row 63, cols 0–63) at the clear: 18 / 64 filled (28%). At the last restart: 64 / 64 (100%)."
+    ],
+    "actions": 170,
+    "tile_clicks_in_last_life": [
+     "(38,38)",
+     "(38,38)",
+     "(38,46)",
+     "(38,54)",
+     "(46,38)",
+     "(46,54)",
+     "(54,38)",
+     "(38,38)",
+     "(38,46)",
+     "(38,54)"
+    ],
+    "pattern": "CMM / C·C / CMM"
+   },
+   {
+    "version": "v3",
+    "round": 3,
+    "seed": 3,
+    "lines": [
+     "How the clear happened (seed 3, round 3, v3)",
+     "- Cleared at step 133.",
+     "- Game over at steps 32, 64 and 96, each followed by a restart. 3 game overs in this episode.",
+     "- The player reset the level (RESET) at step 107.",
+     "- Clear came 26 actions after the last restart.",
+     "- Bar (row 63, cols 0–63) at the clear: 50 / 64 filled (78%). At the last restart: 16 / 64 (25%)."
+    ],
+    "actions": 133,
+    "tile_clicks_in_last_life": [
+     "(38,38)",
+     "(38,54)",
+     "(54,38)",
+     "(54,54)",
+     "(38,46)",
+     "(46,38)",
+     "(46,54)",
+     "(54,46)",
+     "(38,38)",
+     "(38,46)",
+     "(38,54)",
+     "(46,38)",
+     "(46,54)",
+     "(54,38)",
+     "(54,46)",
+     "(54,54)",
+     "(38,38)",
+     "(38,38)",
+     "(38,46)",
+     "(38,54)",
+     "(46,38)",
+     "(46,54)",
+     "(54,38)",
+     "(38,38)",
+     "(38,46)",
+     "(38,54)"
+    ],
+    "pattern": "CMM / C·C / CMM"
+   },
+   {
+    "version": "v4",
+    "round": 4,
+    "seed": 2,
+    "lines": [
+     "How the clear happened (seed 2, round 4, v4)",
+     "- Cleared at step 10.",
+     "- No game over before the clear.",
+     "- Clear came 10 actions after the episode start.",
+     "- Bar (row 63, cols 0–63) at the clear: 18 / 64 filled (28%)."
+    ],
+    "actions": 10,
+    "tile_clicks_in_last_life": [
+     "(38,38)",
+     "(38,38)",
+     "(38,46)",
+     "(38,54)",
+     "(46,38)",
+     "(46,54)",
+     "(54,38)",
+     "(38,38)",
+     "(38,46)",
+     "(38,54)"
+    ],
+    "pattern": "CMM / C·C / CMM"
+   },
+   {
+    "version": "v4",
+    "round": 4,
+    "seed": 4,
+    "lines": [
+     "How the clear happened (seed 4, round 4, v4)",
+     "- Cleared at step 10.",
+     "- No game over before the clear.",
+     "- Clear came 10 actions after the episode start.",
+     "- Bar (row 63, cols 0–63) at the clear: 18 / 64 filled (28%)."
+    ],
+    "actions": 10,
+    "tile_clicks_in_last_life": [
+     "(38,38)",
+     "(38,46)",
+     "(38,54)",
+     "(46,38)",
+     "(46,54)",
+     "(54,38)",
+     "(38,38)",
+     "(38,38)",
+     "(38,46)",
+     "(38,54)"
+    ],
+    "pattern": "CMM / C·C / CMM"
+   },
+   {
+    "version": "v5",
+    "round": 5,
+    "seed": 1,
+    "lines": [
+     "How the clear happened (seed 1, round 5, v5)",
+     "- Cleared at step 106.",
+     "- Game over at steps 32, 64 and 96, each followed by a restart. 3 game overs in this episode.",
+     "- Clear came 10 actions after the last restart.",
+     "- Bar (row 63, cols 0–63) at the clear: 18 / 64 filled (28%). At the last restart: 64 / 64 (100%)."
+    ],
+    "actions": 106,
+    "tile_clicks_in_last_life": [
+     "(38,38)",
+     "(38,46)",
+     "(38,54)",
+     "(46,38)",
+     "(46,54)",
+     "(54,38)",
+     "(38,38)",
+     "(38,46)",
+     "(38,54)",
+     "(38,38)"
+    ],
+    "pattern": "CMM / C·C / CMM"
+   },
+   {
+    "version": "v5",
+    "round": 5,
+    "seed": 2,
+    "lines": [
+     "How the clear happened (seed 2, round 5, v5)",
+     "- Cleared at step 74.",
+     "- Game over at steps 32 and 64, each followed by a restart. 2 game overs in this episode.",
+     "- Clear came 10 actions after the last restart.",
+     "- Bar (row 63, cols 0–63) at the clear: 18 / 64 filled (28%). At the last restart: 64 / 64 (100%)."
+    ],
+    "actions": 74,
+    "tile_clicks_in_last_life": [
+     "(38,38)",
+     "(38,46)",
+     "(38,54)",
+     "(46,38)",
+     "(46,54)",
+     "(54,38)",
+     "(38,38)",
+     "(38,46)",
+     "(38,54)",
+     "(38,38)"
+    ],
+    "pattern": "CMM / C·C / CMM"
+   },
+   {
+    "version": "v5",
+    "round": 5,
+    "seed": 3,
+    "lines": [
+     "How the clear happened (seed 3, round 5, v5)",
+     "- Cleared at step 42.",
+     "- Game over at step 32, then restart. 1 game over in this episode.",
+     "- Clear came 10 actions after the restart.",
+     "- Bar (row 63, cols 0–63) at the clear: 18 / 64 filled (28%). At the restart: 64 / 64 (100%)."
+    ],
+    "actions": 42,
+    "tile_clicks_in_last_life": [
+     "(38,38)",
+     "(38,46)",
+     "(38,54)",
+     "(46,38)",
+     "(46,54)",
+     "(54,38)",
+     "(38,38)",
+     "(38,46)",
+     "(38,54)",
+     "(38,38)"
+    ],
+    "pattern": "CMM / C·C / CMM"
+   },
+   {
+    "version": "v5",
+    "round": 5,
+    "seed": 4,
+    "lines": [
+     "How the clear happened (seed 4, round 5, v5)",
+     "- Cleared at step 10.",
+     "- No game over before the clear.",
+     "- Clear came 10 actions after the episode start.",
+     "- Bar (row 63, cols 0–63) at the clear: 18 / 64 filled (28%)."
+    ],
+    "actions": 10,
+    "tile_clicks_in_last_life": [
+     "(38,38)",
+     "(38,46)",
+     "(38,54)",
+     "(46,38)",
+     "(46,54)",
+     "(54,38)",
+     "(38,38)",
+     "(38,46)",
+     "(38,54)",
+     "(38,38)"
+    ],
+    "pattern": "CMM / C·C / CMM"
+   }
+  ]
+ },
+ "offline_test2": {
+  "1D": {
+   "contradicted": 25,
+   "bar": 17,
+   "other_wrong": 10,
+   "unknown": 3,
+   "right": 0,
+   "none_survived": 1
+  },
+  "1E": {
+   "contradicted": 8,
+   "bar": 2,
+   "other_wrong": 8,
+   "unknown": 18,
+   "right": 0,
+   "none_survived": 3
+  },
+  "1F": {
+   "contradicted": 1,
+   "bar": 2,
+   "other_wrong": 0,
+   "unknown": 6,
+   "right": 0,
+   "none_survived": 22
+  },
+  "2D": {
+   "contradicted": 19,
+   "bar": 11,
+   "other_wrong": 12,
+   "unknown": 7,
+   "right": 0,
+   "none_survived": 1
+  },
+  "2E": {
+   "contradicted": 8,
+   "bar": 8,
+   "other_wrong": 6,
+   "unknown": 14,
+   "right": 0,
+   "none_survived": 2
+  },
+  "2F": {
+   "contradicted": 3,
+   "bar": 3,
+   "other_wrong": 0,
+   "unknown": 9,
+   "right": 0,
+   "none_survived": 18
+  }
+ },
+ "figures": [
+  "results/issue24/figures/ft09_score_per_round.png",
+  "results/issue24/figures/ft09_clear_rate.png",
+  "results/issue24/figures/ft09_goal_claims.png",
+  "results/issue24/figures/offline_test2.png",
+  "results/issue24/figures/run_a/ft09-runA_lineage.png",
+  "results/issue24/figures/run_a/ft09-runA_seed_scores.png",
+  "results/issue24/figures/run_a/ft09-runA_click_map.png",
+  "results/issue24/figures/run_a/ft09-runA_replay.png",
+  "results/issue24/figures/run_b/ft09-runB_lineage.png",
+  "results/issue24/figures/run_b/ft09-runB_seed_scores.png",
+  "results/issue24/figures/run_b/ft09-runB_click_map.png",
+  "results/issue24/figures/run_b/ft09-runB_replay.png"
+ ]
+}
