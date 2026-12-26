@@ -844,3 +844,44 @@ some hits only ask the question or deny it, so read these as rough):
   the last one (45, 53) cleared the level. v10's rationale for
   `read_all_grids` says it "cleared in 9 actions by matching center to TR",
   which is wrong; v11 adds the same skill again.
+
+### 2026-12-26 22:05 — ft09's parent v1 is measured again (the owner's OK); parts 14 and 15 replaced
+
+- **Owner, 21:52: "yes do it"** to replaying v1 on seeds 1–5 and using its new
+  cost for the remaining rounds, then "after the replay just queue the
+  consecutive run after it".
+- 76945 had played 4½ minutes and 76946 was waiting: both cancelled by me, so
+  that round 11 also gets the fair comparison. No finished episode was lost;
+  the cut ones are kept in `partial/` and replayed.
+- **Part 14 = job 76948**, started 21:55 on TC1N05: the replay of v1
+  (`config_remeasure_23.yaml`, `runs/remeasure_v8/ft09`, seeds 1–5) and the
+  control of ls20 and vc33 (seeds 6–10).
+- **Part 15 = job 76950**, `afterany:76948`: puts the replay into the run, then
+  ft09 round 11 (v11, already written); beside it the final check of ls20 and
+  vc33, v0 first.
+- **What is replaced** (`evolve/remeasure.py`): v1's whole evaluation (progress,
+  cost, gate score, worst gate score, episodes), because progress and cost
+  come from the same episodes. **Decided before any result is known:** the new
+  values are used whatever they are, better or worse. From round 12 on Analyze
+  also reads the new episodes; round 11's edits were written from the old ones.
+- **What is kept:** the old evaluation in the entry (`remeasured.before`), the
+  old archive as `archive.before_remeasure.json`, the old episodes' files. The
+  gates of v2–v10 are not redone. Loop, gate rule, prompts, model and
+  `config_evolve_23.yaml` (config hash) are unchanged.
+- **Safety:** a replay that is unfinished, of another version, on other seeds or
+  another model is refused; then no round is played, so nothing is gated
+  against the old v1. If the replay is cut off in part 14, part 15 finishes it
+  first and takes those minutes off the rounds' time limit.
+- **Tests:** 12 new checks (`remeasure_checks` in `scorer/tests23.py`);
+  the whole suite passes (642 checks, 0 fail). Rehearsed on a copy of the real run with the stub player: config hash
+  unchanged, apply, round 11's gate against the new values, a full round 12.
+  Dead end: the first version of the test hung, its scripted player ran out of
+  moves and waited for the 10-minute limit.
+- **For the final report:** rounds 1–10 of ft09 were gated against v1 as
+  measured in part 3, rounds 11–15 against v1 as measured in part 14. v6, v8,
+  v9 and v10 lost only on the old cost; say what the new values would have
+  given them.
+- **Load on the endpoint, for the comparison:** the replay plays among 15
+  episodes at once; so does round 11 (5 + 10 of the final check). v9 and v10
+  had 5–10. Rounds 12–15 should keep 15 where possible, else turns and cost
+  shift again.
