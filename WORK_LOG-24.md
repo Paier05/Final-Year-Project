@@ -469,3 +469,31 @@ shown to the owner at step 2.
 - **Watch:** B's longest episode is 215 min, so v5 needs 323 of the 340 min.
   If an episode of v4 takes more than 226 min, the time guard will refuse to
   start v5; that would need the owner's decision.
+
+### 2026-12-26 14:06 — Run A finished, Run B's last part running (76899)
+
+- **Part 5:** A = 76797 COMPLETED, 2 h 58 min, **Run A done** (5 rounds, 16.6 h
+  over 5 parts, best v1). B = 76798 COMPLETED, 3 h 24 min, paused by the time
+  guard in round 5 before v5's episodes. No failed job; no "claims could not be
+  extracted" in either log. The slots were idle from 2026-12-25 13:00 until the
+  owner wrote on 2026-12-26 14:01.
+- **A v5 rejected:** 0.75, 0.75, 0.75, 0.50, 1.00 (mean 0.75, gate 0.4228
+  against v1's 0.3647). Progress ties, so the gate falls back to cost: v5 is
+  cheaper, but its worst episode drops 0.1709, over the 0.1 allowed.
+- **Run A's only clear:** v5 seed 5, step 83, last tile click (row 38, col 54).
+  Luck again: the player was clicking the 8 blocks over and over to fill the
+  bar. `bar_progress` was used in 17-105 turns of every episode, so a skill
+  that never says "this wins" still steers the player to the bar.
+- **B v4 rejected:** 0.50 on all five seeds (gate 0.1088 against v2's 0.3490).
+  Every seed turned all blocks cyan by action 8-11, no clear, and all five
+  ended on the token cap after 51-122 actions.
+- **E1 dropped its first goal live (B, round 5, attempt 2, r5-e2):** "The goal
+  is to convert all 8 maroon (9) blocks inside the yellow (4) region to cyan
+  (8).": reached 63 times in 19 episodes without a clear; not true at 1 of 1
+  clears. Recounted from the saved per-step checks: 63 and 19. Almost the same
+  line passed in round 4, because the extraction filed it as
+  `goal_requirement` then.
+- **B round 5, attempt 1:** all 3 edits dropped as repeats, so the round used
+  its second attempt. v5 = v2 + the skill `check_target_blocks` (r5-e1).
+- **Part 6 = 76899 (B, v5, its last)**, submitted 14:01 on commit 14fd937;
+  queue empty and endpoint 200 before the submit.
