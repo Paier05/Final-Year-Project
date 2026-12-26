@@ -497,3 +497,21 @@ shown to the owner at step 2.
   its second attempt. v5 = v2 + the skill `check_target_blocks` (r5-e1).
 - **Part 6 = 76899 (B, v5, its last)**, submitted 14:01 on commit 14fd937;
   queue empty and endpoint 200 before the submit.
+
+### 2026-12-26 17:45 — Both runs finished, final report posted
+
+- **Part 6:** B = 76899 COMPLETED, 3 h 04 min; **Run B done** (17.4 h over 6
+  parts, best v2). v5 rejected: 0.50, 0.75, 0.50, 0.75, 0.75 (mean 0.65, gate
+  0.2377 against v2's 0.3490). #23's job 76902 ran next to it from 14:16 (10
+  CPUs, 30 GB), so my note that the two could not run together was wrong for
+  its new, smaller size.
+- **Report:** `results/issue24/final_report.md`, script
+  `analysis/issue24_report.py`, data `results/issue24/report.json`.
+- **Main result:** offline, contradicted goals past Validate fell 25 -> 8 and
+  19 -> 8 of 30. Live, E1 caught 1 of 7 wrong goal lines: 6 of the 9 goal lines
+  were never labelled `goal_state`. Clears 1/30 in each run (#22's Run A: 8/30).
+- **Run A's clear has the same ten clicks in the same order as #22's Run A v3
+  seed 1 and v4 seed 2.** Run B's is a new order, the 4-click solution.
+- The hand list of goal lines matches the logs in all 9 cases. 622 checks pass.
+  Earlier run folders on TC1 and here: no file changed since 2026-12-23.
+- Open: the owner's OK for a PR (stacked on #22's branch, which has no PR yet).
