@@ -31,6 +31,12 @@
 10. a built-in tool the player's code replaced (`for name, grid in ...`) is
    back for the next cell and the player is told once; its own variables,
    functions and notes persist; replay does the same.
+11. a replay of the parent put into the run (evolve/remeasure.py): the whole
+   evaluation is replaced and the old one kept, the next child is gated
+   against the new values; an unfinished replay, another version, other seeds
+   or another model is refused and nothing is written; a second call and a run
+   with another parent change nothing. config_remeasure_23.yaml differs from
+   the run's config in `control` only.
 """
 
 from __future__ import annotations
@@ -404,6 +410,94 @@ def archive_checks() -> None:
     check(loop.level_fields(unscored) == {} and loop.level_fields(episode)["per_level"] == episode["per_level"],
           "an episode not scored past Level 1 (every other config) keeps #18's archive fields only")
     shutil.rmtree(root, ignore_errors=True)
+
+
+def remeasure_checks() -> None:
+    print("a replay of the parent put into the run (#23)")
+    from evolve import loop, remeasure
+    from evolve.checkpoint import Checkpoint, read_json, write_json_atomic
+    from evolve.score import gate
+
+    run_cfg, replay_cfg = load(CONFIG), load("config_remeasure_23.yaml")
+    check({k for k in run_cfg.keys() | replay_cfg.keys() if run_cfg.get(k) != replay_cfg.get(k)} == {"control"}
+          and replay_cfg["control"]["seeds"] == run_cfg["seeds"]
+          and replay_cfg["control"]["harnesses"] == {"ft09": "runs/ft09-v8/harnesses/v1"},
+          "config_remeasure_23.yaml = the run's config but `control`: v1 of ft09 on the run's own seeds")
+
+    cfg = load(CONFIG, "vc33")
+    cfg["seeds"], cfg["parallel_episodes"], cfg["episodes_per_round"] = [1], 1, 1
+    cfg["budget"] |= {"max_actions": 30, "wall_clock_s": 600}
+    top = tempfile.mkdtemp(prefix="t23_remeasure_")
+    root, out = os.path.join(top, "run"), os.path.join(top, "replay")
+    quiet = lambda _m: None  # noqa: E731
+    paths = loop.Paths(root, title="t23")
+    loop.run(cfg, paths, 0, lambda _s: ScriptedPlayer([DEAD] * 40, per_turn=3), None, log=quiet)
+    cfg["control"] = {"seeds": [1], "root": out, "harnesses": {"vc33": os.path.join(root, "harnesses", "v0")}}
+    replay_root = os.path.join(out, "vc33")
+    ckpt = Checkpoint(replay_root, cfg, log=quiet)
+    final_check.run_control(final_check.control_cfg(cfg), out,
+                            lambda _s: ScriptedPlayer(list(WIN["vc33"]) + [DEAD] * 40, per_turn=3), quiet, ckpt)
+
+    def refused(why: str, version: str = "v0", **changed: Any) -> None:
+        saved = open(paths.archive, "rb").read()
+        try:
+            remeasure.apply(cfg | changed, root, replay_root, version)
+            text = None
+        except remeasure.NotUsable as error:
+            text = str(error)
+        check(text is not None and open(paths.archive, "rb").read() == saved
+              and not os.path.exists(os.path.join(root, remeasure.BACKUP)), f"refused, nothing written: {why} ({text})")
+
+    refused("the replay is not finished")
+    ckpt.finish("finished", "test")
+    refused("the run plays other seeds", seeds=[1, 2])
+    refused("a version the run does not have", version="v9")
+    manifest = os.path.join(replay_root, "manifest.json")
+    good = read_json(manifest)
+    write_json_atomic(manifest, good | {"harness_version": "v3"})
+    refused("the replay played another version")
+    write_json_atomic(manifest, good)
+    episodes_path = os.path.join(replay_root, "reports", "round_0", "episodes.json")
+    rows = read_json(episodes_path)
+    write_json_atomic(episodes_path, [r | {"player_model": "another-model"} for r in rows])
+    refused("the replay used another model")
+    write_json_atomic(episodes_path, rows)
+
+    old = loop.load_archive(paths, cfg)
+    old["rounds"].append({"round": 1, "parent_before": "v0", "child": "v1", "decision": "accepted", "parent_after": "v1"})
+    loop.save_archive(paths, old)
+    said = remeasure.apply(cfg, root, replay_root, "v0")
+    check("no longer v0" in said and "remeasured" not in loop.load_archive(paths, cfg)["versions"][0],
+          f"another version is the parent by now: nothing changes ({said})")
+    old["rounds"].pop()
+    loop.save_archive(paths, old)
+
+    before = old["versions"][0]
+    remeasure.apply(cfg, root, replay_root, "v0", "test")
+    archive = loop.load_archive(paths, cfg)
+    entry = archive["versions"][0]
+    fresh = summarise(rows)
+    check(all(entry[k] == fresh[k] for k in fresh) and entry["n_clears"] == 1 and before["n_clears"] == 0
+          and entry["episodes"][0]["trajectory"] == rows[0]["trajectory"],
+          f"progress {before['score_mean']} -> {entry['score_mean']}, cost {before['cost_mean']} -> "
+          f"{entry['cost_mean']}, clears, episodes: all from the replay")
+    kept = entry["remeasured"]["before"]
+    check(all(kept[k] == before[k] for k in ("score_mean", "cost_mean", "gate_mean", "gate_worst", "episodes"))
+          and all(entry[k] == before[k] for k in ("version", "round", "harness_path", "gate", "accepted"))
+          and read_json(os.path.join(root, remeasure.BACKUP))["versions"][0] == before
+          and archive["rounds"] == old["rounds"],
+          "the old evaluation is kept in the entry and the old archive beside it; its gate and the rounds are as before")
+    child = {k: before[k] for k in ("score_mean", "cost_mean", "gate_mean", "gate_worst")}
+    child["cost_mean"] = round(before["cost_mean"] + 0.01, 4)
+    check(gate(child, before, cfg)["rule"] != gate(child, entry, cfg)["rule"],
+          "a child is gated against the new values (a tie with the old v0 is a clear loss to the new one)")
+    saved = open(paths.archive, "rb").read()
+    check("nothing to do" in remeasure.apply(cfg, root, replay_root, "v0") and open(paths.archive, "rb").read() == saved,
+          "a second call changes nothing")
+    report = analyze_mod.analyze(build_v0(cfg["v0_drop_prompts"], cfg["v0_task"]), entry, archive["versions"],
+                                 game=cfg["game"], disclose=parts_disclosed(cfg))
+    check(report["episodes"][0].get("levels_completed") == 1, "Analyze reads the replay's episodes")
+    shutil.rmtree(top, ignore_errors=True)
 
 
 def round0_guard_checks() -> None:
@@ -817,6 +911,7 @@ def main() -> None:
     score_checks(runs)
     analyze_checks(runs)
     archive_checks()
+    remeasure_checks()
     round0_guard_checks()
     factcheck_checks(runs)
     measures_checks()
