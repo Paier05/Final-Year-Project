@@ -885,3 +885,47 @@ some hits only ask the question or deny it, so read these as rough):
   episodes at once; so does round 11 (5 + 10 of the final check). v9 and v10
   had 5–10. Rounds 12–15 should keep 15 where possible, else turns and cost
   shift again.
+
+### 2026-12-27 02:40 — Part 14 done: v1 replayed, control of ls20 and vc33; part 16 queued
+
+- **Part 14 = 76948 COMPLETED**, 21:55:02–01:35:28 (3 h 40 min), 0 failed
+  model calls. **Part 15 = 76950** running since 01:35:28 on TC1N05: the
+  replay was put into the run ("--- remeasure" line in
+  `logs/ft09-v8_76950.log`), then ft09 round 11; beside it the final check's
+  v0 of ls20 and vc33. **Part 16 = job 76969**, `afterany:76950` (27B answered
+  HTTP 200 first): ft09 round 12 and the final check's next labels (ls20 v1,
+  vc33 v5).
+- **ft09 v1, old and new evaluation (seeds 1–5):**
+
+| | progress | cost | gate | worst gate | turns | moves | clears |
+|---|---|---|---|---|---|---|---|
+| part 3 (no streaming) | 0.6500 | 0.1752 | 0.5624 | 0.4041 | 84 | 92 | 0/5 |
+| part 14 | 0.7500 | 0.2920 | 0.6040 | 0.5861 | 139 | 122 | 0/5 |
+
+- **The replay makes v1 harder to beat, not easier.** Its cost was an
+  artefact, as suspected (+0.12), but its progress was too low as well (0.75
+  on every seed now). With the new values v6 (gate 0.5018), v8 (0.4726), v9
+  (0.4350) and v10 (0.3758) would all have been rejected too, so the unfair
+  comparison did not change any of these decisions. This corrects the entry of
+  2026-12-26 that blamed the rejections on the old cost alone.
+- A child now needs progress above 0.80 and a gate score above 0.604. 0.75 is
+  where episodes without a clear stop, so that is about two clears in five.
+- **Control, #18's final harnesses on seeds 6–10 under #23's budget:**
+
+| game | harness | progress | Level 1 | Level 2 |
+|---|---|---|---|---|
+| ls20 | #18 v0 | 0.6685 | 0/5 | not reached |
+| vc33 | #18 v10 | 1.0000 | 5/5, all at move 3 | reached 5/5, cleared 0/5 |
+
+- **vc33's 5/5 is real but is a stored answer.** #18 v10's prompt says to
+  click the maroon button at (33, 61) three times, and its skill `fill_bar`
+  does it. It repeats #18's own final check (5/5). #23's vc33 started again
+  from v0 and its best version (v14) cleared 1 of 5 on seeds 1–5, so for
+  Level 1 on vc33 #23 has so far ended worse than #18.
+- **It does not carry over to Level 2:** each of the five episodes spent 397
+  moves there and lost 7 times (every 50 moves) without clearing it. Time was
+  not the limit: all five ended on the 400 moves.
+- ls20 #18 v0 had 0.794 and 1/5 in #18's final check on the same seeds: the
+  same harness moves by 0.13 between runs. (#18's budget was different.)
+- **For the final report:** compare #23's versions with the control only on
+  seeds 6–10 (final check), not with the seeds 1–5 values above.
