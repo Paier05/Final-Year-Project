@@ -769,3 +769,18 @@ some hits only ask the question or deny it, so read these as rough):
   v8 name the bar as a limit at least as often as a goal (r6 30 %, r8 19 % of
   turns), but every episode still tries it as a goal at some point.
 - #23 has no check for this. #24's Fix E1 is the goal check, on ft09 only.
+
+### 2026-12-26 14:17 — Part 12 = job 76902 running (ft09 only, round 9)
+
+- The owner asked for #23 to use the free slot. Submitted after the 27B
+  returned HTTP 200:
+  `sbatch --cpus-per-task=10 --mem=30G --export=ALL,EVO_ROUND0_OK=1,GAMES=ft09 cluster/job_v8.sh`.
+  Started 14:16:03 on TC1N07, resumed round 9, evaluating v9 (5 seeds);
+  `COMMIT` 86f4520, config unchanged. Expected end about 18:00.
+- **10 CPUs / 30 GB instead of 18 / 60**, given on the command line (the script
+  is unchanged), so it fits beside #24's 76899 (10 CPUs / 30 GB) under the
+  20 CPU / 64 GB per-user limit. ft09 alone had about a third of 18 before.
+- From this part on ft09 plays with 10 episodes on the endpoint at once (5 of
+  #24's) instead of 15, and later perhaps 5: turns may be faster, so versions
+  may get more turns and a higher cost than v1. For the final report.
+- Left idle from 2026-12-24 03:49: no part was submitted until now.
