@@ -63,6 +63,75 @@ run in 6-hour parts on TC1, the final check, the report, the PR.
   the second measurement, `archive.before_remeasure.json` the first.
 - All of #23's run directories are already on this machine.
 
+### 2026-12-27 — Fix F built, off by default (accce37 … 18b7c89)
+
+- **What I did:** config, time guard, call tracing, F3, F1, F2, the Meta
+  prompt, the measures, tests, smoke checks, job scripts. Without `fix_f` in
+  the config nothing changes: #23's config builds the same Meta prompt as
+  before (tested), and the whole older self-test passes (718 checks with the
+  new ones).
+- **Time guard:** an episode batch needs min(longest x 1.5, longest + 15
+  min); stages keep x 1.5. With the longest batch at 4 h 05, a part needs 260
+  of its 340 min, so at most 80 min of stages fit before a batch.
+- **Decisions the issue leaves open** (each is in the module's text too):
+  - *F3, one level per cell:* a level change ends its cell, so a cell's level
+    is the levels completed after the cell before it, plus one.
+  - *F3, "no clear yet"* is decided over the whole run, not per skill: once
+    any episode cleared the level, every skill is split by cleared / not.
+  - *F3, score split:* cut between two different scores, as near to half as
+    possible; of two equal cuts the smaller top group; equal scores, no split.
+  - *F1, ranking:* all levels cleared by an episode that called the skill
+    count, divided by all episodes that had it (as the issue words it).
+  - *F1, the test of a restored skill:* the edit's own; else the one it passed
+    Validate with when it was first added; v0's skills and promoted helpers
+    never had one, so their skill test is "n/a" instead of a failure.
+  - *F2, parts* must be the parent's or restored in the same set, not a plain
+    add of the same set (the issue names only those two).
+  - *F2, order:* a compose edit listed before the import of its part waits for
+    it, as edits that fail only the skill-name check already do.
+  - *Repeat check:* a restored skill let through for a compose edit is dropped
+    as a repeat after all if no compose edit that uses it passes; the rest of
+    the set is then checked again without it.
+  - *Compose check:* what changes after every action (the step bar) counts on
+    neither side; a level that the parts' own actions cleared must be cleared
+    too. With no cell that called every part (always so for a part just
+    restored), a stand-in runs each part once in the start / middle / late
+    states, flagged `no_shared_cell`.
+- **A limit of the compose check, found while testing:** a part whose actions
+  changed nothing in the test cells (a move into a wall) is not missed if the
+  composed skill leaves it out. My first test composed "up, then left" where
+  left was blocked, and the version without "left" passed, correctly by the
+  rule. The test now uses two moves that both act.
+
+### 2026-12-27 — F3 on #23's episodes: no skill separates cleared from failed levels
+
+- `analysis/issue25_f3.py` -> `results/issue25/f3_issue23.md`. Evolution
+  episodes: ls20 45 (6 cleared Level 1), ft09 75 (5), vc33 55 (2). Level 2 was
+  reached by 13 and cleared by none, so it has no split.
+- The plain counts mislead: an episode that clears Level 1 leaves it early and
+  so calls everything less (ft09 `block_state`: 64 calls against 181). I added
+  calls per 10 actions, Fisher's test on called / not called and a permutation
+  test on the rate. The Meta LLM's section keeps the issue's counts only.
+- Of the 22 skill-levels with both groups in the evolution episodes, none has
+  p < 0.05. With the final check's episodes added, one does (vc33
+  `game_state`, rate, p = 0.04), about what chance gives over that many tests.
+- Left out: #23's control episodes. They played #18's harnesses, which cleared
+  Level 1 in 5 of 5 on ft09 and vc33, but with other prompts and other skills.
+
+### 2026-12-27 — Offline replay started; I overloaded the endpoint once
+
+- Inputs: ls20 round 15 (parent v1, 2 of 5 cleared), ft09 round 8 (parent v1,
+  no clear in the run yet, so split by score), vc33 round 14 (parent v6, 1 of
+  5). Each rebuilt input has exactly the length #23 recorded for the call it
+  sent; then the two sections and the new prompt lines are added (+6,200 to
+  +8,200 characters).
+- ft09 uses v1's *first* evaluation: the second came after round 10.
+- The flash model still answers HTTP 500, so the replay uses the 27B, as #23.
+- **Mistake:** I started with 12 calls at once (30,000 tokens in each). The
+  endpoint stopped answering even an 8-token request within 60 s. I stopped
+  my draw, the endpoint recovered at once (0.5 s), and it now runs with 5, as
+  #22's replay did. Finished outputs were kept.
+
 ## Open questions / risks
 
 - The Meta LLM may ignore the new edits; the offline replay measures that
