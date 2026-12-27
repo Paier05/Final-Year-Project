@@ -12,6 +12,7 @@ cell can observe is deterministic.
 
 from __future__ import annotations
 
+import collections.abc
 import hashlib
 import itertools
 import json
@@ -389,6 +390,21 @@ class SkillCounter:
     # unchanged can still return different values, and a cell that only prints
     # or stores a result would hide that from an action-only comparison.
     trace: list[tuple[str, str]] = field(default_factory=list)
+    # #25: calls made from inside another skill (they are in `calls` too), and
+    # one event per call, in the order the calls began: its depth (0 = called
+    # by the cell itself), the episode's action numbers taken inside it
+    # (first..last; none if last < first), its error, and whether it returned
+    # nothing ("none"), something empty ("empty") or a value ("value"); None =
+    # it never returned (the turn ended, a timeout, or it raised).
+    nested: dict[str, int] = field(default_factory=dict)
+    events: list[dict[str, Any]] = field(default_factory=list)
+    stack: list[str] = field(default_factory=list)
+    clock: Callable[[], int] = lambda: 0  # the actions used so far
+
+    def begin_cell(self) -> None:
+        """Before every cell: a timeout can end the last one anywhere, even
+        between a call's push and its pop."""
+        self.stack.clear()
 
     def snapshot(self) -> tuple[dict[str, int], dict[str, int]]:
         return dict(self.calls), dict(self.errors)
@@ -419,18 +435,39 @@ def install_skills(
 def _counted(name: str, fn: Callable[..., Any], counter: SkillCounter) -> Callable[..., Any]:
     def wrapper(*args: Any, **kwargs: Any) -> Any:
         counter.calls[name] = counter.calls.get(name, 0) + 1
+        if counter.stack:  # #25: called from inside another skill
+            counter.nested[name] = counter.nested.get(name, 0) + 1
+        event = {"skill": name, "depth": len(counter.stack), "first": counter.clock() + 1,
+                 "last": counter.clock(), "error": None, "returned": None}
+        counter.events.append(event)
+        counter.stack.append(name)
         try:
             result = fn(*args, **kwargs)
         except Exception as error:  # TurnOver/timeout are BaseException: not counted
             counter.errors[name] = counter.errors.get(name, 0) + 1
-            counter.last_error[name] = f"{type(error).__name__}: {error}"
+            counter.last_error[name] = event["error"] = f"{type(error).__name__}: {error}"
             counter.trace.append((name, f"raised {type(error).__name__}"))
             raise
+        finally:
+            if counter.stack:
+                counter.stack.pop()
+            event["last"] = counter.clock()
+        event["returned"] = _returned(result)
         counter.trace.append((name, fingerprint(result)))
         return result
 
     wrapper.skill_name = name  # type: ignore[attr-defined]
     return wrapper
+
+
+def _returned(value: Any) -> str:
+    if value is None:
+        return "none"
+    if isinstance(value, np.ndarray):
+        return "value" if value.size else "empty"
+    if isinstance(value, collections.abc.Sized):
+        return "value" if len(value) else "empty"
+    return "value"
 
 
 def fingerprint(value: Any) -> str:
@@ -455,7 +492,7 @@ def build_sandbox(
     api: EpisodeAPI, harness: Harness, time_limit_s: float
 ) -> tuple[Sandbox, SkillCounter, dict[str, str]]:
     sandbox = Sandbox(preload=api.preload(), time_limit_s=time_limit_s)
-    counter = SkillCounter()
+    counter = SkillCounter(clock=lambda: api.actions_used)
     failed = install_skills(sandbox, harness.skills, counter)
     return sandbox, counter, failed
 
@@ -756,6 +793,8 @@ def run_episode(
                 start_hash = frame_hash(api.grid)
                 start_frame = len(api.frames) - 1
                 calls_before, errors_before = counter.snapshot()
+                nested_before = dict(counter.nested)
+                counter.begin_cell()
                 cell = None
                 restored: list[str] = []
                 if code is not None and code.strip():
@@ -827,6 +866,11 @@ def run_episode(
                     "env_steps": len(api.turn_actions),
                     "wall_time_s": round(time.monotonic() - turn_started, 2),
                 }
+                nested = {k: v - nested_before.get(k, 0) for k, v in counter.nested.items()
+                          if v - nested_before.get(k, 0)}
+                if nested:
+                    # #25: how many of `skill_calls` came from inside another skill
+                    record["skill_calls_nested"] = nested
                 if restored:
                     record["restored_tools"] = restored
                 if record_text is not None:
