@@ -174,6 +174,7 @@ def one_check(game: str, index: int, out: str) -> str:
     from evolve.rejected import RejectedStore
     from evolve.state_change import StateChangeChecker
     from evolve.validate import validate
+    from scorer import for_game
 
     path = os.path.join(out, "outputs", f"{game}_{index:02d}.json")
     data = _read(path)
@@ -193,7 +194,7 @@ def one_check(game: str, index: int, out: str) -> str:
                 for entry in (json.loads(line) for line in handle if line.strip()):
                     if entry["round"] < s["round"]:
                         store.add(entry)
-            states = StateChangeChecker(cfg, episodes)
+            states = StateChangeChecker(cfg, episodes, for_game(cfg["game"]).read_state)
             archive = {e["id"]: e for e in _read(os.path.join(out, f"input_{game}.json"))["entries"]}
             _child, passed, dropped, info = validate(
                 s["parent"], edits, episodes, cfg, "replay", s["round"], log=lambda _m: None, rejected=store,
