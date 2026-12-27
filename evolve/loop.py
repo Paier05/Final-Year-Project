@@ -40,6 +40,11 @@ Issue #18 (config `measures: true`): after every gate, the per-round and
 per-run measures (evolve/measures.py) and the `best@rS` snapshots (config
 `snapshots`) are written into archive.json. They are rebuilt from the run's
 files each time, so a cut between the gate and that write loses nothing.
+
+Issue #25 (Fix F, evolve/fix_f.py, by the config's `fix_f`): Analyze adds the
+SKILL ARCHIVE and SKILLS IN CLEARED VS FAILED LEVELS sections (the archive
+file <root>/skill_archive.jsonl is rebuilt before it and after every gate),
+Validate gets the archive's entries and the compose check.
 """
 
 from __future__ import annotations
@@ -58,8 +63,9 @@ from evolve import measures as measures_mod
 from evolve import levels
 from evolve.action_loop import EpisodeOutcome, frames_path, read_records, run_episode, trajectory_path
 from evolve.checkpoint import Checkpoint, StopRun, move_partial, read_json, write_json_atomic
+from evolve.compose import ComposeChecker
 from evolve.factcheck import FactChecker
-from evolve import fix_c, fix_d
+from evolve import fix_c, fix_d, fix_f
 from scorer import for_game, parts_disclosed
 from evolve.harness import Harness, load_harness
 from evolve.propose import clear_block_on, meta_edits, rule_edits
@@ -221,6 +227,22 @@ def _state_change_lines(item: dict[str, Any]) -> list[str]:
     return lines
 
 
+def _compose_lines(item: dict[str, Any]) -> list[str]:
+    outcome = item.get("compose") or {}
+    if not outcome:
+        return []
+    flags = f"; flags: {', '.join(outcome['flags'])}" if outcome["flags"] else ""
+    lines = [f"  - compose check: {outcome['summary']} (called with {outcome['call']}; {outcome['env_steps']} env "
+             f"steps{flags})"]
+    for state in outcome.get("states") or []:
+        where = f"seed {state['seed']} turn {state['turn']}" if state.get("turn") is not None else state["where"]
+        lines.append(f"    - {where}, Level {state.get('level')}: {state['verdict']}"
+                     + (f" ({state['why']})" if state.get("why") else "")
+                     + (f"; {state['cells']} cells changed, {state['original_cells']} by the "
+                        f"{'parts' if state.get('matched') else 'original cell'}" if "cells" in state else ""))
+    return lines
+
+
 def changelog_section(harness: Harness, passed: list[dict[str, Any]], dropped: list[dict[str, Any]]) -> str:
     lines = [f"## {harness.version} (parent {harness.parent or '-'}, round {harness.round_index}) — {_now()}"]
     started = next((e for e in harness.edits if e.get("source") == "start-harness"), None)  # #22, Run B
@@ -233,9 +255,12 @@ def changelog_section(harness: Harness, passed: list[dict[str, Any]], dropped: l
         flag = " **UNVERIFIABLE**" if (p.get("factcheck") or {}).get("verdict") == "unverifiable" else ""
         if (p.get("state_change") or {}).get("verdict") == "unverifiable":
             flag += " **STATE-CHANGE UNVERIFIABLE**"
+        if (p.get("compose") or {}).get("verdict") == "unverifiable":
+            flag += " **COMPOSE CHECK UNVERIFIABLE**"
         lines.append(f"- `{p['id']}` [{p['source']}]{flag} {p['what']} — {p['rationale']}".rstrip(" —"))
         lines.extend(_factcheck_lines(p))
         lines.extend(_state_change_lines(p))
+        lines.extend(_compose_lines(p))
     if not passed:
         lines.append("- (none)")
     lines.append(f"Dropped at Validate ({len(dropped)}):")
@@ -244,6 +269,7 @@ def changelog_section(harness: Harness, passed: list[dict[str, Any]], dropped: l
         lines.extend(_factcheck_lines(d))
         lines.extend(_missing_name_lines(d))
         lines.extend(_state_change_lines(d))
+        lines.extend(_compose_lines(d))
     if not dropped:
         lines.append("- (none)")
     return "\n".join(lines)
@@ -484,6 +510,7 @@ def run(
     if fix["cite_check"] and not use_factcheck:
         log("warning: fix_c.cite_check needs the fact-check's claims; with the fact-check off no edit is checked")
     fixd = fix_d.flags(cfg)  # #22
+    fixf = fix_f.flags(cfg)  # #25
     store = RejectedStore(os.path.join(paths.root, STORE_FILE)) if validate_cfg.get("repeat_check") else None
     if fixd["claims_review"] and store is None:
         log("warning: fix_d.claims_review logs to rejected_edits.jsonl, which only the repeat check keeps; "
@@ -505,6 +532,10 @@ def run(
             added = sync_rejected(store, paths.root, archive, lambda name: load_harness(name, paths.harnesses))
             if added:
                 log(f"  rejected-edit store: {added} new, {len(store.entries)} in all")
+
+    def sync_archive() -> None:
+        if fixf["skill_archive"]:  # #25: with the gate's result of the last version
+            fix_f.refresh_archive(paths.root, archive["versions"], paths.harnesses)
 
     def stage(round_index: int, name: str, parent: str | None, work: Callable[[], Any]) -> Any:
         """Run one stage as a checkpointed unit: not started if it will not
@@ -552,6 +583,7 @@ def run(
     else:
         recovered(0, "evaluate")
         recovered(0, "gate")
+    sync_archive()
     record_measures()
 
     # #23: round 0 with episodes near the time limit stops the run before
@@ -604,6 +636,8 @@ def run(
                 if use_section:
                     data = rejected_since_parent(archive, paths.root, parent, parent_entry)
                     built["rejected_since_parent"] = {"data": data, "text": render_section(data)}
+                if any(fixf.values()):  # #25
+                    built["fix_f"] = fix_f.sections(paths.root, archive["versions"], paths.harnesses, parent, cfg)
                 _write_json(report_path, built)
                 return built
 
@@ -678,9 +712,13 @@ def run(
                     if use_state_change:
                         states = StateChangeChecker(cfg, episodes, for_game(cfg["game"]).read_state)
                     cites = fix_c.CiteChecker(report) if fix["cite_check"] else None
+                    composes = ComposeChecker(cfg, episodes, states.regions if states else None) \
+                        if fixf["compose"] else None  # #25
                     _child, passed, dropped, info = validate(parent, raw, episodes, cfg, version, round_index,
                                                              log, factchecker=checker, rejected=store,
-                                                             state_checker=states, cite_checker=cites)
+                                                             state_checker=states, cite_checker=cites,
+                                                             skill_archive=fix_f.archive_entries(paths.root, cfg),
+                                                             compose_checker=composes)
                     over_cap = (meta or {}).get("over_cap") or []
                     for i, extra in enumerate(over_cap, start=1):
                         where = extra.get("name") or extra.get("index") or extra.get("indices")
@@ -705,6 +743,10 @@ def run(
                     cc = checked["info"]["cite_check"]
                     extra += (f"; cite check: {cc['cited']} cited, {cc['uncited']} dropped as uncited_claim, "
                               f"{cc['not checked']} not checked")
+                if "compose" in checked["info"]:
+                    cc = checked["info"]["compose"]
+                    extra += (f"; compose check: {cc['checked']} composed skills checked, {cc['dropped']} dropped, "
+                              f"{cc['unverifiable']} unverifiable, {cc['env_steps']} env steps")
                 log(f"  3 validate: {len(checked['passed'])} passed, {len(checked['dropped'])} dropped "
                     f"(skill-name check: {names['edits_checked']} edits checked, "
                     f"{names['edits_rejected']} rejected{extra})")
@@ -789,6 +831,7 @@ def run(
         decision, parent_after = stage(round_index, "gate", parent_name, do_gate)
         log(f"  5 gate: {decision['decision']} ({decision['reason']}); parent is now {parent_after}")
         sync_store()  # a rejected version's edits
+        sync_archive()
         record_measures()
 
     sync_store()
@@ -831,6 +874,9 @@ def _slim(items: list[dict[str, Any]]) -> list[dict[str, Any]]:
         if isinstance(edit, dict):
             slim["op"] = edit.get("op")
             slim["target"] = edit.get("target")
+            for key in ("from_archive", "parts"):  # #25
+                if edit.get(key):
+                    slim[key] = edit[key]
         facts = item.get("factcheck") or {}
         if facts:
             slim["factcheck_verdict"] = facts.get("verdict")

@@ -51,6 +51,10 @@ Issue #23 (episodes played past Level 1), added to a version's efficiency as
     end reasons                how each episode ended
 "tokens_per_clear" etc. above stay about Level 1 (`solved` = Level 1 cleared;
 #18's episodes ended there, so its "per clear" numbers compare with these).
+Issue #25 (config `fix_f`): per round, `fix_f` (evolve/fix_f.py): edits by
+type, archive imports and compose edits included, and the size of the two new
+sections of the Meta input; per version with a composed skill in its harness,
+`composed`: the player's own calls to it and to its parts, per level.
 The run summary's blocks follow the snapshots (#23: 1-5, 6-10, 11-15,
 16-20; #18: 1-5, 6-10).
 """
@@ -63,13 +67,14 @@ import statistics
 from collections import Counter
 from typing import Any
 
+from evolve import fix_f
 from evolve.checkpoint import read_json
 from evolve.harness import CORE_PROMPTS, Harness, load_harness
 
 # Validate's drop stages (evolve/validate.py), in check order. A merge that
 # fails its replay is "merge-eq"; "propose" = over the per-round edit cap.
 DROP_CHECKS = ("repeat", "applies", "static tests", "skill-name check", "load test", "replay", "merge-eq",
-               "skill test", "fact-check", "state-change", "propose")
+               "skill test", "fact-check", "state-change", "compose_weaker", "propose")
 PLATEAU_WINDOW = 3
 
 
@@ -296,6 +301,8 @@ def refresh(archive: dict[str, Any], root: str, cfg: dict[str, Any],
         entry["efficiency"] = efficiency(entry["episodes"])
         if os.path.exists(os.path.join(harness_root, entry["version"], "manifest.json")):
             entry["harness_size"] = harness_size(load_harness(entry["version"], harness_root), cfg)
+    if any(fix_f.flags(cfg).values()):  # #25
+        fix_f.record_measures(archive, root)
     completed = (state or {}).get("completed") or []
     last_accepted = last_improved = None
     previous_best = None
@@ -340,6 +347,8 @@ def refresh(archive: dict[str, Any], root: str, cfg: dict[str, Any],
             "last_improvement_round": last_improved,
             "wall_s": round_wall_s(completed, index),
         }
+        if any(fix_f.flags(cfg).values()):
+            row["measures"]["fix_f"] = fix_f.round_measures(attempts, analysis)
     archive["summary"] = run_summary(archive, cfg, state)
     return archive
 

@@ -22,7 +22,7 @@ import json
 import re
 from typing import Any
 
-from evolve import fix_c, fix_d
+from evolve import fix_c, fix_d, fix_f
 from evolve.edits import RESERVED_NAMES
 from evolve.action_loop import action_record_cfg
 from evolve.harness import Harness, api_doc
@@ -203,7 +203,7 @@ Each edit is one of:
  {{"op":"edit","target":"skill","name":N,"content":SOURCE,"test":CODE,"rationale":R}}
  {{"op":"delete","target":"skill","name":N,"rationale":R}}
  {{"op":"merge","target":"skill","names":[A,B],"name":N,"content":SOURCE,"test":CODE,"rationale":R}}
- {{"op":"add","target":"prompt","name":KEY,"content":TEXT,"rationale":R}}
+{fix_f_format} {{"op":"add","target":"prompt","name":KEY,"content":TEXT,"rationale":R}}
  {{"op":"edit","target":"prompt","name":KEY,"content":FULL_NEW_TEXT,"rationale":R}}
  {{"op":"delete","target":"prompt","name":KEY,"rationale":R}}
  {{"op":"add","target":"step","index":I,"content":TEXT,"rationale":R}}   (inserted before current step I; use n+1 to append)
@@ -220,7 +220,7 @@ GUIDANCE
   change it in a way that addresses why it failed.
 - Facts about this game that the evidence establishes (what an action does,
   where things are) are fair to write down; guesses presented as facts are not.
-"""
+{fix_f_guidance}"""
 
 # The SCORE paragraph. ls20's (#12/#14) names the goal's conditions and their
 # weights; the text the Meta LLM reads for ls20 is unchanged by #15.
@@ -332,6 +332,8 @@ def _compact_report(report: dict[str, Any]) -> dict[str, Any]:
     compact.pop("clear_blocks", None)
     # #20: the episode sections go in as text, after the frame evidence.
     compact.pop("episode_sections", None)
+    # #25: the skill archive and F3 go in as text, after them.
+    compact.pop("fix_f", None)
     helpers = []
     for helper in report["inline_helpers"][:6]:
         item = {k: v for k, v in helper.items() if k != "key"}
@@ -372,6 +374,7 @@ def meta_messages(report: dict[str, Any], parent: Harness, cfg: dict[str, Any]) 
         max_edits=meta["max_edits"],
         claims_line=fix_d.FORMAT_LINE.format() if review else "",
         **issue16_texts(cfg),
+        **fix_f.meta_texts(cfg),
     )
     if fix_c.flags(cfg)["precedence"]:  # #20, C1: the same paragraph every round
         system += "\n" + fix_c.PRECEDENCE + "\n"
@@ -387,6 +390,7 @@ def meta_messages(report: dict[str, Any], parent: Harness, cfg: dict[str, Any]) 
         f"{json.dumps(_compact_report(report), indent=1, ensure_ascii=False)}\n\n"
         f"{(report.get('frame_evidence') or {}).get('text') or 'FRAME EVIDENCE: not available.'}\n\n"
         + (f"{report['episode_sections']['text']}\n\n" if report.get("episode_sections") else "")
+        + "".join(f"{text}\n\n" for text in fix_f.section_texts(report))
         + (f"{report['rejected_since_parent']['text']}\n\n" if report.get("rejected_since_parent") else "")
         + "Propose your edits now. JSON only."
     )
