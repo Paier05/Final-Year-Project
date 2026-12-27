@@ -1007,3 +1007,36 @@ some hits only ask the question or deny it, so read these as rough):
   on ft09 (3 clears in 65 evolution episodes) and vc33 (2 in 55). They hold
   knowledge of this one level, which #23 did not find again from v0. On Level
   2 that knowledge gave nothing: 0 of 10 cleared.
+
+### 2026-12-27 18:49 — Part 18 done: vc33's final check finished, v14 best on new seeds; last round running
+
+- **Part 18 = 76988 COMPLETED** 14:20–18:03 (3 h 43 min), 0 failed model
+  calls. **Part 19 = 77003** running since 18:03: ft09 round 15 (v15), the
+  last, and the final check of ft09's v1.
+- **ft09 round 14:** v14 0.3500, cost 0.2801, gate 0.2099, worst 0.0767, 0/5:
+  rejected. v15 adds `read_all_grids` again, the sixth version in a row (v10–v15);
+  the same skill has scored 0.35 to 0.70 so far.
+- **Final check vc33 finished (seeds 6–10):**
+
+| version | progress | Level 1 | tokens per episode |
+|---|---|---|---|
+| v0 | 0.2667 | 1/5 (@155) | 1,183,608 |
+| v5 (best@r5) | 0.0667 | 0/5 | 806,855 |
+| v6 (best@r10) | 0.0667 | 0/5 | 800,159 |
+| **v14 (best@r15)** | **0.6000** | **2/5** (@247, @395) | 1,060,223 |
+| control, #18 v10 | 1.0000 | 5/5 (@3) | 631,827 |
+
+- **v14 is the first evolved version of this run that beats v0 on new seeds**
+  (+0.33, one clear more). Five episodes each: still weak evidence. Both
+  clears come late, after 4 and 7 lost attempts, by repeated clicks on the
+  button at x 61, y 33. One reached Level 2 and spent 153 moves there without a
+  clear.
+- **Final check ft09, v0:** 0.4000, 0/5. v1 is being played.
+- **Is another run needed?** Only if v15 replaces v1. One of v15's five
+  episodes had cleared Level 1 at 18:48; one clear with 0.75 in the other four
+  would be enough. The entry of 02:40 said about two clears: 0.80 is just
+  above the 0.05 margin.
+- **Job 77016**, `afterany:77003`, conditional: it plays v15 on seeds 6–10
+  through `config_final_late_23.yaml` (a07364f, root `runs/final_check_v8_late`)
+  if `best@r15` in the archive is v15, else it ends at once. Both outcomes
+  tried locally with the stub player.
