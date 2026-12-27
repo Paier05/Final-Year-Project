@@ -359,6 +359,9 @@ def main() -> None:
     from scorer import tests23 as selftest23
 
     selftest23.main()
+    from scorer import tests25 as selftest25
+
+    selftest25.main()
     print("all self-tests passed")
 
 
