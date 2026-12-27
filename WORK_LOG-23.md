@@ -975,3 +975,35 @@ some hits only ask the question or deny it, so read these as rough):
   (`runs/final_check_v8_early`) differ; seeds, budget, model and harnesses are
   the same. best@r15 is played afterwards if a new version wins. Tried with
   the stub player on a copy of the run: 10 lines, v0 and v1.
+
+### 2026-12-27 16:02 — Part 17 done: ft09's control clears Level 1 in 5 of 5; part 19 queued
+
+- **Part 17 = 76987 COMPLETED** 10:37–14:20 (3 h 43 min), 0 failed model
+  calls. **Part 18 = 76988** running since 14:20 (ft09 round 14, final check
+  vc33 v14 and ft09 v0). **Part 19 = job 77003**, `afterany:76988`: ft09 round
+  15, the last one, and the final check of ft09's v1.
+- **ft09 round 13:** v13 0.6500, cost 0.2758, gate 0.5121 (v1 0.6040), worst
+  0.3491, 0/5: rejected. v14 adds `read_all_grids` again, the fifth version in
+  a row.
+- **Final check vc33, seeds 6–10:** v6 (best@r10) 0.0667, 0/5, as v5; v0 has
+  0.2667, 1/5. v6 had been accepted on 0.20 against 0.13, resting on one
+  cleared seed; that gain does not hold on new seeds.
+- **Control ft09 (#18 v8, seeds 6–10):** progress 1.0000, **Level 1 cleared
+  5/5** at moves 40, 42, 65, 95 and 108. Its prompt names the goal (match the
+  inner blocks to the reference pattern on the left) and its skills read that
+  pattern at fixed coordinates. #18's own final check had 4/5.
+- **Level 2 after those clears: 0/5.** The player made 1–10 moves in 73–120
+  turns there; 68–119 of the turns had no move at all. The skill still reads
+  the Level 1 places. Human baseline for ft09's Level 2: 12 moves.
+- **The control so far (complete):**
+
+| game | #18's harness | progress | Level 1 | Level 2 |
+|---|---|---|---|---|
+| ls20 | v0 | 0.6685 | 0/5 | not reached |
+| ft09 | v8 | 1.0000 | 5/5 | 0/5 |
+| vc33 | v10 | 1.0000 | 5/5 | 0/5 |
+
+- **For the final report:** on Level 1 #18's harnesses are far ahead of #23's
+  on ft09 (3 clears in 65 evolution episodes) and vc33 (2 in 55). They hold
+  knowledge of this one level, which #23 did not find again from v0. On Level
+  2 that knowledge gave nothing: 0 of 10 cleared.
