@@ -49,6 +49,18 @@ passed. An edit is kept only if every check that applies to it passes:
    or rule must cite, in its rationale, a step or a line of the measured
    facts the Meta LLM was shown; one that cites nothing that exists is
    dropped as `uncited_claim` (evolve/fix_c.py).
+11. **compose check** (#25, Fix F, only if the config turns it on) -- last,
+   for a compose edit, which also passes every check an add of a new skill
+   does: the composed skill must call every listed part (a static test) and
+   must not be weaker than its parts in the states where the player used
+   them (evolve/compose.py); else it is dropped as `compose_weaker`.
+
+#25 also adds a skill restored from the archive (`from_archive`), checked like
+any other add. The repeat check would drop one from a rejected version; it is
+let through when a compose edit of the same set uses it as a part, and dropped
+as a repeat after all if no such compose edit passes (the set is then
+validated again without it). A compose edit that comes before the add of its
+part waits for it, as an edit that fails only the skill-name check does.
 """
 
 from __future__ import annotations
@@ -57,7 +69,8 @@ import ast
 from typing import Any, Callable
 
 from evolve.action_loop import action_record_cfg, build_sandbox
-from evolve.edits import EditError, Workspace, apply_edit, describe, normalise
+from evolve import compose as compose_mod
+from evolve.edits import COMPOSE, EditError, MissingPart, Workspace, apply_edit, describe, normalise
 from evolve.factcheck import FactChecker, meta_facing_reason
 from evolve.fix_c import CiteChecker
 from evolve.harness import Harness
@@ -125,6 +138,10 @@ def static_tests(harness: Harness, edit: dict[str, Any], cfg: dict[str, Any]) ->
             return False, "skill has no docstring (the player only sees signature + docstring)"
         if len(source.strip().splitlines()) > int(limits["max_skill_lines"]):
             return False, f"skill longer than {limits['max_skill_lines']} lines"
+        if op == COMPOSE:  # #25
+            ok, message = compose_mod.static_check(edit)
+            if not ok:
+                return False, message
     if target == "prompt":
         for key, text in harness.prompts.items():
             if len(text) > int(limits["max_prompt_chars"]):
@@ -180,7 +197,7 @@ def replay_test(
     op, name = edit["op"], edit.get("name")
     # Adding a function, deleting an unused one and merging equivalent ones
     # must not change behaviour at all. Only an edit may, on purpose.
-    must_match = op in ("add", "delete", "merge")
+    must_match = op in ("add", "delete", "merge", COMPOSE)
     detail: dict[str, Any] = {"episodes": []}
     exercised = 0
     for episode in episodes:
@@ -234,6 +251,8 @@ def skill_test(
         return True, "n/a"
     test = edit.get("test")
     if not test or not str(test).strip():
+        if edit.get("from_archive"):  # #25: a v0 skill or a promoted helper never had one
+            return True, "n/a (restored from the archive, which has no test for it; it was played as it is)"
         return False, "no test snippet provided"
     for label, prefix in states:
         api = api_at_state(prefix, cfg)
@@ -261,6 +280,8 @@ def validate(
     rejected: RejectedStore | None = None,
     state_checker: StateChangeChecker | None = None,
     cite_checker: CiteChecker | None = None,
+    skill_archive: dict[str, dict[str, Any]] | None = None,
+    compose_checker: "compose_mod.ComposeChecker | None" = None,
 ) -> tuple[Harness, list[dict[str, Any]], list[dict[str, Any]], dict[str, Any]]:
     ws = Workspace.from_parent(parent, version, round_index)
     threshold = float((cfg.get("rules") or {}).get("reject_similarity", DEFAULT_SIMILARITY))
@@ -280,27 +301,46 @@ def validate(
         edit_id = f"r{round_index}-e{index}"
         source = raw.get("source", "meta") if isinstance(raw, dict) else "meta"
         try:
-            edit = normalise(raw, source)
+            edit = normalise(raw, source, archive=skill_archive, compose=compose_checker is not None)
             edit["id"] = edit_id
         except EditError as error:
             dropped.append({"id": edit_id, "source": source, "what": str(raw)[:120],
                             "stage": "applies", "reason": f"malformed: {error}", "edit": raw})
             edit = None
-        if edit is not None and rejected is not None:
-            # Repeats go first: a rejected edit is not re-tested (#16).
-            found = rejected.match(edit, parent, threshold)
-            if found is not None:
-                earlier, score = found
-                reason = (f"repeats rejected edit {earlier['id']} (round {earlier['round']}, "
-                          f"{earlier['rejected_by'].split(':')[0]}); similarity {score:.2f}")
-                log(f"    drop {edit_id} [{source}] {describe(edit)}: {reason}")
-                dropped.append({"id": edit_id, "source": source, "what": describe(edit), "stage": "repeat",
-                                "reason": reason, "edit": edit, "repeat_of": earlier["id"],
-                                "similarity": round(score, 4), "checks": [{"check": "repeat", "result": reason}]})
-                repeats.append({"id": edit_id, "repeat_of": earlier["id"], "similarity": round(score, 4),
-                                "earlier_rejected_by": earlier["rejected_by"]})
-                edit = None
         normalised.append((edit_id, source, raw, edit))
+
+    def drop_repeat(edit: dict[str, Any], found: tuple[dict[str, Any], float], note: str = "") -> None:
+        earlier, score = found
+        reason = (f"repeats rejected edit {earlier['id']} (round {earlier['round']}, "
+                  f"{earlier['rejected_by'].split(':')[0]}); similarity {score:.2f}{note}")
+        log(f"    drop {edit['id']} [{edit['source']}] {describe(edit)}: {reason}")
+        dropped.append({"id": edit["id"], "source": edit["source"], "what": describe(edit), "stage": "repeat",
+                        "reason": reason, "edit": edit, "repeat_of": earlier["id"],
+                        "similarity": round(score, 4), "checks": [{"check": "repeat", "result": reason}]})
+        repeats.append({"id": edit["id"], "repeat_of": earlier["id"], "similarity": round(score, 4),
+                        "earlier_rejected_by": earlier["rejected_by"]})
+
+    # Repeats go first: a rejected edit is not re-tested (#16). #25: compose
+    # edits are looked at before archive imports, which they can exempt.
+    exempt: dict[str, tuple[dict[str, Any], float]] = {}
+    let_through: list[str] = []
+    if rejected is not None:
+        for imports in (False, True):
+            for i, (edit_id, source, raw, edit) in enumerate(normalised):
+                if edit is None or bool(edit.get("from_archive")) != imports:
+                    continue
+                found = rejected.match(edit, parent, threshold)
+                if found is None:
+                    continue
+                if imports and any(e is not None and e["op"] == COMPOSE and edit["name"] in e["parts"]
+                                   for *_x, e in normalised):
+                    exempt[edit_id] = found
+                    let_through.append(edit_id)
+                    log(f"    {edit_id} {describe(edit)} repeats {found[0]['id']}: let through as a part of a compose "
+                        "edit of this set")
+                    continue
+                drop_repeat(edit, found)
+                normalised[i] = (edit_id, source, raw, None)
     if factchecker is not None:
         # One extraction call for every edit of this attempt.
         factchecker.prepare([e for *_x, e in normalised if e is not None])
@@ -310,6 +350,9 @@ def validate(
     names_parent = skill_names.check_harness(parent)
     names_checked: list[str] = []
     names_rejected: list[dict[str, Any]] = []
+
+    # #25: the names a waiting compose edit may still get from this set
+    importing = {e["name"] for *_x, e in normalised if e is not None and e.get("from_archive")}
 
     def attempt(base: Workspace, edit: dict[str, Any]) -> dict[str, Any]:
         """Run every check for one edit on top of `base`. `trial` in the
@@ -323,6 +366,8 @@ def validate(
 
         try:
             apply_edit(trial, edit)
+        except MissingPart as error:
+            return fail("applies", str(error)) | {"waits": set(error.names) <= importing}
         except EditError as error:
             return fail("applies", str(error))
         checks.append({"check": "applies", "result": "ok"})
@@ -376,7 +421,17 @@ def validate(
             checks.append({"check": "state-change", "result": outcome["summary"]})
             if outcome["verdict"] == "no change":
                 return fail("state-change", outcome["summary"])
+        if edit["op"] == COMPOSE and compose_checker is not None:  # #25
+            outcome = compose_checker.check(edit, trial.harness, baselines, states,
+                                            int(longest.get("seed") or longest["episode"]))
+            out["compose"] = outcome
+            checks.append({"check": "compose", "result": outcome["summary"]})
+            if outcome["verdict"] == "weaker":
+                return fail(compose_mod.STAGE, outcome["summary"])
         return out | {"ok": True, "trial": trial}
+
+    def waits(result: dict[str, Any]) -> bool:
+        return not result["ok"] and (result["stage"] == "skill-name check" or bool(result.get("waits")))
 
     def settle(edit_id: str, source: str, edit: dict[str, Any], result: dict[str, Any]) -> None:
         what = describe(edit)
@@ -389,6 +444,7 @@ def validate(
                            "rationale": edit.get("rationale", ""), "checks": result["checks"],
                            "replay_detail": result["detail"], "factcheck": facts,
                            **({"state_change": result["state_change"]} if result.get("state_change") else {}),
+                           **({"compose": result["compose"]} if result.get("compose") else {}),
                            **({"cite_check": result["cite"]} if result.get("cite") else {})})
             return
         log(f"    drop {edit_id} [{source}] {what}: {result['reason']}")
@@ -400,45 +456,80 @@ def validate(
             item["state_change"] = result["state_change"]
         if result.get("cite"):
             item["cite_check"] = result["cite"]
+        if result.get("compose"):
+            item["compose"] = result["compose"]
         if result["stage"] == "skill-name check":
             item["missing_names"] = result["missing"]
             names_rejected.append({"id": edit_id, "source": source, "what": what,
                                    "missing": result["missing"]})
         dropped.append(item)
 
-    # First pass, in order. An edit that fails only the skill-name check waits:
-    # a later edit of the same set may add the skill it names, or remove the
-    # text that names the skill it deletes.
-    waiting: list[tuple[str, str, dict[str, Any], dict[str, Any]]] = []
-    for edit_id, source, _raw, edit in normalised:
-        if edit is None:
-            continue
-        result = attempt(ws, edit)
-        if not result["ok"] and result["stage"] == "skill-name check":
-            log(f"    hold {edit_id} [{source}] {describe(edit)}: {result['reason']} "
-                "(retried after the other edits)")
-            waiting.append((edit_id, source, edit, result))
-            continue
-        if result["ok"]:
-            ws = result["trial"]
-        settle(edit_id, source, edit, result)
-    # Retry the waiting edits until none of them newly passes.
-    progress = True
-    while waiting and progress:
-        progress = False
-        for item in list(waiting):
-            edit_id, source, edit, _old = item
+    def sweep(ws: Workspace) -> Workspace:
+        # First pass, in order. An edit that fails only the skill-name check
+        # waits: a later edit of the same set may add the skill it names, or
+        # remove the text that names the skill it deletes. So does a compose
+        # edit whose part the set restores later (#25).
+        waiting: list[tuple[str, str, dict[str, Any], dict[str, Any]]] = []
+        for edit_id, source, _raw, edit in normalised:
+            if edit is None:
+                continue
             result = attempt(ws, edit)
-            if not result["ok"] and result["stage"] == "skill-name check":
-                waiting[waiting.index(item)] = (edit_id, source, edit, result)
+            if waits(result):
+                log(f"    hold {edit_id} [{source}] {describe(edit)}: {result['reason']} "
+                    "(retried after the other edits)")
+                waiting.append((edit_id, source, edit, result))
                 continue
             if result["ok"]:
                 ws = result["trial"]
-                progress = True
-            waiting.remove(item)
             settle(edit_id, source, edit, result)
-    for edit_id, source, edit, result in waiting:
-        settle(edit_id, source, edit, result)
+        # Retry the waiting edits until none of them newly passes.
+        progress = True
+        while waiting and progress:
+            progress = False
+            for item in list(waiting):
+                edit_id, source, edit, _old = item
+                result = attempt(ws, edit)
+                if waits(result):
+                    waiting[waiting.index(item)] = (edit_id, source, edit, result)
+                    continue
+                if result["ok"]:
+                    ws = result["trial"]
+                    progress = True
+                waiting.remove(item)
+                settle(edit_id, source, edit, result)
+        for edit_id, source, edit, result in waiting:
+            settle(edit_id, source, edit, result)
+        return ws
+
+    # #25: a restored skill let through the repeat check only as a part of a
+    # compose edit goes if no compose edit that uses it passed. The rest of the
+    # set is then checked again from the start: it was checked on top of it.
+    start, dropped_before = ws, list(dropped)
+    counts = [(c, len(c.results)) for c in (state_checker, compose_checker) if c is not None]
+    while True:
+        ws = sweep(start)
+        orphans = [p["edit"] for p in passed if p["id"] in exempt and not any(
+            q["edit"]["op"] == COMPOSE and p["edit"]["name"] in q["edit"]["parts"] for q in passed)]
+        if not orphans:
+            break
+        names = {e["name"] for e in orphans}
+        # The compose edits that would have used it keep the reason they were
+        # dropped for; without the restored skill they could only fail again.
+        kept = [d for d in dropped if isinstance(d.get("edit"), dict) and d["edit"].get("op") == COMPOSE
+                and names & set(d["edit"].get("parts") or []) and d not in dropped_before]
+        gone = {e["id"] for e in orphans} | {d["id"] for d in kept}
+        passed.clear()
+        dropped[:] = dropped_before + kept
+        names_checked.clear()
+        names_rejected.clear()
+        for checker, n in counts:
+            checker.results[n:] = [r for r in checker.results[n:] if r["id"] in {d["id"] for d in kept}]
+        for edit in orphans:
+            drop_repeat(edit, exempt.pop(edit["id"]), "; no compose edit that uses it passed")
+        dropped_before = list(dropped)
+        counts = [(c, len(c.results)) for c, _n in counts]
+        normalised[:] = [(i, s, r, None if i in gone else e) for i, s, r, e in normalised]
+        log("    checking the rest of the edit set again without it")
 
     child = ws.harness
     child.edits = [
@@ -459,8 +550,12 @@ def validate(
     if rejected is not None:
         info["repeat"] = {"store_entries": len(rejected.entries), "threshold": threshold,
                           "edits_dropped": len(repeats), "repeats": repeats}
+        if let_through:  # #25: archive imports a compose edit used as a part
+            info["repeat"]["exempt"] = [{"id": i, "kept": i in exempt} for i in let_through]
     if state_checker is not None:
         info["state_change"] = state_checker.info()
     if cite_checker is not None:
         info["cite_check"] = cite_checker.info()
+    if compose_checker is not None:
+        info["compose"] = compose_checker.info()
     return child, passed, dropped, info

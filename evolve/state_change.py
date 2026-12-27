@@ -79,7 +79,7 @@ def takes_actions(harness: Harness, name: str) -> bool:
 
 
 def applies_to(edit: dict[str, Any], harness: Harness) -> bool:
-    return (edit["target"] == "skill" and edit["op"] in ("add", "edit", "merge")
+    return (edit["target"] == "skill" and edit["op"] in ("add", "edit", "merge", "compose")
             and takes_actions(harness, edit.get("name") or ""))
 
 
