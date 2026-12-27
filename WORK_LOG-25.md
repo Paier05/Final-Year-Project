@@ -150,6 +150,21 @@ run in 6-hour parts on TC1, the final check, the report, the PR.
 - My replay script first lacked an argument of the state-change check; the
   one output it hit was checked again after the fix.
 
+### 2026-12-27 — Smoke job passed; parts 1 and 2 submitted
+
+- Smoke job 77038 (commit 987d0d3, 20 min 7 s, exit 0): test suite and all
+  preflight checks passed for ls20, ft09 and vc33; 0 files changed in the
+  earlier runs' directories. ls20 has no forced Level-1 clear (no scripted
+  solution in the tests); ft09 and vc33 cover that check.
+- Part 1 = job 77048, started 23:31 on TC1N04. Part 2 = job 77049, chained
+  with `--dependency=afterany:77048` because the owner asked for one more job
+  so that the run goes on overnight. The endpoint gave HTTP 200 twice (0.5 s)
+  just before. Nobody reads the endpoint before part 2 starts; the runner's
+  own model check at the start of a part covers it.
+- **Decision:** the Meta prompt stays as the issue has it. I raised the replay
+  result with the owner; no change was asked for. If it changes later, round 0
+  stays valid and rounds from 1 on would be replayed.
+
 ## Open questions / risks
 
 - The Meta LLM may ignore the new edits; the offline replay measures that
