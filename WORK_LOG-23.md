@@ -929,3 +929,49 @@ some hits only ask the question or deny it, so read these as rough):
   same harness moves by 0.13 between runs. (#18's budget was different.)
 - **For the final report:** compare #23's versions with the control only on
   seeds 6–10 (final check), not with the seeds 1–5 values above.
+
+### 2026-12-27 10:40 — Parts 15 and 16 done: ls20's final check finished; parts 17 and 18 queued
+
+- **76950 COMPLETED** 01:35–05:18, **76969 COMPLETED** 05:18–09:01, 0 failed
+  model calls in both. The queue was empty from 09:01 until 10:37.
+- **ft09 rounds 11 and 12**, gated against the re-measured v1 (progress 0.75,
+  cost 0.2920, gate 0.6040, worst 0.5861):
+
+| version | progress | cost | gate | worst | turns | Level 1 | gate decision |
+|---|---|---|---|---|---|---|---|
+| v11 | 0.7000 | 0.2735 | 0.5632 | 0.3623 | 128 | 1/5 (s1 @86) | rejected |
+| v12 | 0.7000 | 0.2822 | 0.5589 | 0.3513 | 146 | 0/5 | rejected |
+
+  v11's cleared episode then made 12 moves in 101 turns on Level 2.
+- **The proposals go round in circles:** v10, v11, v12 and v13 all add a skill
+  called `read_all_grids`. The repeat check drops the rule edits that repeat,
+  but lets the Meta LLM's rewrites of the same skill through.
+- **Final check, seeds 6–10:**
+
+| game | version | progress | Level 1 | tokens per episode |
+|---|---|---|---|---|
+| ls20 | v0 | 0.7257 | 0/5 | 936,628 |
+| ls20 | v1 (best@r5, r10 and r15) | 0.6800 | 0/5 | 1,062,081 |
+| ls20 | control, #18 v0 | 0.6685 | 0/5 | 1,093,504 |
+| vc33 | v0 | 0.2667 | 1/5 (s10 @155) | 1,183,608 |
+| vc33 | v5 (best@r5) | 0.0667 | 0/5 | 806,855 |
+| vc33 | control, #18 v10 | 1.0000 | 5/5 (@3) | 631,827 |
+
+- **ls20 is finished, and its evolved harness is not better than the start:**
+  v1 is 0.05 below v0 on new seeds, inside the noise seen before (0.07–0.13).
+  On seeds 1–5 it had won by 0.01 (0.82 against 0.81).
+- **vc33:** v5 is 0.20 below v0; one cleared episode is worth 0.20. v6 and v14
+  are still to be played.
+- Level 2 still not cleared: 0 of 160 evolution episodes, 0 of 20 in the final
+  check so far and 0 of 10 in the control.
+- **Part 17 = job 76987**, running: ft09 round 13 (v13), final check vc33 v6,
+  control ft09 (#18 v8, seeds 6–10). 15 episodes at once, as the v1 replay.
+- **Part 18 = job 76988**, `afterany:76987`: ft09 round 14, final check vc33
+  v14, and the final check of ft09's v0 through `config_final_early_23.yaml`.
+- **Why the extra config (43ea643):** ft09's final check needs round 15's
+  snapshot, but v0 and best@r5 (= best@r10 = v1) are already fixed. Playing
+  them beside rounds 14 and 15 saves about two parts and keeps the load at 15
+  episodes. Only `final_check.labels` and `final_check.root`
+  (`runs/final_check_v8_early`) differ; seeds, budget, model and harnesses are
+  the same. best@r15 is played afterwards if a new version wins. Tried with
+  the stub player on a copy of the run: 10 lines, v0 and v1.
