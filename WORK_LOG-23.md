@@ -89,7 +89,24 @@ removed limits). A job id and a progress comment after each part.
   They are not part of this issue and are left alone (not added, not
   deleted), as on #18–#22.
 
-## Summary (fill in at the end)
+## Summary
+
+- **Done:** 15 rounds each for ls20, ft09 and vc33 (400 moves, playing past
+  Level 1), the final check and the control on seeds 6–10, and the final report
+  (issue comment 8122365733; `results/issue23/report.md`, `tables.md`,
+  `figures/`, all built by `analysis/issue23_report.py`).
+- **Result:** ls20 and ft09 kept their round-1 version; only vc33 improved
+  later (v14). On new seeds: ls20 0.73 → 0.68, ft09 0.40 → 0.80, vc33 0.27 →
+  0.60. #18's final harnesses stay ahead on ft09 and vc33 (1.00, 5/5 each).
+- **Level 2:** reached 32 times, never cleared.
+- **More moves:** 3 of 18 Level 1 clears came after move 200, all on vc33.
+- **Main problems found:** the player gets stuck or fills the move-counter bar
+  as if it were the goal; most edits are repeats; five seeds are too few for
+  small differences.
+- **Changes from the issue:** 15 rounds (not 20), 400 moves (not 500),
+  time-limit endings accepted, streaming from part 7, built-in tools restored
+  from part 10, ft09's v1 measured again after round 10.
+- **PR:** not opened; the owner asked to push to the branch only.
 
 ### 2026-12-21 15:15 — #18's branch merged; reset behaviour checked locally
 
@@ -1040,3 +1057,34 @@ some hits only ask the question or deny it, so read these as rough):
   through `config_final_late_23.yaml` (a07364f, root `runs/final_check_v8_late`)
   if `best@r15` in the archive is v15, else it ends at once. Both outcomes
   tried locally with the stub player.
+
+### 2026-12-27 22:15 — All cluster work done; final report written and posted
+
+- **Part 19 = 77003 COMPLETED** 18:03–21:44 (3 h 41 min), 0 failed model calls.
+  **77016** ended after 1 s as planned ("best@r15 is not v15: nothing to
+  play"). Queue empty, no locks. All results are copied back.
+- **ft09 round 15:** v15 0.7500, cost 0.3812, 2/5 (moves 24 and 154): rejected,
+  a tie on progress and not cheaper than v1 (0.2920). In the same part, under
+  the same load, v1 cost 0.3368 on seeds 6–10, so the load does not explain the
+  rejection. ft09 is finished with v1.
+- **Final check ft09, v1 on seeds 6–10:** 0.8000, 2/5 (moves 49 and 59),
+  against v0's 0.4000, 0/5.
+- **Totals over 175 evolution episodes:** Level 1 cleared ls20 6/45, ft09 5/75,
+  vc33 2/55; Level 2 reached 13 times, cleared 0. 24 jobs, 74.3 h.
+- **Report:** `analysis/issue23_report.py` (ff14ad4) reads only the run files
+  and stops if a round or a final-check episode is missing. It checks each
+  clear's move in the trajectory against the run's own record. I opened every
+  figure and compared the report's numbers with report.json.
+- **Corrections to earlier entries:**
+  - The wrong-goal shares in the report come from a new, repeatable text
+    search, so they differ from the table of 2026-12-25 (vc33 round 0: 35 %,
+    before 27 %; round 15: 88 %, before 82 %). The picture is the same.
+  - vc33's v14 prompt does not only teach the wrong goal. It also says to stop
+    clicking the bar's cells and try the maroon buttons, which is how Level 1
+    is cleared.
+  - archive.json names the flash model as the Meta LLM of ft09's v1. That is a
+    label the replay's config wrote; v1 was proposed by the 27B like all others.
+  - The control's harnesses still say "complete Level 1" (unchanged from #18),
+    which may have held them back on Level 2. Noted in the report.
+- **Tests:** the full suite passes, 642 checks, 0 failures.
+- **Owner:** "after that just push to the branch", so no PR for now.
