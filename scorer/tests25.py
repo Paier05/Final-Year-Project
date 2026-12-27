@@ -22,6 +22,10 @@
    order; the repeat check's exemption and its end when the compose edit fails.
 8. the measures of #25.
 9. leak test: the new texts for all three games.
+10. three rounds of the real loop with a scripted Meta model: a compose edit
+   that passes, the archive file after each gate, a rejected version's composed
+   skill offered again and imported, the measures, the changelog and a second
+   run that changes nothing.
 """
 
 from __future__ import annotations
@@ -550,6 +554,10 @@ def prompt_checks(versions: list[dict[str, Any]], harnesses: dict[str, Harness])
           and "\n".join(line for line in system.splitlines() if line not in added)
           == "\n".join(before[0]["content"].splitlines()),
           "the system prompt gains the two edit-format lines and one guidance line, nothing else")
+    from evolve.factcheck import edit_text
+
+    check("go_a()" in edit_text(_compose("both_moves", "go_a()\nreturn go_b()", ["go_a", "go_b"])),
+          "the fact-check reads a composed skill's code")
     json.loads(fix_f.FORMAT_COMPOSE.replace("R}", '"r"}').replace(":N", ':"n"').replace("[A,B]", '["a","b"]')
                .replace("SOURCE", '"s"').replace("CODE", '"c"'))
     texts = fix_f.section_texts(report)
@@ -593,6 +601,85 @@ def measures_checks(root: str) -> None:
           "per composed skill and level: the player's calls to it, and to its parts directly and through it")
 
 
+class FixFMeta:
+    """Round 1: a compose edit. Later rounds: what the archive section offers
+    is restored and used in a new compose edit; if it offers nothing, a step
+    edit. Keeps the inputs it was sent."""
+
+    model = "stub-meta"
+
+    def __init__(self) -> None:
+        self.seen: list[str] = []
+
+    def complete(self, messages: list[dict[str, str]], max_tokens: int | None = None) -> Any:
+        import re
+
+        from harness.model import ModelResponse
+
+        user = messages[-1]["content"]
+        self.seen.append(user)
+        offered = re.search(r"^\d+\. (screen_facts@[0-9a-f]{8}): ", user, re.MULTILINE)
+        n = len(self.seen)
+        if n == 1:
+            edits = [_compose("screen_facts", "return {'n': len(player_detector() or []), 'map': obstacle_map()}",
+                              ["player_detector", "obstacle_map"])]
+        elif offered:
+            edits = [{"op": "add", "target": "skill", "from_archive": offered.group(1), "rationale": "test"},
+                     _compose("more_facts", "return {'facts': screen_facts(), 'corner': grid_region(0, 0, 1, 1)}",
+                              ["screen_facts", "grid_region"])]
+        else:
+            edits = [{"op": "edit", "target": "step", "index": 1, "content": f"OBSERVE: look first, version {n}.",
+                      "rationale": "test"}]
+        for edit in edits:
+            edit.pop("source", None)
+        text = json.dumps({"analysis": "test", "edits": edits})
+        return ModelResponse(text=text, tokens_in=100, tokens_out=50, latency_ms=1)
+
+
+def loop_checks(root: str) -> None:
+    print("three rounds of the real loop with Fix F (#25)")
+    from evolve import loop
+    from evolve.stub import StubPlayer
+
+    cfg = load(CONFIG, "ls20")
+    cfg["budget"] |= {"max_actions": 12, "wall_clock_s": 300}
+    cfg["seeds"], cfg["parallel_episodes"], cfg["snapshots"] = [1, 2], 2, [1, 3]
+    cfg["factcheck"]["enabled"] = False
+    cfg["gate"]["epsilon"] = 0.0  # equal progress: no efficiency win, so every child here is rejected
+    folder, meta, logged = os.path.join(root, "loop"), FixFMeta(), []
+    paths = loop.Paths(folder, title="tests25")
+    archive = loop.run(cfg, paths, 3, lambda seed: StubPlayer(seed=seed), lambda: meta, log=logged.append)
+    rounds = {r["round"]: r for r in archive["rounds"]}
+    entries = {e["name"]: e for e in skill_archive.load(folder)}
+    check([rounds[i]["child"] for i in (1, 2, 3)][0] == "v1" and "screen_facts" in entries,
+          f"round 1's composed skill was played and is in the archive ({[r['decision'] for r in archive['rounds']]})")
+    gates = {v["version"]: v["gate"]["decision"] for v in archive["versions"]}
+    check(all(x["gate"] == gates[x["version"]] for e in entries.values() for x in e["versions"]),
+          "the archive file has each version's gate result, the last one included")
+    check(all("SKILLS IN CLEARED VS FAILED LEVELS" in u and "SKILL ARCHIVE" in u for u in meta.seen),
+          "every round's Meta input has both sections")
+    kinds = rounds[1]["measures"]["fix_f"]
+    check(kinds["edits_passed_by_type"].get("compose") == 1 and kinds["compose_check"]["passed"] == 1
+          and kinds["section_chars"]["skill_archive"] > 0, "round 1's measures: one compose edit passed its check")
+    composed = {v["version"]: sorted(v.get("composed") or {}) for v in archive["versions"]}
+    check(composed["v1"] == ["screen_facts"] and composed["v0"] == [], f"composed skills per version: {composed}")
+    if gates["v1"] == "rejected":
+        two = rounds[2]["measures"]["fix_f"]
+        check(two["edits_passed_by_type"] == {"archive import": 1, "compose": 1}
+              and composed["v2"] == ["more_facts", "screen_facts"],
+              "round 2: the rejected version's composed skill was restored and built on, past the repeat check")
+        check("from the archive (screen_facts@" in open(os.path.join(folder, "CHANGELOG.md"), encoding="utf-8").read(),
+              "the changelog names the import and its id")
+    changelog = open(os.path.join(folder, "CHANGELOG.md"), encoding="utf-8").read()
+    check("compose check: not weaker than its parts" in changelog, "the changelog has the compose check's result")
+    files = [os.path.join(folder, n) for n in ("skill_archive.jsonl", "CHANGELOG.md")]
+    before = [open(p, "rb").read() for p in files]
+    n = len(meta.seen)
+    loop.run(cfg, paths, 3, lambda seed: StubPlayer(seed=seed), lambda: meta, log=lambda _m: None)
+    check([open(p, "rb").read() for p in files] == before and len(meta.seen) == n,
+          "running it again plays nothing, asks nothing and changes neither file")
+
+
 def leak_checks() -> None:
     print("leak test: the #25 texts (#25)")
     texts = {"edit format": fix_f.FORMAT_ARCHIVE + fix_f.FORMAT_COMPOSE, "guidance": fix_f.GUIDANCE_COMPOSE,
@@ -618,6 +705,7 @@ PARTS_OF_SUITE = {
     "split": _split_and_archive,
     "compose": compose_checks,
     "sets": set_checks,
+    "loop": loop_checks,
 }
 
 

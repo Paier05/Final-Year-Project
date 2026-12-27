@@ -22,6 +22,13 @@ what the real run depends on there:
    clicks) plays on into Level 2; on vc33 a game over on Level 2 and the
    harness's reset (which level it restarts); the frame evidence per level
    and a leak scan of that Meta input.
+7. (#25, with `fix_f` on) on the episodes just played: the skill archive and
+   both new sections of the Meta input (the real Meta call and the leak scan
+   of 5 use them); a compose edit that passes Validate, one dropped as
+   `compose_weaker` and an archive import; a composed skill played by a
+   scripted player, its inner calls counted as nested; two episodes that end
+   on a short time limit, and a second part, too short for longest x factor,
+   that still starts a batch.
 
 The GPU check of the issue applies "if the model runs on the node". It does
 not: the model is called over an API, so the job requests no GPU and the check
@@ -197,6 +204,8 @@ def main(cfg: dict[str, Any], root: str, log: Callable[[str], None], redact: Cal
             _issue18_checks(cfg, root, archive, check)
         if levels.target_level(cfg) is None:
             _issue23_checks(cfg, root, archive, seen, check)
+        if cfg.get("fix_f"):
+            _issue25_checks(cfg, root, archive, check)
     except Exception as error:  # noqa: BLE001 - a failed check, reported
         lock.release()
         check("short episode + checkpoint + resume", False, redact(f"{type(error).__name__}: {error}")[:300])
@@ -433,6 +442,10 @@ def _issue18_checks(cfg: dict[str, Any], root: str, archive: dict[str, Any],
     played = archive["rounds"][0]["measures"]
     player = sum(e["tokens_in"] + e["tokens_out"] for e in entry["episodes"])
     report = analyze_mod.analyze(v0, entry, archive["versions"], game=cfg["game"], disclose=parts_disclosed(cfg))
+    if cfg.get("fix_f"):  # #25: the call has the two new sections, as in the run
+        from evolve import fix_f
+
+        report["fix_f"] = fix_f.sections(root, archive["versions"], os.path.join(root, "harnesses"), v0, cfg)
     started = time.monotonic()
     meta = meta_edits(report, v0, cfg, loop.make_client(cfg, "meta"))
     meta_round = measures.meta_round([{"meta": meta, "info": {}}])
@@ -554,6 +567,119 @@ def _issue23_checks(cfg: dict[str, Any], root: str, archive: dict[str, Any], see
           f"game-notes facts in the harness's own text: {ours or 'none'}"
           + (f"; only in the scripted clicks and their frame evidence: {len(theirs)}" if theirs else "")
           + "; saved to smoke_meta_input_levels.txt")
+
+
+def _issue25_checks(cfg: dict[str, Any], root: str, archive: dict[str, Any],
+                    check: Callable[[str, bool | None, str], None]) -> None:
+    """#25 (Fix F) on this smoke run's own episodes; see 7 in the module's
+    text. The fixtures with hand counts (cleared and failed Levels 1 and 2,
+    the guard at 4 h 05) are in scorer/tests25.py, run before in the job."""
+    from evolve import fix_f, level_split, loop, skill_archive
+    from evolve.action_loop import read_records, run_episode
+    from evolve.analyze import load_episodes, source_hash
+    from evolve.compose import ComposeChecker
+    from evolve.harness import Harness, load_harness
+    from evolve.replay import make_env
+    from evolve.stub import StubPlayer
+    from evolve.validate import validate
+    from scorer import for_game
+    from scorer.tests23 import CellPlayer
+
+    v0 = load_harness("v0", os.path.join(root, "harnesses"))
+    entry = archive["versions"][0]
+    entries = skill_archive.load(root)
+    calls = {n: u["calls"] for n, u in entry["skill_usage"].items()}
+    made = fix_f.sections(root, archive["versions"], os.path.join(root, "harnesses"), v0, cfg)
+    text = made["level_split"]["text"]
+    check("skill archive and the two sections", {e["name"]: e["calls"] for e in entries} == calls
+          and made["skill_archive"]["data"]["not_in_parent"] == 0 and "LEVEL 1: reached by" in text
+          and len(text) <= int(cfg["fix_f"]["level_split_max_chars"]),
+          f"{len(entries)} entries, calls {calls} as in the archive.json; sections "
+          f"{ {k: len(v['text']) for k, v in made.items()} } chars")
+
+    # the edits: one part restored from the archive, one compose edit that
+    # returns what its parts return and one that returns nothing
+    extra = 'def colours_seen():\n    """The colour numbers on the screen."""\n    return sorted(set(grid().ravel().tolist()))\n'
+    sid = level_split.skill_id("colours_seen", source_hash(extra))
+    store = {sid: {"id": sid, "name": "colours_seen", "source": extra, "test": "assert colours_seen()"}}
+    parts = ["obstacle_map", "colours_seen"]
+
+    def compose(name: str, last: str) -> dict[str, Any]:
+        return {"op": "compose", "target": "skill", "name": name, "parts": parts, "test": f"{name}()",
+                "content": f'def {name}():\n    """The obstacle map and the colours on the screen."""\n'
+                           f"    blocked = obstacle_map()\n    colours = colours_seen()\n    {last}\n",
+                "rationale": "smoke", "source": "meta"}
+
+    edits = [compose("screen_facts", "return {'blocked': blocked, 'colours': colours}"),
+             compose("screen_nothing", "return None"),
+             {"op": "add", "target": "skill", "from_archive": sid, "rationale": "smoke", "source": "meta"}]
+    episodes = load_episodes(entry)
+    child, passed, dropped, info = validate(v0, edits, episodes, cfg, "v_smoke", 1, log=lambda _m: None,
+                                            skill_archive=store, compose_checker=ComposeChecker(cfg, episodes))
+    stages = {d["what"]: d["stage"] for d in dropped}
+    check("compose edits and an archive import through Validate",
+          sorted(p["id"] for p in passed) == ["r1-e1", "r1-e3"] and list(stages.values()) == ["compose_weaker"]
+          and child.skills.get("colours_seen") == extra,
+          f"passed {[p['what'] for p in passed]}; dropped {[(d['what'], d['reason']) for d in dropped]}; "
+          f"{info['compose']['checked']} compose checks, {info['compose']['env_steps']} env steps")
+
+    # a composed skill in play: its inner calls are its parts' calls, marked nested
+    short = copy.deepcopy(cfg)
+    short["budget"] |= {"max_turns": 2, "wall_clock_s": 120}
+    player = Harness("v_smoke", "v0", 1, dict(child.prompts), list(child.steps), dict(child.skills))
+    outcome = run_episode(env=make_env(cfg["game"], seed=1), harness=player, round_index=0, episode=1, seed=1, cfg=short,
+                          client=CellPlayer(["print(screen_facts()['colours'])", "print(colours_seen())"]),
+                          traj_root=os.path.join(root, "composed", "trajectories"),
+                          frame_root=os.path.join(root, "composed", "frames"), log=lambda _m: None,
+                          probe=for_game(cfg["game"]).read_state)
+    turns = [r for r in read_records(outcome.trajectory) if r.get("type") == "tool_call"]
+    counted = [(r.get("skill_calls"), r.get("skill_calls_nested")) for r in turns]
+    check("nested calls counted", counted == [({"screen_facts": 1, "obstacle_map": 1, "colours_seen": 1},
+                                              {"obstacle_map": 1, "colours_seen": 1}), ({"colours_seen": 1}, None)],
+          f"(calls, of them nested) per turn: {counted}")
+
+    # episodes that end on the time limit, then a part that starts a batch
+    # only because of the margin; seconds here stand for minutes in the run
+    timed = copy.deepcopy(cfg)
+    timed["seeds"], timed["parallel_episodes"] = [1, 2], 2
+    timed["budget"]["wall_clock_s"] = 12
+    timed["checkpoint"]["episode_margin_min"] = 1 / 60
+    folder = os.path.join(root, "time_guard")
+    paths = loop.Paths(folder, title="time guard")
+    saved = {k: os.environ.pop(k, None) for k in ("SLURM_JOB_START_TIME", "EVO_STUB_DELAY_S")}
+    os.environ["EVO_STUB_DELAY_S"] = "0.5"
+    parts_run: list[str] = []
+    try:
+        first = Checkpoint(folder, timed, time_limit_s=600, stop_by_s=600, log=log_nothing)
+        rows = loop.evaluate(v0, 0, timed, paths, lambda seed: StubPlayer(seed=seed), log_nothing, first)
+        first.finish("paused", "smoke test: end of the first part")
+        first.disarm()
+        longest = float(first.state["longest_s"]["episode"])
+        room = longest + 3
+        plain = copy.deepcopy(timed)
+        del plain["checkpoint"]["episode_margin_min"]
+        for name, settings in (("without the margin", plain), ("with it", timed)):
+            part = Checkpoint(folder, settings, time_limit_s=room, stop_by_s=room, log=log_nothing)
+            try:
+                again = loop.evaluate(v0, 1, settings, paths, lambda seed: StubPlayer(seed=seed), log_nothing, part)
+                parts_run.append(f"{name}: {len(again)} episodes played")
+            except StopRun as stop:
+                parts_run.append(f"{name}: {stop.reason}")
+            finally:
+                part.finish("paused", "smoke test")
+                part.disarm()
+    finally:
+        os.environ.pop("EVO_STUB_DELAY_S", None)
+        os.environ.update({k: v for k, v in saved.items() if v is not None})
+    ends = [(r["end_reason"], r["actions_used"], round(float(r["wall_time_s"]), 1)) for r in rows]
+    check("time limit, then a second part that starts a batch",
+          all(e[0] == "budget_wall_clock" for e in ends) and "time guard" in parts_run[0]
+          and parts_run[1] == "with it: 2 episodes played",
+          f"limit 12 s: (end, actions, seconds) {ends}; a part with {room:.0f} s, {parts_run}")
+
+
+def log_nothing(_message: str) -> None:
+    """For the parts of a check whose log lines would only confuse."""
 
 
 def _finish(root: str, checks: list[dict[str, Any]], log: Callable[[str], None]) -> int:
