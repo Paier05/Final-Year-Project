@@ -132,6 +132,24 @@ run in 6-hour parts on TC1, the final check, the report, the PR.
   my draw, the endpoint recovered at once (0.5 s), and it now runs with 5, as
   #22's replay did. Finished outputs were kept.
 
+### 2026-12-27 — Offline replay: no compose edit in 60 outputs
+
+- 60 of 60 outputs, all readable (`results/issue25/replay/`). Compose edits:
+  0. Archive imports: 3 (ls20 1, ft09 2), all dropped as `repeat`. So no
+  compose edit from the real model has reached the compose check yet.
+- The model does not combine skills in other ways either: 0 of its 41 plain
+  skill adds call a skill of the current harness (counted from the AST and by
+  text search), and 9 reuse an archived skill's name with new code.
+- **Why a lone import fails:** nearly every archived skill comes from a
+  rejected version, whose edits are in the rejected store. The issue exempts
+  an import only when a compose edit in the set uses it. I kept the rule and
+  did not add a hint to the prompt (the issue fixes the prompt's new lines).
+- **Decision:** go on with the smoke job and part 1 as the issue says. Part 1
+  is mostly round 0 (v0's evaluation), which does not depend on the Meta
+  prompt, so it is not wasted if the owner changes the prompt after this.
+- My replay script first lacked an argument of the state-change check; the
+  one output it hit was checked again after the fix.
+
 ## Open questions / risks
 
 - The Meta LLM may ignore the new edits; the offline replay measures that
