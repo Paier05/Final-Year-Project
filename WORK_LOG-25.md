@@ -165,6 +165,38 @@ run in 6-hour parts on TC1, the final check, the report, the PR.
   result with the owner; no change was asked for. If it changes later, round 0
   stays valid and rounds from 1 on would be replayed.
 
+### 2026-12-28 — Parts 1 and 2 done (rounds 0 and 1); 48-hour jobs from part 3
+
+- Part 1 (77048, 23:31 to 03:36) played round 0, part 2 (77049, 03:36 to
+  07:42) round 1; both exit 0, models 27B for player and Meta throughout. All
+  three games are paused at round 2 with the candidate v2 written.
+
+  | game | v0: progress, L1 clears | v1: progress, L1 clears | gate |
+  |---|---|---|---|
+  | ls20 | 0.6914, 1/5 | 0.5543, 0/5 | rejected |
+  | ft09 | 0.6000, 0/5 | 0.5000, 0/5 | rejected |
+  | vc33 | 0.3333, 1/5 | 0.0667, 0/5 | rejected |
+
+- No compose edit and no archive import in the live rounds so far.
+- 24 of 30 episodes ended on the 4 h limit (ls20 10/10, ft09 9/10, vc33
+  5/10), at actions 118 to 380. #23 over its whole run: ls20 43/45, ft09
+  70/75, vc33 9/55. So the 20 extra minutes do not change that pattern.
+- **Owner (2026-12-28):** the quota is now 48 hours; run with that limit.
+  Checked on TC1: the account has QoS `q_ug1x48` (48 h, 40 CPUs, 128 GB, no
+  minimum). Still 18 CPUs, 60 GB and no GPU: the runners wait for the model.
+- **Deviation from the issue:** it asks for 6-hour parts.
+- **Trap found before submitting:** the runner takes the smaller of the job's
+  limit and the config's `stop_by_min` (340), so a 48-hour job would have
+  stopped after 5 h 40. The config cannot be changed within a run (its hash is
+  the run's identity). New option `--stop-by-min`; `cluster/job_v10.sh` passes
+  2880 / 2860 min. Nothing about the experiment changes.
+- **Estimate:** a full round took 4 h 05 in both parts, so 11 rounds (2 to 12)
+  fit, about 45 h. Rounds whose edits are all dropped take minutes; #23 had 7
+  (ls20), 1 (ft09) and 5 (vc33) of them in 15, so ls20 and vc33 may get
+  further.
+- **Risk:** a long model outage ends the job early, and one 48-hour job then
+  loses more than a 6-hour part did. The state on disk is safe either way.
+
 ## Open questions / risks
 
 - The Meta LLM may ignore the new edits; the offline replay measures that

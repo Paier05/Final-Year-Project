@@ -1,20 +1,21 @@
 #!/bin/bash
 #SBATCH --partition=UGGPU-TC1
-#SBATCH --qos=normal
+#SBATCH --qos=q_ug1x48
 #SBATCH --nodes=1
 #SBATCH --cpus-per-task=18
 #SBATCH --mem=60G
-#SBATCH --time=360
+#SBATCH --time=2880
 #SBATCH --signal=B:USR1@900
 #SBATCH --job-name=evo-v10
 #SBATCH --output=logs/output_%x_%j.out
 #SBATCH --error=logs/error_%x_%j.err
 
-# One 6-hour part of the issue #25 run: ls20, ft09 and vc33, each its own
+# One 48-hour part of the issue #25 run: ls20, ft09 and vc33, each its own
 # runner process and run directory (runs/<game>-v10), all in this one job, as
-# #23's cluster/job_v8.sh (18 CPUs and 60 GB of the 20 / 64 GB MaxTRESPU, so
-# nothing else may run beside it). Submit from the repo root on TC1
-# (~/evo-harness-25):
+# #23's cluster/job_v8.sh. Parts 1 and 2 (jobs 77048, 77049) were 6 hours on
+# QoS normal; the account has the 48-hour QoS since 2026-12-28. Still 18 CPUs
+# and 60 GB (the QoS allows 40 / 128 GB): the runners mostly wait for the
+# model. Submit from the repo root on TC1 (~/evo-harness-25):
 #     mkdir -p logs
 #     sbatch cluster/job_v10.sh                                  # every game
 #     sbatch --export=ALL,GAMES=ft09:vc33 cluster/job_v10.sh     # some games
@@ -42,6 +43,10 @@ GAMES=${GAMES:-"ls20:ft09:vc33"}
 GAMES=${GAMES//:/ }
 MODE=${MODE:-run}
 CONFIG=${CONFIG:-config_evolve_25.yaml}
+# The job's length, as in --time above, and when the runners stop by
+# themselves. The config still says 360 / 340 (6-hour parts) and must not
+# change within a run: a runner refuses to resume on another config hash.
+LIMITS="--time-limit-min 2880 --stop-by-min 2860"
 
 echo "=== node $(hostname), job $SLURM_JOB_ID, games $GAMES, mode $MODE, config $CONFIG, commit $(cat COMMIT), start $(date +%FT%T) ==="
 PIDS=""
@@ -49,10 +54,10 @@ for G in $GAMES; do
   case "$MODE" in
     final_check)
       python evolve_run.py --config "$CONFIG" --game "$G" --run-dir "runs/${G}-v10" \
-        --stage final_check --resume > "logs/${G}-v10-final_${SLURM_JOB_ID}.log" 2>&1 & ;;
+        --stage final_check --resume $LIMITS > "logs/${G}-v10-final_${SLURM_JOB_ID}.log" 2>&1 & ;;
     *)
       python evolve_run.py --config "$CONFIG" --game "$G" --run-dir "runs/${G}-v10" \
-        --rounds 15 --resume > "logs/${G}-v10_${SLURM_JOB_ID}.log" 2>&1 & ;;
+        --rounds 15 --resume $LIMITS > "logs/${G}-v10_${SLURM_JOB_ID}.log" 2>&1 & ;;
   esac
   PIDS="$PIDS $!"
   echo "  $G: pid $!"

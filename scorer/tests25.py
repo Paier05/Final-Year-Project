@@ -33,6 +33,7 @@ from __future__ import annotations
 import copy
 import json
 import os
+import re
 import shutil
 import tempfile
 from typing import Any
@@ -122,6 +123,35 @@ def _starts(part: Checkpoint, kind: str) -> str:
         return stop.reason
 
 
+def long_job_checks(root: str, cfg: dict[str, Any]) -> None:
+    """The 48-hour job of a run whose config says 360 / 340 min."""
+    from evolve_run import job_limits
+
+    check(job_limits(cfg, 360, 0) == (360.0, 340.0) and job_limits(cfg, 2880, 0) == (2880.0, 340.0),
+          "without --stop-by-min the config's 340 min stay the stop time, whatever the time limit")
+    check(job_limits(cfg, 2880, 0, 2860) == (2880.0, 2860.0) and job_limits(cfg, 2880, 100, 2860) == (2780.0, 2760.0)
+          and job_limits(cfg, 100, 0, 2860) == (100.0, 100.0),
+          "--stop-by-min replaces it, less the minutes used before, never later than the limit")
+    with open(os.path.join("cluster", "job_v10.sh"), encoding="utf-8") as handle:
+        script = handle.read()
+    asked = int(re.search(r"#SBATCH --time=(\d+)", script).group(1))
+    limit, stop = (int(x) for x in re.search(r"--time-limit-min (\d+) --stop-by-min (\d+)", script).groups())
+    check(asked == limit and stop == limit - 20 and script.count("--resume $LIMITS") == 2,
+          f"cluster/job_v10.sh passes its own --time ({asked} min) and a stop {limit - stop} min before it")
+    minute, at = 60.0, [0.0]
+    limit_min, stop_min = job_limits(cfg, limit, 0, stop)
+    part = Checkpoint(tempfile.mkdtemp(prefix="t25g_", dir=root), cfg, time_limit_s=limit_min * 60,
+                      stop_by_s=stop_min * 60, factor=cfg["checkpoint"]["factor"], log=lambda _m: None,
+                      clock=lambda: at[0])
+    part.episode_done(1, 1, 242 * minute, [1])  # as measured in parts 1 and 2
+    batches = 0
+    while not _starts(part, "episode"):
+        batches += 1
+        at[0] += 246 * minute  # a round of parts 1 and 2: 4 h 05-06
+    check(batches == 11 and at[0] < stop * minute,
+          f"a 48-hour job holds 11 full rounds, then stops by itself after {at[0] / 3600:.1f} h ({batches})")
+
+
 def guard_checks() -> None:
     print("the time guard with 4 h episodes (#25)")
     saved = os.environ.pop("SLURM_JOB_START_TIME", None)
@@ -158,6 +188,7 @@ def guard_checks() -> None:
         short.episode_done(0, 1, 20 * minute, [1])
         at[0] = 309 * minute
         check(not _starts(short, "episode"), "a short batch keeps the smaller rule: 20 x 1.5 = 30 min, not 35")
+        long_job_checks(root, cfg)
     finally:
         shutil.rmtree(root, ignore_errors=True)
         if saved is not None:
