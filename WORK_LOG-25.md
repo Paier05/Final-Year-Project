@@ -197,6 +197,15 @@ run in 6-hour parts on TC1, the final check, the report, the PR.
 - **Risk:** a long model outage ends the job early, and one 48-hour job then
   loses more than a 6-hour part did. The state on disk is safe either way.
 
+- **Part 3 = job 77074** (QoS `q_ug1x48`, 48 h, commit cf5b5ec), started
+  2026-12-28 10:48:42 on TC1N03; SLURM ends it 2026-12-30 10:48 at the latest.
+  All three games resumed at round 2 on the 27B with "time limit=2880, stop
+  by=2860". Model probed first: HTTP 200 three times.
+- Tests before it: whole suite, 1 of 24 pieces failed (`t18_final`: the test
+  builds the arguments by hand and lacked the new `stop_by_min`); test fixed,
+  that piece then passed (21 checks).
+- Expected: round 12 done around 2026-12-30 08:00.
+
 ## Open questions / risks
 
 - The Meta LLM may ignore the new edits; the offline replay measures that
