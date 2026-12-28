@@ -206,6 +206,13 @@ run in 6-hour parts on TC1, the final check, the report, the PR.
   that piece then passed (21 checks).
 - Expected: round 12 done around 2026-12-30 08:00.
 
+- **Part 4 = job 77076**, queued 2026-12-28 11:44 with
+  `--dependency=afterany:77074` (owner: "yes just queue it"), same script and
+  commit. It plays what part 3 leaves, about rounds 13 to 15 (12 h, so until
+  about 2026-12-30 20:00). It does not run the final check: that is
+  `MODE=final_check`, a separate job. No code upload to `~/evo-harness-25`
+  while these two jobs are pending or running.
+
 ## Open questions / risks
 
 - The Meta LLM may ignore the new edits; the offline replay measures that
