@@ -237,6 +237,21 @@ run in 6-hour parts on TC1, the final check, the report, the PR.
   rounds 13 to 15 (until about 23:00), vc33 rounds 11 to 15 (until about
   2026-12-31 07:30).
 
+### 2026-12-30, final check queued (job 77373)
+
+- **Final check = job 77373** (`MODE=final_check`, 48 h limit, commit cf5b5ec),
+  queued at 14:06 at the owner's request, behind part 5 with
+  `--dependency=afterany:77362`. Seeds 6 to 10, versions v0, best@r5, best@r10
+  and best@r15 of each game; a version that is named twice is played once.
+- To play: ls20 v0 only (all its snapshots are v0); vc33 v0 and v5; ft09 v0, v4
+  and v10; plus best@r15 of ft09 and vc33 if rounds 11 to 15 accept a new
+  version. At about 4 h per version: 12 to 16 h, set by ft09.
+- `afterany` starts it even if part 5 stops early. A game that has not reached
+  round 15 then has no best@r15 snapshot: its check stops with an error before
+  any episode is played, and `--resume` continues it later.
+- Checked before submitting: part 5 running for 3 h 11 min, ft09 on round 13
+  and vc33 on round 11; two probes of the 27B, both HTTP 200.
+
 ## Open questions / risks
 
 - The Meta LLM may ignore the new edits; the offline replay measures that
