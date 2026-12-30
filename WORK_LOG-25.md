@@ -213,6 +213,30 @@ run in 6-hour parts on TC1, the final check, the report, the PR.
   `MODE=final_check`, a separate job. No code upload to `~/evo-harness-25`
   while these two jobs are pending or running.
 
+### 2026-12-30 — Model outage cut part 3 short; part 5 = job 77362
+
+- Part 3 (77074) ran 28 h 39 min, to 2026-12-29 15:28. The 27B's server failed
+  ("EngineCore encountered an issue", then HTTP 503), and the runners stopped
+  after 5 failed calls in a row, as designed. Part 4 (77076) started at once
+  and ended after 13 s: "not served by" the endpoint. Nobody was watching, so
+  about 19 h were lost. This is the risk noted when the 48-hour jobs began.
+- State: ls20 finished (15 rounds, parent v0). ft09: 12 rounds, parent v10
+  (0.75). vc33: 10 rounds, parent v5 (1.20). No problems found by
+  `--stage status`; no locks left; the 42 failed calls are all from the outage,
+  in the batches that are replayed (ft09 round 13, vc33 round 11).
+- **vc33 v5: 5/5 Level-1 clears, and seed 4 cleared Level 2 at action 27.** One
+  accepted edit, the `strategy` prompt, which now names the two buttons at
+  (61,25) and (61,33). These come from the player's own episodes on Level 1.
+- Fix F: no compose edit; one import (`button_map@9178cfaf`, vc33 round 7),
+  dropped as `repeat`.
+- 2026-12-30 10:52: the 27B answered again but was not in the model list at
+  first; a minute later it was. Tested with the run's client: ten calls of
+  11,000 tokens at once, all done in 29 s; then three more HTTP 200.
+- **Part 5 = job 77362**, 48 h limit, started 10:54:44 on TC1N06, commit
+  cf5b5ec. It replaces part 4, which the owner had asked for. Remaining: ft09
+  rounds 13 to 15 (until about 23:00), vc33 rounds 11 to 15 (until about
+  2026-12-31 07:30).
+
 ## Open questions / risks
 
 - The Meta LLM may ignore the new edits; the offline replay measures that
