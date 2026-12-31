@@ -171,6 +171,15 @@ round 0, then a final check on seeds 6-10.
   this machine (as in #16 and #18). Nothing was uploaded or submitted.
 - **Next step:** when the VPN is up: upload to `~/evo-harness-27`, smoke job.
 
+### 2027-01-01 02:03 — VPN up; smoke job 77524 submitted
+
+- **Checked first:** nothing queued, `~/evo-harness-27` did not exist, the model
+  key stored on TC1 is the one given for this run (compared by hash).
+- **Uploaded** commit edf9c48 to `~/evo-harness-27`; earlier folders untouched.
+- **Smoke job = 77524**, 45 min limit, started 02:03 on TC1N07.
+- **Next step:** if every check passes, submit `cluster/job_v11.sh`; if not,
+  stop and report.
+
 ## Open questions / risks
 
 - Three fixes and Fix F in one run: after round 0 their effects cannot be
