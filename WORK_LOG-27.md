@@ -197,6 +197,14 @@ round 0, then a final check on seeds 6-10.
   run only. Asked the owner.
 - **Next step:** one look after round 0 (from about 06:45), when asked.
 
+### 2027-01-01 02:36 — Final check queued = job 77528
+
+- The owner said yes. `MODE=final_check`, 48 h limit, commit edf9c48,
+  `--dependency=afterany:77527`; v0 and best@r5 of each game on seeds 6-10.
+- If the run ends before round 5 there is no best@r5 snapshot: the check stops
+  with an error for that game (`evolve/final_check.py`) and must be queued again
+  after the rest of the run.
+
 ## Open questions / risks
 
 - Three fixes and Fix F in one run: after round 0 their effects cannot be
