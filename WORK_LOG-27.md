@@ -147,8 +147,23 @@ round 0, then a final check on seeds 6-10.
 - The Meta prompt's description of the player names the request as well, so it is
   one sentence longer than in the G1 and G3 tests. Those were not repeated.
 
+### 2027-01-01 — G2 tested again: the stop rule is cleared, the stricter count is not
+
+- **Counts** (`results/issue27/offline/results_g2b.md`, posted on the issue):
+  11 of 26 replies link the changes with the block and the request, 0 of 26
+  without (p = 0.0005; the first test had 4 and 0). **0 of 26 set out to test the
+  link**, the count I had added beforehand. All 26 write the asked line, 22 keep
+  it in their notes, no reply lost its code block.
+- **What I conclude:** the issue's rule allows the run. The player now notices
+  the change, but does not act on it in that turn. Offline tests cannot show
+  what it does later in the level; ls20's round 0 can.
+- **Limits:** I read the replies myself, and the asked line shows the condition.
+- **Tests:** the whole self-test after the change, 13 parts, all passed.
+- **Next step:** the owner's go-ahead for the smoke job and the run.
+
 ## Open questions / risks
 
+- **For the owner:** go-ahead for the smoke job and, if it passes, the run?
 - Three fixes and Fix F in one run: after round 0 their effects cannot be
   separated. Round 0 is a clean test of G2 only.
 - With Fix F on, the Meta input stays longer than the issue planned for.
