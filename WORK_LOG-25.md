@@ -252,6 +252,36 @@ run in 6-hour parts on TC1, the final check, the report, the PR.
 - Checked before submitting: part 5 running for 3 h 11 min, ft09 on round 13
   and vc33 on round 11; two probes of the 27B, both HTTP 200.
 
+### 2026-12-31, run and final check finished; report
+
+- Part 5 (77362) ended 2026-12-30 23:07: ft09 and vc33 finished round 15. The
+  final check (77373) ran from then to 2026-12-31 11:10. Both exit 0, no failed
+  model calls that stopped anything. Jobs in all: 61 h plus the 20 min smoke job.
+- All 943 files of `runs/<game>-v10` and `runs/final_check_v10` are copied back;
+  every checksum equals TC1's.
+- Results: ls20 v0 0.69, no better version; ft09 v10 0.75 (0/5), new seeds
+  0.70 (0/5); **vc33 v5 1.20 (5/5, Level 2 1/5), new seeds 1.40 (5/5, Level 2
+  2/5)**. In #23 no episode cleared Level 2 (32 reached it).
+- Fix F: 0 compose edits in 94 Meta edits; 2 imports, one dropped as `repeat`,
+  one played (ft09 v13, rejected). No played skill calls another skill.
+- **Why ft09's import passed the repeat check without a compose edit:** the same
+  code had been rejected as a rule's promotion (type `promote`), and the check
+  compares only edits of the same type (since #16). That is "the current rule"
+  the issue refers to, so not a fault in Fix F. Left as it is. The module text's
+  "the same code counts as the same edit however it comes in" does not cover
+  promotions.
+- **F3:** 18 skill-and-level pairs tested, one p < 0.05 (`grid_region`, calls per
+  move, vc33 Level 1, p = 0.003). Within v0 to v4 and within v5 and its children
+  it is 0.65 and 0.63, so it reflects the versions, not the skill's use.
+- **Checked because it looked odd:** ft09 v15 seed 1 cleared Level 1 at move 4
+  (human: 43). It compared the grid with the reference pattern and clicked the
+  four blocks that differed.
+- Report: `analysis/issue25_report.py` (it reuses #23's definitions and its
+  saved numbers) writes `results/issue25/report.json`, `tables.md` and the
+  figures; `results/issue25/report.md` is written by hand from them.
+- Whole test suite on f066a1f (the code TC1 ran, plus log entries): 24 pieces,
+  744 checks, none failed.
+
 ## Open questions / risks
 
 - The Meta LLM may ignore the new edits; the offline replay measures that
@@ -259,4 +289,19 @@ run in 6-hour parts on TC1, the final check, the report, the PR.
 - Five seeds per version; the seed does not change the level (#18, #23), so
   a cleared/failed split shows the model's randomness, not different tasks.
 
-## Summary (fill in at the end)
+## Summary
+
+- **What was built:** the skill archive (F1), the compose edit with its check
+  (F2), the counts of skills in cleared vs failed levels (F3), a time guard that
+  lets 4 h episodes run, and `--stop-by-min` for 48-hour jobs.
+- **Result:** Fix F was hardly used: no compose edit in 60 replay outputs or 94
+  live Meta edits, one archive import played (rejected version). Composing skills
+  is therefore still untested. F3 changed no visible decision.
+- **vc33 v5** is the first version to clear Level 2: 3 of 10 episodes, with Level
+  1 cleared in 10 of 10. It came from an ordinary prompt edit, not from Fix F.
+  ls20 and ft09 ended no better than in #23.
+- **Deviations from the issue:** 48-hour jobs from part 3 on (owner); ft09's round
+  13 and vc33's round 11 replayed after a model outage of about 19 h; the 27B for
+  player and Meta LLM, as in #23, because the flash model answers HTTP 500.
+- **Not done:** no change to the Meta prompt or the import rule after the replay
+  (raised with the owner, no change asked for); no control run (as the issue says).
