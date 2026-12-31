@@ -161,9 +161,18 @@ round 0, then a final check on seeds 6-10.
 - **Tests:** the whole self-test after the change, 13 parts, all passed.
 - **Next step:** the owner's go-ahead for the smoke job and the run.
 
+### 2027-01-01 — Go-ahead for the cluster; TC1 not reachable yet
+
+- **The owner's go-ahead (in chat):** submit the smoke job and, if it passes,
+  the 48-hour run for ls20, ft09 and vc33. If the smoke job fails: stop and
+  report.
+- **Checked:** the 27B is listed and answers in 1 s; the branch is pushed.
+- **Blocked:** TC1's port 22 times out, because the NTU VPN is not connected on
+  this machine (as in #16 and #18). Nothing was uploaded or submitted.
+- **Next step:** when the VPN is up: upload to `~/evo-harness-27`, smoke job.
+
 ## Open questions / risks
 
-- **For the owner:** go-ahead for the smoke job and, if it passes, the run?
 - Three fixes and Fix F in one run: after round 0 their effects cannot be
   separated. Round 0 is a clean test of G2 only.
 - With Fix F on, the Meta input stays longer than the issue planned for.
