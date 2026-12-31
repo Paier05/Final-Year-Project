@@ -180,6 +180,23 @@ round 0, then a final check on seeds 6-10.
 - **Next step:** if every check passes, submit `cluster/job_v11.sh`; if not,
   stop and report.
 
+### 2027-01-01 02:30 — Smoke job passed; run = job 77527
+
+- **Smoke job 77524** (commit edf9c48, 20 min 4 s, exit 0): whole self-test
+  passed; three preflights with 71 checks passed, 0 failed, 7 not applicable;
+  0 files changed in earlier issues' runs.
+- KEY CHANGES in real play: in every turn message. On vc33 the player answered
+  it in every turn that listed a change (smoke episodes I looked at); the short
+  ls20 and ft09 episodes I looked at listed none.
+- **Run = job 77527** (`q_ug1x48`, 48 h limit, commit edf9c48), started 02:30:31
+  on TC1N07. At 02:33 all three games were in round 0, seeds 1-5 in parallel,
+  ft09 and vc33 from their start harnesses.
+- **Expected:** about 4 h per round, about 25 h in all (the issue's estimate).
+- **Not submitted:** the final check (`MODE=final_check`). The issue plans it
+  chained behind the run, but the go-ahead in chat named the smoke job and the
+  run only. Asked the owner.
+- **Next step:** one look after round 0 (from about 06:45), when asked.
+
 ## Open questions / risks
 
 - Three fixes and Fix F in one run: after round 0 their effects cannot be
