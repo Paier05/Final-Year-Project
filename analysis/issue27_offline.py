@@ -27,6 +27,22 @@ G2  Every ls20 episode of #25 (evolve run and final check) in which the block
     block gives its condition away, which is reported).
     "Clearly more common" = one-sided exact McNemar p <= 0.05 on the pairs,
     by the reading. STOP otherwise.
+G2b (2027-01-01, the owner's decision after G2 met its stop rule.) The same
+    test with the stronger instruction (`key_changes_ask`): the turn message
+    ends by asking for a first line on what a listed change could mean and
+    which action would test it. Same 26 episodes, both conditions drawn
+    again. Fixed before the first reply:
+    - the same rule for LINKS and the same limit, STOP if p > 0.05;
+    - because copying the block into the asked line can meet that rule, a
+      second, stricter count, TESTS: the reply sets out to test the link, i.e.
+      its text, code or notes name an action or a move whose purpose is to see
+      whether the region changes again (or what it does), or it looks at the
+      region after such a move. Restating the block, or a guess about it
+      without a test, does not count. The fix is called effective only if this
+      count too is clearly higher (same limit);
+    - the replies must still have a code block as often as without it.
+    The readings are made from shuffled replies without their condition; the
+    asked line often gives it away, so the reading is not really blind here.
 G3  The Meta input a run starting from ft09's start harness gets in round 1,
     from #23's five control episodes of that harness (seeds 6-10, Level 1
     cleared in all, Level 2 in none); 20 draws. An output passes both checks
@@ -192,9 +208,10 @@ def first_touch(records: list[dict[str, Any]], frames: Any) -> tuple[int, int] |
     return None
 
 
-def g2_inputs(out: str) -> None:
+def g2_inputs(out: str, folder_name: str = "g2") -> None:
     from evolve.action_loop import load_frames, read_records, run_episode
     from evolve.harness import load_harness
+    from evolve.key_changes import ASK_LINE
     from evolve.replay import make_env
 
     made = []
@@ -216,6 +233,8 @@ def g2_inputs(out: str) -> None:
                                     "touch_turn": turns[touch[0]]["turn"], "touch_action": touch[1], "messages": {}}
             for name, config in CONDITIONS.items():
                 cfg = _load(config, "ls20")
+                if folder_name == "g2" and "fix_g" in cfg:
+                    cfg["fix_g"]["key_changes_ask"] = False
                 client = _Recorded([str(t["reply"]) for t in turns], touch[0] + 1)
                 folder = tempfile.mkdtemp(prefix="i27g2_")
                 try:
@@ -229,14 +248,16 @@ def g2_inputs(out: str) -> None:
                 item["messages"][name] = client.messages
             old, new = (item["messages"][c][1]["content"] for c in CONDITIONS)
             block = next((b for b in new.split("\n\n") if b.startswith("KEY CHANGES")), "")
-            item |= {"block": block, "same_otherwise": _status_free(new.replace(block + "\n\n", "")) == _status_free(old),
+            item |= {"block": block, "asked": ASK_LINE in new,
+                     "same_otherwise": _status_free(new.replace(block + "\n\n", "").replace(ASK_LINE + "\n\n", "")) == _status_free(old),
                      # a first touch changes rows 57-58 only, a later one others of 55-60
                      "listed": bool(re.search(r"rows 5[5-9]–(5[5-9]|60), cols 3–8: .*\(30, 19\)", block))}
             made.append(item)
             print(f"G2 {path[5:]}: touch in turn {item['touch_turn']}, action {touch[1]}; block {len(block)} chars, "
                   f"lists it {item['listed']}; otherwise the same message {item['same_otherwise']}", flush=True)
-    _write(os.path.join(out, "g2", "inputs.json"), made)
-    print(f"G2: {len(made)} episodes with a touch, of {seen}; the block lists it in {sum(i['listed'] for i in made)}")
+    _write(os.path.join(out, folder_name, "inputs.json"), made)
+    print(f"G2: {len(made)} episodes with a touch, of {seen}; the block lists it in {sum(i['listed'] for i in made)}; "
+          f"asked in {sum(i['asked'] for i in made)}; otherwise the same in {sum(i['same_otherwise'] for i in made)}")
 
 
 def _status_free(text: str) -> str:
@@ -249,17 +270,19 @@ def _status_free(text: str) -> str:
 # ---------------------------------------------------------------------------
 
 
-def _jobs(out: str) -> list[tuple[str, str, Any]]:
+def _jobs(out: str, tests: str) -> list[tuple[str, str, Any]]:
     """(kind, path of the output, messages) of every call, the tests mixed so
     that a break in the service does not fall on one of them."""
     g1 = [("meta", os.path.join(out, "g1", "outputs", f"{n:02d}_{i}.json"),
            lambda n=n: _read(os.path.join(out, "g1", f"input_{n:02d}.json"))["messages"]) for i in (1, 2) for n in G1_ROUNDS]
     g3 = [("meta", os.path.join(out, "g3", "outputs", f"{i:02d}.json"),
            lambda: _read(os.path.join(out, "g3", "input.json"))["messages"]) for i in range(1, 21)]
-    items = _read(os.path.join(out, "g2", "inputs.json"))
-    g2 = [("player", os.path.join(out, "g2", "outputs", f"{k:02d}_{c}.json"), lambda k=k, c=c: items[k]["messages"][c])
-          for k in range(len(items)) for c in CONDITIONS]
-    order = g1 + g2 + g3
+    g2 = []
+    for folder in ("g2", "g2b"):
+        items = _read(os.path.join(out, folder, "inputs.json")) or []
+        g2 += [("player", os.path.join(out, folder, "outputs", f"{k:02d}_{c}.json"), lambda m=item["messages"][c]: m)
+               for k, item in enumerate(items) for c in CONDITIONS if folder in tests.split(":")]
+    order = g1 * ("g1" in tests.split(":")) + g2 + g3 * ("g3" in tests.split(":"))
     random.Random(27).shuffle(order)
     return order
 
@@ -288,14 +311,14 @@ def one_call(kind: str, path: str, messages: Any) -> str:
     return f"{path[len(OUT) + 1:]}: {len(data.get('edits') or [])} edits, {data['tokens_out']} tokens out, {data['seconds']}s"
 
 
-def draw(out: str, workers: int, minutes: float | None = None) -> int:
+def draw(out: str, workers: int, minutes: float | None = None, tests: str = "g1:g2:g3") -> int:
     """`minutes`: start no call after that long; a rerun goes on from there."""
     from evolve_run import redact, stage_preflight
 
     stage_preflight(_load(CONFIG, "ls20"))
     failed = 0
     until = time.monotonic() + 60 * minutes if minutes else None
-    todo = [job for job in _jobs(out) if _read(job[1]) is None]
+    todo = [job for job in _jobs(out, tests) if _read(job[1]) is None]
 
     def start(*job: Any) -> str:
         return "left for the next run" if until and time.monotonic() > until else one_call(*job)
@@ -464,17 +487,17 @@ def links(reply: str) -> bool:
     return False
 
 
-def blind(out: str) -> None:
-    items = _read(os.path.join(out, "g2", "inputs.json"))
+def blind(out: str, folder: str = "g2") -> None:
+    items = _read(os.path.join(out, folder, "inputs.json"))
     names = [f"{k:02d}_{c}" for k in range(len(items)) for c in CONDITIONS]
-    random.Random(2027).shuffle(names)
+    random.Random(2027 if folder == "g2" else 20270101).shuffle(names)
     key, pages = {}, []
     for i, name in enumerate(names, start=1):
-        data = _read(os.path.join(out, "g2", "outputs", f"{name}.json"))
+        data = _read(os.path.join(out, folder, "outputs", f"{name}.json"))
         key[str(i)] = name
         pages.append(f"===== reply {i} =====\n{data['reply'] if data else '(missing)'}\n")
-    _write(os.path.join(out, "g2", "blind_key.json"), key)
-    with open(os.path.join(out, "g2", "blind_replies.txt"), "w", encoding="utf-8", newline="\n") as handle:
+    _write(os.path.join(out, folder, "blind_key.json"), key)
+    with open(os.path.join(out, folder, "blind_replies.txt"), "w", encoding="utf-8", newline="\n") as handle:
         handle.write("\n".join(pages))
     print(f"{len(names)} replies in blind_replies.txt; write the numbers of those that link the changes to blind_reading.json "
           "as {\"links\": [..]} before opening blind_key.json")
@@ -484,6 +507,38 @@ def mcnemar(only_with: int, only_without: int) -> float:
     """One-sided exact p: the link more often with the block."""
     n = only_with + only_without
     return sum(comb(n, k) for k in range(only_with, n + 1)) / 2 ** n if n else 1.0
+
+
+def g2_table(out: str, folder: str) -> dict[str, Any]:
+    """The pairs of one G2 test: by the text rule (`rule`), the reading of the
+    shuffled replies (`read`) and, in G2b, the stricter reading (`tests`)."""
+    from evolve.action_loop import extract_code
+    from evolve.key_changes import answered
+
+    items = _read(os.path.join(out, folder, "inputs.json")) or []
+    reading = _read(os.path.join(out, folder, "blind_reading.json")) or {}
+    key = _read(os.path.join(out, folder, "blind_key.json")) or {}
+    found = {how: {key[str(i)] for i in reading[name]} for how, name in (("read", "links"), ("tests", "tests")) if name in reading}
+    pairs = []
+    for k, item in enumerate(items):
+        got = {c: _read(os.path.join(out, folder, "outputs", f"{k:02d}_{c}.json")) for c in CONDITIONS}
+        if all(got.values()):
+            pairs.append({"listed": item["listed"], "quotes": "key change" in got["with"]["reply"].lower(),
+                          "answered": answered(got["with"]["reply"]),
+                          **{f"code_{c}": bool((extract_code(d["reply"]) or "").strip()) for c, d in got.items()},
+                          **{f"rule_{c}": links(d["reply"]) for c, d in got.items()},
+                          **{f"{how}_{c}": f"{k:02d}_{c}" in names for how, names in found.items() for c in CONDITIONS}})
+    made: dict[str, Any] = {"episodes": len(items), "pairs": len(pairs), "block_lists_the_change": sum(p["listed"] for p in pairs),
+                            "replies_naming_the_block": sum(p["quotes"] for p in pairs),
+                            "replies_beginning_with_the_line": sum(p["answered"] for p in pairs),
+                            "replies_with_code": {c: sum(p[f"code_{c}"] for p in pairs) for c in CONDITIONS}}
+    for how in ("rule", *found):
+        only_with = sum(p[f"{how}_with"] and not p[f"{how}_without"] for p in pairs)
+        only_without = sum(p[f"{how}_without"] and not p[f"{how}_with"] for p in pairs)
+        made[how] = {"with": sum(p[f"{how}_with"] for p in pairs), "without": sum(p[f"{how}_without"] for p in pairs),
+                     "only_with": only_with, "only_without": only_without, "p": round(mcnemar(only_with, only_without), 7)}
+    made["stop"] = made["read"]["p"] > 0.05 if "read" in made else None
+    return made
 
 
 def table(out: str) -> dict[str, Any]:
@@ -499,26 +554,9 @@ def table(out: str) -> dict[str, Any]:
         "validate_stages": dict(Counter(x["stage"] for d in g1 for x in d.get("checked", {}).get("validate", {}).get("dropped", []))),
         "outputs_with_a_passed_edit": sum(bool(d.get("checked", {}).get("validate", {}).get("passed")) for d in g1)}
 
-    items = _read(os.path.join(out, "g2", "inputs.json")) or []
-    reading = _read(os.path.join(out, "g2", "blind_reading.json"))
-    key = _read(os.path.join(out, "g2", "blind_key.json")) or {}
-    read = {key[str(i)] for i in reading["links"]} if reading else None
-    pairs = []
-    for k, item in enumerate(items):
-        got = {c: _read(os.path.join(out, "g2", "outputs", f"{k:02d}_{c}.json")) for c in CONDITIONS}
-        if all(got.values()):
-            pairs.append({"listed": item["listed"], **{f"rule_{c}": links(d["reply"]) for c, d in got.items()},
-                          **({f"read_{c}": f"{k:02d}_{c}" in read for c in CONDITIONS} if read is not None else {}),
-                          "quotes_block": "key change" in got["with"]["reply"].lower()})
-    result["G2"] = {"episodes": len(items), "pairs": len(pairs), "block_lists_the_change": sum(p["listed"] for p in pairs),
-                    "replies_naming_the_block": sum(p["quotes_block"] for p in pairs)}
-    for how in ("rule", "read"):
-        if pairs and f"{how}_with" in pairs[0]:
-            only_with = sum(p[f"{how}_with"] and not p[f"{how}_without"] for p in pairs)
-            only_without = sum(p[f"{how}_without"] and not p[f"{how}_with"] for p in pairs)
-            result["G2"][how] = {"with": sum(p[f"{how}_with"] for p in pairs), "without": sum(p[f"{how}_without"] for p in pairs),
-                                 "only_with": only_with, "only_without": only_without, "p": round(mcnemar(only_with, only_without), 4)}
-    result["G2"]["stop"] = result["G2"]["read"]["p"] > 0.05 if "read" in result["G2"] else None
+    result["G2"] = g2_table(out, "g2")
+    if os.path.exists(os.path.join(out, "g2b", "inputs.json")):
+        result["G2b"] = g2_table(out, "g2b")
 
     g3 = [d for d in (_read(p) for p in sorted(glob.glob(os.path.join(out, "g3", "outputs", "*.json")))) if d]
     done = [d["checked"] for d in g3 if "checked" in d]
@@ -542,7 +580,7 @@ def table(out: str) -> dict[str, Any]:
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     parser.add_argument("step", choices=("inputs", "draw", "check", "blind", "table"))
-    parser.add_argument("--tests", default="g1:g2:g3", help="for inputs")
+    parser.add_argument("--tests", default="g1:g2:g3", help="for inputs, draw and blind; also g2b")
     parser.add_argument("--workers", type=int, default=5)
     parser.add_argument("--minutes", type=float, default=None, help="for draw")
     parser.add_argument("--redo", action="store_true", help="check: also outputs already checked")
@@ -551,13 +589,13 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
     if args.step == "inputs":
         for test in args.tests.split(":"):
-            {"g1": g1_inputs, "g2": g2_inputs, "g3": g3_inputs}[test](args.out)
+            {"g1": g1_inputs, "g2": g2_inputs, "g2b": lambda out: g2_inputs(out, "g2b"), "g3": g3_inputs}[test](args.out)
     elif args.step == "draw":
-        return draw(args.out, args.workers, args.minutes)
+        return draw(args.out, args.workers, args.minutes, args.tests)
     elif args.step == "check":
         return check(args.out, args.procs, args.redo)
     elif args.step == "blind":
-        blind(args.out)
+        blind(args.out, "g2b" if args.tests == "g2b" else "g2")
     else:
         table(args.out)
     return 0

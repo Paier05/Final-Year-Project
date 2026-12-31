@@ -49,7 +49,7 @@ def check_texts(cfg: dict[str, Any]) -> str:
 
 
 def player_text(cfg: dict[str, Any]) -> str:
-    return key_changes.PLAYER_TEXT if flags(cfg)["key_changes"] else ""
+    return key_changes.player_text(cfg)
 
 
 def step_line(cfg: dict[str, Any]) -> str | None:
@@ -157,6 +157,7 @@ def player_measures(records: list[dict[str, Any]]) -> dict[str, Any]:
     return {"turns": len(turns), "turns_listed": len(listed),
             "chars_mean": round(sum(r["key_changes"]["chars"] for r in turns) / len(turns), 1) if turns else None,
             "chars_max": max((r["key_changes"]["chars"] for r in turns), default=None),
+            "turns_answered": sum(1 for r in turns if r["key_changes"].get("answered")),
             "turns_notes_use": sum(1 for r in listed if notes_use(str(r.get("notes") or ""), r["key_changes"])),
             "errors": sum(1 for r in turns if r["key_changes"].get("error"))}
 
@@ -180,6 +181,6 @@ def record_measures(archive: dict[str, Any], load: Callable[[str], Harness], cfg
             per = {str(e["seed"]): player_measures(read_records(e["trajectory"])) for e in entry["episodes"]}
             total = Counter()
             for made in per.values():
-                total.update({k: made[k] for k in ("turns", "turns_listed", "turns_notes_use", "errors")})
+                total.update({k: made[k] for k in ("turns", "turns_listed", "turns_answered", "turns_notes_use", "errors")})
             row["key_changes"] = {**total, "by_seed": per}
         entry["fix_g"] = row

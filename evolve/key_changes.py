@@ -20,6 +20,12 @@ with the action record's every-step regions left out first. Observations only:
 it never says what a change means, and it knows nothing about any game. The
 harness's restarts and the player's RESETs are not listed; a level change
 starts the block afresh.
+
+The request (`key_changes_ask`, 2027-01-01, the owner's decision after the
+first offline test, where 22 of 26 replies did not use the block): while the
+block lists something, the turn message ends by asking the player to begin its
+reply with one line on what a listed change could mean and which action would
+test it, and to keep that line in its notes. The same words for every game.
 """
 
 from __future__ import annotations
@@ -40,6 +46,12 @@ TITLE = "KEY CHANGES ON THIS LEVEL"
 NONE = f"{TITLE}: none so far."
 # One neutral line after the turn procedure, the same for every game.
 STEP_LINE = "If KEY CHANGES lists something, write in your notes what it could mean and how to test it."
+# The end of the turn message while the block lists something.
+ASK_LINE = ("Begin your reply with one line that starts with \"KEY CHANGES:\" and says what a listed change could mean and which "
+            "action would test it. Put that line in `notes` too.")
+ANSWER = "KEY CHANGES:"
+PLAYER_ASK_TEXT = ("; while it lists\nsomething, the player is asked to begin its reply with one line on what a change\n"
+                   "could mean and which action would test it (fixed too)")
 # What the Meta LLM is told the player gets.
 PLAYER_TEXT = (", KEY CHANGES ON\nTHIS LEVEL (screen regions that changed on few of the level's actions, with what\n"
                "those actions had in common; measured from the frames; fixed, not part of the\nharness, like the line after "
@@ -51,7 +63,22 @@ def settings(cfg: dict[str, Any]) -> dict[str, Any] | None:
     if not fix.get("key_changes"):
         return None
     return {"max_lines": int(fix.get("key_changes_max_lines", MAX_LINES)),
-            "max_chars": int(fix.get("key_changes_max_chars", MAX_CHARS))}
+            "max_chars": int(fix.get("key_changes_max_chars", MAX_CHARS)),
+            "ask": bool(fix.get("key_changes_ask"))}
+
+
+def player_text(cfg: dict[str, Any]) -> str:
+    made = settings(cfg)
+    if made is None:
+        return ""
+    return PLAYER_TEXT[:-1] + PLAYER_ASK_TEXT + ")" if made["ask"] else PLAYER_TEXT
+
+
+def answered(reply: str) -> bool:
+    """Does the reply begin with the line that was asked for? (Markdown marks
+    before it are ignored.)"""
+    first = next((line for line in reply.splitlines() if line.strip()), "")
+    return first.strip().lstrip("*#`>-_ ").upper().startswith(ANSWER)
 
 
 def every_step_boxes(transitions: list[dict[str, Any]]) -> list[tuple[int, int, int, int]]:

@@ -631,6 +631,7 @@ def user_message(
     retry_note: str | None = None,
     record_text: str | None = None,
     key_text: str | None = None,
+    key_ask: bool = False,
 ) -> str:
     observation, _ = describe_grid(api.grid, max_objects=max_objects)
     blocks = [
@@ -654,6 +655,8 @@ def user_message(
     ]
     if retry_note:
         blocks += ["", f"FORMAT ERROR ON YOUR LAST REPLY: {retry_note}"]
+    if key_ask:  # #27
+        blocks += ["", key_changes.ASK_LINE]
     blocks += ["", "Follow the turn procedure, then reply with exactly one ```python code block."]
     return "\n".join(blocks)
 
@@ -670,6 +673,7 @@ def key_changes_now(api: EpisodeAPI, settings: dict[str, Any]) -> tuple[str, dic
                                   "error": f"{type(error).__name__}: {error}"[:200]}
     shown = items[:settings["max_lines"]]
     return text, {
+        **({"asked": True} if items and settings.get("ask") else {}),
         "regions": [[i["rows"][0], i["cols"][0], i["rows"][1], i["cols"][1]] for i in shown],
         # as the block writes them: (row, col) for the block, (x, y) for a click
         "cells": [k["cell"][::-1] if i["kind"] == "clicks" else k["cell"] for i in shown for k in i["links"][:2]],
@@ -837,7 +841,7 @@ def run_episode(
                     user_text = user_message(
                         api, turn, max_turns, last_record, notes,
                         int(obs_cfg["max_objects"]), int(obs_cfg["history_n"]), retry_note, record_text,
-                        key_text,
+                        key_text, bool(key_made and key_made.get("asked")),
                     )
                     messages = [
                         {"role": "system", "content": system_text},
@@ -957,6 +961,8 @@ def run_episode(
                     record["action_record_chars"] = len(record_text)
                 if key_made is not None:  # #27: the text only when it changed
                     record["key_changes"] = dict(key_made)
+                    if key_made.get("asked"):
+                        record["key_changes"]["answered"] = key_changes.answered(reply_text or "")
                     if key_text != key_shown:
                         record["key_changes"]["text"] = key_shown = key_text
                 handle.write(json.dumps(record, default=_json_default) + "\n")

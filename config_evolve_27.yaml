@@ -228,6 +228,10 @@ fix_g:
   # one neutral line after the turn procedure (evolve/key_changes.py). Fixed
   # infrastructure: the evolve loop cannot edit it.
   key_changes: true
+  # Added after the first offline test (the owner's decision, 2027-01-01):
+  # while the block lists something, the turn message asks the player to begin
+  # its reply with one line on what a change could mean and how to test it.
+  key_changes_ask: true
   key_changes_max_lines: 8
   key_changes_max_chars: 1500
   # G3: which skills use fixed positions, how each does on every level reached,

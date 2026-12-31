@@ -127,10 +127,28 @@ round 0, then a final check on seeds 6-10.
 - **Tests:** the whole self-test again after the fixes, 13 parts, all passed.
 - **Next step:** the owner's decision on G2, then the go-ahead for the smoke job.
 
+### 2027-01-01 — The owner's decision on G2: strengthen it, then test again
+
+- **Decision (in chat):** do the recommended option first.
+- **What changed:** while the block lists something, the turn message ends with
+  "Begin your reply with one line that starts with "KEY CHANGES:" and says what
+  a listed change could mean and which action would test it. Put that line in
+  `notes` too." The same words for every game; switch `key_changes_ask`. The
+  issue's own line after the turn procedure stays. **Deviation from the issue:**
+  it asked for that one line only.
+- **Why there:** the four replies that made the link in the first test did
+  nothing with it, and none kept it in its notes. The notes are the only thing
+  the player writes that it sees again.
+- **Rules of the retest (G2b), committed before its first reply:** the same 26
+  episodes, the same rule and limit, both conditions drawn again. Copying the
+  block into the asked line could meet the first rule, so a second count is
+  added: does the reply set out to test the link? I call the change effective
+  only if that count is clearly higher too.
+- The Meta prompt's description of the player names the request as well, so it is
+  one sentence longer than in the G1 and G3 tests. Those were not repeated.
+
 ## Open questions / risks
 
-- **For the owner:** G2 met its stop rule. Strengthen it and test again
-  (recommended), run as it is, or run without it?
 - Three fixes and Fix F in one run: after round 0 their effects cannot be
   separated. Round 0 is a clean test of G2 only.
 - With Fix F on, the Meta input stays longer than the issue planned for.

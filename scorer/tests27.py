@@ -103,7 +103,7 @@ def config_checks(root: str) -> None:
     added = "\n".join(line for line in now if line not in was)
     wanted = protected.FORMAT_APPEND + protected.VALIDATE_TEXT.format(min_clears=3) + general_skills.VALIDATE_TEXT
     check(all(line in added for line in wanted.splitlines()) and "KEY CHANGES ON" in added
-          and len(added) < len(wanted) + len(key_changes.PLAYER_TEXT) + 200,
+          and len(added) < len(wanted) + len(key_changes.player_text(new_cfg)) + 200 and "begin its reply" in added,
           "the Meta system prompt gains the append edit, two checks and the player's new block, nothing else")
     check(after[1]["content"].replace(report["fix_g"]["protected"]["text"] + "\n\n", "") == before[1]["content"],
           "the Meta user message gains the sections only")
@@ -277,6 +277,11 @@ def block_checks(root: str) -> None:
     texts = [r["key_changes"]["text"] for r in turns if "text" in r["key_changes"]]
     check(texts[0] == key_changes.NONE and "The block entered (30, 19) on 2 steps, and this region changed on 2 of them." in texts[-1],
           "ls20 on the real game: after the second touch the block links the far change to the cell that caused it")
+    asked = [r["key_changes"].get("asked", False) for r in turns]
+    check(asked == [bool(r["key_changes"]["regions"]) for r in turns] and any(asked) and not all(asked),
+          "the player is asked for its line on the turns where the block lists something, and only there")
+    check(key_changes.answered("**KEY CHANGES:** it may turn\n...") and key_changes.answered("\nKEY CHANGES: x")
+          and not key_changes.answered("Let me look.\nKEY CHANGES: x"), "an answer is a reply that begins with the line")
     used = fix_g.player_measures(read_records(row["trajectory"]))
     check(used["turns"] == len(turns) and used["turns_listed"] >= 2 and used["turns_notes_use"] >= 1 and used["errors"] == 0,
           f"per episode: {used}")
@@ -294,6 +299,13 @@ def block_checks(root: str) -> None:
                 frame_root=os.path.join(root, "f"), log=lambda _m: None)
     check(all(key_changes.TITLE in seen for seen in player.seen) and key_changes.NONE in player.seen[1],
           "every turn message has the block; a cleared level starts it afresh")
+    check(not any(key_changes.ASK_LINE in seen for seen in player.seen), "nothing listed: nothing is asked")
+    from evolve.action_loop import EpisodeAPI, user_message
+
+    api = EpisodeAPI(make_env(cfg["game"], seed=1), 6, 10, 10, action_record=True)
+    plain, more = (user_message(api, 0, None, None, "", 40, 10, None, None, "KEY", ask) for ask in (False, True))
+    check(more.replace(key_changes.ASK_LINE + "\n\n", "") == plain and more.count(key_changes.ASK_LINE) == 1
+          and more.rstrip().endswith("code block."), "the request is one line before the message's last line, nothing else changes")
 
 
 # ---------------------------------------------------------------------------
@@ -489,7 +501,7 @@ def leak_checks(root: str) -> None:
     named = {"levels": [1, 2], "skills": {"tile_state": {"fixed": fixed_positions("tile_state", {"tile_state": READER}), "levels": {
         "1": {"results": {"works": 5}}, "2": {"results": {"returns nothing": 5}}}}}}
     texts = {"append format": protected.FORMAT_APPEND, "checks": fix_g.check_texts(cfg), "player text": key_changes.PLAYER_TEXT,
-             "turn line": key_changes.STEP_LINE, "empty block": key_changes.NONE,
+             "turn line": key_changes.STEP_LINE, "request": key_changes.ASK_LINE + key_changes.PLAYER_ASK_TEXT, "empty block": key_changes.NONE,
              "sections": general_skills.section(named)["text"] + protected.section([], cfg)["text"]}
     for game in GAMES:
         found = {name: leaks(game, text) for name, text in texts.items() if leaks(game, text)}
