@@ -175,6 +175,8 @@ def protect_checks(root: str) -> None:
         results[i] = (dropped[0]["stage"] if dropped else "passed", child.prompts.get("strategy") if child else None, info)
     check(results[0][0] == "passed" and results[0][1] == PLAN + "\nAlso: look at the edges.",
           "append adds its lines under the prompt's text")
+    listed = normalise(dict(edits[0], content=["one", "two"]), "meta", append=True)
+    check(listed["content"] == "one\ntwo", "LINES sent as a JSON list become lines, not the text of a Python list")
     check(results[2][0] == "passed", "lines added, renumbered and marked \"On Level 1:\" pass")
     check([results[i][0] for i in (1, 3, 4)] == [protected.STAGE] * 3 and results[1][2]["protected"]["dropped"] == ["r1-e1"],
           "replacing, rewording and deleting protected lines are dropped as protected_text")
@@ -385,6 +387,24 @@ def general_checks(root: str) -> None:
           and "2" in out["general"][2]["results"][0]["later"], "a general version that does the same on Level 1 passes")
     check([d["stage"] for d in out["broken"][1]] == [general_skills.STAGE] and out["broken"][2]["dropped"] == 1,
           f"one that returns something else there is dropped: {out['broken'][1][0]['reason'] if out['broken'][1] else ''}")
+    written = general_skills.written_calls
+    check(written("f", ["x = [1, 2]\nassert f(x, k=3)", "On Level 2 use `f(target, k=[4, 5])`, not f(...) or gf(1)."], "def f(target):\n    pass\n",
+                  ["f([True])"]) == ["f([1, 2], k=3)", "f([True], k=[4, 5])"]
+          and general_skills.old_call("f([1], k=3)", "def f(target):\n    pass\n") == "f([1])",
+          "calls written in tests and prompts are found and completed; the old skill gets them without the new arguments")
+    say = {"op": "append", "target": "prompt", "name": "format", "rationale": "t", "source": "meta", "content": "placeholder"}
+    later = {}
+    for name, call in (("own positions", "tile_state(places=[(17, 23), (0, 0), (33, 39)])"),
+                       ("Level 1's positions", "tile_state(places=[(r, c) for r in (38, 46, 54) for c in [38, 46, 54]])"),
+                       ("the old places", "tile_state(places=[(38, 38), (38, 46), (38, 54), (46, 38), (46, 46), (46, 54), (54, 38), (54, 46), (54, 54)])")):
+        checker = Level1Checker(cfg, harness, episodes, ["tile_state"])
+        checker.texts = general_skills.texts_of([dict(say, content=f"On Level 2: call `{call}`.")])
+        after = Harness("vX", "vP", 1, dict(harness.prompts), list(harness.steps), dict(harness.skills) | {"tile_state": GENERAL})
+        later[name] = checker.later(edit(GENERAL), after)["2"]
+    check(later["own positions"]["works"] and later["own positions"]["calls"] == ["tile_state(places=[(17, 23), (0, 0), (33, 39)])"],
+          f"a skill that takes positions counts as working with the call the prompt gives it: {later['own positions']['results']}")
+    check(not later["the old places"]["works"] and not later["Level 1's positions"]["works"],
+          f"Level 1's positions on Level 2 do not count, the old skill does the same: {later['the old places']['results']}")
     checker = Level1Checker(cfg, harness, episodes, ["press_all"])
     _child, passed, _dropped, info = validate(harness, [edit(broken)], episodes, cfg, "vX", 1, log=lambda _m: None,
                                               level1_checker=checker)

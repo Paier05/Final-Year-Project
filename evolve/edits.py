@@ -103,6 +103,9 @@ def normalise(edit: dict[str, Any], source: str, archive: dict[str, dict[str, An
     for key in ("name", "content", "test", "rationale"):
         if edit.get(key) is not None:
             out[key] = str(edit[key])
+    # #27: asked for LINES, the Meta LLM often sends a list of them
+    if append and target == "prompt" and isinstance(edit.get("content"), (list, tuple)):
+        out["content"] = "\n".join(str(line) for line in edit["content"])
     if edit.get("names") is not None:
         out["names"] = [str(n) for n in edit["names"]]
     if edit.get("index") is not None:

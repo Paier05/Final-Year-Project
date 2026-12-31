@@ -32,6 +32,14 @@ G3  The Meta input a run starting from ft09's start harness gets in round 1,
     cleared in all, Level 2 in none); 20 draws. An output passes both checks
     if an edit of a named skill does the same on Level 1 and works from a
     saved Level 2 state. STOP if none does.
+    CHANGED after the first six outputs had been checked: the other-level
+    check ran a new skill only with the player's old calls and the edit's own
+    test. An output "passed" because its test clicked Level 1's positions on
+    Level 2, which the old skill does too, and skills that take positions as
+    arguments were never called with the Level 2 positions their own prompt
+    text gives. Now those calls are tried, and what the old skill does as well
+    does not count (evolve/general_skills.py: Level1Checker.later). Both
+    counts are in the table: `outputs_passing_both` and `first_rule`.
 
 All three use the live run's sections (Fix F's too: it stays on), models and
 settings (config_evolve_27.yaml). Resumable: what is saved is not requested or
@@ -280,20 +288,27 @@ def one_call(kind: str, path: str, messages: Any) -> str:
     return f"{path[len(OUT) + 1:]}: {len(data.get('edits') or [])} edits, {data['tokens_out']} tokens out, {data['seconds']}s"
 
 
-def draw(out: str, workers: int) -> int:
+def draw(out: str, workers: int, minutes: float | None = None) -> int:
+    """`minutes`: start no call after that long; a rerun goes on from there."""
     from evolve_run import redact, stage_preflight
 
     stage_preflight(_load(CONFIG, "ls20"))
     failed = 0
+    until = time.monotonic() + 60 * minutes if minutes else None
+    todo = [job for job in _jobs(out) if _read(job[1]) is None]
+
+    def start(*job: Any) -> str:
+        return "left for the next run" if until and time.monotonic() > until else one_call(*job)
+
     with ThreadPoolExecutor(max_workers=workers) as pool:
-        jobs = [pool.submit(one_call, *job) for job in _jobs(out)]
+        jobs = [pool.submit(start, *job) for job in todo]
         for done, job in enumerate(as_completed(jobs), start=1):
             try:
                 print(f"  {done}/{len(jobs)} " + job.result(), flush=True)
             except Exception as error:  # noqa: BLE001 - reported; a rerun asks for it again
                 failed += 1
                 print(f"  {done}/{len(jobs)} a call failed: {type(error).__name__}: {redact(str(error))[:200]}", flush=True)
-    print(f"{failed} call(s) failed")
+    print(f"{failed} call(s) failed; {sum(_read(job[1]) is None for job in todo)} still missing")
     return 1 if failed else 0
 
 
@@ -350,12 +365,12 @@ def _alone(edit: Any, parent: Any) -> tuple[Any, Any, str | None]:
         return None, None, str(error)
 
 
-def one_check(test: str, name: str, out: str) -> str:
+def one_check(test: str, name: str, out: str, redo: bool = False) -> str:
     from evolve import protected
 
     path = os.path.join(out, test, "outputs", f"{name}.json")
     data = _read(path)
-    if data is None or "checked" in data:
+    if data is None or ("checked" in data and not redo):
         return f"{test} {name}: {'checked already' if data else 'missing'}"
     cfg = _load(CONFIG, "vc33" if test == "g1" else "ft09")
     cap = int(cfg["meta"]["max_edits"])
@@ -384,19 +399,26 @@ def one_check(test: str, name: str, out: str) -> str:
     result["prompt_edits"] = rows
     if test == "g3":  # each edit of a named skill on its own: both checks
         from evolve.analyze import load_episodes
-        from evolve.general_skills import Level1Checker
+        from evolve.general_skills import Level1Checker, calls_for, call_at, level_states, texts_of
         from evolve.state_change import every_step_regions
 
         episodes = load_episodes(s["entry"])
         checker = Level1Checker(cfg, s["parent"], episodes, named, every_step_regions(episodes))
+        checker.texts = texts_of([_alone(e, s["parent"])[0] for e in edits])
         singles = []
         for edit in edits:
             normal, harness, why = _alone(edit, s["parent"])
             if normal is None or not checker.applies_to(normal):
                 continue
             got = checker.check(normal, harness)
+            # the first rule: the player's calls, else the test snippet as it is
+            first = False
+            for i, state in enumerate(level_states(episodes, 2, normal["name"], checker.limit)):
+                calls = calls_for(normal["name"], harness, checker.recorded, 2)
+                codes = [calls[i % len(calls)]] * bool(calls) + [str(normal.get("test") or "")] * bool(normal.get("test"))
+                first = first or any(call_at(harness, c, normal["name"], state, cfg, checker.regions)["result"] == "works" for c in codes)
             singles.append({"name": normal["name"], "level1": got["verdict"], "summary": got["summary"], "later": got["later"],
-                            "fixed_after": got["fixed"], "both": got["verdict"] == "same" and any(r["works"] for r in got["later"].values())})
+                            "fixed_after": got["fixed"], "first_rule": got["verdict"] == "same" and first, "both": got["verdict"] == "same" and any(r["works"] for r in got["later"].values())})
         result["named_edits"] = singles
     result["validate"] = _full_validate(cfg, s, edits, items, named, entries, store)
     data["checked"] = result
@@ -406,11 +428,11 @@ def one_check(test: str, name: str, out: str) -> str:
     return f"g3 {name}: named-skill edits {[(r['name'], r['level1'], 'L2 works' if r['both'] else 'no') for r in result['named_edits']]}"
 
 
-def check(out: str, procs: int) -> int:
+def check(out: str, procs: int, redo: bool = False) -> int:
     names = [("g1", f"{n:02d}_{i}") for n in G1_ROUNDS for i in (1, 2)] + [("g3", f"{i:02d}") for i in range(1, 21)]
     failed = 0
     with ProcessPoolExecutor(max_workers=procs) as pool:
-        jobs = {pool.submit(one_check, t, n, out): f"{t} {n}" for t, n in names}
+        jobs = {pool.submit(one_check, t, n, out, redo): f"{t} {n}" for t, n in names}
         for job in as_completed(jobs):
             try:
                 print("  " + job.result(), flush=True)
@@ -506,7 +528,7 @@ def table(out: str) -> dict[str, Any]:
         "outputs": len(g3), "checked": len(done), "unreadable": sum(bool(d.get("parse_error")) for d in g3),
         "outputs_with_an_edit_of_a_named_skill": sum(bool(d["named_edits"]) for d in done), "named_edits": len(singles),
         "level1": dict(Counter(r["level1"] for r in singles)), "edits_passing_both": sum(r["both"] for r in singles),
-        "outputs_passing_both": both, "stop": bool(done) and both == 0,
+        "outputs_passing_both": both, "first_rule": sum(any(r["first_rule"] for r in d["named_edits"]) for d in done), "stop": bool(done) and both == 0,
         "by_skill": {n: dict(Counter("both" if r["both"] else r["level1"] for r in singles if r["name"] == n)) for n in sorted({r["name"] for r in singles})},
         "no_fixed_positions_after": sum(not r["fixed_after"] for r in singles),
         "validate_stages": dict(Counter(x["stage"] for d in done for x in d["validate"]["dropped"])),
@@ -522,6 +544,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("step", choices=("inputs", "draw", "check", "blind", "table"))
     parser.add_argument("--tests", default="g1:g2:g3", help="for inputs")
     parser.add_argument("--workers", type=int, default=5)
+    parser.add_argument("--minutes", type=float, default=None, help="for draw")
+    parser.add_argument("--redo", action="store_true", help="check: also outputs already checked")
     parser.add_argument("--procs", type=int, default=2)
     parser.add_argument("--out", default=OUT)
     args = parser.parse_args(argv)
@@ -529,9 +553,9 @@ def main(argv: list[str] | None = None) -> int:
         for test in args.tests.split(":"):
             {"g1": g1_inputs, "g2": g2_inputs, "g3": g3_inputs}[test](args.out)
     elif args.step == "draw":
-        return draw(args.out, args.workers)
+        return draw(args.out, args.workers, args.minutes)
     elif args.step == "check":
-        return check(args.out, args.procs)
+        return check(args.out, args.procs, args.redo)
     elif args.step == "blind":
         blind(args.out)
     else:

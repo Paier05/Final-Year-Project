@@ -47,6 +47,8 @@ from harness.trajectory import frame_hash
 
 STAGE = "level1_broken"
 FLAT = "returns one value over and over"
+AS_OLD = "does what the old skill does"
+MAX_CALLS = 6            # calls tried per state of a later level
 FAILS = ("error", "returns nothing", "changes nothing", FLAT)
 MAX_STATES = 5
 MAX_VALUES = 64          # constants followed per expression
@@ -370,12 +372,88 @@ def calls_for(name: str, harness: Harness, recorded: dict[str, dict[int, list[st
     return [f"{name}({a})" for a in args[:limit]]
 
 
+def _constants(tree: ast.AST) -> dict[str, ast.AST]:
+    """Names the code sets to a literal, once."""
+    found: dict[str, list[ast.AST]] = {}
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Assign) and len(node.targets) == 1 and isinstance(node.targets[0], ast.Name):
+            found.setdefault(node.targets[0].id, []).append(node.value)
+    return {name: values[0] for name, values in found.items() if len(values) == 1 and _literal(values[0])}
+
+
+def _literal(node: ast.AST) -> bool:
+    try:
+        return ast.literal_eval(node) is not ...  # "skill(...)" in prose is no call
+    except (ValueError, TypeError, SyntaxError, MemoryError, RecursionError):
+        return isinstance(node, ast.Call) and isinstance(node.func, ast.Name) and node.func.id == "grid" and not node.args
+
+
+def _calls_in(text: str, name: str) -> list[tuple[ast.Call, dict[str, ast.AST]]]:
+    """The calls of `name` in code or in prose."""
+    try:
+        tree = ast.parse(text)
+        return [(n, _constants(tree)) for n in ast.walk(tree)
+                if isinstance(n, ast.Call) and isinstance(n.func, ast.Name) and n.func.id == name]
+    except SyntaxError:
+        pass
+    out = []
+    for match in re.finditer(rf"(?<![\w.]){re.escape(name)}\(", text):
+        depth = 0
+        for end in range(match.end() - 1, min(len(text), match.end() + 1000)):
+            depth += {"(": 1, ")": -1}.get(text[end], 0)
+            if depth == 0:
+                try:
+                    out.append((ast.parse(text[match.start():end + 1], mode="eval").body, {}))
+                except SyntaxError:
+                    pass
+                break
+    return out
+
+
+def written_calls(name: str, texts: list[str], old_source: str, recorded: list[str]) -> list[str]:
+    """The calls of a skill that an edit set writes, as code that runs on its
+    own. A name in place of a value ("target") gets the value the player used
+    for that argument; a call that cannot be completed is left out."""
+    function = _function(old_source)
+    params = [a.arg for a in function.args.posonlyargs + function.args.args] if function else []
+    known: dict[str, ast.AST] = {}
+    for code in recorded:
+        call = ast.parse(code, mode="eval").body
+        for key, value in [*zip(params, call.args), *((k.arg, k.value) for k in call.keywords)]:
+            known.setdefault(key, value)
+    out: list[str] = []
+    for text in texts:
+        for call, constants in _calls_in(text, name):
+            def filled(key: str | None, node: ast.AST) -> ast.AST | None:
+                if isinstance(node, ast.Name):
+                    node = constants.get(node.id) or known.get(key or "")
+                return node if node is not None and _literal(node) else None
+
+            args = [filled(params[i] if i < len(params) else None, a) for i, a in enumerate(call.args)]
+            keywords = [(k.arg, filled(k.arg, k.value)) for k in call.keywords]
+            if all(a is not None for a in args) and all(k and v is not None for k, v in keywords):
+                code = f"{name}({', '.join([ast.unparse(a) for a in args] + [f'{k}={ast.unparse(v)}' for k, v in keywords])})"
+                if code not in out:
+                    out.append(code)
+    return out
+
+
+def old_call(code: str, old_source: str) -> str:
+    """The same call without the arguments the old skill does not have."""
+    function, call = _function(old_source), ast.parse(code, mode="eval").body
+    params = [a.arg for a in function.args.posonlyargs + function.args.args]
+    names = set(params) | {a.arg for a in function.args.kwonlyargs}
+    if function.args.vararg is None:
+        call.args = call.args[:len(params)]
+    if function.args.kwarg is None:
+        call.keywords = [k for k in call.keywords if k.arg in names]
+    return ast.unparse(call)
+
+
 def call_at(harness: Harness, code: str, name: str, state: dict[str, Any], cfg: dict[str, Any],
-            regions: list | tuple = (), own_test: bool = False) -> dict[str, Any]:
+            regions: list | tuple = ()) -> dict[str, Any]:
     """One call of a skill from one restored state: what it raised, returned
-    and changed (the every-step `regions` apart). `own_test`: `code` is an
-    edit's test snippet; an assertion that fails after the call is not the
-    skill's error."""
+    and changed (the every-step `regions` apart)."""
     out: dict[str, Any] = {k: state[k] for k in ("seed", "turn", "level")} | {"call": code}
     api = api_at_state(state["prefix"], cfg, seed=state["seed"], action_record=True, known_every_step=regions)
     if state["frame_hash"] and frame_hash(api.grid) != state["frame_hash"]:
@@ -397,7 +475,7 @@ def call_at(harness: Harness, code: str, name: str, state: dict[str, Any], cfg: 
     out |= {"actions": len(taken), "changed": changed, "returned": (event or {}).get("returned"), "value": value,
             "screen": frame_hash(api.grid), "levels_completed": api.levels_completed,
             "stopped_by": ran.stopped_by}
-    if event is None or event["error"] or (ran.error and not own_test):
+    if event is None or event["error"] or ran.error:
         return out | {"result": "error", "why": ((event or {}).get("error") or ran.error or "the skill was not called")[:160]}
     if taken:
         return out | {"result": "works" if changed else "changes nothing"}
@@ -512,6 +590,11 @@ def section(made: dict[str, Any]) -> dict[str, Any]:
 # ---------------------------------------------------------------------------
 
 
+def texts_of(edits: list[dict[str, Any] | None]) -> list[str]:
+    """What an edit set (normalised) writes, where its calls are looked for."""
+    return [str(e[key]) for e in edits if e for key in ("test", "content") if e.get(key)]
+
+
 class Level1Checker:
     """One per Validate call. `names`: the skills the round's section named."""
 
@@ -521,6 +604,7 @@ class Level1Checker:
         self.regions = regions
         self.limit = int((cfg.get("fix_g") or {}).get("general_max_states", MAX_STATES))
         self._recorded: dict[str, dict[int, list[str]]] | None = None
+        self.texts: list[str] = []  # what the round's edit set writes, set by Validate
         self.results: list[dict[str, Any]] = []
 
     @property
@@ -571,22 +655,37 @@ class Level1Checker:
         return outcome
 
     def later(self, edit: dict[str, Any], harness: Harness) -> dict[str, Any]:
-        """level -> how the new skill does from the parent's states: called as
-        the player called it and, where that does not work, as the edit's own
-        test snippet calls it."""
-        name, test = edit["name"], str(edit.get("test") or "").strip()
+        """level -> how the new skill does from the parent's states there. The
+        calls: the player's recorded ones, then those the edit set itself
+        writes (its tests, prompts, steps, other skills), which is where a
+        skill that takes positions as arguments gets them. A call counts as
+        working only if the old skill, called the same way without the new
+        arguments, does not do the same: on Level 2, Level 1's positions can
+        hit something too, with the old skill as well."""
+        name = edit["name"]
         out: dict[str, Any] = {}
         for level in sorted({n for e in self.episodes for n in turn_levels(e["records"]) if n > 1}):
+            recorded = calls_for(name, harness, self.recorded, level)
+            calls = list(dict.fromkeys(recorded + written_calls(
+                name, [str(edit.get("test") or ""), *self.texts], self.parent.skills[name], recorded)))[:MAX_CALLS]
             rows = []
-            calls = calls_for(name, harness, self.recorded, level)
-            for i, state in enumerate(level_states(self.episodes, level, name, self.limit)):
-                got = [call_at(harness, calls[i % len(calls)], name, state, self.cfg, self.regions)] if calls else []
-                if test and not any(r["result"] == "works" for r in got):
-                    got.append(call_at(harness, test, name, state, self.cfg, self.regions, own_test=True))
-                if got:
-                    rows.append(next((r for r in got if r["result"] == "works"), got[0]))
+            for state in level_states(self.episodes, level, name, self.limit):
+                got = None
+                for call in calls:
+                    new = call_at(harness, call, name, state, self.cfg, self.regions)
+                    if new["result"] == "works":
+                        old = call_at(self.parent, old_call(call, self.parent.skills[name]), name, state, self.cfg, self.regions)
+                        if old["result"] != "error" and (old.get("value"), old["screen"]) == (new.get("value"), new["screen"]):
+                            new["result"] = AS_OLD
+                    if got is None or new["result"] == "works":
+                        got = new
+                    if new["result"] == "works":
+                        break
+                if got is not None:
+                    rows.append(got)
             results = _count(rows)
-            out[str(level)] = {"states": len(rows), "results": results, "works": bool(results.get("works"))}
+            out[str(level)] = {"states": len(rows), "results": results, "works": bool(results.get("works")),
+                               "calls": sorted({r["call"] for r in rows if r["result"] == "works"})}
         return out
 
     def info(self) -> dict[str, Any]:

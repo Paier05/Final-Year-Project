@@ -323,6 +323,8 @@ def validate(
                             "stage": "applies", "reason": f"malformed: {error}", "edit": raw})
             edit = None
         normalised.append((edit_id, source, raw, edit))
+    if level1_checker is not None:  # #27
+        level1_checker.texts = general_skills.texts_of([edit for *_x, edit in normalised])
 
     def drop_repeat(edit: dict[str, Any], found: tuple[dict[str, Any], float], note: str = "") -> None:
         earlier, score = found

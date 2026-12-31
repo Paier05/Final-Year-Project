@@ -100,8 +100,37 @@ round 0, then a final check on seeds 6-10.
     names `apply_pattern`, `check_blocks` and `get_reference_pattern`.
 - **Next step:** the 92 model calls, the counts, the issue comment.
 
+### 2027-01-01 — Offline tests done: G1 and G3 pass, G2 meets its stop rule
+
+- **Counts** (`results/issue27/offline/results.md`, posted on the issue):
+  G1 0 of 20 prompt edits dropped as `protected_text`, all were appends; G2 4 of
+  26 replies link the changes with the block, 0 of 26 without, p = 0.0625
+  against the limit of 0.05; G3 4 of 20 outputs pass both checks.
+- **G2 is a stop.** The block lists the right change and cell in all 26
+  episodes, but 22 of 26 replies do not use it. Not changed on my own: the
+  issue says to ask the owner.
+- **Problems the tests found, fixed before the counts:**
+  - An `append` whose LINES came as a JSON list was written into the prompt as
+    the text of a Python list (11 of the first 24 appends). Now joined to lines.
+  - The other-level check of a new skill (recorded only, it drops nothing)
+    counted Level 1's positions hitting something on Level 2 as "works", and
+    never tried the Level 2 positions the edit set writes itself. Now it tries
+    the calls written in the edit set, and what the old skill does as well does
+    not count. **This changed G3's rule after six outputs had been checked**;
+    both counts are kept (4 of 20 now, 5 of 20 with the first rule).
+- **Checked by hand:** the 26 `level1_broken` verdicts on ft09. The new skills
+  return other lists or click other cells on Level 1, so the drops are right.
+- **Deviation:** the computer ran low on memory and both background jobs were
+  stopped after 8 of the 92 replies. The calls went on from there in short
+  parts. The local ft09 preflight with the real model was not repeated; its new
+  checks passed with a scripted player on ls20. The smoke job covers the rest.
+- **Tests:** the whole self-test again after the fixes, 13 parts, all passed.
+- **Next step:** the owner's decision on G2, then the go-ahead for the smoke job.
+
 ## Open questions / risks
 
+- **For the owner:** G2 met its stop rule. Strengthen it and test again
+  (recommended), run as it is, or run without it?
 - Three fixes and Fix F in one run: after round 0 their effects cannot be
   separated. Round 0 is a clean test of G2 only.
 - With Fix F on, the Meta input stays longer than the issue planned for.
