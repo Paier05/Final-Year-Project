@@ -55,6 +55,8 @@ class ReplayResult:
     skills_failed_to_load: dict[str, str] = field(default_factory=dict)
     first_divergence: int | None = None
     trace: list[tuple[str, str]] = field(default_factory=list)
+    # #25: per turn, the skill calls of its cell (SkillCounter.events)
+    turn_events: list[list[dict[str, Any]]] = field(default_factory=list)
 
     @property
     def n_reproduced(self) -> int:
@@ -92,11 +94,14 @@ def replay(
         if not code or record.get("parse_failure"):
             result.reproduced.append(True)  # nothing ran then, nothing runs now
             result.errors.append(False)
+            result.turn_events.append([])
             result.turns += 1
             continue
         if transform is not None:
             code = transform(code)
         api.restore(sandbox.namespace)
+        counter.begin_cell()
+        n_events = len(counter.events)
         cell = sandbox.run(code, filename=f"<turn {record['turn']}>")
         sandbox.restore_tools()  # #23: as in the episode
         now = [(a["action"], a.get("args") or {}) for a in api.turn_actions]
@@ -104,6 +109,7 @@ def replay(
         same = now == then and bool(cell.error) == bool(record.get("error"))
         result.reproduced.append(same)
         result.errors.append(bool(cell.error))
+        result.turn_events.append(counter.events[n_events:])
         result.turns += 1
         if not same and result.first_divergence is None:
             result.first_divergence = int(record["turn"])

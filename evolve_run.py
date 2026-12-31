@@ -212,17 +212,23 @@ def stage_baseline(cfg: dict, root: str, harness_dir: str, stub: bool = False) -
         lock.release()
 
 
-def job_limits(cfg: dict, time_limit_min: float | None, elapsed_min: float) -> tuple[float | None, float | None]:
+def job_limits(cfg: dict, time_limit_min: float | None, elapsed_min: float,
+               stop_by_min: float | None = None) -> tuple[float | None, float | None]:
     """This process's time limit and stop time in minutes: --time-limit-min,
     else the config's under SLURM, else none (#14); less the minutes another
-    step of the same job used first (#15)."""
+    step of the same job used first (#15). --stop-by-min replaces the config's
+    stop time (#25: a 48-hour job of a run started with 6-hour parts; the
+    config cannot change within a run, its hash is the run's identity)."""
     guard = cfg.get("checkpoint") or {}
     limit_min = time_limit_min
     if limit_min is None and os.environ.get("SLURM_JOB_ID"):
         limit_min = guard.get("job_time_limit_min")
-    stop_by_min = None
-    if limit_min is not None:
-        stop_by_min = min(float(guard.get("stop_by_min", limit_min)), float(limit_min))
+    if limit_min is None:
+        stop_by_min = None
+    else:
+        if stop_by_min is None:
+            stop_by_min = guard.get("stop_by_min", limit_min)
+        stop_by_min = min(float(stop_by_min), float(limit_min))
         limit_min = float(limit_min) - elapsed_min
         stop_by_min -= elapsed_min
     return limit_min, stop_by_min
@@ -282,7 +288,7 @@ def stage_final_check(cfg: dict, run_dir: str | None, args: argparse.Namespace, 
                 print(f"*** PREFLIGHT FAILED: {error}", file=sys.stderr)
                 return 2
             factory = lambda seed: loop.make_client(check_cfg, "player", seed=seed)  # noqa: E731
-        limit_min, stop_by_min = job_limits(cfg, args.time_limit_min, args.elapsed_min)
+        limit_min, stop_by_min = job_limits(cfg, args.time_limit_min, args.elapsed_min, args.stop_by_min)
         guard = cfg.get("checkpoint") or {}
         ckpt = Checkpoint(root, check_cfg, time_limit_s=None if limit_min is None else limit_min * 60,
                           stop_by_s=None if stop_by_min is None else stop_by_min * 60,
@@ -422,6 +428,9 @@ def main() -> None:
                         help="continue the run in --run-dir from its run_state.json (starts it if new)")
     parser.add_argument("--time-limit-min", type=float, default=None,
                         help="this job's time limit in minutes (default: the config's under SLURM, else none)")
+    parser.add_argument("--stop-by-min", type=float, default=None,
+                        help="stop, save and exit by this minute of the job (default: the config's "
+                             "`checkpoint.stop_by_min`); never later than the time limit")
     parser.add_argument("--break-lock", action="store_true",
                         help="take over a lock file left by a job that is gone")
     parser.add_argument("--stub", action="store_true",
@@ -563,7 +572,7 @@ def main() -> None:
         guard = cfg.get("checkpoint") or {}
         # Another step of the same job may have run first (#15: baseline B
         # before part 1): both limits move back by the time it used.
-        limit_min, stop_by_min = job_limits(cfg, args.time_limit_min, args.elapsed_min)
+        limit_min, stop_by_min = job_limits(cfg, args.time_limit_min, args.elapsed_min, args.stop_by_min)
         # #22: the guard's margin for one job, from the environment, without
         # touching the config (its hash is the run's identity). A run whose
         # longest episode x the config's factor exceeds a whole job's time

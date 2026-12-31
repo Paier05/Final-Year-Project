@@ -9,6 +9,16 @@ Every edit is a dict:
      "content": "...", "test": "...",       # new text / source, skill test
      "rationale": "...", "source": "rule" | "meta", "id": "r2-e3"}
 
+Issue #25 (Fix F, only when the config turns it on) adds two forms:
+
+    {"op": "add", "target": "skill", "from_archive": "<name>@<hash8>"}
+        restores that exact skill of the run's skill archive under its name
+        (evolve/skill_archive.py fills in the name, the source and the test);
+    {"op": "compose", "target": "skill", "name": N, "parts": [A, B, ...],
+     "content": SOURCE, "test": CODE}
+        a new skill that calls two or more skills which are the parent's or
+        were restored from the archive in the same edit set. The parts stay.
+
 Step indices always refer to the *parent's* numbering, whatever was added or
 removed before them in the same round. LLMs get shifting indices wrong, and a
 dropped edit would otherwise silently re-target every later one, so steps carry
@@ -25,6 +35,7 @@ from typing import Any
 from evolve.harness import CORE_PROMPTS, Harness
 
 OPS = ("add", "edit", "delete", "merge")
+COMPOSE = "compose"  # #25: an op only when the config's fix_f turns it on
 TARGETS = ("skill", "prompt", "step")
 
 # Names a skill may not take: the sandbox API, the preloaded modules, builtins.
@@ -38,6 +49,14 @@ RESERVED_NAMES = frozenset(
 
 class EditError(ValueError):
     """The edit is malformed or does not apply to this harness."""
+
+
+class MissingPart(EditError):
+    """#25: a compose edit's parts are not in the harness (yet): `names`."""
+
+    def __init__(self, names: list[str]) -> None:
+        super().__init__(f"compose skill: no such skill {names} in the harness")
+        self.names = names
 
 
 @dataclass
@@ -56,16 +75,21 @@ class Workspace:
         return copy.deepcopy(self)
 
 
-def normalise(edit: dict[str, Any], source: str) -> dict[str, Any]:
-    """Coerce an LLM-written edit into the canonical shape, or raise."""
+def normalise(edit: dict[str, Any], source: str, archive: dict[str, dict[str, Any]] | None = None,
+              compose: bool = False) -> dict[str, Any]:
+    """Coerce an LLM-written edit into the canonical shape, or raise. #25:
+    `archive` (id -> entry) allows an add from the skill archive, `compose`
+    the compose edit; without them both are refused, as before."""
     if not isinstance(edit, dict):
         raise EditError("edit is not an object")
     op = str(edit.get("op", "")).lower().strip()
     target = str(edit.get("target", "")).lower().strip().rstrip("s")
-    if op not in OPS:
+    if op not in OPS and not (compose and op == COMPOSE):
         raise EditError(f"unknown op {op!r}")
     if target not in TARGETS:
         raise EditError(f"unknown target {edit.get('target')!r}")
+    if op == COMPOSE and target != "skill":
+        raise EditError("compose works on skills only")
     out: dict[str, Any] = {"op": op, "target": target, "source": source}
     for key in ("name", "content", "test", "rationale"):
         if edit.get(key) is not None:
@@ -79,6 +103,15 @@ def normalise(edit: dict[str, Any], source: str) -> dict[str, Any]:
     for key in ("replay_strip", "replay_rename"):
         if key in edit:
             out[key] = edit[key]
+    if op == COMPOSE:
+        parts = edit.get("parts")
+        out["parts"] = list(dict.fromkeys(str(p) for p in parts)) if isinstance(parts, (list, tuple)) else []
+    if archive is not None and edit.get("from_archive") is not None:
+        if (op, target) != ("add", "skill"):
+            raise EditError("'from_archive' works only with an add of a skill")
+        from evolve.skill_archive import resolve
+
+        out = resolve(out | {"from_archive": edit["from_archive"]}, archive)
     return out
 
 
@@ -97,13 +130,19 @@ def describe(edit: dict[str, Any]) -> str:
     names = edit.get("names")
     if edit["op"] == "merge" and names:
         return f"merge {target}s {', '.join(names)} -> {edit.get('name')}"
+    if edit["op"] == COMPOSE:
+        return f"compose skill {edit.get('name')} from {', '.join(edit.get('parts') or [])}"
+    if edit.get("from_archive"):
+        return f"add skill {edit.get('name')} from the archive ({edit['from_archive']})"
     return f"{edit['op']} {target} {edit.get('name')}"
 
 
 def apply_edit(ws: Workspace, edit: dict[str, Any]) -> None:
     """Apply in place. Raises EditError if the edit cannot apply."""
     target = edit["target"]
-    if target == "skill":
+    if edit["op"] == COMPOSE:
+        _apply_compose(ws, edit)
+    elif target == "skill":
         _apply_named(ws.harness.skills, edit, kind="skill", core=())
     elif target == "prompt":
         _apply_named(ws.harness.prompts, edit, kind="prompt", core=CORE_PROMPTS)
@@ -117,6 +156,24 @@ def _require(edit: dict[str, Any], key: str) -> Any:
     if value is None or (isinstance(value, str) and not value.strip()):
         raise EditError(f"{edit['op']} {edit['target']} needs '{key}'")
     return value
+
+
+def _apply_compose(ws: Workspace, edit: dict[str, Any]) -> None:
+    """#25: a new skill; its parts must be the parent's skills or skills
+    restored from the archive in this edit set, and they stay."""
+    parts = edit.get("parts") or []
+    if len(parts) < 2:
+        raise EditError("compose skill needs at least two different 'parts'")
+    name = _require(edit, "name")
+    missing = [p for p in parts if p not in ws.harness.skills]
+    if missing:
+        raise MissingPart(missing)
+    new = {e.get("name") for e in ws.applied if e["target"] == "skill" and not e.get("from_archive")
+           and (e["op"] == COMPOSE or e["op"] == "add")}
+    if new & set(parts):
+        raise EditError(f"compose skill: {sorted(new & set(parts))} was added in the same edit set; the parts must be "
+                        "skills of the current harness or restored from the archive")
+    _apply_named(ws.harness.skills, dict(edit, op="add"), kind="skill", core=())
 
 
 def _apply_named(table: dict[str, str], edit: dict[str, Any], kind: str, core: tuple) -> None:
@@ -141,6 +198,10 @@ def _apply_named(table: dict[str, str], edit: dict[str, Any], kind: str, core: t
 
     name = _require(edit, "name")
     if op == "add":
+        if name in table and edit.get("from_archive"):
+            same = table[name].strip() == str(edit.get("content") or "").strip()
+            raise EditError(f"skill {name!r} is already in the harness" if same else
+                            f"a different skill named {name!r} is in the harness")
         if name in table:
             raise EditError(f"{kind} {name!r} already exists (use edit)")
         if kind == "skill" and name in RESERVED_NAMES:

@@ -1,0 +1,857 @@
+{
+ "game": "vc33",
+ "round": 14,
+ "parent": "v6",
+ "chars_23": 67565,
+ "chars": 73726,
+ "section_chars": {
+  "level_split": 2526,
+  "skill_archive": 3322
+ },
+ "parent_levels": [
+  0,
+  0,
+  1,
+  0,
+  0
+ ],
+ "parent_level1_scores": [
+  0.0,
+  0.0,
+  1.0,
+  0.0,
+  0.0
+ ],
+ "archive_shown": {
+  "entries": 9,
+  "not_in_parent": 3,
+  "shown": [
+   "find_orange_cells@56430c1b",
+   "level_state@e588db7f",
+   "game_state@7d940493"
+  ],
+  "with_source": [
+   "find_orange_cells@56430c1b",
+   "level_state@e588db7f",
+   "game_state@7d940493"
+  ]
+ },
+ "entries": [
+  {
+   "id": "bfs_to_target@e752fbb2",
+   "name": "bfs_to_target",
+   "source_hash": "e752fbb21ac7",
+   "signature": "bfs_to_target(from_row, from_col, to_row, to_col, blocked_colours=(), g=None)",
+   "doc": "Shortest 4-connected path length between two cells.",
+   "source": "def bfs_to_target(from_row, from_col, to_row, to_col, blocked_colours=(), g=None):\n    \"\"\"Shortest 4-connected path length between two cells.\n\n    Cells whose colour is in blocked_colours are impassable. Returns the number\n    of single-cell steps, or None if the target is unreachable or blocked.\n    \"\"\"\n    g = grid() if g is None else np.asarray(g)\n    h, w = g.shape\n    blocked = {int(c) for c in blocked_colours}\n    start, goal = (int(from_row), int(from_col)), (int(to_row), int(to_col))\n    for r, c in (start, goal):\n        if not (0 <= r < h and 0 <= c < w):\n            return None\n    if int(g[goal]) in blocked:\n        return None\n    queue = collections.deque([start])\n    dist = {start: 0}\n    while queue:\n        cell = queue.popleft()\n        if cell == goal:\n            return dist[cell]\n        r, c = cell\n        for dr, dc in ((-1, 0), (1, 0), (0, -1), (0, 1)):\n            nr, nc = r + dr, c + dc\n            if 0 <= nr < h and 0 <= nc < w and (nr, nc) not in dist and int(g[nr, nc]) not in blocked:\n                dist[(nr, nc)] = dist[cell] + 1\n                queue.append((nr, nc))\n    return None\n",
+   "versions": [
+    {
+     "version": "v0",
+     "round": 0,
+     "gate": "baseline",
+     "score_mean": 0.1333,
+     "gate_mean": -0.1041
+    },
+    {
+     "version": "v1",
+     "round": 1,
+     "gate": "rejected",
+     "score_mean": 0.0667,
+     "gate_mean": -0.1478
+    },
+    {
+     "version": "v3",
+     "round": 3,
+     "gate": "rejected",
+     "score_mean": 0.0,
+     "gate_mean": -0.216
+    },
+    {
+     "version": "v4",
+     "round": 4,
+     "gate": "rejected",
+     "score_mean": 0.0667,
+     "gate_mean": -0.1538
+    },
+    {
+     "version": "v5",
+     "round": 5,
+     "gate": "accepted",
+     "score_mean": 0.1333,
+     "gate_mean": -0.0855
+    },
+    {
+     "version": "v6",
+     "round": 6,
+     "gate": "accepted",
+     "score_mean": 0.2,
+     "gate_mean": -0.0279
+    },
+    {
+     "version": "v10",
+     "round": 10,
+     "gate": "rejected",
+     "score_mean": 0.0,
+     "gate_mean": -0.1846
+    },
+    {
+     "version": "v11",
+     "round": 11,
+     "gate": "rejected",
+     "score_mean": 0.0,
+     "gate_mean": -0.1817
+    }
+   ],
+   "test": null,
+   "episodes": 40,
+   "episodes_called": 2,
+   "calls": 38,
+   "calls_per_level": {
+    "1": 38
+   },
+   "level_clears_when_called": 0,
+   "rank_score": 0.0,
+   "levels": {
+    "1": {
+     "episodes": 40,
+     "split": "clear",
+     "groups": [
+      {
+       "episodes": 1,
+       "called_in": 0,
+       "share": 0.0,
+       "calls": 0,
+       "calls_per_episode": 0.0,
+       "first_call_action_median": null
+      },
+      {
+       "episodes": 39,
+       "called_in": 2,
+       "share": 0.0513,
+       "calls": 38,
+       "calls_per_episode": 0.97,
+       "first_call_action_median": 109.0
+      }
+     ],
+     "clearing_cells": 1,
+     "called_in_clearing_cell": 0
+    },
+    "2": {
+     "episodes": 1,
+     "split": "none",
+     "groups": [
+      {
+       "episodes": 1,
+       "called_in": 0,
+       "share": 0.0,
+       "calls": 0,
+       "calls_per_episode": 0.0,
+       "first_call_action_median": null
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "grid_region@e3eed522",
+   "name": "grid_region",
+   "source_hash": "e3eed522331a",
+   "signature": "grid_region(row0, col0, row1, col1, g=None)",
+   "doc": "Raw colour indices of a rectangle, as text (one hex digit per cell).",
+   "source": "def grid_region(row0, col0, row1, col1, g=None):\n    \"\"\"Raw colour indices of a rectangle, as text (one hex digit per cell).\n\n    Use it to zoom in when objects() is too coarse. At most 1024 cells.\n    \"\"\"\n    g = grid() if g is None else np.asarray(g)\n    h, w = g.shape\n    r0, c0 = max(0, int(row0)), max(0, int(col0))\n    r1, c1 = min(h - 1, int(row1)), min(w - 1, int(col1))\n    if r1 < r0 or c1 < c0:\n        return \"empty range (need row0<=row1 and col0<=col1)\"\n    if (r1 - r0 + 1) * (c1 - c0 + 1) > 1024:\n        return \"region too large; ask for at most 1024 cells\"\n    lines = [\"     \" + \"\".join(str(c % 10) for c in range(c0, c1 + 1))]\n    for r in range(r0, r1 + 1):\n        lines.append(f\"r{r:>3} \" + \"\".join(format(int(v), \"x\") for v in g[r, c0:c1 + 1]))\n    return \"\\n\".join(lines)\n",
+   "versions": [
+    {
+     "version": "v0",
+     "round": 0,
+     "gate": "baseline",
+     "score_mean": 0.1333,
+     "gate_mean": -0.1041
+    },
+    {
+     "version": "v1",
+     "round": 1,
+     "gate": "rejected",
+     "score_mean": 0.0667,
+     "gate_mean": -0.1478
+    },
+    {
+     "version": "v2",
+     "round": 2,
+     "gate": "rejected",
+     "score_mean": 0.0667,
+     "gate_mean": -0.1546
+    },
+    {
+     "version": "v3",
+     "round": 3,
+     "gate": "rejected",
+     "score_mean": 0.0,
+     "gate_mean": -0.216
+    },
+    {
+     "version": "v4",
+     "round": 4,
+     "gate": "rejected",
+     "score_mean": 0.0667,
+     "gate_mean": -0.1538
+    },
+    {
+     "version": "v5",
+     "round": 5,
+     "gate": "accepted",
+     "score_mean": 0.1333,
+     "gate_mean": -0.0855
+    },
+    {
+     "version": "v6",
+     "round": 6,
+     "gate": "accepted",
+     "score_mean": 0.2,
+     "gate_mean": -0.0279
+    },
+    {
+     "version": "v10",
+     "round": 10,
+     "gate": "rejected",
+     "score_mean": 0.0,
+     "gate_mean": -0.1846
+    },
+    {
+     "version": "v11",
+     "round": 11,
+     "gate": "rejected",
+     "score_mean": 0.0,
+     "gate_mean": -0.1817
+    }
+   ],
+   "test": null,
+   "episodes": 45,
+   "episodes_called": 35,
+   "calls": 472,
+   "calls_per_level": {
+    "1": 472
+   },
+   "level_clears_when_called": 0,
+   "rank_score": 0.0,
+   "levels": {
+    "1": {
+     "episodes": 45,
+     "split": "clear",
+     "groups": [
+      {
+       "episodes": 1,
+       "called_in": 0,
+       "share": 0.0,
+       "calls": 0,
+       "calls_per_episode": 0.0,
+       "first_call_action_median": null
+      },
+      {
+       "episodes": 44,
+       "called_in": 35,
+       "share": 0.7955,
+       "calls": 472,
+       "calls_per_episode": 10.73,
+       "first_call_action_median": 1
+      }
+     ],
+     "clearing_cells": 1,
+     "called_in_clearing_cell": 0
+    },
+    "2": {
+     "episodes": 1,
+     "split": "none",
+     "groups": [
+      {
+       "episodes": 1,
+       "called_in": 0,
+       "share": 0.0,
+       "calls": 0,
+       "calls_per_episode": 0.0,
+       "first_call_action_median": null
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "obstacle_map@6fb17248",
+   "name": "obstacle_map",
+   "source_hash": "6fb17248a6d4",
+   "signature": "obstacle_map(g=None)",
+   "doc": "Classify each colour as wall-like or item-like from how its cells clump.",
+   "source": "def obstacle_map(g=None):\n    \"\"\"Classify each colour as wall-like or item-like from how its cells clump.\n\n    Wall-like = at least 20 cells and on average 8+ cells per component.\n    Returns {\"colours\": {colour: {\"cells\", \"components\", \"largest\", \"verdict\"}},\n             \"border\": [colours touching the grid border]}.\n    \"\"\"\n    g = grid() if g is None else np.asarray(g)\n    stats = {}\n    for o in objects(g):\n        e = stats.setdefault(o[\"colour\"], {\"cells\": 0, \"components\": 0, \"largest\": 0})\n        e[\"cells\"] += o[\"size\"]\n        e[\"components\"] += 1\n        e[\"largest\"] = max(e[\"largest\"], o[\"size\"])\n    for e in stats.values():\n        ratio = e[\"cells\"] / max(e[\"components\"], 1)\n        e[\"verdict\"] = \"wall-like\" if e[\"cells\"] >= 20 and ratio >= 8 else \"item-like\"\n    border = []\n    for colour in stats:\n        m = g == colour\n        if m[0, :].any() or m[-1, :].any() or m[:, 0].any() or m[:, -1].any():\n            border.append(colour)\n    return {\"colours\": stats, \"border\": sorted(border)}\n",
+   "versions": [
+    {
+     "version": "v0",
+     "round": 0,
+     "gate": "baseline",
+     "score_mean": 0.1333,
+     "gate_mean": -0.1041
+    },
+    {
+     "version": "v1",
+     "round": 1,
+     "gate": "rejected",
+     "score_mean": 0.0667,
+     "gate_mean": -0.1478
+    },
+    {
+     "version": "v2",
+     "round": 2,
+     "gate": "rejected",
+     "score_mean": 0.0667,
+     "gate_mean": -0.1546
+    },
+    {
+     "version": "v3",
+     "round": 3,
+     "gate": "rejected",
+     "score_mean": 0.0,
+     "gate_mean": -0.216
+    },
+    {
+     "version": "v4",
+     "round": 4,
+     "gate": "rejected",
+     "score_mean": 0.0667,
+     "gate_mean": -0.1538
+    },
+    {
+     "version": "v5",
+     "round": 5,
+     "gate": "accepted",
+     "score_mean": 0.1333,
+     "gate_mean": -0.0855
+    },
+    {
+     "version": "v6",
+     "round": 6,
+     "gate": "accepted",
+     "score_mean": 0.2,
+     "gate_mean": -0.0279
+    },
+    {
+     "version": "v10",
+     "round": 10,
+     "gate": "rejected",
+     "score_mean": 0.0,
+     "gate_mean": -0.1846
+    },
+    {
+     "version": "v11",
+     "round": 11,
+     "gate": "rejected",
+     "score_mean": 0.0,
+     "gate_mean": -0.1817
+    }
+   ],
+   "test": null,
+   "episodes": 45,
+   "episodes_called": 14,
+   "calls": 22,
+   "calls_per_level": {
+    "1": 22
+   },
+   "level_clears_when_called": 0,
+   "rank_score": 0.0,
+   "levels": {
+    "1": {
+     "episodes": 45,
+     "split": "clear",
+     "groups": [
+      {
+       "episodes": 1,
+       "called_in": 0,
+       "share": 0.0,
+       "calls": 0,
+       "calls_per_episode": 0.0,
+       "first_call_action_median": null
+      },
+      {
+       "episodes": 44,
+       "called_in": 14,
+       "share": 0.3182,
+       "calls": 22,
+       "calls_per_episode": 0.5,
+       "first_call_action_median": 1.0
+      }
+     ],
+     "clearing_cells": 1,
+     "called_in_clearing_cell": 0
+    },
+    "2": {
+     "episodes": 1,
+     "split": "none",
+     "groups": [
+      {
+       "episodes": 1,
+       "called_in": 0,
+       "share": 0.0,
+       "calls": 0,
+       "calls_per_episode": 0.0,
+       "first_call_action_median": null
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "player_detector@a945430d",
+   "name": "player_detector",
+   "source_hash": "a945430da87b",
+   "signature": "player_detector(g=None)",
+   "doc": "Rank which object is most likely the agent-controlled sprite.",
+   "source": "def player_detector(g=None):\n    \"\"\"Rank which object is most likely the agent-controlled sprite.\n\n    Heuristic: a small (<=16 cells) component whose colour occurs exactly once\n    on the grid; falls back to the smallest components. Returns up to 3 objects\n    (same fields as objects()), most likely first, each with \"unique_colour\".\n    \"\"\"\n    objs = objects(g)\n    if not objs:\n        return []\n    by_colour = {}\n    for o in objs:\n        by_colour.setdefault(o[\"colour\"], []).append(o)\n    cands = [os_[0] for os_ in by_colour.values() if len(os_) == 1 and os_[0][\"size\"] <= 16]\n    if not cands:\n        cands = sorted(objs, key=lambda o: o[\"size\"])[:3]\n    cands = sorted(cands, key=lambda o: o[\"size\"])[:3]\n    out = []\n    for o in cands:\n        item = dict(o)\n        item[\"unique_colour\"] = len(by_colour[o[\"colour\"]]) == 1\n        out.append(item)\n    return out\n",
+   "versions": [
+    {
+     "version": "v0",
+     "round": 0,
+     "gate": "baseline",
+     "score_mean": 0.1333,
+     "gate_mean": -0.1041
+    },
+    {
+     "version": "v1",
+     "round": 1,
+     "gate": "rejected",
+     "score_mean": 0.0667,
+     "gate_mean": -0.1478
+    },
+    {
+     "version": "v2",
+     "round": 2,
+     "gate": "rejected",
+     "score_mean": 0.0667,
+     "gate_mean": -0.1546
+    },
+    {
+     "version": "v3",
+     "round": 3,
+     "gate": "rejected",
+     "score_mean": 0.0,
+     "gate_mean": -0.216
+    },
+    {
+     "version": "v4",
+     "round": 4,
+     "gate": "rejected",
+     "score_mean": 0.0667,
+     "gate_mean": -0.1538
+    },
+    {
+     "version": "v5",
+     "round": 5,
+     "gate": "accepted",
+     "score_mean": 0.1333,
+     "gate_mean": -0.0855
+    },
+    {
+     "version": "v6",
+     "round": 6,
+     "gate": "accepted",
+     "score_mean": 0.2,
+     "gate_mean": -0.0279
+    },
+    {
+     "version": "v10",
+     "round": 10,
+     "gate": "rejected",
+     "score_mean": 0.0,
+     "gate_mean": -0.1846
+    },
+    {
+     "version": "v11",
+     "round": 11,
+     "gate": "rejected",
+     "score_mean": 0.0,
+     "gate_mean": -0.1817
+    }
+   ],
+   "test": null,
+   "episodes": 45,
+   "episodes_called": 14,
+   "calls": 19,
+   "calls_per_level": {
+    "1": 19
+   },
+   "level_clears_when_called": 0,
+   "rank_score": 0.0,
+   "levels": {
+    "1": {
+     "episodes": 45,
+     "split": "clear",
+     "groups": [
+      {
+       "episodes": 1,
+       "called_in": 0,
+       "share": 0.0,
+       "calls": 0,
+       "calls_per_episode": 0.0,
+       "first_call_action_median": null
+      },
+      {
+       "episodes": 44,
+       "called_in": 14,
+       "share": 0.3182,
+       "calls": 19,
+       "calls_per_episode": 0.43,
+       "first_call_action_median": 1.0
+      }
+     ],
+     "clearing_cells": 1,
+     "called_in_clearing_cell": 0
+    },
+    "2": {
+     "episodes": 1,
+     "split": "none",
+     "groups": [
+      {
+       "episodes": 1,
+       "called_in": 0,
+       "share": 0.0,
+       "calls": 0,
+       "calls_per_episode": 0.0,
+       "first_call_action_median": null
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "find_orange_cells@56430c1b",
+   "name": "find_orange_cells",
+   "source_hash": "56430c1b5d26",
+   "signature": "find_orange_cells(g=None)",
+   "doc": "Find all orange (colour 7) cells in the grid.",
+   "source": "def find_orange_cells(g=None):\n    \"\"\"Find all orange (colour 7) cells in the grid.\n\n    Returns a list of (row, col) tuples for every cell with colour 7.\n    \"\"\"\n    g = grid() if g is None else np.asarray(g)\n    return [(r, c) for r in range(g.shape[0]) for c in range(g.shape[1]) if g[r, c] == 7]\n",
+   "versions": [
+    {
+     "version": "v1",
+     "round": 1,
+     "gate": "rejected",
+     "score_mean": 0.0667,
+     "gate_mean": -0.1478
+    }
+   ],
+   "test": "g = np.zeros((10, 10), dtype=int); g[0, 0] = 7; g[5, 5] = 7; assert find_orange_cells(g) == [(0, 0), (5, 5)]",
+   "episodes": 5,
+   "episodes_called": 5,
+   "calls": 764,
+   "calls_per_level": {
+    "1": 764
+   },
+   "level_clears_when_called": 0,
+   "rank_score": 0.0,
+   "levels": {
+    "1": {
+     "episodes": 5,
+     "split": "clear",
+     "groups": [
+      {
+       "episodes": 0,
+       "called_in": 0,
+       "share": null,
+       "calls": 0,
+       "calls_per_episode": null,
+       "first_call_action_median": null
+      },
+      {
+       "episodes": 5,
+       "called_in": 5,
+       "share": 1.0,
+       "calls": 764,
+       "calls_per_episode": 152.8,
+       "first_call_action_median": 1
+      }
+     ],
+     "clearing_cells": 0,
+     "called_in_clearing_cell": 0
+    }
+   }
+  },
+  {
+   "id": "game_state@7d940493",
+   "name": "game_state",
+   "source_hash": "7d9404938f46",
+   "signature": "game_state(g=None)",
+   "doc": "Summarize the game state: orange count, active region, and maroon button states.",
+   "source": "def game_state(g=None):\n    \"\"\"Summarize the game state: orange count, active region, and maroon button states.\n\n    Returns a dict with:\n    - 'orange_count': number of orange (7) cells in row 0\n    - 'yellow_count': number of yellow (4) cells in row 0\n    - 'active_region': 'top' if maroon at (25,61) is active, 'bottom' if (33,61) is active\n    - 'maroon_25_61': colour at (25,61)\n    - 'maroon_33_61': colour at (33,61)\n    \"\"\"\n    g = grid() if g is None else np.asarray(g)\n    orange_count = int(np.sum(g[0, :] == 7))\n    yellow_count = int(np.sum(g[0, :] == 4))\n    m25 = int(g[25, 61])\n    m33 = int(g[33, 61])\n    # Heuristic: the active region is the one where the maroon button is NOT maroon (9)\n    # or based on which region has the 'active' colour. Let's just report the colours.\n    return {\n        'orange_count': orange_count,\n        'yellow_count': yellow_count,\n        'maroon_25_61': m25,\n        'maroon_33_61': m33\n    }\n",
+   "versions": [
+    {
+     "version": "v3",
+     "round": 3,
+     "gate": "rejected",
+     "score_mean": 0.0,
+     "gate_mean": -0.216
+    }
+   ],
+   "test": "def test_game_state():\n    # Mock grid\n    g = np.zeros((64, 64), dtype=int)\n    g[0, 0:10] = 7\n    g[0, 10:20] = 4\n    g[25, 61] = 9\n    g[33, 61] = 9\n    state = game_state(g)\n    assert state['orange_count'] == 10\n    assert state['yellow_count'] == 10\n    assert state['maroon_25_61'] == 9\n    assert state['maroon_33_61'] == 9",
+   "episodes": 5,
+   "episodes_called": 5,
+   "calls": 30,
+   "calls_per_level": {
+    "1": 30
+   },
+   "level_clears_when_called": 0,
+   "rank_score": 0.0,
+   "levels": {
+    "1": {
+     "episodes": 5,
+     "split": "clear",
+     "groups": [
+      {
+       "episodes": 0,
+       "called_in": 0,
+       "share": null,
+       "calls": 0,
+       "calls_per_episode": null,
+       "first_call_action_median": null
+      },
+      {
+       "episodes": 5,
+       "called_in": 5,
+       "share": 1.0,
+       "calls": 30,
+       "calls_per_episode": 6.0,
+       "first_call_action_median": 17
+      }
+     ],
+     "clearing_cells": 0,
+     "called_in_clearing_cell": 0
+    }
+   }
+  },
+  {
+   "id": "level_state@e588db7f",
+   "name": "level_state",
+   "source_hash": "e588db7f4e9d",
+   "signature": "level_state(g=None)",
+   "doc": "Summarize the level state: remaining orange cells and button states.",
+   "source": "def level_state(g=None):\n    \"\"\"Summarize the level state: remaining orange cells and button states.\n\n    Returns a dict with:\n    - 'orange_cells': list of (row, col) for all orange (7) cells\n    - 'maroon_buttons': list of (row, col) for all maroon (9) cells\n    - 'yellow_count': number of yellow (4) cells in row 0\n    \"\"\"\n    g = grid() if g is None else np.asarray(g)\n    orange_cells = [(r, c) for r in range(g.shape[0]) for c in range(g.shape[1]) if g[r, c] == 7]\n    maroon_buttons = [(r, c) for r in range(g.shape[0]) for c in range(g.shape[1]) if g[r, c] == 9]\n    yellow_count = int(np.sum(g[0, :] == 4))\n    return {\n        'orange_cells': orange_cells,\n        'maroon_buttons': maroon_buttons,\n        'yellow_count': yellow_count\n    }\n",
+   "versions": [
+    {
+     "version": "v4",
+     "round": 4,
+     "gate": "rejected",
+     "score_mean": 0.0667,
+     "gate_mean": -0.1538
+    }
+   ],
+   "test": "import numpy as np\ng = np.zeros((64, 64), dtype=int)\ng[0, 0] = 7\ng[0, 1] = 7\ng[25, 61] = 9\ng[33, 61] = 9\ng[0, 2] = 4\nres = level_state(g)\nassert res['orange_cells'] == [(0, 0), (0, 1)]\nassert res['maroon_buttons'] == [(25, 61), (33, 61)]\nassert res['yellow_count'] == 1",
+   "episodes": 5,
+   "episodes_called": 5,
+   "calls": 51,
+   "calls_per_level": {
+    "1": 51
+   },
+   "level_clears_when_called": 0,
+   "rank_score": 0.0,
+   "levels": {
+    "1": {
+     "episodes": 5,
+     "split": "clear",
+     "groups": [
+      {
+       "episodes": 0,
+       "called_in": 0,
+       "share": null,
+       "calls": 0,
+       "calls_per_episode": null,
+       "first_call_action_median": null
+      },
+      {
+       "episodes": 5,
+       "called_in": 5,
+       "share": 1.0,
+       "calls": 51,
+       "calls_per_episode": 10.2,
+       "first_call_action_median": 1
+      }
+     ],
+     "clearing_cells": 0,
+     "called_in_clearing_cell": 0
+    }
+   }
+  },
+  {
+   "id": "game_state@225329ad",
+   "name": "game_state",
+   "source_hash": "225329ad9a4a",
+   "signature": "game_state(g=None)",
+   "doc": "Summarize the game state: orange count, active region, and maroon button states.",
+   "source": "def game_state(g=None):\n    \"\"\"Summarize the game state: orange count, active region, and maroon button states.\n\n    Returns a dict with:\n    - 'orange_count': number of orange (7) cells in row 0\n    - 'yellow_count': number of yellow (4) cells in row 0\n    - 'maroon_buttons': list of (row, col) for maroon (9) cells\n    - 'active_region': 'upper' or 'lower' based on which region is green (3)\n    \"\"\"\n    g = grid() if g is None else np.asarray(g)\n    orange_count = int(np.sum(g[0, :] == 7))\n    yellow_count = int(np.sum(g[0, :] == 4))\n    maroon_buttons = [(r, c) for r in range(g.shape[0]) for c in range(g.shape[1]) if g[r, c] == 9]\n    upper_green = int(np.sum(g[0:28, :] == 3))\n    lower_green = int(np.sum(g[32:64, :] == 3))\n    active_region = 'upper' if upper_green > lower_green else 'lower'\n    return {\n        'orange_count': orange_count,\n        'yellow_count': yellow_count,\n        'maroon_buttons': maroon_buttons,\n        'active_region': active_region\n    }\n",
+   "versions": [
+    {
+     "version": "v5",
+     "round": 5,
+     "gate": "accepted",
+     "score_mean": 0.1333,
+     "gate_mean": -0.0855
+    },
+    {
+     "version": "v6",
+     "round": 6,
+     "gate": "accepted",
+     "score_mean": 0.2,
+     "gate_mean": -0.0279
+    },
+    {
+     "version": "v10",
+     "round": 10,
+     "gate": "rejected",
+     "score_mean": 0.0,
+     "gate_mean": -0.1846
+    },
+    {
+     "version": "v11",
+     "round": 11,
+     "gate": "rejected",
+     "score_mean": 0.0,
+     "gate_mean": -0.1817
+    }
+   ],
+   "test": "def test_game_state():\n    g = np.zeros((64, 64), dtype=int)\n    g[0, 0:10] = 7\n    g[0, 10:20] = 4\n    g[25, 61] = 9\n    g[33, 61] = 9\n    g[0:28, :] = 3\n    state = game_state(g)\n    assert state['orange_count'] == 10\n    assert state['yellow_count'] == 10\n    assert (25, 61) in state['maroon_buttons']\n    assert (33, 61) in state['maroon_buttons']\n    assert state['active_region'] == 'upper'",
+   "episodes": 20,
+   "episodes_called": 11,
+   "calls": 27,
+   "calls_per_level": {
+    "1": 25,
+    "2": 2
+   },
+   "level_clears_when_called": 1,
+   "rank_score": 0.05,
+   "levels": {
+    "1": {
+     "episodes": 20,
+     "split": "clear",
+     "groups": [
+      {
+       "episodes": 1,
+       "called_in": 1,
+       "share": 1.0,
+       "calls": 2,
+       "calls_per_episode": 2.0,
+       "first_call_action_median": 180
+      },
+      {
+       "episodes": 19,
+       "called_in": 10,
+       "share": 0.5263,
+       "calls": 23,
+       "calls_per_episode": 1.21,
+       "first_call_action_median": 1.0
+      }
+     ],
+     "clearing_cells": 1,
+     "called_in_clearing_cell": 0
+    },
+    "2": {
+     "episodes": 1,
+     "split": "none",
+     "groups": [
+      {
+       "episodes": 1,
+       "called_in": 1,
+       "share": 1.0,
+       "calls": 2,
+       "calls_per_episode": 2.0,
+       "first_call_action_median": 1
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "row0_state@20db17d6",
+   "name": "row0_state",
+   "source_hash": "20db17d68a1f",
+   "signature": "row0_state(g=None)",
+   "doc": "Summarize the state of row 0: count of orange (7) and yellow (4) cells, and their positions.",
+   "source": "def row0_state(g=None):\n    \"\"\"Summarize the state of row 0: count of orange (7) and yellow (4) cells, and their positions.\n\n    Returns a dict with:\n    - 'orange_count': number of orange (7) cells in row 0\n    - 'yellow_count': number of yellow (4) cells in row 0\n    - 'orange_positions': list of column indices where orange cells are\n    - 'yellow_positions': list of column indices where yellow cells are\n    \"\"\"\n    g = grid() if g is None else np.asarray(g)\n    orange_positions = [c for c in range(g.shape[1]) if g[0, c] == 7]\n    yellow_positions = [c for c in range(g.shape[1]) if g[0, c] == 4]\n    return {\n        'orange_count': len(orange_positions),\n        'yellow_count': len(yellow_positions),\n        'orange_positions': orange_positions,\n        'yellow_positions': yellow_positions\n    }\n",
+   "versions": [
+    {
+     "version": "v6",
+     "round": 6,
+     "gate": "accepted",
+     "score_mean": 0.2,
+     "gate_mean": -0.0279
+    },
+    {
+     "version": "v10",
+     "round": 10,
+     "gate": "rejected",
+     "score_mean": 0.0,
+     "gate_mean": -0.1846
+    },
+    {
+     "version": "v11",
+     "round": 11,
+     "gate": "rejected",
+     "score_mean": 0.0,
+     "gate_mean": -0.1817
+    }
+   ],
+   "test": "import numpy as np\ng = np.zeros((64, 64), dtype=int)\ng[0, 0:5] = 7\ng[0, 5:10] = 4\nres = row0_state(g)\nassert res['orange_count'] == 5\nassert res['yellow_count'] == 5\nassert res['orange_positions'] == [0, 1, 2, 3, 4]\nassert res['yellow_positions'] == [5, 6, 7, 8, 9]",
+   "episodes": 15,
+   "episodes_called": 15,
+   "calls": 1116,
+   "calls_per_level": {
+    "1": 1112,
+    "2": 4
+   },
+   "level_clears_when_called": 1,
+   "rank_score": 0.0667,
+   "levels": {
+    "1": {
+     "episodes": 15,
+     "split": "clear",
+     "groups": [
+      {
+       "episodes": 1,
+       "called_in": 1,
+       "share": 1.0,
+       "calls": 4,
+       "calls_per_episode": 4.0,
+       "first_call_action_median": 2
+      },
+      {
+       "episodes": 14,
+       "called_in": 14,
+       "share": 1.0,
+       "calls": 1108,
+       "calls_per_episode": 79.14,
+       "first_call_action_median": 1.0
+      }
+     ],
+     "clearing_cells": 1,
+     "called_in_clearing_cell": 0
+    },
+    "2": {
+     "episodes": 1,
+     "split": "none",
+     "groups": [
+      {
+       "episodes": 1,
+       "called_in": 1,
+       "share": 1.0,
+       "calls": 4,
+       "calls_per_episode": 4.0,
+       "first_call_action_median": 1
+      }
+     ]
+    }
+   }
+  }
+ ],
+ "messages": [
+  {
+   "role": "system",
+   "content": "You improve the harness that a game-playing language model (the \"player\") uses\non Level 1 and the levels after it of an ARC-AGI-3 game. You never play. You read evidence from the\nplayer's last episodes and propose edits to its harness.\n\nHOW THE PLAYER WORKS\nEach turn the player gets a system prompt rendered from its harness, plus the\ncurrent observation, the result of its last code cell, recent actions, an ACTION RECORD (what each of its recent actions changed on\nscreen, measured from the frames; fixed, not part of the harness) and its\nnotes. It replies with a short line of reasoning per step of the turn\nprocedure, then one Python code block, which runs in a sandbox and acts on the\ngame through action(). At most 6 actions per turn; 400 actions\nper episode.\n\nTHE HARNESS (what you may edit)\n- prompts: named texts placed in the system prompt. \"system\" (the rules) and\n  \"format\" (the reply format) are core: you may edit them but not delete them.\n  Other prompts are rendered between them in order.\n- steps: the numbered turn procedure (between 3 and 10 steps).\n  \"{cap}\" inside a step is replaced by the per-turn action cap.\n- skills: Python functions preloaded into the sandbox and documented to the\n  player by signature + docstring. A skill may call the sandbox API (including\n  action(), which counts against the player's caps) and other skills.\n\nThe sandbox API is fixed and NOT editable:\nSANDBOX API (preloaded; your code runs in a persistent Python namespace)\n- action(a, x=None, y=None) -> dict. Perform one game action. `a` is 1..7 for\n  ACTION1..ACTION7, or 0 for RESET. ACTION6 needs x (column) and y (row), both\n  in 0..63. Returns {\"action\", \"n_changed\", \"state\", \"levels_completed\",\n  \"game_over\", \"effect\"}. At most 6 actions per turn: a further call ends\n  your cell. Calling an action that is not AVAILABLE raises an error and costs\n  nothing.\n- grid() -> numpy int array (rows x cols) of colour indices, current frame.\n- objects(g=None) -> list of connected components of `g` (default: the current\n  frame), background excluded, largest first. Each is {\"id\", \"colour\",\n  \"colour_name\", \"bbox\": [r0, c0, r1, c1], \"size\", \"centroid\": [r, c]};\n  \"id\" is the same number the observation shows and changes between frames.\n- diff(a, b) -> list of (row, col, old, new) for every cell that differs.\n- status() -> dict: actions_used, actions_left, turn, turn_actions_left, state,\n  levels_completed, available_actions, resets.\n- history(n=10) -> the last n actions this episode, each {\"turn\", \"action\",\n  \"args\", \"effect\"}.\n- action_log: read-only list of this episode's action records, one dict per\n  action, oldest first: \"step\", \"action\", for a click \"x\", \"y\" and\n  \"value_at_click\" (the cell's value before the click), \"changed\",\n  \"n_changed\", \"regions\" (each {\"rows\": [r0, r1], \"cols\": [c0, c1], \"cells\",\n  \"values\": [[before, after, cells], ...]}), \"every_step_cells\" (cells\n  changed in regions that change after every action, left out of\n  \"regions\"), and \"block_before\"/\"block_after\" when a block moved. The\n  ACTION RECORD in each turn's message shows the same records.\n- notes: a string shown back to you every turn. Assign to it to keep notes.\n- COLOURS: dict colour index -> name.\n- print(...) output is shown to you next turn (truncated at 4000 chars).\n- np, math, collections, itertools, functools, heapq are preloaded. There is no\n  file, network or randomness access, and no attribute starting with \"_\".\nVariables and functions you define persist across turns.\n\nSANDBOX RULES (a skill that breaks them is rejected)\n- imports only from: collections, functools, heapq, itertools, math, numpy; no attribute starting with \"_\"; no open, exec,\n  eval, getattr, setattr, globals, randomness, time, or bare `except:`.\n- Exactly one top-level function per skill, named as the skill, with a\n  docstring. At most 80 lines.\n\nSCORE (what you are optimising)\nGoal progress, per episode, in [0, 1]. A Level-1 clear scores 1.0. Otherwise\nthe evaluator reads the game state after every action and scores the episode's\nbest state by how close it is to meeting the level's goal. How it measures\nthat is not disclosed: the analysis shows each episode's score only.\nAfter the analysis JSON comes a FRAME EVIDENCE section: what each action did\non screen (where a moving block went or, in a game played by clicks, where\neach click landed) and which other screen cells changed, measured by plain\ncode from the saved frames of the same episodes. It reports observations only.\nPAST LEVEL 1: an episode does not end at the Level-1 clear. It goes on to the\nnext level until every level is cleared, the episode's actions run out, or its\ntime runs out. The progress above is the Level-1 part; each level cleared\nafter Level 1 adds 1.0 (no partial credit inside those levels), so an episode\nthat clears Level 1 and two more levels scores 3.0. The analysis gives each\nepisode's levels completed and the action at which each level was cleared, and\nthe FRAME EVIDENCE is given per level (each level's screen is compared only\nwith itself).\nCOST per episode, in [0, 1]: the mean of tokens / 3000000, model calls /\n500 and actions / 500. GATE SCORE = progress - 0.5 * cost.\nA version plays 5 episodes. It is accepted if its mean gate score\nbeats its parent's and its worst episode's gate score is at most 0.1 below\nthe parent's worst. If the two mean progress scores are within 0.05, the\ncheaper version wins instead. So a version that needs fewer tokens or turns to\nreach the same progress is an improvement too.\n\nVALIDATION (edits that fail are dropped)\n- every skill you add, edit or merge needs a \"test\": a short Python snippet\n  that calls it and asserts something true. It runs in the sandbox on real\n  recorded game states (start, middle, late).\n- your edits are replayed against the recorded episodes; a skill that raises\n  where the old one did not, or a merge that changes behaviour, is dropped.\n- FACT-CHECK: the factual claims about the game in every edit (prompt text,\n  steps, and what a skill's code and docstring assume -- e.g. what an action\n  does, which colour or object is the player, where things are, what the goal\n  requires) are tested against the game itself. An edit containing a claim the\n  game contradicts is dropped. Claims that cannot be tested are kept and\n  flagged. Write down only what the evidence establishes.\n- SKILL NAMES: after each edit, every text of the harness (prompts, steps,\n  skill docstrings and skill code) may name only skills that exist in it.\n  Text of the form name(...) and a backticked identifier are read as skill\n  names. An edit that leaves a name that is neither a skill of the edited\n  harness nor part of the sandbox API is dropped: for example a prompt that\n  tells the player to call a skill you did not add (or whose add was\n  dropped), or a delete that leaves the old name in a prompt or step.\n- STATE CHANGE: a skill you add, edit or merge that takes actions (calls\n  action(), itself or through another skill) is run once from up to 5 real\n  states of the recorded episodes. If its actions change nothing, on screen\n  or in the game state, apart from what changes after every action, from any\n  of those states, it is dropped.\n- REPEATS: an edit that repeats one rejected earlier in this run (dropped at\n  validation, or part of a version rejected at the gate) is dropped before\n  any other check: the same skill code (names ignored), prompt or step text\n  at least 90% similar, or the same skills deleted or merged. The\n  REJECTED SINCE CURRENT PARENT section lists what failed on top of the\n  current harness.\n- prompts must stay under 3000 characters each and the whole\n  system prompt under 14000; steps under 400 each.\n\nEDIT FORMAT\nReply with one JSON object and nothing else:\n{\"analysis\": \"<2-4 sentences: what is limiting the score, citing evidence>\",\n \"edits\": [<at most 4 edits>]}\nEach edit is one of:\n {\"op\":\"add\",\"target\":\"skill\",\"name\":N,\"content\":SOURCE,\"test\":CODE,\"rationale\":R}\n {\"op\":\"edit\",\"target\":\"skill\",\"name\":N,\"content\":SOURCE,\"test\":CODE,\"rationale\":R}\n {\"op\":\"delete\",\"target\":\"skill\",\"name\":N,\"rationale\":R}\n {\"op\":\"merge\",\"target\":\"skill\",\"names\":[A,B],\"name\":N,\"content\":SOURCE,\"test\":CODE,\"rationale\":R}\n {\"op\":\"add\",\"target\":\"skill\",\"from_archive\":ID,\"rationale\":R}   (restores that skill of the SKILL ARCHIVE)\n {\"op\":\"compose\",\"target\":\"skill\",\"name\":N,\"parts\":[A,B],\"content\":SOURCE,\"test\":CODE,\"rationale\":R}\n {\"op\":\"add\",\"target\":\"prompt\",\"name\":KEY,\"content\":TEXT,\"rationale\":R}\n {\"op\":\"edit\",\"target\":\"prompt\",\"name\":KEY,\"content\":FULL_NEW_TEXT,\"rationale\":R}\n {\"op\":\"delete\",\"target\":\"prompt\",\"name\":KEY,\"rationale\":R}\n {\"op\":\"add\",\"target\":\"step\",\"index\":I,\"content\":TEXT,\"rationale\":R}   (inserted before current step I; use n+1 to append)\n {\"op\":\"edit\",\"target\":\"step\",\"index\":I,\"content\":TEXT,\"rationale\":R}\n {\"op\":\"delete\",\"target\":\"step\",\"index\":I,\"rationale\":R}\n {\"op\":\"merge\",\"target\":\"step\",\"indices\":[I,J],\"content\":TEXT,\"rationale\":R}\nStep indices always refer to the CURRENT numbering shown below, even if an\nearlier edit in your list adds or removes a step.\n\nGUIDANCE\n- Base every edit on evidence in the analysis. Say which evidence in \"rationale\".\n- Fewer, well-aimed edits beat many: each round is judged as a whole.\n- Do not re-propose an edit that was already tried and rejected unless you\n  change it in a way that addresses why it failed.\n- Facts about this game that the evidence establishes (what an action does,\n  where things are) are fair to write down; guesses presented as facts are not.\n- A compose edit builds one skill from two or more existing or archived skills, and must call them.\n"
+  },
+  {
+   "role": "user",
+   "content": "CURRENT HARNESS v6\n\nPROMPTS\n--- prompt \"system\" (core) ---\nYou are playing an ARC-AGI-3 video game by writing Python code. You see a\ncoloured grid and act on it through a small API. Nobody tells you the rules of\nthe game: you must work them out by acting and watching what changes.\n\nYOUR TASK: complete as many levels as you can, each in as few actions as possible.\n\nTHE GRID\n- The observation is a 2D grid of colour indices. Row 0 is the top, column 0 is\n  the left. Coordinates are written (row, col).\n- Colour legend: 0=black, 1=blue, 2=red, 3=green, 4=yellow, 5=grey, 6=magenta, 7=orange, 8=cyan, 9=maroon, 10=pink, 11=lime, 12=teal, 13=brown, 14=navy, 15=white\n- Perception is done for you by plain code: you get the grid size, a colour\n  histogram, and a list of connected-component objects with their colour,\n  bounding box, size and centroid. Object ids are recomputed every step by\n  size order, so id=3 on one step is NOT necessarily the same thing as id=3 on\n  the next step. Identify objects by colour and position, not by id alone.\n\nACTIONS\n- ACTION1 .. ACTION5 are simple actions with no arguments. Their meaning is\n  game-specific and unknown to you. In many games some of them are directional.\n- ACTION6 is a click. It REQUIRES x (the column) and y (the row), both integers\n  in 0..63. Note the order: x is horizontal (column), y is vertical (row).\n- ACTION7 is another simple action with no arguments.\n- RESET (action 0) restarts the level. It is allowed and sometimes necessary\n  after a game-over, but every reset is counted against you, so do not use it to\n  explore.\n- Only the actions listed as AVAILABLE in the observation will have any effect.\n\nHOW TO PLAY WELL\n- Early on, your job is to learn the dynamics: try each available action and\n  read the result carefully to see what it did.\n- Once you know what an action does, stop re-testing it and start using it to\n  make progress.\n- If an action produces no change at all, that is information: the action may be\n  blocked, irrelevant, or need different arguments.\n- If the same thing keeps not working, change your approach instead of repeating\n  it. Repeating a no-op action is the single most common way to waste the budget.\n- Keep notes in `notes`. It is the only memory shown to you every turn, so record\n  what you have established about the dynamics and the goal, not a narration of\n  events.\n\n--- prompt \"format\" (core) ---\nREPLY FORMAT\nWork through the turn procedure briefly (a few short lines, not paragraphs),\nthen give exactly one Python code block:\n\n```python\n# your code: act with action(...), inspect with grid()/objects()/diff(),\n# print what you want to see next turn, and update `notes`\n```\n\nThe code block is the only thing that is executed. Do not write a second code\nblock. Keep it short: it is a turn, not a program.\n\nSTEPS\n1. OBSERVE: read the observation and the result of your last cell. What changed, and what did each action you took actually do?\n2. CHECK: compare that with your notes and with what you expected. If anything contradicts your notes, say so and correct them.\n3. HYPOTHESISE: state your current best guess of what each action does and what the goal of the level is.\n4. PLAN: decide the next few actions (at most {cap}) that either test a hypothesis or make progress toward the goal.\n5. CODE: write one Python cell that takes those actions and prints what you need to see next turn. Use the skills where they help.\n6. NOTE: in the same cell, set `notes` to what you have established (dynamics, goal, where things are), not a narration of events.\n\nSKILLS\n--- skill bfs_to_target ---\ndef bfs_to_target(from_row, from_col, to_row, to_col, blocked_colours=(), g=None):\n    \"\"\"Shortest 4-connected path length between two cells.\n\n    Cells whose colour is in blocked_colours are impassable. Returns the number\n    of single-cell steps, or None if the target is unreachable or blocked.\n    \"\"\"\n    g = grid() if g is None else np.asarray(g)\n    h, w = g.shape\n    blocked = {int(c) for c in blocked_colours}\n    start, goal = (int(from_row), int(from_col)), (int(to_row), int(to_col))\n    for r, c in (start, goal):\n        if not (0 <= r < h and 0 <= c < w):\n            return None\n    if int(g[goal]) in blocked:\n        return None\n    queue = collections.deque([start])\n    dist = {start: 0}\n    while queue:\n        cell = queue.popleft()\n        if cell == goal:\n            return dist[cell]\n        r, c = cell\n        for dr, dc in ((-1, 0), (1, 0), (0, -1), (0, 1)):\n            nr, nc = r + dr, c + dc\n            if 0 <= nr < h and 0 <= nc < w and (nr, nc) not in dist and int(g[nr, nc]) not in blocked:\n                dist[(nr, nc)] = dist[cell] + 1\n                queue.append((nr, nc))\n    return None\n\n--- skill game_state ---\ndef game_state(g=None):\n    \"\"\"Summarize the game state: orange count, active region, and maroon button states.\n\n    Returns a dict with:\n    - 'orange_count': number of orange (7) cells in row 0\n    - 'yellow_count': number of yellow (4) cells in row 0\n    - 'maroon_buttons': list of (row, col) for maroon (9) cells\n    - 'active_region': 'upper' or 'lower' based on which region is green (3)\n    \"\"\"\n    g = grid() if g is None else np.asarray(g)\n    orange_count = int(np.sum(g[0, :] == 7))\n    yellow_count = int(np.sum(g[0, :] == 4))\n    maroon_buttons = [(r, c) for r in range(g.shape[0]) for c in range(g.shape[1]) if g[r, c] == 9]\n    upper_green = int(np.sum(g[0:28, :] == 3))\n    lower_green = int(np.sum(g[32:64, :] == 3))\n    active_region = 'upper' if upper_green > lower_green else 'lower'\n    return {\n        'orange_count': orange_count,\n        'yellow_count': yellow_count,\n        'maroon_buttons': maroon_buttons,\n        'active_region': active_region\n    }\n\n--- skill grid_region ---\ndef grid_region(row0, col0, row1, col1, g=None):\n    \"\"\"Raw colour indices of a rectangle, as text (one hex digit per cell).\n\n    Use it to zoom in when objects() is too coarse. At most 1024 cells.\n    \"\"\"\n    g = grid() if g is None else np.asarray(g)\n    h, w = g.shape\n    r0, c0 = max(0, int(row0)), max(0, int(col0))\n    r1, c1 = min(h - 1, int(row1)), min(w - 1, int(col1))\n    if r1 < r0 or c1 < c0:\n        return \"empty range (need row0<=row1 and col0<=col1)\"\n    if (r1 - r0 + 1) * (c1 - c0 + 1) > 1024:\n        return \"region too large; ask for at most 1024 cells\"\n    lines = [\"     \" + \"\".join(str(c % 10) for c in range(c0, c1 + 1))]\n    for r in range(r0, r1 + 1):\n        lines.append(f\"r{r:>3} \" + \"\".join(format(int(v), \"x\") for v in g[r, c0:c1 + 1]))\n    return \"\\n\".join(lines)\n\n--- skill obstacle_map ---\ndef obstacle_map(g=None):\n    \"\"\"Classify each colour as wall-like or item-like from how its cells clump.\n\n    Wall-like = at least 20 cells and on average 8+ cells per component.\n    Returns {\"colours\": {colour: {\"cells\", \"components\", \"largest\", \"verdict\"}},\n             \"border\": [colours touching the grid border]}.\n    \"\"\"\n    g = grid() if g is None else np.asarray(g)\n    stats = {}\n    for o in objects(g):\n        e = stats.setdefault(o[\"colour\"], {\"cells\": 0, \"components\": 0, \"largest\": 0})\n        e[\"cells\"] += o[\"size\"]\n        e[\"components\"] += 1\n        e[\"largest\"] = max(e[\"largest\"], o[\"size\"])\n    for e in stats.values():\n        ratio = e[\"cells\"] / max(e[\"components\"], 1)\n        e[\"verdict\"] = \"wall-like\" if e[\"cells\"] >= 20 and ratio >= 8 else \"item-like\"\n    border = []\n    for colour in stats:\n        m = g == colour\n        if m[0, :].any() or m[-1, :].any() or m[:, 0].any() or m[:, -1].any():\n            border.append(colour)\n    return {\"colours\": stats, \"border\": sorted(border)}\n\n--- skill player_detector ---\ndef player_detector(g=None):\n    \"\"\"Rank which object is most likely the agent-controlled sprite.\n\n    Heuristic: a small (<=16 cells) component whose colour occurs exactly once\n    on the grid; falls back to the smallest components. Returns up to 3 objects\n    (same fields as objects()), most likely first, each with \"unique_colour\".\n    \"\"\"\n    objs = objects(g)\n    if not objs:\n        return []\n    by_colour = {}\n    for o in objs:\n        by_colour.setdefault(o[\"colour\"], []).append(o)\n    cands = [os_[0] for os_ in by_colour.values() if len(os_) == 1 and os_[0][\"size\"] <= 16]\n    if not cands:\n        cands = sorted(objs, key=lambda o: o[\"size\"])[:3]\n    cands = sorted(cands, key=lambda o: o[\"size\"])[:3]\n    out = []\n    for o in cands:\n        item = dict(o)\n        item[\"unique_colour\"] = len(by_colour[o[\"colour\"]]) == 1\n        out.append(item)\n    return out\n\n--- skill row0_state ---\ndef row0_state(g=None):\n    \"\"\"Summarize the state of row 0: count of orange (7) and yellow (4) cells, and their positions.\n\n    Returns a dict with:\n    - 'orange_count': number of orange (7) cells in row 0\n    - 'yellow_count': number of yellow (4) cells in row 0\n    - 'orange_positions': list of column indices where orange cells are\n    - 'yellow_positions': list of column indices where yellow cells are\n    \"\"\"\n    g = grid() if g is None else np.asarray(g)\n    orange_positions = [c for c in range(g.shape[1]) if g[0, c] == 7]\n    yellow_positions = [c for c in range(g.shape[1]) if g[0, c] == 4]\n    return {\n        'orange_count': len(orange_positions),\n        'yellow_count': len(yellow_positions),\n        'orange_positions': orange_positions,\n        'yellow_positions': yellow_positions\n    }\n\nANALYSIS OF v6's EPISODES (JSON)\n{\n \"version\": \"v6\",\n \"summary\": {\n  \"score_mean\": 0.2,\n  \"score_worst\": 0.0,\n  \"score_std\": 0.4,\n  \"cost_mean\": 0.4559,\n  \"gate_mean\": -0.0279,\n  \"gate_worst\": -0.2385,\n  \"clear_rate\": 0.2,\n  \"avg_steps\": 400.0,\n  \"avg_steps_to_clear\": 237.0,\n  \"tokens_mean\": 829741.0,\n  \"llm_calls_mean\": 145.6,\n  \"level1_score_mean\": 0.2,\n  \"levels_completed_mean\": 0.2,\n  \"highest_level_max\": 2,\n  \"game_won\": 0\n },\n \"goal_parts\": {},\n \"episodes\": [\n  {\n   \"episode\": 1,\n   \"seed\": 1,\n   \"score\": 0.0,\n   \"cost\": 0.4723,\n   \"gate_score\": -0.2361,\n   \"tokens\": 915031,\n   \"llm_calls\": 156,\n   \"solved\": false,\n   \"steps_to_clear\": null,\n   \"end_reason\": \"budget_actions\",\n   \"actions_used\": 400,\n   \"turns\": 156,\n   \"turns_with_no_action\": 25,\n   \"cell_errors\": 1,\n   \"parse_failures\": 0,\n   \"action_counts\": {\n    \"ACTION6\": 400\n   },\n   \"action_sequence\": \"A6x400\",\n   \"level1_score\": 0.0,\n   \"levels_after_level1\": 0,\n   \"levels_completed\": 0,\n   \"highest_level\": 1,\n   \"level_clears\": [],\n   \"level_changes\": [],\n   \"per_level\": {\n    \"1\": {\n     \"actions\": 400,\n     \"turns\": 156,\n     \"tokens\": 915031,\n     \"game_overs\": 8,\n     \"resets\": 0\n    }\n   },\n   \"final_notes\": \"Turn 155. 6 actions left. Orange=8, Yellow=56. Clicking grey/lime converts orange->yellow. Need all 64 yellow. Maroon buttons toggle regions.\"\n  },\n  {\n   \"episode\": 2,\n   \"seed\": 2,\n   \"score\": 0.0,\n   \"cost\": 0.477,\n   \"gate_score\": -0.2385,\n   \"tokens\": 927177,\n   \"llm_calls\": 161,\n   \"solved\": false,\n   \"steps_to_clear\": null,\n   \"end_reason\": \"budget_actions\",\n   \"actions_used\": 400,\n   \"turns\": 161,\n   \"turns_with_no_action\": 21,\n   \"cell_errors\": 3,\n   \"parse_failures\": 0,\n   \"action_counts\": {\n    \"ACTION6\": 400\n   },\n   \"action_sequence\": \"A6x400\",\n   \"level1_score\": 0.0,\n   \"levels_after_level1\": 0,\n   \"levels_completed\": 0,\n   \"highest_level\": 1,\n   \"level_clears\": [],\n   \"level_changes\": [],\n   \"per_level\": {\n    \"1\": {\n     \"actions\": 400,\n     \"turns\": 161,\n     \"tokens\": 927177,\n     \"game_overs\": 8,\n     \"resets\": 0\n    }\n   },\n   \"final_notes\": \"41 actions left. Converting orange->yellow in row 0 by clicking lime cells. Orange was at cols 0-5. Each click converts 1-2 orange cells. Continuing to click lime cells at rows 44-49, cols 58-59.\"\n  },\n  {\n   \"episode\": 3,\n   \"seed\": 3,\n   \"score\": 1.0,\n   \"cost\": 0.4396,\n   \"gate_score\": 0.7802,\n   \"tokens\": 746435,\n   \"llm_calls\": 135,\n   \"solved\": true,\n   \"steps_to_clear\": 237,\n   \"end_reason\": \"budget_actions\",\n   \"actions_used\": 400,\n   \"turns\": 135,\n   \"turns_with_no_action\": 12,\n   \"cell_errors\": 1,\n   \"parse_failures\": 0,\n   \"action_counts\": {\n    \"ACTION6\": 399,\n    \"RESET\": 1\n   },\n   \"action_sequence\": \"A6x287 RESETx1 A6x112\",\n   \"level1_score\": 1.0,\n   \"levels_after_level1\": 0,\n   \"levels_completed\": 1,\n   \"highest_level\": 2,\n   \"level_clears\": [\n    {\n     \"level\": 1,\n     \"step\": 237\n    }\n   ],\n   \"level_changes\": [\n    \"step 237: Level 1 cleared, Level 2 started\",\n    \"step 288: the game restarted at Level 1 (levels completed 1 -> 0)\"\n   ],\n   \"per_level\": {\n    \"1\": {\n     \"actions\": 349,\n     \"turns\": 118,\n     \"tokens\": 639965,\n     \"game_overs\": 6,\n     \"resets\": 0\n    },\n    \"2\": {\n     \"actions\": 51,\n     \"turns\": 17,\n     \"tokens\": 106470,\n     \"game_overs\": 1,\n     \"resets\": 1\n    }\n   },\n   \"final_notes\": \"Level 2: Converting orange to yellow in row 0. 5 actions left. Clicking orange cells converts them to yellow. Need all 63 converted.\"\n  },\n  {\n   \"episode\": 4,\n   \"seed\": 4,\n   \"score\": 0.0,\n   \"cost\": 0.4631,\n   \"gate_score\": -0.2316,\n   \"tokens\": 862217,\n   \"llm_calls\": 151,\n   \"solved\": false,\n   \"steps_to_clear\": null,\n   \"end_reason\": \"budget_actions\",\n   \"actions_used\": 400,\n   \"turns\": 150,\n   \"turns_with_no_action\": 19,\n   \"cell_errors\": 0,\n   \"parse_failures\": 0,\n   \"action_counts\": {\n    \"ACTION6\": 400\n   },\n   \"action_sequence\": \"A6x400\",\n   \"level1_score\": 0.0,\n   \"levels_after_level1\": 0,\n   \"levels_completed\": 0,\n   \"highest_level\": 1,\n   \"level_clears\": [],\n   \"level_changes\": [],\n   \"per_level\": {\n    \"1\": {\n     \"actions\": 400,\n     \"turns\": 150,\n     \"tokens\": 862217,\n     \"game_overs\": 8,\n     \"resets\": 0\n    }\n   },\n   \"final_notes\": \"34 actions left. Clicking orange cells in row 0 to convert to yellow. Each click converts 1-2 cells. Need to convert all remaining orange cells.\"\n  },\n  {\n   \"episode\": 5,\n   \"seed\": 5,\n   \"score\": 0.0,\n   \"cost\": 0.4275,\n   \"gate_score\": -0.2137,\n   \"tokens\": 697845,\n   \"llm_calls\": 125,\n   \"solved\": false,\n   \"steps_to_clear\": null,\n   \"end_reason\": \"budget_actions\",\n   \"actions_used\": 400,\n   \"turns\": 125,\n   \"turns_with_no_action\": 10,\n   \"cell_errors\": 1,\n   \"parse_failures\": 0,\n   \"action_counts\": {\n    \"ACTION6\": 400\n   },\n   \"action_sequence\": \"A6x400\",\n   \"level1_score\": 0.0,\n   \"levels_after_level1\": 0,\n   \"levels_completed\": 0,\n   \"highest_level\": 1,\n   \"level_clears\": [],\n   \"level_changes\": [],\n   \"per_level\": {\n    \"1\": {\n     \"actions\": 400,\n     \"turns\": 125,\n     \"tokens\": 697845,\n     \"game_overs\": 8,\n     \"resets\": 0\n    }\n   },\n   \"final_notes\": \"3 actions used on orange cells in row 0. Checking if level completed.\"\n  }\n ],\n \"skill_stats\": {\n  \"bfs_to_target\": {\n   \"calls\": 0,\n   \"errors\": 0,\n   \"episodes_used\": 0,\n   \"last_error\": null,\n   \"times_redefined_by_player\": 0,\n   \"lifetime_episodes\": 40,\n   \"lifetime_calls\": 38\n  },\n  \"game_state\": {\n   \"calls\": 6,\n   \"errors\": 0,\n   \"episodes_used\": 2,\n   \"last_error\": null,\n   \"times_redefined_by_player\": 0,\n   \"lifetime_episodes\": 20,\n   \"lifetime_calls\": 27\n  },\n  \"grid_region\": {\n   \"calls\": 19,\n   \"errors\": 0,\n   \"episodes_used\": 4,\n   \"last_error\": null,\n   \"times_redefined_by_player\": 0,\n   \"lifetime_episodes\": 45,\n   \"lifetime_calls\": 472\n  },\n  \"obstacle_map\": {\n   \"calls\": 0,\n   \"errors\": 0,\n   \"episodes_used\": 0,\n   \"last_error\": null,\n   \"times_redefined_by_player\": 0,\n   \"lifetime_episodes\": 45,\n   \"lifetime_calls\": 22\n  },\n  \"player_detector\": {\n   \"calls\": 0,\n   \"errors\": 0,\n   \"episodes_used\": 0,\n   \"last_error\": null,\n   \"times_redefined_by_player\": 0,\n   \"lifetime_episodes\": 45,\n   \"lifetime_calls\": 19\n  },\n  \"row0_state\": {\n   \"calls\": 54,\n   \"errors\": 0,\n   \"episodes_used\": 5,\n   \"last_error\": null,\n   \"times_redefined_by_player\": 0,\n   \"lifetime_episodes\": 15,\n   \"lifetime_calls\": 1116\n  }\n },\n \"inline_helpers\": [],\n \"action_effects\": {\n  \"ACTION6\": {\n   \"n\": 1999,\n   \"effects\": [\n    {\n     \"effect\": \"other change\",\n     \"share\": 0.9\n    },\n    {\n     \"effect\": \"rigid move (drow=0, dcol=4)\",\n     \"share\": 0.05\n    },\n    {\n     \"effect\": \"rigid move (drow=0, dcol=-4)\",\n     \"share\": 0.04\n    }\n   ]\n  },\n  \"RESET\": {\n   \"n\": 1,\n   \"effects\": [\n    {\n     \"effect\": \"level change\",\n     \"share\": 1.0\n    }\n   ]\n  }\n },\n \"common_errors\": [\n  {\n   \"error\": \"KeyError: 'step'\",\n   \"count\": 3\n  },\n  {\n   \"error\": \"ValueError: not enough values to unpack (expected 2, got 1)\",\n   \"count\": 1\n  },\n  {\n   \"error\": \"IndexError: tuple index out of range\",\n   \"count\": 1\n  },\n  {\n   \"error\": \"SandboxViolation: SyntaxError: invalid syntax\",\n   \"count\": 1\n  }\n ],\n \"excerpts\": {\n  \"best_episode\": [\n   {\n    \"turn\": 133,\n    \"reply\": \"Let me analyze the situation:\\n- I'm on level 2, trying to convert orange cells in row 0 to yellow\\n- I have 11 actions left (400-389)\\n- The last action (click at x=5, y=0) changed col 63 from 7 to 4, which is strange\\n- Looking at the recent actions, I've been clicking on row 0 cells but many show \\\"no change\\\" in the action record\\n- The game over happened at step 388 when I clicked (4,0) on 4 (yellow, not orange)\\n\\nWait, looking more carefully at the action record:\\n- Steps 376-389 show clicks on row 0 with \\\"no change\\\" \\n- But the LAST CELL output shows row 0 before: [7 7 7 7 7 7 4 4 4 4 4 4 4 4 4 4 4 4 4 4] and after: [7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7]\\n- This is confusing - the printed output shows orange cells being converted to yellow, but the action record shows no change\\n\\nLet me re-read: The \\\"Changes every step (left out below): row 0, cols 0–63\\\" means row 0 changes are happening every step but are excluded from the detailed record. So the clicks ARE working on row 0.\\n\\nLooking at the current state:\\n- Orange count: 63 (from the printed output)\\n- Yellow count: 1\\n- Row 0 has 63 orange cells and 1 yellow cell (at col 63)\\n\\nI need to convert all 63 orange cells to yellow. I have 11 actions left. Let me click on the remaining orange cells.\\n\\n```python\\n# Check current state and convert remaining orange cells\\ng = grid()\\nrow0 = g[0]\\norange_cols = [c for c in range(64) if row0[c] == \",\n    \"actions\": [\n     \"ACTION6 -> 2 cells changed in rows0-0,cols61-62 (2x 7->4)\",\n     \"ACTION6 -> 1 cells changed in rows0-0,cols60-60 (1x 7->4)\",\n     \"ACTION6 -> 1 cells changed in rows0-0,cols59-59 (1x 7->4)\",\n     \"ACTION6 -> 1 cells changed in rows0-0,cols58-58 (1x 7->4)\",\n     \"ACTION6 -> 2 cells changed in rows0-0,cols56-57 (2x 7->4)\",\n     \"ACTION6 -> 1 cells changed in rows0-0,cols55-55 (1x 7->4)\"\n    ],\n    \"error\": null,\n    \"stdout\": \"Orange cols: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62]\\nYellow cols: [63]\\nOrange count: 63, Yellow count: 1\\nClick (0, 0): 2 changed\\nClick (1, 0): 1 changed\\nClick (2, 0): 1 changed\\nClick (3, 0): 1 chan\"\n   },\n   {\n    \"turn\": 134,\n    \"reply\": \"I'm at 395/400 actions with only 5 left. Let me use them wisely - I'll click on the remaining orange cells in row 0 to try to complete the level.\\n\\n```python\\n# 5 actions left. Let me click on orange cells in row 0 that haven't been converted yet.\\n# Current orange: cols 0-54 (55 cells), yellow: cols 55-63 (9 cells)\\n# Let me click on some orange cells to convert them\\ng = grid()\\norange_cols = [c for c in range(64) if g[0][c] == 7]\\nprint(f\\\"Orange cols: {orange_cols}\\\")\\nprint(f\\\"Orange count: {len(orange_cols)}\\\")\\n\\n# Click on first 5 orange cells\\nfor c in orange_cols[:5]:\\n    r = action(6, x=c, y=0)\\n    print(f\\\"Click ({c}, 0): {r['n_changed']} changed\\\")\\n\\ng2 = grid()\\norange_after = [c for c in range(64) if g2[0][c] == 7]\\nyellow_after = [c for c in range(64) if g2[0][c] == 4]\\nprint(f\\\"After: Orange={len(orange_after)}, Yellow={len(yellow_after)}\\\")\\n\\nnotes = \\\"Level 2: Converting orange to yellow in row 0. 5 actions left. Clicking orange cells converts them to yellow. Need all 63 converted.\\\"\\n```\",\n    \"actions\": [\n     \"ACTION6 -> 1 cells changed in rows0-0,cols54-54 (1x 7->4)\",\n     \"ACTION6 -> 2 cells changed in rows0-0,cols52-53 (2x 7->4)\",\n     \"ACTION6 -> 1 cells changed in rows0-0,cols51-51 (1x 7->4)\",\n     \"ACTION6 -> 1 cells changed in rows0-0,cols50-50 (1x 7->4)\",\n     \"ACTION6 -> 1 cells changed in rows0-0,cols49-49 (1x 7->4)\"\n    ],\n    \"error\": null,\n    \"stdout\": \"Orange cols: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54]\\nOrange count: 55\\nClick (0, 0): 1 changed\\nClick (1, 0): 2 changed\\nClick (2, 0): 1 changed\\nClick (3, 0): 1 changed\\nClick (4, 0): 1 changed\\nAfter: Orange=49, Yellow=15\\n\"\n   }\n  ],\n  \"worst_episode\": [\n   {\n    \"turn\": 154,\n    \"reply\": \"Let me analyze the situation:\\n- 12 actions left (388/400 used)\\n- Orange=15, Yellow=49 in row 0\\n- I need to convert all 64 cells to yellow\\n- Clicking on grey/lime areas in the middle of the grid converts orange→yellow in row 0\\n- The maroon buttons at (61,25) and (61,33) toggle large regions\\n\\nI've been clicking on various grey/lime cells. Let me try to be more systematic. The grey areas are at rows 28-31, cols 20-37 and rows 28-31, cols 40-63. The lime is at rows 28-31, cols 38-39.\\n\\nLet me click on more grey cells to convert more orange to yellow. I have 12 actions left and need to convert 15 orange cells.\\n\\n```python\\n# Let me try clicking on different grey/lime cells to convert orange to yellow\\n# Grey areas: rows 28-31, cols 20-37 and rows 28-31, cols 40-63\\n# Lime: rows 28-31, cols 38-39\\n\\n# Try clicking on various positions in the grey/lime areas\\nresults = []\\nfor x, y in [(22, 29), (24, 30), (26, 31), (42, 29), (44, 30), (46, 31)]:\\n    r = action(6, x=x, y=y)\\n    results.append((x, y, r['n_changed']))\\n    print(f\\\"Click ({x},{y}): {r['n_changed']} changed\\\")\\n\\ng = grid()\\norange = sum(1 for c in g[0] if c == 7)\\nyellow = sum(1 for c in g[0] if c == 4)\\nprint(f\\\"Orange: {orange}, Yellow: {yellow}\\\")\\nprint(f\\\"Row 0: {list(g[0][:30])}\\\")\\n\\nnotes = \\\"Turn 154. 12 actions left. Orange=15, Yellow=49. Clicking grey/lime converts orange->yellow. Need all 64 yellow. Maroon buttons toggle regions.\\\"\\n``\",\n    \"actions\": [\n     \"ACTION6 -> 1 cells changed in rows0-0,cols14-14 (1x 7->4)\",\n     \"ACTION6 -> 1 cells changed in rows0-0,cols13-13 (1x 7->4)\",\n     \"ACTION6 -> 1 cells changed in rows0-0,cols12-12 (1x 7->4)\",\n     \"ACTION6 -> 2 cells changed in rows0-0,cols10-11 (2x 7->4)\",\n     \"ACTION6 -> 1 cells changed in rows0-0,cols9-9 (1x 7->4)\",\n     \"ACTION6 -> 1 cells changed in rows0-0,cols8-8 (1x 7->4)\"\n    ],\n    \"error\": null,\n    \"stdout\": \"Click (22,29): 1 changed\\nClick (24,30): 1 changed\\nClick (26,31): 1 changed\\nClick (42,29): 2 changed\\nClick (44,30): 1 changed\\nClick (46,31): 1 changed\\nOrange: 8, Yellow: 56\\nRow 0: [np.int16(7), np.int16(7), np.int16(7), np.int16(7), np.int16(7), np.int16(7), np.int16(7), np.int16(7), np.int16(4), np.int16(4), np.int16(4), np.int16(4), np.int16(4), np.int16(4), np.int16(4), np.int16(4), np.int16(4),\"\n   },\n   {\n    \"turn\": 155,\n    \"reply\": \"Let me analyze the situation:\\n- I have 6 actions left this turn (394/400 used)\\n- Orange=8, Yellow=56 in row 0\\n- I need all 64 cells in row 0 to be yellow\\n- Clicking grey/lime cells converts orange->yellow (1 orange per click, sometimes 2)\\n- The maroon buttons toggle regions (but I've been clicking them repeatedly with no net progress)\\n\\nI need to convert the remaining 8 orange cells to yellow. Let me click on grey/lime cells to do this.\\n\\n```python\\n# I have 6 actions left. Need to convert 8 orange to yellow.\\n# Clicking grey/lime cells converts orange->yellow.\\n# Let me click on the grey and lime cells I know work.\\n\\n# Grey cells at rows 28-31, cols 20-37 and cols 40-63\\n# Lime cells at rows 28-31, cols 38-39\\n\\n# Let me click on various grey/lime cells to convert orange\\nresults = []\\nfor (x, y) in [(20, 29), (21, 30), (23, 31), (39, 29), (40, 30), (41, 31)]:\\n    r = action(6, x=x, y=y)\\n    results.append(f\\\"Click ({x},{y}): {r['n_changed']} changed\\\")\\n    print(results[-1])\\n\\n# Check row 0 state\\ng = grid()\\nrow0 = g[0]\\norange_count = sum(1 for c in row0 if c == 7)\\nyellow_count = sum(1 for c in row0 if c == 4)\\nprint(f\\\"Orange: {orange_count}, Yellow: {yellow_count}\\\")\\nprint(f\\\"Row 0: {list(row0[:32])}\\\")\\n\\nnotes = \\\"Turn 155. 6 actions left. Orange=8, Yellow=56. Clicking grey/lime converts orange->yellow. Need all 64 yellow. Maroon buttons toggle regions.\\\"\\n```\",\n    \"actions\": [\n     \"ACTION6 -> 2 cells changed in rows0-0,cols6-7 (2x 7->4)\",\n     \"ACTION6 -> 1 cells changed in rows0-0,cols5-5 (1x 7->4)\",\n     \"ACTION6 -> 1 cells changed in rows0-0,cols4-4 (1x 7->4)\",\n     \"ACTION6 -> 1 cells changed in rows0-0,cols3-3 (1x 7->4)\",\n     \"ACTION6 -> 2 cells changed in rows0-0,cols1-2 (2x 7->4)\",\n     \"ACTION6 -> 1 cells changed in rows0-0,cols0-0 (1x 7->4); state=GAME_OVER; game over, the harness reset the level\"\n    ],\n    \"error\": null,\n    \"stdout\": \"Click (20,29): 2 changed\\nClick (21,30): 1 changed\\nClick (23,31): 1 changed\\nClick (39,29): 1 changed\\nClick (40,30): 2 changed\\nClick (41,31): 1 changed\\nOrange: 64, Yellow: 0\\nRow 0: [np.int16(7), np.int16(7), np.int16(7), np.int16(7), np.int16(7), np.int16(7), np.int16(7), np.int16(7), np.int16(7), np.int16(7), np.int16(7), np.int16(7), np.int16(7), np.int16(7), np.int16(7), np.int16(7), np.int16(7),\"\n   }\n  ]\n },\n \"history\": [\n  {\n   \"version\": \"v0\",\n   \"parent\": null,\n   \"round\": 0,\n   \"score_mean\": 0.1333,\n   \"score_worst\": 0.0,\n   \"cost_mean\": 0.4748,\n   \"gate_mean\": -0.1041,\n   \"clear_rate\": 0.0,\n   \"decision\": \"baseline\",\n   \"gate_reason\": \"v0 is the starting parent\",\n   \"edits\": [],\n   \"dropped_at_validate\": []\n  },\n  {\n   \"version\": \"v1\",\n   \"parent\": \"v0\",\n   \"round\": 1,\n   \"score_mean\": 0.0667,\n   \"score_worst\": 0.0,\n   \"cost_mean\": 0.4289,\n   \"gate_mean\": -0.1478,\n   \"clear_rate\": 0.0,\n   \"decision\": \"rejected\",\n   \"gate_reason\": \"no gate-score gain (-0.0437; progress -0.0666, cost -0.0459)\",\n   \"edits\": [\n    {\n     \"source\": \"meta\",\n     \"what\": \"add skill find_orange_cells\",\n     \"rationale\": \"The player needs to systematically find and clear all orange cells in row 0. This skill provides a direct way to list all orange cells, enabling the player to plan a sequence of clicks to convert them\"\n    },\n    {\n     \"source\": \"meta\",\n     \"what\": \"edit prompt system\",\n     \"rationale\": \"The player is repeatedly clicking the same cells, wasting actions. Adding a critical instruction to avoid redundant clicks and to use the new skill to systematically clear orange cells should improve \"\n    }\n   ],\n   \"dropped_at_validate\": [\n    {\n     \"what\": \"add skill find_path\",\n     \"why\": \"names a skill that does not exist: `deque` (skills/find_path.py line 5)\"\n    }\n   ]\n  },\n  {\n   \"version\": \"v2\",\n   \"parent\": \"v0\",\n   \"round\": 2,\n   \"score_mean\": 0.0667,\n   \"score_worst\": 0.0,\n   \"cost_mean\": 0.4424,\n   \"gate_mean\": -0.1546,\n   \"clear_rate\": 0.0,\n   \"decision\": \"rejected\",\n   \"gate_reason\": \"no gate-score gain (-0.0505; progress -0.0666, cost -0.0324)\",\n   \"edits\": [\n    {\n     \"source\": \"rule\",\n     \"what\": \"delete skill bfs_to_target\",\n     \"rationale\": \"never called in 10 evaluated episodes\"\n    }\n   ],\n   \"dropped_at_validate\": [\n    {\n     \"what\": \"add skill find_path\",\n     \"why\": \"repeats rejected edit r1-a1-e1 (round 1, validate); similarity 1.00\"\n    },\n    {\n     \"what\": \"add skill find_orange_cells\",\n     \"why\": \"repeats rejected edit r1-gate-e2 (round 1, gate); similarity 1.00\"\n    },\n    {\n     \"what\": \"edit prompt system\",\n     \"why\": \"repeats rejected edit r1-gate-e3 (round 1, gate); similarity 1.00\"\n    }\n   ]\n  },\n  {\n   \"version\": \"v3\",\n   \"parent\": \"v0\",\n   \"round\": 3,\n   \"score_mean\": 0.0,\n   \"score_worst\": 0.0,\n   \"cost_mean\": 0.432,\n   \"gate_mean\": -0.216,\n   \"clear_rate\": 0.0,\n   \"decision\": \"rejected\",\n   \"gate_reason\": \"no gate-score gain (-0.1119; progress -0.1333, cost -0.0428)\",\n   \"edits\": [\n    {\n     \"source\": \"meta\",\n     \"what\": \"add skill game_state\",\n     \"rationale\": \"The player needs a quick way to track progress (orange count) and the state of the maroon buttons to avoid redundant clicks. This skill provides a concise summary of the key game elements.\"\n    }\n   ],\n   \"dropped_at_validate\": [\n    {\n     \"what\": \"add skill find_path\",\n     \"why\": \"repeats rejected edit r1-a1-e1 (round 1, validate); similarity 1.00\"\n    },\n    {\n     \"what\": \"delete skill bfs_to_target\",\n     \"why\": \"repeats rejected edit r2-gate-e2 (round 2, gate); similarity 1.00\"\n    },\n    {\n     \"what\": \"edit prompt system\",\n     \"why\": \"repeats rejected edit r1-gate-e3 (round 1, gate); similarity 1.00\"\n    }\n   ]\n  },\n  {\n   \"version\": \"v4\",\n   \"parent\": \"v0\",\n   \"round\": 4,\n   \"score_mean\": 0.0667,\n   \"score_worst\": 0.0,\n   \"cost_mean\": 0.441,\n   \"gate_mean\": -0.1538,\n   \"clear_rate\": 0.0,\n   \"decision\": \"rejected\",\n   \"gate_reason\": \"no gate-score gain (-0.0497; progress -0.0666, cost -0.0338)\",\n   \"edits\": [\n    {\n     \"source\": \"meta\",\n     \"what\": \"add skill level_state\",\n     \"rationale\": \"The player needs a quick way to see which orange cells remain and where the maroon buttons are. This skill provides a concise summary that can be used to plan the next actions, avoiding redundant clic\"\n    }\n   ],\n   \"dropped_at_validate\": [\n    {\n     \"what\": \"add skill find_path\",\n     \"why\": \"repeats rejected edit r1-a1-e1 (round 1, validate); similarity 1.00\"\n    },\n    {\n     \"what\": \"delete skill bfs_to_target\",\n     \"why\": \"repeats rejected edit r2-gate-e2 (round 2, gate); similarity 1.00\"\n    },\n    {\n     \"what\": \"edit prompt system\",\n     \"why\": \"repeats rejected edit r1-gate-e3 (round 1, gate); similarity 0.95\"\n    }\n   ]\n  },\n  {\n   \"version\": \"v5\",\n   \"parent\": \"v0\",\n   \"round\": 5,\n   \"score_mean\": 0.1333,\n   \"score_worst\": 0.0,\n   \"cost_mean\": 0.4377,\n   \"gate_mean\": -0.0855,\n   \"clear_rate\": 0.0,\n   \"decision\": \"accepted\",\n   \"gate_reason\": \"tie on progress (|+0.0000| <= eps 0.05); child cheaper (cost -0.0371); drop -0.0268 <= 0.1\",\n   \"edits\": [\n    {\n     \"source\": \"meta\",\n     \"what\": \"add skill game_state\",\n     \"rationale\": \"The player needs a quick way to track progress (orange count) and the state of the maroon buttons to avoid redundant clicks. This skill provides a concise summary of the key game elements.\"\n    }\n   ],\n   \"dropped_at_validate\": [\n    {\n     \"what\": \"add skill find_path\",\n     \"why\": \"repeats rejected edit r1-a1-e1 (round 1, validate); similarity 1.00\"\n    },\n    {\n     \"what\": \"edit prompt system\",\n     \"why\": \"repeats rejected edit r4-a1-e4 (round 4, validate); similarity 0.99\"\n    }\n   ]\n  },\n  {\n   \"version\": \"v6\",\n   \"parent\": \"v5\",\n   \"round\": 6,\n   \"score_mean\": 0.2,\n   \"score_worst\": 0.0,\n   \"cost_mean\": 0.4559,\n   \"gate_mean\": -0.0279,\n   \"clear_rate\": 0.2,\n   \"decision\": \"accepted\",\n   \"gate_reason\": \"gate-score gain +0.0576 > 0 and drop +0.0134 <= 0.1\",\n   \"edits\": [\n    {\n     \"source\": \"meta\",\n     \"what\": \"add skill row0_state\",\n     \"rationale\": \"The player needs a quick way to track the progress of converting orange cells to yellow in row 0. This skill provides a concise summary that can be used to plan the next actions, avoiding redundant cl\"\n    }\n   ],\n   \"dropped_at_validate\": [\n    {\n     \"what\": \"edit prompt system\",\n     \"why\": \"repeats rejected edit r4-a1-e4 (round 4, validate); similarity 0.96\"\n    }\n   ]\n  },\n  {\n   \"version\": \"v10\",\n   \"parent\": \"v6\",\n   \"round\": 10,\n   \"score_mean\": 0.0,\n   \"score_worst\": 0.0,\n   \"cost_mean\": 0.3692,\n   \"gate_mean\": -0.1846,\n   \"clear_rate\": 0.0,\n   \"decision\": \"rejected\",\n   \"gate_reason\": \"no gate-score gain (-0.1567; progress -0.2000, cost -0.0867)\",\n   \"edits\": [\n    {\n     \"source\": \"meta\",\n     \"what\": \"add prompt level1_click_direct\",\n     \"rationale\": \"The player is wasting actions clicking irrelevant cells. This prompt explicitly directs it to click the orange cells in row 0, which is the only effective action for Level 1. It avoids repeating the r\"\n    }\n   ],\n   \"dropped_at_validate\": [\n    {\n     \"what\": \"add skill clear_row0\",\n     \"why\": \"repeats rejected edit r9-a1-e1 (round 9, validate); similarity 1.00\"\n    },\n    {\n     \"what\": \"add prompt level1_strategy\",\n     \"why\": \"repeats rejected edit r9-a2-e2 (round 9, validate); similarity 0.98\"\n    }\n   ]\n  },\n  {\n   \"version\": \"v11\",\n   \"parent\": \"v6\",\n   \"round\": 11,\n   \"score_mean\": 0.0,\n   \"score_worst\": 0.0,\n   \"cost_mean\": 0.3634,\n   \"gate_mean\": -0.1817,\n   \"clear_rate\": 0.0,\n   \"decision\": \"rejected\",\n   \"gate_reason\": \"no gate-score gain (-0.1538; progress -0.2000, cost -0.0925)\",\n   \"edits\": [\n    {\n     \"source\": \"meta\",\n     \"what\": \"add prompt level1_directive\",\n     \"rationale\": \"The player is wasting actions on irrelevant cells. This prompt explicitly directs it to click the orange cells in row 0, which is the only effective action for Level 1. It avoids repeating the rejecte\"\n    }\n   ],\n   \"dropped_at_validate\": []\n  }\n ],\n \"recent_rejected_children\": [\n  {\n   \"version\": \"v11\",\n   \"score_mean\": 0.0,\n   \"gate\": {\n    \"rule\": \"gate score\",\n    \"progress_diff\": -0.2,\n    \"cost_diff\": -0.0925,\n    \"gain\": -0.1538,\n    \"drop\": -0.0546,\n    \"delta\": 0.1,\n    \"epsilon\": 0.05,\n    \"lambda\": 0.5,\n    \"decision\": \"rejected\",\n    \"reason\": \"no gate-score gain (-0.1538; progress -0.2000, cost -0.0925)\",\n    \"compared_to\": \"v6\"\n   },\n   \"episodes\": [\n    {\n     \"episode\": 1,\n     \"seed\": 1,\n     \"score\": 0.0,\n     \"cost\": 0.3601,\n     \"gate_score\": -0.18,\n     \"tokens\": 390602,\n     \"llm_calls\": 75,\n     \"solved\": false,\n     \"steps_to_clear\": null,\n     \"end_reason\": \"budget_actions\",\n     \"actions_used\": 400,\n     \"turns\": 75,\n     \"turns_with_no_action\": 2,\n     \"cell_errors\": 0,\n     \"parse_failures\": 0,\n     \"action_counts\": {\n      \"ACTION6\": 400\n     },\n     \"action_sequence\": \"A6x400\",\n     \"level1_score\": 0.0,\n     \"levels_after_level1\": 0,\n     \"levels_completed\": 0,\n     \"highest_level\": 1,\n     \"level_clears\": [],\n     \"level_changes\": [],\n     \"per_level\": {\n      \"1\": {\n       \"actions\": 400,\n       \"turns\": 75,\n       \"tokens\": 390602,\n       \"game_overs\": 8,\n       \"resets\": 0\n      }\n     },\n     \"final_notes\": \"Row 0: 8 orange (cols 0-7). Clicking right-to-left. Cleared cols 8-14 last turn. This turn clearing 7-2. Cols 0,1 remain.\"\n    },\n    {\n     \"episode\": 2,\n     \"seed\": 2,\n     \"score\": 0.0,\n     \"cost\": 0.3651,\n     \"gate_score\": -0.1825,\n     \"tokens\": 411497,\n     \"llm_calls\": 79,\n     \"solved\": false,\n     \"steps_to_clear\": null,\n     \"end_reason\": \"budget_actions\",\n     \"actions_used\": 400,\n     \"turns\": 78,\n     \"turns_with_no_action\": 0,\n     \"cell_errors\": 0,\n     \"parse_failures\": 0,\n     \"action_counts\": {\n      \"ACTION6\": 400\n     },\n     \"action_sequence\": \"A6x400\",\n     \"level1_score\": 0.0,\n     \"levels_after_level1\": 0,\n     \"levels_completed\": 0,\n     \"highest_level\": 1,\n     \"level_clears\": [],\n     \"level_changes\": [],\n     \"per_level\": {\n      \"1\": {\n       \"actions\": 400,\n       \"turns\": 78,\n       \"tokens\": 411497,\n       \"game_overs\": 8,\n       \"resets\": 0\n      }\n     },\n     \"final_notes\": \"Turn 77: 2 actions left. Clicked (0,0) and (1,0). 1 orange cell may remain at col 2. Need to check if level completes.\"\n    },\n    {\n     \"episode\": 3,\n     \"seed\": 3,\n     \"score\": 0.0,\n     \"cost\": 0.3678,\n     \"gate_score\": -0.1839,\n     \"tokens\": 424339,\n     \"llm_calls\": 81,\n     \"solved\": false,\n     \"steps_to_clear\": null,\n     \"end_reason\": \"budget_actions\",\n     \"actions_used\": 400,\n     \"turns\": 81,\n     \"turns_with_no_action\": 3,\n     \"cell_errors\": 0,\n     \"parse_failures\": 0,\n     \"action_counts\": {\n      \"ACTION6\": 400\n     },\n     \"action_sequence\": \"A6x400\",\n     \"level1_score\": 0.0,\n     \"levels_after_level1\": 0,\n     \"levels_completed\": 0,\n     \"highest_level\": 1,\n     \"level_clears\": [],\n     \"level_changes\": [],\n     \"per_level\": {\n      \"1\": {\n       \"actions\": 400,\n       \"turns\": 81,\n       \"tokens\": 424339,\n       \"game_overs\": 8,\n       \"resets\": 0\n      }\n     },\n     \"final_notes\": \"Row 0: 5 orange, 59 yellow. Orange at: [0, 1, 2, 3, 4]. Clicking orange cells converts to yellow. 10 actions left total.\"\n    },\n    {\n     \"episode\": 4,\n     \"seed\": 4,\n     \"score\": 0.0,\n     \"cost\": 0.3572,\n     \"gate_score\": -0.1786,\n     \"tokens\": 382652,\n     \"llm_calls\": 72,\n     \"solved\": false,\n     \"steps_to_clear\": null,\n     \"end_reason\": \"budget_actions\",\n     \"actions_used\": 400,\n     \"turns\": 72,\n     \"turns_with_no_action\": 1,\n     \"cell_errors\": 0,\n     \"parse_failures\": 0,\n     \"action_counts\": {\n      \"ACTION6\": 400\n     },\n     \"action_sequence\": \"A6x400\",\n     \"level1_score\": 0.0,\n     \"levels_after_level1\": 0,\n     \"levels_completed\": 0,\n     \"highest_level\": 1,\n     \"level_clears\": [],\n     \"level_changes\": [],\n     \"per_level\": {\n      \"1\": {\n       \"actions\": 400,\n       \"turns\": 72,\n       \"tokens\": 382652,\n       \"game_overs\": 8,\n       \"resets\": 0\n      }\n     },\n     \"final_notes\": \"Used last action clicking (0,0). Row 0 should now be all yellow if it worked.\"\n    },\n    {\n     \"episode\": 5,\n     \"seed\": 5,\n     \"score\": 0.0,\n     \"cost\": 0.3668,\n     \"gate_score\": -0.1834,\n     \"tokens\": 433267,\n     \"llm_calls\": 78,\n     \"solved\": false,\n     \"steps_to_clear\": null,\n     \"end_reason\": \"budget_actions\",\n     \"actions_used\": 400,\n     \"turns\": 78,\n     \"turns_with_no_action\": 2,\n     \"cell_errors\": 0,\n     \"parse_failures\": 0,\n     \"action_counts\": {\n      \"ACTION6\": 400\n     },\n     \"action_sequence\": \"A6x400\",\n     \"level1_score\": 0.0,\n     \"levels_after_level1\": 0,\n     \"levels_completed\": 0,\n     \"highest_level\": 1,\n     \"level_clears\": [],\n     \"level_changes\": [],\n     \"per_level\": {\n      \"1\": {\n       \"actions\": 400,\n       \"turns\": 78,\n       \"tokens\": 433267,\n       \"game_overs\": 8,\n       \"resets\": 0\n      }\n     },\n     \"final_notes\": \"Row 0: Clicking orange cells converts them to yellow. After clicking cols 0-8, checking if all orange is gone. 7 actions left after this.\"\n    }\n   ]\n  }\n ]\n}\n\nFRAME EVIDENCE for v6, Level 1 (5 episodes, 1986 steps). Measured by plain code from the saved frames, by comparing each frame with the one before it. Positions are (row, col); row 0 is the top.\nNo single block moves when the player acts (the actions are clicks). Part A reports each action and, for a click, where it landed: (row, col) = (y, x) of the click.\n\nA. ACTIONS AND WHERE THEY LANDED\n- seed 1: 408 steps: 400 clicks (400 changed the screen, 0 changed nothing) on 114 distinct cells; other steps: LEVEL RESTART (by the harness, after game over) x8\n    clicks in order: (46,48) > (46,50) > (29,38) > (29,51) > (29,28) > (25,61) > (33,61) > (46,50) > (46,47) > (29,39) > (46,50) > (30,38) > (46,47) > (47,50) > (29,38) > (46,46) > (46,49) > (47,46) > (47,49) > (48,50) > (48,51) > (49,50) > (49,51) > (31,38) > (31,39) > (44,50) > (44,51) > (45,50) > (45,51) > (28,38) > (28,39) > (25,61) > (33,61) > (29,38) > (46,47) > (46,48) > (46,49) > (44,48) > (44,49) > (45,48) > ... (360 more positions; last (31,41))\n    clicked most: (46,50) x28, (46,47) x24, (46,48) x21, (33,61) x21, (25,61) x20, (29,38) x13\n- seed 2: 408 steps: 400 clicks (400 changed the screen, 0 changed nothing) on 86 distinct cells; other steps: LEVEL RESTART (by the harness, after game over) x8\n    clicks in order: (46,48) > (46,50) > (25,61) > (33,61) > (47,47) > (47,50) > (29,38) > (48,46) > (46,47) > (46,50) > (46,47) > (46,50) > (46,47) > (46,50) > (13,47) > (13,47) > (48,57) > (0,20) > (0,0) > (0,0) > (0,0) > (0,1) > (0,2) > (0,3) > (0,4) > (0,5) > (0,0) > (0,1) > (0,2) > (0,3) > (0,4) > (0,5) > (0,0) > (0,1) > (0,2) > (0,3) > (0,4) > (0,5) > (0,0) > (0,1) > ... (360 more positions; last (49,58))\n    clicked most: (0,0) x40, (0,1) x24, (0,2) x24, (0,3) x21, (0,4) x21, (25,61) x20\n- seed 3: 354 steps: 348 clicks (348 changed the screen, 0 changed nothing) on 94 distinct cells; other steps: LEVEL RESTART (by the harness, after game over) x6; level cleared at step 237\n    clicks in order: (25,61) > (33,61) > (46,48) > (46,50) > (29,38) > (46,48) > (46,46) > (47,47) > (46,50) > (29,38) > (48,47) > (47,50) > (46,46) > (45,50) > (46,46) > (46,47) > (46,48) > (46,49) > (47,46) > (47,47) > (48,46) > (48,47) > (48,48) > (48,49) > (49,46) > (49,47) > (49,48) > (49,49) > (49,50) > (49,51) > (48,50) > (48,51) > (46,46) > (46,47) > (46,48) > (46,49) > (46,50) > (46,51) > (29,38) > (29,39) > ... (308 more positions; last (0,4))\n    clicked most: (0,0) x21, (25,61) x17, (61,25) x15, (1,45) x15, (33,61) x14, (1,37) x13\n- seed 4: 408 steps: 400 clicks (400 changed the screen, 0 changed nothing) on 86 distinct cells; other steps: LEVEL RESTART (by the harness, after game over) x8\n    clicks in order: (46,48) > (46,50) > (25,61) > (29,38) > (33,61) > (46,48) > (46,50) > (46,48) > (46,48) > (46,50) > (46,48) > (46,50) > (46,48) > (46,50) > (46,48) > (46,50) > (46,48) > (46,50) > (46,48) > (46,50) > (46,48) > (46,50) > (46,48) > (46,50) > (46,48) > (46,50) > (46,48) > (46,50) > (46,48) > (46,50) > (46,48) > (46,50) > (46,48) > (46,50) > (46,48) > (46,50) > (46,48) > (46,50) > (46,48) > (46,50) > ... (360 more positions; last (0,4))\n    clicked most: (46,50) x54, (0,24) x42, (46,48) x35, (25,61) x21, (46,54) x18, (33,61) x15\n- seed 5: 408 steps: 400 clicks (400 changed the screen, 0 changed nothing) on 75 distinct cells; other steps: LEVEL RESTART (by the harness, after game over) x8\n    clicks in order: (46,48) > (46,50) > (44,48) > (47,47) > (48,49) > (47,51) > (46,48) > (46,50) > (47,47) > (48,49) > (47,51) > (46,48) > (46,50) > (46,46) > (46,47) > (46,48) > (46,49) > (46,50) > (46,51) > (46,47) > (47,48) > (48,49) > (46,50) > (47,51) > (48,46) > (46,48) > (46,50) > (46,48) > (46,50) > (47,48) > (47,50) > (48,48) > (48,50) > (46,48) > (46,50) > (47,48) > (47,50) > (48,48) > (48,50) > (46,48) > ... (360 more positions; last (0,2))\n    clicked most: (29,38) x74, (46,50) x35, (46,48) x29, (25,61) x14, (33,61) x13, (0,0) x13\n- all episodes, times each cell was clicked (of which changed the screen; median cells changed per click): (46,50) 146 (146; 1), (29,38) 106 (106; 1), (46,48) 100 (100; 1), (25,61) 92 (92; 265), (0,0) 90 (90; 1), (33,61) 76 (76; 265), (0,1) 54 (54; 1), (0,2) 52 (52; 1), (46,47) 51 (51; 1), (0,3) 49 (49; 1), (0,5) 48 (48; 1), (46,54) 46 (46; 1), (0,24) 45 (45; 1), (0,4) 44 (44; 1), (46,52) 37 (37; 1), (46,51) 33 (33; 1), (47,47) 28 (28; 1), (44,50) 25 (25; 1), (46,46) 23 (23; 1), (47,50) 22 (22; 1), (45,50) 19 (19; 1), (45,51) 19 (19; 1), (46,49) 18 (18; 1), (44,51) 17 (17; 1), (47,48) 17 (17; 1), (61,25) 17 (17; 1), (28,38) 16 (16; 1), (48,50) 16 (16; 1), (0,10) 15 (15; 1), (1,45) 15 (15; 1)\n    ... 177 more cells\n\nB. ON-SCREEN CHANGES (every changed cell; there is no block to set apart)\n- regular: rows 0-27, cols 0-63 changed on 1986 of 1986 steps that changed anything (100%); usually 1 cells at a time\n- rare: 178 change(s) in 1 region(s):\n    R2: rows 32-63, cols 38-63: changed on 178 step(s)\n    R2 seed 1 step 6: after ACTION6 at (25,61); 156 cells changed; 104 cells 0->3, 16 cells 4->3, 12 cells 0->4, 12 cells 0->b, 8 cells b->3, 4 cells b->4\n    R2 seed 1 step 7: after ACTION6 at (33,61); 156 cells changed; 104 cells 3->0, 16 cells 3->4, 12 cells 4->0, 12 cells b->0, 8 cells 3->b, 4 cells 4->b\n    R2 seed 1 step 32: after ACTION6 at (25,61); 156 cells changed; 104 cells 0->3, 16 cells 4->3, 12 cells 0->4, 12 cells 0->b, 8 cells b->3, 4 cells b->4\n    R2 seed 1 step 33: after ACTION6 at (33,61); 156 cells changed; 104 cells 3->0, 16 cells 3->4, 12 cells 4->0, 12 cells b->0, 8 cells 3->b, 4 cells 4->b\n    R2 seed 1 step 54: after ACTION6 at (24,61); 156 cells changed; 104 cells 0->3, 16 cells 4->3, 12 cells 0->4, 12 cells 0->b, 8 cells b->3, 4 cells b->4\n    R2 seed 1 step 55: after ACTION6 at (33,61); 156 cells changed; 104 cells 3->0, 16 cells 3->4, 12 cells 4->0, 12 cells b->0, 8 cells 3->b, 4 cells 4->b\n    R2 seed 1 step 56: after ACTION6 at (24,61); 156 cells changed; 104 cells 0->3, 16 cells 4->3, 12 cells 0->4, 12 cells 0->b, 8 cells b->3, 4 cells b->4\n    R2 seed 1 step 57: after ACTION6 at (33,61); 156 cells changed; 104 cells 3->0, 16 cells 3->4, 12 cells 4->0, 12 cells b->0, 8 cells 3->b, 4 cells 4->b\n    R2 seed 1 step 102: after ACTION6 at (25,61); 156 cells changed; 104 cells 0->3, 16 cells 4->3, 12 cells 0->4, 12 cells 0->b, 8 cells b->3, 4 cells b->4\n    R2 seed 1 step 103: after ACTION6 at (33,61); 156 cells changed; 104 cells 3->0, 16 cells 3->4, 12 cells 4->0, 12 cells b->0, 8 cells 3->b, 4 cells 4->b\n    R2 seed 1 step 195: after ACTION6 at (25,61); 156 cells changed; 104 cells 0->3, 16 cells 4->3, 12 cells 0->4, 12 cells 0->b, 8 cells b->3, 4 cells b->4\n    R2 seed 1 step 196: after ACTION6 at (33,61); 156 cells changed; 104 cells 3->0, 16 cells 3->4, 12 cells 4->0, 12 cells b->0, 8 cells 3->b, 4 cells 4->b\n    ... 166 more rare changes, counted in part C\n\nC. RARE CHANGES AND THE CLICKS BEFORE THEM\n- R2 (rows 32-63, cols 38-63), 178 change(s); 76 of them right after a click inside the region:\n    after a click at (25,61): 89 of the 92 click(s) there in all episodes\n    after a click at (33,61): 76 of the 76 click(s) there in all episodes\n    after a click at (24,61): 2 of the 2 click(s) there in all episodes\n    11 change(s) came on steps that were not clicks (another action, or a restart)\n- episodes where clicks changed the screen and no rare change happened: none\n\nFRAME EVIDENCE for v6, Level 2 (1 episodes, 51 steps). Measured by plain code from the saved frames, by comparing each frame with the one before it. Positions are (row, col); row 0 is the top.\nNo single block moves when the player acts (the actions are clicks). Part A reports each action and, for a click, where it landed: (row, col) = (y, x) of the click.\n\nA. ACTIONS AND WHERE THEY LANDED\n- seed 3: 51 steps: 50 clicks (50 changed the screen, 0 changed nothing) on 4 distinct cells; other steps: LEVEL RESTART (by the harness, after game over) x1\n    clicks in order: (17,1) > (25,1) > (37,1) > (45,1) > (17,1) > (25,1) > (37,1) > (45,1) > (17,1) > (25,1) > (37,1) > (45,1) > (17,1) > (25,1) > (37,1) > (45,1) > (17,1) > (25,1) > (37,1) > (45,1) > (17,1) > (25,1) > (37,1) > (45,1) > (17,1) > (25,1) > (37,1) > (45,1) > (17,1) > (25,1) > (17,1) > (25,1) > (37,1) > (45,1) > (17,1) > (25,1) > (17,1) > (25,1) > (37,1) > (45,1) > ... (10 more positions; last (25,1))\n    clicked most: (17,1) x14, (25,1) x14, (37,1) x11, (45,1) x11\n- all episodes, times each cell was clicked (of which changed the screen; median cells changed per click): (17,1) 14 (14; 141), (25,1) 14 (14; 141), (37,1) 11 (11; 173), (45,1) 11 (11; 173)\n\nB. ON-SCREEN CHANGES (every changed cell; there is no block to set apart)\n- regular: rows 0-19, cols 0-63 changed on 51 of 51 steps that changed anything (100%); usually 77 cells at a time\n- regular: rows 24-39, cols 8-15 changed on 50 of 51 steps that changed anything (98%); usually 64 cells at a time\n- rare: 22 change(s) in 1 region(s):\n    R3: rows 44-63, cols 4-13: changed on 22 step(s)\n    R3 seed 3 step 240: after ACTION6 at (37,1); 108 cells changed; 56 cells 0->3, 16 cells 4->3, 12 cells 0->e, 12 cells 0->4, 8 cells e->3, 4 cells e->4\n    R3 seed 3 step 241: after ACTION6 at (45,1); 108 cells changed; 56 cells 3->0, 16 cells 3->4, 12 cells e->0, 12 cells 4->0, 8 cells 3->e, 4 cells 4->e\n    R3 seed 3 step 244: after ACTION6 at (37,1); 108 cells changed; 56 cells 0->3, 16 cells 4->3, 12 cells 0->e, 12 cells 0->4, 8 cells e->3, 4 cells e->4\n    R3 seed 3 step 245: after ACTION6 at (45,1); 108 cells changed; 56 cells 3->0, 16 cells 3->4, 12 cells e->0, 12 cells 4->0, 8 cells 3->e, 4 cells 4->e\n    R3 seed 3 step 248: after ACTION6 at (37,1); 108 cells changed; 56 cells 0->3, 16 cells 4->3, 12 cells 0->e, 12 cells 0->4, 8 cells e->3, 4 cells e->4\n    R3 seed 3 step 249: after ACTION6 at (45,1); 108 cells changed; 56 cells 3->0, 16 cells 3->4, 12 cells e->0, 12 cells 4->0, 8 cells 3->e, 4 cells 4->e\n    R3 seed 3 step 252: after ACTION6 at (37,1); 108 cells changed; 56 cells 0->3, 16 cells 4->3, 12 cells 0->e, 12 cells 0->4, 8 cells e->3, 4 cells e->4\n    R3 seed 3 step 253: after ACTION6 at (45,1); 108 cells changed; 56 cells 3->0, 16 cells 3->4, 12 cells e->0, 12 cells 4->0, 8 cells 3->e, 4 cells 4->e\n    R3 seed 3 step 256: after ACTION6 at (37,1); 108 cells changed; 56 cells 0->3, 16 cells 4->3, 12 cells 0->e, 12 cells 0->4, 8 cells e->3, 4 cells e->4\n    R3 seed 3 step 257: after ACTION6 at (45,1); 108 cells changed; 56 cells 3->0, 16 cells 3->4, 12 cells e->0, 12 cells 4->0, 8 cells 3->e, 4 cells 4->e\n    R3 seed 3 step 260: after ACTION6 at (37,1); 108 cells changed; 56 cells 0->3, 16 cells 4->3, 12 cells 0->e, 12 cells 0->4, 8 cells e->3, 4 cells e->4\n    R3 seed 3 step 261: after ACTION6 at (45,1); 108 cells changed; 56 cells 3->0, 16 cells 3->4, 12 cells e->0, 12 cells 4->0, 8 cells 3->e, 4 cells 4->e\n    ... 10 more rare changes, counted in part C\n\nC. RARE CHANGES AND THE CLICKS BEFORE THEM\n- R3 (rows 44-63, cols 4-13), 22 change(s); 0 of them right after a click inside the region:\n    after a click at (37,1): 11 of the 11 click(s) there in all episodes\n    after a click at (45,1): 11 of the 11 click(s) there in all episodes\n- episodes where clicks changed the screen and no rare change happened: none\n\nSKILLS IN CLEARED VS FAILED LEVELS: counts from every episode of this run so far (45 episodes, 9 versions) whose harness had the skill with the same code. \"x/y episodes\": x of the y episodes that had it called it on that level; \"calls each\": calls on that level per episode that had it; \"first at action\": the median action, counted on that level, at which the cell that first called it started.\nHOW FAR, by the highest level reached (episodes that called the skill / episodes that had it):\n- Level 2, 1 episode(s): game_state 1/1, row0_state 1/1\n- Level 1, 44 episode(s): row0_state 14/14, find_orange_cells@56430c1b 5/5, game_state@7d940493 5/5, level_state@e588db7f 5/5, grid_region 35/44, game_state 10/19, obstacle_map 14/44, player_detector 14/44, bfs_to_target 2/39\nLEVEL 2: reached by 1 episodes, cleared by 0; no clear yet. The current harness's skills:\n- row0_state: 1/1 episodes, 4 calls each, first at action 1\n- game_state: 1/1 episodes, 2 calls each, first at action 1\n- never called on this level: bfs_to_target (had by 1 episodes), grid_region (had by 1 episodes), obstacle_map (had by 1 episodes), player_detector (had by 1 episodes)\n- cells that called both: game_state + row0_state 2\nLEVEL 1: reached by 45 episodes, cleared by 1. The current harness's skills:\n- row0_state: cleared 1/1 episodes, 4 calls each, first at action 2; not cleared 14/14 episodes, 79.1 calls each, first at action 1; in 0/1 clearing cells\n- grid_region: cleared 0/1 episodes; not cleared 35/44 episodes, 10.7 calls each, first at action 1; in 0/1 clearing cells\n- bfs_to_target: cleared 0/1 episodes; not cleared 2/39 episodes, 1 calls each, first at action 109; in 0/1 clearing cells\n- game_state: cleared 1/1 episodes, 2 calls each, first at action 180; not cleared 10/19 episodes, 1.2 calls each, first at action 1; in 0/1 clearing cells\n- obstacle_map: cleared 0/1 episodes; not cleared 14/44 episodes, 0.5 calls each, first at action 1; in 0/1 clearing cells\n- player_detector: cleared 0/1 episodes; not cleared 14/44 episodes, 0.4 calls each, first at action 1; in 0/1 clearing cells\n- cells that called both (cleared|not cleared): obstacle_map + player_detector 0|12, grid_region + obstacle_map 0|11, grid_region + player_detector 0|9, game_state + row0_state 0|8, game_state + grid_region 0|6, grid_region + row0_state 0|6, bfs_to_target + grid_region 0|2, game_state + obstacle_map 0|2, obstacle_map + row0_state 0|2, bfs_to_target + obstacle_map 0|1, bfs_to_target + player_detector 0|1, game_state + player_detector 0|1\n\nSKILL ARCHIVE: skills of versions already played in this run, accepted or rejected, that the current harness does not have. Ranked by the levels cleared in the episodes that called the skill, per episode that had it. An add edit with \"from_archive\" and the id restores that exact code under its name.\n1. find_orange_cells@56430c1b: find_orange_cells(g=None) - Find all orange (colour 7) cells in the grid.\n   in v1 (rejected); 5 episodes had it, 5 called it, 764 calls (Level 1: 764); levels cleared in the episodes that called it: 0\n   | def find_orange_cells(g=None):\n   |     \"\"\"Find all orange (colour 7) cells in the grid.\n   | \n   |     Returns a list of (row, col) tuples for every cell with colour 7.\n   |     \"\"\"\n   |     g = grid() if g is None else np.asarray(g)\n   |     return [(r, c) for r in range(g.shape[0]) for c in range(g.shape[1]) if g[r, c] == 7]\n2. level_state@e588db7f: level_state(g=None) - Summarize the level state: remaining orange cells and button states.\n   in v4 (rejected); 5 episodes had it, 5 called it, 51 calls (Level 1: 51); levels cleared in the episodes that called it: 0\n   | def level_state(g=None):\n   |     \"\"\"Summarize the level state: remaining orange cells and button states.\n   | \n   |     Returns a dict with:\n   |     - 'orange_cells': list of (row, col) for all orange (7) cells\n   |     - 'maroon_buttons': list of (row, col) for all maroon (9) cells\n   |     - 'yellow_count': number of yellow (4) cells in row 0\n   |     \"\"\"\n   |     g = grid() if g is None else np.asarray(g)\n   |     orange_cells = [(r, c) for r in range(g.shape[0]) for c in range(g.shape[1]) if g[r, c] == 7]\n   |     maroon_buttons = [(r, c) for r in range(g.shape[0]) for c in range(g.shape[1]) if g[r, c] == 9]\n   |     yellow_count = int(np.sum(g[0, :] == 4))\n   |     return {\n   |         'orange_cells': orange_cells,\n   |         'maroon_buttons': maroon_buttons,\n   |         'yellow_count': yellow_count\n   |     }\n3. game_state@7d940493: game_state(g=None) - Summarize the game state: orange count, active region, and maroon button states.\n   in v3 (rejected); 5 episodes had it, 5 called it, 30 calls (Level 1: 30); levels cleared in the episodes that called it: 0\n   the current harness has a different skill with this name\n   | def game_state(g=None):\n   |     \"\"\"Summarize the game state: orange count, active region, and maroon button states.\n   | \n   |     Returns a dict with:\n   |     - 'orange_count': number of orange (7) cells in row 0\n   |     - 'yellow_count': number of yellow (4) cells in row 0\n   |     - 'active_region': 'top' if maroon at (25,61) is active, 'bottom' if (33,61) is active\n   |     - 'maroon_25_61': colour at (25,61)\n   |     - 'maroon_33_61': colour at (33,61)\n   |     \"\"\"\n   |     g = grid() if g is None else np.asarray(g)\n   |     orange_count = int(np.sum(g[0, :] == 7))\n   |     yellow_count = int(np.sum(g[0, :] == 4))\n   |     m25 = int(g[25, 61])\n   |     m33 = int(g[33, 61])\n   |     # Heuristic: the active region is the one where the maroon button is NOT maroon (9)\n   |     # or based on which region has the 'active' colour. Let's just report the colours.\n   |     return {\n   |         'orange_count': orange_count,\n   |         'yellow_count': yellow_count,\n   |         'maroon_25_61': m25,\n   |         'maroon_33_61': m33\n   |     }\n\nREJECTED SINCE CURRENT PARENT (v6), oldest first. Everything tried on top of v6 that failed: versions rejected at the Gate and edits dropped at Validate. The repeat check drops an edit that repeats any of these.\nVersions rejected at the Gate (2):\n- v10 (round 10): rejected at the Gate: no gate-score gain (-0.1567; progress -0.2000, cost -0.0867). Progress 0 vs parent 0.2 (seeds 1, 2, 3, 4, 5: 0, 0, 0, 0, 0 vs 0, 0, 1, 0, 0); cost 0.369 vs 0.456. Its edits:\n    - add prompt level1_click_direct (type edit, from meta)\n        @@ -0,0 +1 @@\n        +LEVEL 1 STRATEGY: The goal is to turn all cells in row 0 yellow. Evidence shows that clicking an orange (7) cell in row 0 directly converts it to yellow. Do NOT click grey, lime, or maroon cells in the middle of the grid; they do not help clear row 0. Use `row0_state` to find the columns of orange cells, then click them with ACTION6 (x=col, y=0).\n- v11 (round 11): rejected at the Gate: no gate-score gain (-0.1538; progress -0.2000, cost -0.0925). Progress 0 vs parent 0.2 (seeds 1, 2, 3, 4, 5: 0, 0, 0, 0, 0 vs 0, 0, 1, 0, 0); cost 0.363 vs 0.456. Its edits:\n    - add prompt level1_directive (type edit, from meta)\n        @@ -0,0 +1 @@\n        +LEVEL 1 GOAL: Turn all cells in row 0 yellow (4). The only effective action is clicking orange (7) cells in row 0 with ACTION6 (x=col, y=0). Do NOT click grey, lime, or maroon cells in the middle of the grid; they do not help clear row 0. Use `row0_state` to find the columns of orange cells, then click them.\nEdits dropped at Validate (16):\n- round 7: add skill convert_row0 (type edit, from meta): dropped by state-change: its actions changed nothing on screen or in the game state (outside what changes after every action) from any of the 5 test states it could run from (seed 1 tur\n        (diff left out: section too long)\n- round 7: edit prompt system (type edit, from meta): dropped by repeat: repeats rejected edit r6-a1-e2 (round 6, validate); similarity 0.94\n        (diff left out: section too long)\n- round 7: add skill clear_row0 (type edit, from meta): dropped by state-change: its actions changed nothing on screen or in the game state (outside what changes after every action) from any of the 5 test states it could run from (seed 1 tur\n        (diff left out: section too long)\n- round 8: add skill clear_row0 (type edit, from meta): dropped by repeat: repeats rejected edit r7-a1-e1 (round 7, validate); similarity 1.00\n        (diff left out: section too long)\n- round 8: add prompt level1_hint (type edit, from meta): dropped by fact-check (false)\n        @@ -0,0 +1 @@\n        +LEVEL 1 DYNAMICS: The goal is to turn all cells in row 0 yellow (4). Clicking an orange (7) cell in row 0 directly converts it to yellow. Do not click other cells to try to trigger this; click the orange cells themselves. Use `row0_state` to find which columns are still orange.\n- round 9: add skill click_remaining_orange (type edit, from meta): dropped by state-change: its actions changed nothing on screen or in the game state (outside what changes after every action) from any of the 5 test states it could run from (seed 1 tur\n        @@ -0,0 +1,14 @@\n        +def click_remaining_orange(max_clicks=6):\n        +    \"\"\"Click on the leftmost remaining orange (7) cells in row 0.\n        +\n        +    This skill identifies the columns in row 0 that are still orange and clicks\n        +    them from left to right, up to `max_clicks` times. It returns a list of\n        ... (9 more diff lines)\n- round 9: add skill click_orange_row0 (type edit, from meta): dropped by tests: test fails at state 'after 0 actions': SandboxViolation: line 8: import of 'builtins' is not allowed; allowed: collections, functools, heapq, itertools, math, n\n        @@ -0,0 +1,14 @@\n        +def click_orange_row0(max_clicks=6):\n        +    \"\"\"Click on orange (7) cells in row 0 to convert them to yellow (4).\n        +\n        +    Finds the leftmost orange cells in row 0 and clicks them. Returns a list of\n        +    (x, y, n_changed) for each click. If no orange cells are found, returns an\n        ... (9 more diff lines)\n- round 9: add prompt level1_strategy (type edit, from meta): dropped by skill-name: names a skill that does not exist: `click_orange_row0` (prompts.json[level1_strategy] line 1)\n        @@ -0,0 +1 @@\n        +LEVEL 1 STRATEGY: The goal is to turn all cells in row 0 yellow. If you see orange (7) cells in row 0, use the `click_orange_row0` skill to convert them. Do not click other cells (like grey, lime, or maroon buttons) unless you are certain they are required for a different part of the level. Check `row0_state` to see how many orange cells remain.\n- round 10: add skill clear_row0 (type edit, from meta): dropped by repeat: repeats rejected edit r9-a1-e1 (round 9, validate); similarity 1.00\n        @@ -0,0 +1,14 @@\n        +def clear_row0(max_clicks=6):\n        +    \"\"\"Click on the leftmost remaining orange (7) cells in row 0.\n        +\n        +    This skill identifies the columns in row 0 that are still orange and clicks\n        +    them from left to right, up to `max_clicks` times. It returns a list of\n        ... (9 more diff lines)\n- round 10: add prompt level1_strategy (type edit, from meta): dropped by repeat: repeats rejected edit r9-a2-e2 (round 9, validate); similarity 0.98\n        @@ -0,0 +1 @@\n        +LEVEL 1 STRATEGY: The goal is to turn all cells in row 0 yellow. If you see orange (7) cells in row 0, use the `clear_row0` skill to convert them. Do not click other cells (like grey, lime, or maroon buttons) unless you are certain they are required for a different part of the level. Check `row0_state` to see how many orange cells remain.\n- round 12: add skill clear_orange_row0 (type edit, from meta): dropped by repeat: repeats rejected edit r9-a1-e1 (round 9, validate); similarity 1.00\n        @@ -0,0 +1,14 @@\n        +def clear_orange_row0(max_clicks=6):\n        +    \"\"\"Click on the leftmost orange (7) cells in row 0 to convert them to yellow.\n        +\n        +    This skill identifies the columns in row 0 that are currently orange and clicks\n        +    them from left to right, up to `max_clicks` times. It returns a list of\n        ... (9 more diff lines)\n- round 12: add prompt level1_strategy (type edit, from meta): dropped by skill-name: names a skill that does not exist: `clear_orange_row0` (prompts.json[level1_strategy] line 1); `clear_orange_row0` (prompts.json[level1_strategy] line 1)\n        @@ -0,0 +1 @@\n        +LEVEL 1 STRATEGY: The goal is to turn all cells in row 0 yellow. The most efficient way is to use the `clear_orange_row0` skill. It finds and clicks the orange (7) cells in row 0 for you. Do NOT click grey, lime, or maroon cells in the middle of the grid; they do not help clear row 0 and waste your action budget. Call `clear_orange_row0(6)` every turn until row 0 is all yellow.\n- round 12: add prompt level1_directive (type edit, from meta): dropped by repeat: repeats rejected edit r11-gate-e1 (round 11, gate); similarity 1.00\n        @@ -0,0 +1 @@\n        +LEVEL 1 GOAL: Turn all cells in row 0 yellow (4). The only effective action is clicking orange (7) cells in row 0 with ACTION6 (x=col, y=0). Do NOT click grey, lime, or maroon cells in the middle of the grid; they do not help clear row 0. Use `row0_state` to find the columns of orange cells, then click them.\n- round 13: add skill clear_row0 (type edit, from meta): dropped by repeat: repeats rejected edit r9-a1-e1 (round 9, validate); similarity 1.00\n        @@ -0,0 +1,14 @@\n        +def clear_row0(max_clicks=6):\n        +    \"\"\"Click on the leftmost orange (7) cells in row 0 to convert them to yellow.\n        +\n        +    Identifies the columns in row 0 that are currently orange and clicks them\n        +    from left to right, up to `max_clicks` times. Returns a list of (col, n_changed)\n        ... (9 more diff lines)\n- round 13: add skill convert_orange (type edit, from meta): dropped by repeat: repeats rejected edit r9-a1-e1 (round 9, validate); similarity 1.00\n        @@ -0,0 +1,13 @@\n        +def convert_orange(max_clicks=6):\n        +    \"\"\"Click orange (7) cells in row 0 to convert them to yellow (4).\n        +\n        +    Finds the leftmost orange cells in row 0 and clicks them. Returns a list of\n        +    (col, n_changed) for each click. If no orange cells are found, returns an empty list.\n        ... (8 more diff lines)\n- round 13: add prompt level1_strategy (type edit, from meta): dropped by skill-name: names a skill that does not exist: `convert_orange` (prompts.json[level1_strategy] line 1)\n        @@ -0,0 +1 @@\n        +LEVEL 1 STRATEGY: The goal is to turn all cells in row 0 yellow (4). The only effective action is clicking orange (7) cells in row 0 with ACTION6 (x=col, y=0). Do NOT click grey, lime, or maroon cells in the middle of the grid; they do not help clear row 0 and waste your action budget. Use `convert_orange` to efficiently clear the remaining orange cells.\n\nPropose your edits now. JSON only."
+  }
+ ]
+}

@@ -22,7 +22,8 @@ checks. A match is the same type and the same target, and:
 - delete / merge: the same set of skills (or prompt).
 
 Edit types: promote (a rule-based add of the player's helper), merge, delete,
-edit (any other add or edit). The store covers the whole run of one game.
+edit (any other add or edit; #25: a compose edit and a skill restored from the
+archive too, so the same code counts as the same edit however it comes in). The store covers the whole run of one game.
 
 Change 4, "Rejected since current parent": what the Meta LLM is shown about
 the versions rejected at the Gate whose parent is the current parent, and
@@ -336,7 +337,7 @@ def sync(store: RejectedStore, root: str, archive: dict[str, Any], load_parent: 
 
 
 def _canonical(edit: Any) -> bool:
-    return isinstance(edit, dict) and edit.get("op") in ("add", "edit", "delete", "merge") \
+    return isinstance(edit, dict) and edit.get("op") in ("add", "edit", "delete", "merge", "compose") \
         and edit.get("target") in ("skill", "prompt", "step")
 
 
@@ -389,6 +390,8 @@ def edit_diff(edit: dict[str, Any], parent: Harness) -> list[str]:
 def describe_edit(edit: dict[str, Any]) -> str:
     where = (edit.get("indices") or edit.get("index")) if edit["target"] == "step" else \
         (", ".join(edit.get("names") or []) + f" -> {edit.get('name')}" if edit["op"] == "merge"
+         else f"{edit.get('name')} from {', '.join(str(p) for p in edit.get('parts') or [])}" if edit["op"] == "compose"
+         else f"{edit.get('name') or ''} from the archive ({edit['from_archive']})".strip() if edit.get("from_archive")
          else edit.get("name"))
     return f"{edit['op']} {edit['target']} {where} (type {edit_type(edit)}, from {edit.get('source', 'meta')})"
 

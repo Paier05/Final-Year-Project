@@ -415,7 +415,8 @@ def final_check_checks(run: dict[str, Any]) -> None:
     stamp = os.path.getmtime(trajectory)
     from evolve_run import stage_final_check
 
-    args = argparse.Namespace(resume=True, stub=True, break_lock=False, time_limit_min=None, elapsed_min=0.0)
+    args = argparse.Namespace(resume=True, stub=True, break_lock=False, time_limit_min=None, elapsed_min=0.0,
+                              stop_by_min=None)
     code = stage_final_check(cfg, run["root"], args)
     check(code == 0 and os.path.getmtime(trajectory) == stamp,
           "the runner stage on the same output: finished episodes are not played again")

@@ -23,6 +23,9 @@ Time guard (the runner knows the job's limit):
 
 - a unit (an episode batch or a stage) is not started if the longest one of
   its kind seen so far, times `factor` (1.5), does not fit before the stop time;
+  for an episode batch the config's `checkpoint.episode_margin_min` (#25)
+  allows less: min(longest x factor, longest + margin), because the time limit
+  is checked before every turn and a batch overruns it by one turn at most;
 - at the stop time (5 h 40 min) the run stops, saves and exits;
 - on SIGUSR1 (SLURM, 15 minutes before the limit) or SIGTERM it saves and
   exits at once.
@@ -224,6 +227,8 @@ class Checkpoint:
         self.log = log
         self.clock = clock
         self.factor = float(factor)
+        margin = (cfg.get("checkpoint") or {}).get("episode_margin_min")
+        self.episode_margin_s = None if margin is None else float(margin) * 60  # #25
         self.time_limit_s = time_limit_s
         self.stop_by_s = stop_by_s if stop_by_s is not None else time_limit_s
         self.started = clock()
@@ -345,10 +350,15 @@ class Checkpoint:
             return
         longest = self.state["longest_s"].get(kind)
         need = float(longest) * self.factor if longest else 0.0
+        rule = f"x {self.factor}"
+        if kind == "episode" and longest and self.episode_margin_s is not None \
+                and float(longest) + self.episode_margin_s < need:
+            need = float(longest) + self.episode_margin_s  # #25
+            rule = f"+ {self.episode_margin_s / 60:.0f} min"
         if remaining <= 0 or need > remaining:
             raise StopRun(
                 f"time guard: not starting {what}: it needs about {need / 60:.0f} min "
-                f"(longest {kind} so far {float(longest or 0) / 60:.0f} min x {self.factor}), "
+                f"(longest {kind} so far {float(longest or 0) / 60:.0f} min {rule}), "
                 f"{max(remaining, 0) / 60:.0f} min left before the stop time"
             )
 
