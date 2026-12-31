@@ -25,6 +25,8 @@ header, the claims review and its retry, --start-harness, leaks).
 #23 adds scorer/tests23.py (play past Level 1: the removed limits, a forced
 Level-1 clear played on, the game-over reset, the gate's progress and cost,
 Analyze per level, the fact-check, the measures, the control, leaks).
+#25 adds scorer/tests25.py (Fix F) and #27 scorer/tests27.py (Fix G: protected
+text, KEY CHANGES, skills that work on later levels, leaks).
 """
 
 from __future__ import annotations
@@ -362,6 +364,9 @@ def main() -> None:
     from scorer import tests25 as selftest25
 
     selftest25.main()
+    from scorer import tests27 as selftest27
+
+    selftest27.main()
     print("all self-tests passed")
 
 

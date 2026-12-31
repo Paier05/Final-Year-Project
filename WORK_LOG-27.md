@@ -35,7 +35,7 @@ round 0, then a final check on seeds 6-10.
 ## Plan
 
 1. Config `config_evolve_27.yaml` = #25's + `fix_g`, 5 rounds, the 27B named
-   directly; start harnesses copied into `baselines/issue27/`.
+   directly; start harnesses copied into `baselines/issue27_start_<game>/`.
 2. G1 (`evolve/protected.py`): which lines are protected, the check, the
    `append` edit, the Meta section, the repeat check's view of protected text.
 3. G2 (`evolve/key_changes.py`): the block, built on `evolve/frame_evidence.py`.
@@ -56,10 +56,59 @@ round 0, then a final check on seeds 6-10.
   #25's branch". The issue is the more specific one.
 - **Next step:** config and G1.
 
+### 2027-01-01 — Fix G built and tested; the offline tests' inputs built
+
+- **Config and starts:** `config_evolve_27.yaml` = #25's plus `fix_g`, 5 rounds,
+  and the 27B named directly (#25's config named another model, was down, and
+  fell back to the 27B for the whole run). The start harnesses are
+  `baselines/issue27_start_ft09` (#18's v8, only the task sentence replaced)
+  and `baselines/issue27_start_vc33` (#25's v5 as it was). ls20 starts from v0.
+- **G1** (`evolve/protected.py`). Decisions the issue left open:
+  - "Written by earlier Meta edits" = a prompt line that is not in the seed
+    harness. A line stays the same line if only its spacing or list marker
+    changes, and it may move to another prompt. Steps are not covered.
+  - Protected text is left out of what the repeat check compares and the
+    fact-check reads: an edit must resend it, so it cannot count against it.
+  - An edit dropped as `protected_text` is never matched by the repeat check.
+    Found while testing: otherwise the corrected version of that edit, the one
+    the drop message asks for, would have been dropped as a repeat.
+- **G2** (`evolve/key_changes.py`). Decisions:
+  - The neutral line stands under the turn procedure and is not a step, so the
+    Meta LLM cannot edit it and the step numbers do not move.
+  - Too long: values go first, then whole lines. A cleared level starts the
+    block afresh. Cost: 0.13 s per turn after 282 actions.
+- **G3** (`evolve/general_skills.py`). Decisions:
+  - One outcome added to the issue's three (error, returns nothing, changes
+    nothing): **a list whose items are all the same**, when it was not so on
+    Level 1. On ft09's Level 2 `get_reference_pattern` and `check_blocks` do
+    not fail, they return the same value for every position. Without this rule
+    only `apply_pattern` would have been named.
+  - Skills are called with the arguments the player used, taken from replays.
+  - `level1_broken` applies only to edits of the skills the section names: for
+    any other skill, correcting a wrong position changes Level 1 on purpose.
+- **Tests:** `scorer/tests27.py` (59 checks) and the whole self-test, 13 parts,
+  all passed. The Meta and player prompts of every older config are byte for
+  byte what they were before this branch (compared with the last commit).
+- **Smoke and jobs:** #27's checks in `evolve/smoke.py`; `cluster/job_v11.sh`,
+  `cluster/job_smoke_v11.sh`. Neither has been submitted.
+- **Offline inputs** (`analysis/issue27_offline.py`; the pass rules were written
+  into the file before the first model call):
+  - G1: vc33 rounds 6-15, rebuilt to the exact length #25 sent, two draws each.
+  - G2: 26 episodes with a touch, the issue's number; the block lists the
+    change and the cell in all 26, and the message is otherwise the same.
+  - G3: ft09's start harness with #23's five control episodes; the section
+    names `apply_pattern`, `check_blocks` and `get_reference_pattern`.
+- **Next step:** the 92 model calls, the counts, the issue comment.
+
 ## Open questions / risks
 
 - Three fixes and Fix F in one run: after round 0 their effects cannot be
   separated. Round 0 is a clean test of G2 only.
 - With Fix F on, the Meta input stays longer than the issue planned for.
+- G1 keeps wrong lines too if the version that had them cleared a level. ft09's
+  protected text says that the reference is "always on the left" and gives
+  Level 1's rows and columns; for Level 2 the Meta LLM can only add to it or
+  mark it "On Level 1:".
+- A new line can contradict a protected one; no check sees that.
 
 ## Summary (fill in at the end)

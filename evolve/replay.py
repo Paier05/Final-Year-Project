@@ -73,7 +73,10 @@ def replay(
     cfg: dict[str, Any],
     transform: Callable[[str], str] | None = None,
     stop_at_divergence: bool = False,
+    keep_args: bool = False,
 ) -> ReplayResult:
+    """`keep_args` (#27): the skill calls in `turn_events` keep their arguments
+    as code (action_loop.args_code)."""
     budget = cfg["budget"]
     env = make_env(cfg["game"])
     api = EpisodeAPI(
@@ -87,6 +90,8 @@ def replay(
         action_record=action_record_cfg(cfg) is not None,
     )
     sandbox, counter, failed = build_sandbox(api, harness, float(budget["cell_time_limit_s"]))
+    if keep_args:
+        counter.screen = lambda: api.grid
     result = ReplayResult(skills_failed_to_load=failed)
     for record in tool_calls(records):
         api.begin_turn(int(record["turn"]))
