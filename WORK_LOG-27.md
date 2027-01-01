@@ -205,6 +205,24 @@ round 0, then a final check on seeds 6-10.
   with an error for that game (`evolve/final_check.py`) and must be queued again
   after the rest of the run.
 
+### 2027-01-01 17:00 — Progress: rounds 0-2 done; G2 lists the lives counter
+
+- Job 77527 on schedule (14.5 h, no model errors in the game logs), round 3
+  running. Clears of 5 for v0/v1/v2: ls20 0/0/1, ft09 1/3/4, vc33 5/5/4. Parents
+  now: ls20 v2, ft09 v2, vc33 v0. No Level 2 clear yet.
+- **G2's target is out of reach:** round 0 has 0 of 5, so 6 of 10 is impossible.
+- **Design fault in G2:** in 4 of 5 round 0 episodes the only region listed is
+  the lives counter (rows 61-62, cols 59-63; 12 -> 8 -> 4 -> 0 cyan cells, game
+  over at 0). 331 of 332 KEY CHANGES lines there call it a goal, target, exit or
+  collectible. The offline tests could not show this: they only used the turn
+  after a touch of the switch.
+- Episodes of v0 with a switch touch: 1 of 5 now, 9 of 10 in #25 (p = 0.017,
+  one-sided Fisher; chosen after seeing the data).
+- **Decision:** leave the run as it is. Changing G2 mid-run would mix two
+  versions. For a next issue: do not list regions that change when a life is lost.
+- ft09 v2 = v0 minus one skill (`obstacle_map`): 1 -> 4 clears is partly chance.
+- Results so far are being copied to `runs/*-v11` (gitignored logs, untracked runs).
+
 ## Open questions / risks
 
 - Three fixes and Fix F in one run: after round 0 their effects cannot be
