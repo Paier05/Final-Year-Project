@@ -249,6 +249,27 @@ round 0, then a final check on seeds 6-10.
 - Report: `results/issue27/report.md`, tables and figures from
   `analysis/issue27_report.py`.
 
+### 2027-01-02 — Follow-up: vc33 v5 again with G2 off (the owner's request)
+
+- **Question:** #25's v5 cleared Level 2 in 3 of 10 episodes; the same files with
+  the KEY CHANGES block (v0 here) in 0 of 10. Does it clear Level 2 again with the
+  block off?
+- **Set-up:** `config_control_27.yaml` = `config_evolve_27.yaml` with
+  `key_changes` and `key_changes_ask` off; `--stage control`, no evolution, seeds
+  1-10 at once, 4 h each (`cluster/job_control_v11.sh`). No code changed.
+- **Checked before submitting:** two #25 episodes of v5 replayed through the player
+  loop: all 359 messages are identical to #25's with G2 off, none with G2 on. A
+  dry run of the control mode with the stub player finished with 10 episodes.
+- **Known difference:** 10 episodes share the model here, 15 in the other runs, so
+  the player may get more turns in 4 h. Turns per episode will be reported.
+- **How it will be read, set before any episode** (Level 2 clears of 10, against
+  0 of 10 with the block, one-sided Fisher):
+  - 4 or more (p <= 0.043): the block is a likely cause of the lost clears;
+  - 1 to 3: v5 can still clear Level 2, but the cause stays open;
+  - 0: no sign that the block was the cause; #25's 3 of 10 was probably lucky.
+  #25's 3 of 10 raised the question, so it is reported next to the new number and
+  not added to the test.
+
 ## Open questions / risks
 
 - Three fixes and Fix F in one run: after round 0 their effects cannot be
