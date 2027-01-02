@@ -223,6 +223,32 @@ round 0, then a final check on seeds 6-10.
 - ft09 v2 = v0 minus one skill (`obstacle_map`): 1 -> 4 clears is partly chance.
 - Results so far are being copied to `runs/*-v11` (gitignored logs, untracked runs).
 
+### 2027-01-02 — Run and final check finished; final report
+
+- **Jobs:** run 77527 ended 2027-01-01 23:01 (20 h 31 min), final check 77528
+  ran from then to 2027-01-02 07:03 (8 h 02 min). Both exit 0, no model outage.
+- **Copied back** as one archive over one connection (39 s; the file-by-file copy
+  on 2027-01-01 took over 7 min). 75 + 30 episodes present, archive intact.
+- **Result:** no evolved version beats its start on seeds 6-10 (ls20 0.54 / 0.59,
+  ft09 0.95 / 0.90, vc33 1.00 / 1.00) and no episode cleared Level 2.
+- **G1** did its job: vc33's winning text kept in every version, Level 1 cleared
+  in 19 of 20 later episodes (#25: 20 of 35). No edit had to be dropped.
+- **G2** missed its target (0 of 10 clears, 6 needed). v0 touched ls20's switch in
+  3 of 10 episodes, 18 of 20 in #23 and #25 with the same files (p = 0.002; the
+  final check alone 2 of 5, p = 0.04). The block listed only the lives counter in
+  618 of 1,062 turns, and the player called it a goal or target in 608 of them.
+  It never listed anything on ft09.
+- **G3:** 17 edits of the three named skills, 2 played, none general. I ran the 7
+  `level1_broken` ones next to the old skills: the drops are right.
+- **Found on the way:** the gate accepts a version that is cheaper because the
+  player moves less on Level 2 (vc33 v3); a prompt line can pass although the skill
+  edits it announces were dropped (ft09 v4). Neither is changed here.
+- **Mistakes caught while writing:** the count of `append` edits (10 proposed, 6
+  passed; I had written 9 and 5) and a claim about v3's cost that was too strong;
+  both corrected from `report.json` before posting.
+- Report: `results/issue27/report.md`, tables and figures from
+  `analysis/issue27_report.py`.
+
 ## Open questions / risks
 
 - Three fixes and Fix F in one run: after round 0 their effects cannot be
@@ -233,5 +259,9 @@ round 0, then a final check on seeds 6-10.
   Level 1's rows and columns; for Level 2 the Meta LLM can only add to it or
   mark it "On Level 1:".
 - A new line can contradict a protected one; no check sees that.
+- G2's block and its request line were always on together: which of the two
+  distracts the player on ls20 is not known.
+- The switch measure was chosen after seeing round 0. The final check repeats it
+  on new episodes, but the two sets together are still only 10 episodes.
 
 ## Summary (fill in at the end)
