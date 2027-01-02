@@ -264,4 +264,23 @@ round 0, then a final check on seeds 6-10.
 - The switch measure was chosen after seeing round 0. The final check repeats it
   on new episodes, but the two sets together are still only 10 episodes.
 
-## Summary (fill in at the end)
+## Summary
+
+- **What was built:** protected prompt text and the `append` edit (G1), the KEY
+  CHANGES block with its request line (G2), the fixed-position, other-level and
+  Level-1 checks for skills (G3), all behind `fix_g`; the offline tests; the
+  report script.
+- **Result:** no evolved version beats its starting version on new seeds, and no
+  episode cleared Level 2. G1 kept vc33's winning text and Level 1 clears. G2
+  missed its target on ls20 and seems to distract the player there. G3 made no
+  general skill.
+- **Why:** #25 showed a different problem per game: lost text (vc33), an unnoticed
+  change (ls20), skills that only fit Level 1 (ft09).
+- **How it was verified:** whole self-test (13 parts, 799 checks) on this machine and on TC1;
+  smoke job with 71 checks on the three games; offline tests of each part; the
+  report's numbers recomputed from the run files.
+- **Deviations from the issue:** Fix F on and a stronger G2 request (owner); a
+  fourth failure type in G3.
+- **Not changed, only reported:** the gate prefers versions that move less on
+  Level 2; prompt lines can pass without the skill edits they announce.
+- **Best versions stay** ls20 v0, ft09 #18's v8 and vc33 #25's v5.
