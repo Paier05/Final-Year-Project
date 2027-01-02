@@ -106,6 +106,16 @@ v0 here against #23 and #25 together: one-sided Fisher p = 0.0017; the final che
 
 vc33, Level 2: one-sided Fisher p = 0.11. Same harness files: True.
 
+## Follow-up: vc33's start version with G2 off
+
+| episodes | Level 1 | Level 2 | Level 2 cleared in turn (move) | turns per episode | moves on Level 2 |
+|---|---|---|---|---|---|
+| #25, before G2 existed | 10 of 10 | 3 of 10 | 26 (27), 64 (53), 163 (99) | 142, 159, 159, 169, 176, 195, 202, 213, 215, 219 | 16, 48, 48, 81, 82, 83, 101, 106, 114, 122 |
+| #27, G2 on | 10 of 10 | 0 of 10 | — | 138, 145, 145, 149, 151, 153, 154, 159, 176, 176 | 11, 19, 25, 46, 50, 60, 100, 147, 158, 180 |
+| follow-up, G2 off | 10 of 10 | 3 of 10 | 129 (76), 180 (134), 184 (121) | 171, 176, 182, 190, 204, 206, 207, 210, 212, 217 | 1, 50, 82, 87, 100, 101, 102, 103, 127, 163 |
+
+One-sided Fisher, planned test (G2 on against the follow-up): p = 0.11. Not planned: with #25's episodes added (6 of 20) p = 0.065; all vc33 episodes with G2, any version (0 of 35), p = 0.0013. The longest G2 episode had 176 turns; 1 of the follow-up's clears came by then. Same harness files: True.
+
 ## G3: general skills (ft09)
 
 | round.attempt | edit | what happened |

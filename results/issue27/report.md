@@ -13,9 +13,10 @@ All planned play is finished: round 0 and 5 rounds per game, then the final chec
 
 1. **G1: do later versions keep vc33's Level 1 clears, and does Level 2 improve?** Level 1 is kept: **19 of 20** episodes of the later versions cleared it, against 20 of 35 in #25 (p = 0.002). Level 2 did not improve: **0 clears in 35 episodes**.
 2. **G2: does the player use the block, and does ls20 clear Level 1 more often?** The player writes about it in every turn that lists something, but ls20 did **not** clear more often: **0 of 10**, where 6 were needed. The block may even have **hurt**: the player reached the switch in 3 of 10 episodes, against 18 of 20 with the same version before (p = 0.002).
+   **Follow-up (2027-01-02):** with G2 off, vc33's start version cleared Level 2 in **3 of 10** episodes again, as in #25; with G2 on it was 0 of 10. Too few episodes to prove that G2 is the cause (see the follow-up below).
 3. **G3: does the Meta LLM make ft09's skills general, and does Level 2 move forward?** **No.** It tried 17 times. Two edits were played, in a version that was rejected, and neither was general. Level 2 was never cleared.
 
-**No evolved version beat its starting version on new seeds, and no episode of any game cleared Level 2.**
+**No evolved version beat its starting version on new seeds, and no episode of this run cleared Level 2 in any game.**
 
 ## Final check: new seeds 6–10
 
@@ -51,9 +52,25 @@ ft09's rise in the rounds (1 of 5 clears for v0, 4 of 5 for v2) did not hold. v2
 - **It reaches the switch less often.** v0 touched the switch in 9 of 10 episodes in #23, 9 of 10 in #25, and 3 of 10 here. The harness files are identical. I first noticed this in round 0 (1 of 5); the final check, played later, shows the same (2 of 5; p = 0.04 on its own).
 - **When the switch was found, the block could help.** In the only ls20 clear (v2, seed 3) the player noted that the pattern "changed when the block entered (30,19)" and then went to the goal. That is one episode.
 - **On ft09 the block never listed anything**, in any version. ft09's results say nothing about G2.
-- **On vc33 it listed correct and relevant facts** about Level 2's buttons, and the player answered every time. Level 2 was still cleared in 0 of 10 episodes, against 3 of 10 for the same version in #25. That difference may be chance (p = 0.11).
+- **On vc33 it listed correct and relevant facts** about Level 2's buttons, and the player answered every time. Level 2 was still cleared in 0 of 10 episodes, against 3 of 10 for the same version in #25. That difference may be chance (p = 0.11). The follow-up below tests it.
 
 **Why the offline tests missed it:** they only looked at the turn right after the player touched the switch. They could not show what the block lists in all the other turns.
+
+## Follow-up: vc33's start version again, with G2 off
+
+The owner asked whether vc33's version clears Level 2 again without the KEY CHANGES block. Job 77633 played #25's v5 on seeds 1–10, 4 hours each, no evolution, with only G2 switched off (`config_control_27.yaml`).
+
+| same vc33 files, 10 episodes each | Level 2 cleared | in turn | turns per episode (median) | moves on Level 2 (median) |
+|---|---|---|---|---|
+| #25, before G2 existed | 3 | 26, 64, 163 | 142–219 (185.5) | 82.5 |
+| #27, G2 on | 0 | — | 138–176 (152) | 55 |
+| **follow-up, G2 off** | **3** | 129, 180, 184 | 171–217 (205) | 100.5 |
+
+- **By the rule set before the job, the cause stays open.** 3 of 10 falls in the "1 to 3" band; 4 were needed. Against 0 of 10 with G2, p = 0.11.
+- **What is now clear:** #25's Level 2 clears were not a one-off. Without G2 the same version has cleared Level 2 in 3 of 10 episodes twice, 6 of 20 in total. Level 3 was reached and not cleared.
+- **The test has a second difference, and it matters.** The follow-up's episodes had more turns in the same 4 hours (probably because 10 episodes shared the model, not 15). Two of the three clears came in turns 180 and 184, and no G2 episode of this version lasted beyond turn 176. Only one clear came within that length.
+- **Other counts point at G2, but were not planned.** With #25's episodes added, 6 of 20 against 0 of 10 gives p = 0.065. All 35 vc33 episodes with G2, over all versions, had no Level 2 clear (p = 0.0013 against 6 of 20); 25 of those are evolved versions, so more than G2 differs.
+- **It changes how G1's result reads.** All later vc33 versions played with G2 on, so their 0 Level 2 clears may be G2's doing and say little about G1.
 
 ## G3: the Meta LLM could not make the skills general
 
@@ -94,10 +111,11 @@ After clearing Level 1, the player mostly looks and thinks. Every ft09 and vc33 
 ## Recommendation
 
 1. **Keep G1.** It cost nothing and the winning text survived.
-2. **Turn G2 off, or repair it before using it again.** A repair would leave out regions that change when a life is lost. Then count, on saved episodes, what the block lists over whole episodes before any cluster run.
+2. **Turn G2 off, or repair it before using it again.** It was not shown to help in any game, and vc33 has cleared Level 2 only without it. A repair would leave out regions that change when a life is lost. Then count, on saved episodes, what the block lists over whole episodes before any cluster run.
 3. **Stop asking for general skills the way G3 does.** Keep its Level 1 check: it stopped 7 broken skills.
 4. **Next, make the player act on Level 2.** For example, require a move after a few turns without one, and do not count Level 2 moves as a cost in the gate. This affects both games that regularly reach Level 2, and can be tried from the same starting versions.
-5. **Keep the starting versions as the best ones:** ls20 v0, ft09 #18's v8, vc33 #25's v5.
+5. **Keep the starting versions as the best ones:** ls20 v0, ft09 #18's v8, vc33 #25's v5, all without G2. vc33's rate to beat on Level 2 is 6 of 20.
+6. **Give compared versions the same number of turns.** A 4-hour limit gives more turns when fewer episodes share the model, and late clears depend on it.
 
 ## Differences from the issue
 

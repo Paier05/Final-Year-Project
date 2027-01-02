@@ -9,7 +9,8 @@ root. It reads
 - runs/<game>-v11 and runs/final_check_v11     this issue;
 - runs/ls20-v8, runs/ls20-v10 and their final checks   ls20's v0 in #23, #25;
 - runs/vc33-v10 and its final check            vc33's v5 in #25 (v0 here);
-- runs/control_v8/ft09                         ft09's #18 v8 in #23's control.
+- runs/control_v8/ft09                         ft09's #18 v8 in #23's control;
+- runs/control_v11/vc33                        the follow-up: vc33's v0 with G2 off.
 
 What an episode row and a clear mean is #23's code (analysis/issue23_report.py).
 "Same version" means the same harness files: compared by hash for ls20 and
@@ -110,6 +111,20 @@ def _final(folder: str) -> dict[str, list[dict[str, Any]]]:
     return out
 
 
+def level2_clear(path: str) -> dict[str, int] | None:
+    """The turn and the move (of the episode) that cleared Level 2."""
+    turns = moves = 0
+    for record in old._lines(path):
+        if record.get("type") != "tool_call":
+            continue
+        turns += 1
+        for a in record.get("actions") or []:
+            moves += 1
+            if int(a.get("levels_completed") or 0) >= 2:
+                return {"turn": turns, "move": moves}
+    return None
+
+
 def drops(root: str, number: int) -> list[dict[str, str]]:
     """Each Meta edit of a round and what became of it."""
     folder = os.path.join(root, "reports", f"round_{number}")
@@ -131,8 +146,11 @@ def build(runs: str) -> dict[str, Any]:
     vc25 = next(v for v in old._json(os.path.join(runs, "vc33-v10", "archive.json"))["versions"] if v["version"] == "v5")
     vc25_all = vc25["episodes"] + _final(os.path.join(runs, "final_check_v10", "vc33"))["v5"]
     control = old._json(os.path.join(runs, "control_v8", "ft09", "reports", "round_0", "episodes.json"))
+    g2_off = old._json(os.path.join(runs, "control_v11", "vc33", "reports", "round_0", "episodes.json"))
+    if len(g2_off) != 10:
+        raise SystemExit("the follow-up (runs/control_v11) is not finished or not fetched")
     everything = ([e for g in GAMES for v in raw[g]["versions"] for e in v["episodes"]]
-                  + [e for g in GAMES for v in final[g].values() for e in v] + vc25_all + control)
+                  + [e for g in GAMES for v in final[g].values() for e in v] + vc25_all + control + g2_off)
     ls20_jobs = {f"round {r['round']}": _paths(os.path.join(runs, "ls20-v11"), r["round"]) for r in raw["ls20"]["rounds"] if r.get("child")}
     versions = list(final["ls20"])  # the final check's rounds follow its labels: v0, then best@r5
     ls20_jobs |= {f"final check {v}": _paths(os.path.join(runs, "final_check_v11", "ls20"), i) for i, v in enumerate(versions)}
@@ -196,6 +214,26 @@ def build(runs: str) -> dict[str, Any]:
         "vc33": {"now": a, "before": b, "where": "#25, v5 (seeds 1-5 and 6-10)", "p_level2": fisher(a["level2"], a["episodes"], b["level2"], b["episodes"]),
                  "same_files": same_files(os.path.join(runs, "vc33-v10", "harnesses", "v5"), os.path.join(runs, "vc33-v11", "harnesses", "v0"))},
         "ft09": {"now": side(start("ft09")), "before": side(rows(control)), "where": "#23's control of #18's v8 (seeds 6-10)"}}
+    # The follow-up: the same vc33 files in #25, here with G2, and here without.
+    v0_on = raw["vc33"]["versions"][0]["episodes"] + final["vc33"]["v0"]
+    groups = {"#25, before G2 existed": vc25_all, "#27, G2 on": v0_on, "follow-up, G2 off": g2_off}
+    follow: dict[str, Any] = {}
+    for name, items in groups.items():
+        clears = [c | {"seed": int(e["seed"])} for e in items if (c := level2_clear(old.local(e["trajectory"], runs)))]
+        follow[name] = side(rows(items)) | {"turns": sorted(int(e["turns"]) for e in items), "clears": sorted(clears, key=lambda c: c["turn"])}
+        if len(clears) != follow[name]["level2"]:
+            raise SystemExit(f"{name}: {len(clears)} Level 2 clears in the trajectories, {follow[name]['level2']} in the records")
+    x25, on, off = follow.values()
+    every_on = [e for v in raw["vc33"]["versions"] for e in v["episodes"]] + [e for v in final["vc33"].values() for e in v]
+    on_all = (sum(int(e["levels_completed"]) >= 2 for e in every_on), len(every_on))
+    both_off = (x25["level2"] + off["level2"], x25["episodes"] + off["episodes"])
+    out["follow_up"] = {
+        "groups": follow, "p_planned": fisher(on["level2"], on["episodes"], off["level2"], off["episodes"]),
+        "off_total": both_off, "p_with_25": fisher(on["level2"], on["episodes"], *both_off),
+        "all_vc33_with_g2": on_all, "p_all_with_g2": fisher(*on_all, *both_off),
+        "longest_g2_on": max(on["turns"]), "off_clears_by_then": sum(c["turn"] <= max(on["turns"]) for c in off["clears"]),
+        "same_files": all(same_files("baselines/issue27_start_vc33", os.path.join(runs, *p)) for p in
+                          (("vc33-v10", "harnesses", "v5"), ("vc33-v11", "harnesses", "v0")))}
     kids27 = [e for r in out["games"]["vc33"]["rounds"][1:] for e in r["episodes"]]
     later25 = [v for v in old._json(os.path.join(runs, "vc33-v10", "archive.json"))["versions"] if int(v["version"][1:]) > 5]
     kids25 = [e for v in later25 for e in v["episodes"]]
@@ -360,6 +398,15 @@ def markdown(data: dict[str, Any]) -> str:
         for where, x in ((item["where"], item["before"]), ("here, v0 (round 0 + final check)", item["now"])):
             out.append(f"| {g} | {where} | {x['level1']} of {x['episodes']} | {x['level2']} of {x['episodes']} | {_l(x['level2_moves'])} | {_l(x['level2_turns'])} |")
     out += ["", f"vc33, Level 2: one-sided Fisher p = {data['same_version']['vc33']['p_level2']:.2g}. Same harness files: {data['same_version']['vc33']['same_files']}.", ""]
+    f = data["follow_up"]
+    out += ["## Follow-up: vc33's start version with G2 off", "", "| episodes | Level 1 | Level 2 | Level 2 cleared in turn (move) | turns per episode | moves on Level 2 |", "|---|---|---|---|---|---|"]
+    for name, x in f["groups"].items():
+        when = ", ".join("{turn} ({move})".format(**c) for c in x["clears"]) or "—"
+        out.append(f"| {name} | {x['level1']} of {x['episodes']} | {x['level2']} of {x['episodes']} | {when} | "
+                   f"{_l(x['turns'])} | {_l(x['level2_moves'])} |")
+    out += ["", f"One-sided Fisher, planned test (G2 on against the follow-up): p = {f['p_planned']:.2g}. Not planned: with #25's episodes added "
+            f"({f['off_total'][0]} of {f['off_total'][1]}) p = {f['p_with_25']:.2g}; all vc33 episodes with G2, any version ({f['all_vc33_with_g2'][0]} of {f['all_vc33_with_g2'][1]}), p = {f['p_all_with_g2']:.2g}. "
+            f"The longest G2 episode had {f['longest_g2_on']} turns; {f['off_clears_by_then']} of the follow-up's clears came by then. Same harness files: {f['same_files']}.", ""]
     out += ["## G3: general skills (ft09)", "", "| round.attempt | edit | what happened |", "|---|---|---|"]
     out += [f"| {d['round']}.{d['attempt']} | {d['what']} | {d['fate']} |" for d in data["games"]["ft09"]["meta"]]
     return "\n".join(out) + "\n"

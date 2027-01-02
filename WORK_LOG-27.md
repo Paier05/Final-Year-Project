@@ -271,6 +271,19 @@ round 0, then a final check on seeds 6-10.
   not added to the test.
 - **Job 77633** (commit a282e1c, TC1N05), started 2027-01-02 13:03, all 10
   episodes running at 13:05; expected end about 17:10.
+- **Finished** 17:04 (4 h 1 min, exit 0, no model errors), read and copied back at
+  22:03. No episode's records hold a KEY CHANGES block; harness files identical
+  to #25's v5 and to v0 here.
+- **Result: 3 of 10 Level 2 clears** (seeds 7, 3, 2, in turns 129, 180, 184), Level 1
+  10 of 10. By the rule above: v5 can still clear Level 2, **the cause stays open**
+  (p = 0.11). Both runs without G2 gave 3 of 10.
+- **The known difference mattered:** median 205 turns per episode here, 152 with G2
+  on. Two of the three clears came after turn 176, the longest G2 episode.
+- Counts not planned, reported as such: 6 of 20 without G2 against 0 of 10 with it,
+  p = 0.065; all 35 vc33 episodes with G2, 0 clears, p = 0.0013 (25 of them are
+  evolved versions).
+- `analysis/issue27_report.py` has the follow-up's table; every earlier number in
+  `report.json` is unchanged.
 
 ## Open questions / risks
 
@@ -307,3 +320,5 @@ round 0, then a final check on seeds 6-10.
 - **Not changed, only reported:** the gate prefers versions that move less on
   Level 2; prompt lines can pass without the skill edits they announce.
 - **Best versions stay** ls20 v0, ft09 #18's v8 and vc33 #25's v5.
+- **Follow-up:** vc33 v5 without G2 cleared Level 2 in 3 of 10 again; G2 as the cause
+  of this run's 0 of 10 is likely enough to keep it off, but not proven.
