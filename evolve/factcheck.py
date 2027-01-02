@@ -712,7 +712,7 @@ def edit_text(edit: dict[str, Any]) -> str | None:
     """What an edit asserts: its new content (prompt, step or skill source)."""
     if edit["op"] == "delete":
         return None
-    content = edit.get("content")
+    content = edit.get("asserts", edit.get("content"))  # #27: a prompt edit's text without the protected lines
     return str(content) if content and str(content).strip() else None
 
 

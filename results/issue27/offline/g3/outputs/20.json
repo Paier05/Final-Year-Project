@@ -1,0 +1,300 @@
+{
+ "model": "Qwen/Qwen3.8-27B-FP8",
+ "temperature": 0.3,
+ "reply": "```json\n{\"analysis\": \"The player clears Level 1 but fails to progress on Level 2 because the harness skills (`apply_pattern`, `check_blocks`, `get_reference_pattern`) use hardcoded coordinates for Level 1's 3x3 grid. On Level 2, which features a 5x3 grid at different coordinates, these skills return incorrect or useless data, causing the player to waste actions on trial-and-error. The evidence shows Level 2 blocks are at rows 14, 22, 30, 38, 46 and cols 20, 28, 36, and the reference is likely on the left (cols 6-25). I will generalize the skills to detect the grid dynamically and update the strategy prompt to reflect the new layout.\", \"edits\": [\n    {\"op\": \"edit\", \"target\": \"skill\", \"name\": \"apply_pattern\", \"content\": \"def apply_pattern(target, rows=None, cols=None):\\n    \\\"\\\"\\\"Set the interactive blocks to a target pattern.\\n\\n    Args:\\n        target: A list of booleans (True for cyan, False for maroon) in row-major order.\\n        rows: List of row starts for the grid (default: auto-detect).\\n        cols: List of col starts for the grid (default: auto-detect).\\n    \\\"\\\"\\\"\\n    g = grid()\\n    if rows is None or cols is None:\\n        # Auto-detect grid\\n        # Find blocks that are maroon (9) or cyan (8)\\n        # Group them by row and col\\n        block_centers = []\\n        for r in range(0, 64, 2):\\n            for c in range(0, 64, 2):\\n                if g[r, c] in [8, 9]:\\n                    block_centers.append((r, c))\\n        \\n        if not block_centers:\\n            return\\n            \\n        # Cluster rows and cols\\n        row_vals = sorted(set(r for r, c in block_centers))\\n        col_vals = sorted(set(c for r, c in block_centers))\\n        \\n        # Filter to find the main grid (usually the largest cluster)\\n        # For now, assume the first few distinct values are the grid lines\\n        # A more robust way: find the bounding box of all 8/9 blocks\\n        r_min = min(r for r, c in block_centers)\\n        r_max = max(r for r, c in block_centers)\\n        c_min = min(c for r, c in block_centers)\\n        c_max = max(c for r, c in block_centers)\\n        \\n        # Estimate grid dimensions\\n        # If it's a 3x3 grid, rows are ~36, 44, 52. If 5x3, rows are ~14, 22, 30, 38, 46.\\n        # We can infer the step size.\\n        # Let's just use the detected min/max to define the grid area and assume a regular grid.\\n        # However, the 'target' list length tells us the number of blocks.\\n        # If len(target) == 8, it's likely 3x3 (minus center).\\n        # If len(target) == 15, it's likely 5x3 (minus centers?).\\n        \\n        # For now, let's just return if we can't determine it easily, or use a heuristic.\\n        # The player will likely pass rows/cols if auto-detect fails.\\n        # Let's try to infer rows/cols from the block centers.\\n        \\n        # Sort unique rows and cols\\n        unique_rows = sorted(set(r for r, c in block_centers))\\n        unique_cols = sorted(set(c for r, c in block_centers))\\n        \\n        # If the number of unique rows/cols matches the grid dimensions, use them.\\n        # But we don't know the dimensions yet.\\n        # Let's assume the grid is rectangular.\\n        # If len(target) is 8, we expect 3 rows and 3 cols.\\n        # If len(target) is 15, we expect 5 rows and 3 cols.\\n        \\n        # Let's just pick the first 3 unique rows/cols if len(target) == 8.\\n        # Or the first 5 unique rows if len(target) == 15.\\n        \\n        if len(target) == 8:\\n            rows = unique_rows[:3]\\n            cols = unique_cols[:3]\\n        elif len(target) == 15:\\n            rows = unique_rows[:5]\\n            cols = unique_cols[:3]\\n        else:\\n            # Fallback to Level 1 defaults if unknown\\n            rows = [38, 46, 54]\\n            cols = [38, 46, 54]\\n\\n    # Now apply the pattern\\n    # We need to map the target list to the grid positions.\\n    # The target list is in row-major order, skipping the center(s).\\n    # For a 3x3 grid, the center is (1,1).\\n    # For a 5x3 grid, the centers are (1,1) and (3,1) based on evidence.\\n    \\n    # Let's determine the grid dimensions from rows and cols\\n    n_rows = len(rows)\\n    n_cols = len(cols)\\n    \\n    # Identify which cells are interactive (not center)\\n    # For 3x3: center is (1,1)\\n    # For 5x3: centers are (1,1) and (3,1)\\n    \\n    interactive_cells = []\\n    for r_idx in range(n_rows):\\n        for c_idx in range(n_cols):\\n            if n_rows == 3 and n_cols == 3:\\n                if r_idx == 1 and c_idx == 1:\\n                    continue\\n            elif n_rows == 5 and n_cols == 3:\\n                if (r_idx == 1 and c_idx == 1) or (r_idx == 3 and c_idx == 1):\\n                    continue\\n            else:\\n                # Fallback: assume no centers or all interactive\\n                pass\\n            interactive_cells.append((r_idx, c_idx))\\n    \\n    # Check if the number of interactive cells matches the target length\\n    if len(interactive_cells) != len(target):\\n        # If not, we might have the wrong grid dimensions or center logic.\\n        # For now, just try to apply as much as possible.\\n        pass\\n\\n    for i, (r_idx, c_idx) in enumerate(interactive_cells):\\n        if i >= len(target):\\n            break\\n        r = rows[r_idx]\\n        c = cols[c_idx]\\n        current = int(g[r, c]) == 8\\n        if current != target[i]:\\n            action(6, x=c, y=r)\", \"test\": \"g = grid()\\n# Test on Level 1 state\\n# The test will run on a recorded state.\\n# We just check that it doesn't crash.\\napply_pattern([True, False, True, False, True, False, True, False])\", \"rationale\": \"Generalizes apply_pattern to auto-detect the grid layout (rows/cols) based on the positions of maroon/cyan blocks. This allows it to work on Level 2 (5x3 grid) as well as Level 1 (3x3 grid).\"},\n    {\"op\": \"edit\", \"target\": \"skill\", \"name\": \"check_blocks\", \"content\": \"def check_blocks(g=None, rows=None, cols=None):\\n    \\\"\\\"\\\"Check the state of the interactive blocks.\\n\\n    Args:\\n        g: The grid (default: current frame).\\n        rows: List of row starts for the grid (default: auto-detect).\\n        cols: List of col starts for the grid (default: auto-detect).\\n\\n    Returns a list of booleans (True if cyan, False if maroon) for the blocks\\n    in row-major order (top-left to bottom-right), skipping centers.\\n    \\\"\\\"\\\"\\n    g = grid() if g is None else np.asarray(g)\\n    if rows is None or cols is None:\\n        # Auto-detect grid\\n        block_centers = []\\n        for r in range(0, 64, 2):\\n            for c in range(0, 64, 2):\\n                if g[r, c] in [8, 9]:\\n                    block_centers.append((r, c))\\n        \\n        if not block_centers:\\n            return []\\n            \\n        unique_rows = sorted(set(r for r, c in block_centers))\\n        unique_cols = sorted(set(c for r, c in block_centers))\\n        \\n        # Heuristic: if we see 3 distinct rows, it's likely 3x3. If 5, 5x3.\\n        # We need to know the expected number of blocks to determine the grid size.\\n        # But check_blocks doesn't know the target size.\\n        # Let's assume the grid is the one with the most blocks.\\n        # Or just return the state of all detected blocks in row-major order.\\n        \\n        # Let's just return the state of all detected blocks.\\n        # The player can filter if needed.\\n        # But the docstring says \\\"skipping centers\\\". \\n        # Without knowing the grid size, we can't skip centers reliably.\\n        # Let's assume the grid is 3x3 or 5x3.\\n        \\n        # If len(unique_rows) == 3 and len(unique_cols) == 3:\\n        #     rows = unique_rows\\n        #     cols = unique_cols\\n        #     n_rows, n_cols = 3, 3\\n        # elif len(unique_rows) == 5 and len(unique_cols) == 3:\\n        #     rows = unique_rows\\n        #     cols = unique_cols\\n        #     n_rows, n_cols = 5, 3\\n        # else:\\n        #     # Fallback\\n        #     rows = unique_rows[:3]\\n        #     cols = unique_cols[:3]\\n        #     n_rows, n_cols = 3, 3\\n        \\n        # Let's just use the detected rows and cols.\\n        rows = unique_rows\\n        cols = unique_cols\\n        n_rows = len(rows)\\n        n_cols = len(cols)\\n\\n    states = []\\n    for r_idx, r in enumerate(rows):\\n        for c_idx, c in enumerate(cols):\\n            # Skip centers\\n            if n_rows == 3 and n_cols == 3:\\n                if r_idx == 1 and c_idx == 1:\\n                    continue\\n            elif n_rows == 5 and n_cols == 3:\\n                if (r_idx == 1 and c_idx == 1) or (r_idx == 3 and c_idx == 1):\\n                    continue\\n            \\n            states.append(int(g[r, c]) == 8)\\n    return states\", \"test\": \"g = grid()\\n# Test on Level 1 state\\nstates = check_blocks()\\nassert isinstance(states, list)\", \"rationale\": \"Generalizes check_blocks to auto-detect the grid layout and return the state of interactive blocks, skipping centers for known grid sizes (3x3, 5x3).\"},\n    {\"op\": \"edit\", \"target\": \"skill\", \"name\": \"get_reference_pattern\", \"content\": \"def get_reference_pattern(rows=None, cols=None):\\n    \\\"\\\"\\\"Extract the target pattern from the reference blocks.\\n\\n    Args:\\n        rows: List of row starts for the reference grid (default: auto-detect).\\n        cols: List of col starts for the reference grid (default: auto-detect).\\n\\n    Returns a list of booleans (True for cyan, False for maroon) in row-major order.\\n    \\\"\\\"\\\"\\n    g = grid()\\n    if rows is None or cols is None:\\n        # Auto-detect reference grid\\n        # The reference is usually on the left (cols < 30).\\n        # Find blocks that are maroon (9) or cyan (8) in the left half.\\n        block_centers = []\\n        for r in range(0, 64, 2):\\n            for c in range(0, 30, 2): # Left half\\n                if g[r, c] in [8, 9]:\\n                    block_centers.append((r, c))\\n        \\n        if not block_centers:\\n            # Fallback to Level 1 defaults\\n            rows = [38, 46, 54]\\n            cols = [6, 14, 22]\\n        else:\\n            unique_rows = sorted(set(r for r, c in block_centers))\\n            unique_cols = sorted(set(c for r, c in block_centers))\\n            rows = unique_rows\\n            cols = unique_cols\\n\\n    states = []\\n    n_rows = len(rows)\\n    n_cols = len(cols)\\n    for r_idx, r in enumerate(rows):\\n        for c_idx, c in enumerate(cols):\\n            # Skip centers\\n            if n_rows == 3 and n_cols == 3:\\n                if r_idx == 1 and c_idx == 1:\\n                    continue\\n            elif n_rows == 5 and n_cols == 3:\\n                if (r_idx == 1 and c_idx == 1) or (r_idx == 3 and c_idx == 1):\\n                    continue\\n            \\n            states.append(int(g[r, c]) == 8)\\n    return states\", \"test\": \"g = grid()\\n# Test on Level 1 state\\npattern = get_reference_pattern()\\nassert isinstance(pattern, list)\", \"rationale\": \"Generalizes get_reference_pattern to auto-detect the reference grid on the left side of the screen, allowing it to work on Level 2.\"},\n    {\"op\": \"append\", \"target\": \"prompt\", \"name\": \"strategy\", \"content\": \"On Level 2: The grid is 5x3 (rows 14-51, cols 20-41). The reference is on the left (cols 6-25). Use the generalized skills to find the pattern and apply it.\", \"rationale\": \"Adds specific guidance for Level 2, noting the new grid dimensions and the location of the reference pattern.\"}\n]}\n```",
+ "tokens_in": 20387,
+ "tokens_out": 3225,
+ "finish_reason": "stop",
+ "seconds": 336.5,
+ "analysis": "The player clears Level 1 but fails to progress on Level 2 because the harness skills (`apply_pattern`, `check_blocks`, `get_reference_pattern`) use hardcoded coordinates for Level 1's 3x3 grid. On Level 2, which features a 5x3 grid at different coordinates, these skills return incorrect or useless data, causing the player to waste actions on trial-and-error. The evidence shows Level 2 blocks are at rows 14, 22, 30, 38, 46 and cols 20, 28, 36, and the reference is likely on the left (cols 6-25). I will generalize the skills to detect the grid dynamically and update the strategy prompt to reflect the new layout.",
+ "edits": [
+  {
+   "op": "edit",
+   "target": "skill",
+   "name": "apply_pattern",
+   "content": "def apply_pattern(target, rows=None, cols=None):\n    \"\"\"Set the interactive blocks to a target pattern.\n\n    Args:\n        target: A list of booleans (True for cyan, False for maroon) in row-major order.\n        rows: List of row starts for the grid (default: auto-detect).\n        cols: List of col starts for the grid (default: auto-detect).\n    \"\"\"\n    g = grid()\n    if rows is None or cols is None:\n        # Auto-detect grid\n        # Find blocks that are maroon (9) or cyan (8)\n        # Group them by row and col\n        block_centers = []\n        for r in range(0, 64, 2):\n            for c in range(0, 64, 2):\n                if g[r, c] in [8, 9]:\n                    block_centers.append((r, c))\n        \n        if not block_centers:\n            return\n            \n        # Cluster rows and cols\n        row_vals = sorted(set(r for r, c in block_centers))\n        col_vals = sorted(set(c for r, c in block_centers))\n        \n        # Filter to find the main grid (usually the largest cluster)\n        # For now, assume the first few distinct values are the grid lines\n        # A more robust way: find the bounding box of all 8/9 blocks\n        r_min = min(r for r, c in block_centers)\n        r_max = max(r for r, c in block_centers)\n        c_min = min(c for r, c in block_centers)\n        c_max = max(c for r, c in block_centers)\n        \n        # Estimate grid dimensions\n        # If it's a 3x3 grid, rows are ~36, 44, 52. If 5x3, rows are ~14, 22, 30, 38, 46.\n        # We can infer the step size.\n        # Let's just use the detected min/max to define the grid area and assume a regular grid.\n        # However, the 'target' list length tells us the number of blocks.\n        # If len(target) == 8, it's likely 3x3 (minus center).\n        # If len(target) == 15, it's likely 5x3 (minus centers?).\n        \n        # For now, let's just return if we can't determine it easily, or use a heuristic.\n        # The player will likely pass rows/cols if auto-detect fails.\n        # Let's try to infer rows/cols from the block centers.\n        \n        # Sort unique rows and cols\n        unique_rows = sorted(set(r for r, c in block_centers))\n        unique_cols = sorted(set(c for r, c in block_centers))\n        \n        # If the number of unique rows/cols matches the grid dimensions, use them.\n        # But we don't know the dimensions yet.\n        # Let's assume the grid is rectangular.\n        # If len(target) is 8, we expect 3 rows and 3 cols.\n        # If len(target) is 15, we expect 5 rows and 3 cols.\n        \n        # Let's just pick the first 3 unique rows/cols if len(target) == 8.\n        # Or the first 5 unique rows if len(target) == 15.\n        \n        if len(target) == 8:\n            rows = unique_rows[:3]\n            cols = unique_cols[:3]\n        elif len(target) == 15:\n            rows = unique_rows[:5]\n            cols = unique_cols[:3]\n        else:\n            # Fallback to Level 1 defaults if unknown\n            rows = [38, 46, 54]\n            cols = [38, 46, 54]\n\n    # Now apply the pattern\n    # We need to map the target list to the grid positions.\n    # The target list is in row-major order, skipping the center(s).\n    # For a 3x3 grid, the center is (1,1).\n    # For a 5x3 grid, the centers are (1,1) and (3,1) based on evidence.\n    \n    # Let's determine the grid dimensions from rows and cols\n    n_rows = len(rows)\n    n_cols = len(cols)\n    \n    # Identify which cells are interactive (not center)\n    # For 3x3: center is (1,1)\n    # For 5x3: centers are (1,1) and (3,1)\n    \n    interactive_cells = []\n    for r_idx in range(n_rows):\n        for c_idx in range(n_cols):\n            if n_rows == 3 and n_cols == 3:\n                if r_idx == 1 and c_idx == 1:\n                    continue\n            elif n_rows == 5 and n_cols == 3:\n                if (r_idx == 1 and c_idx == 1) or (r_idx == 3 and c_idx == 1):\n                    continue\n            else:\n                # Fallback: assume no centers or all interactive\n                pass\n            interactive_cells.append((r_idx, c_idx))\n    \n    # Check if the number of interactive cells matches the target length\n    if len(interactive_cells) != len(target):\n        # If not, we might have the wrong grid dimensions or center logic.\n        # For now, just try to apply as much as possible.\n        pass\n\n    for i, (r_idx, c_idx) in enumerate(interactive_cells):\n        if i >= len(target):\n            break\n        r = rows[r_idx]\n        c = cols[c_idx]\n        current = int(g[r, c]) == 8\n        if current != target[i]:\n            action(6, x=c, y=r)",
+   "test": "g = grid()\n# Test on Level 1 state\n# The test will run on a recorded state.\n# We just check that it doesn't crash.\napply_pattern([True, False, True, False, True, False, True, False])",
+   "rationale": "Generalizes apply_pattern to auto-detect the grid layout (rows/cols) based on the positions of maroon/cyan blocks. This allows it to work on Level 2 (5x3 grid) as well as Level 1 (3x3 grid)."
+  },
+  {
+   "op": "edit",
+   "target": "skill",
+   "name": "check_blocks",
+   "content": "def check_blocks(g=None, rows=None, cols=None):\n    \"\"\"Check the state of the interactive blocks.\n\n    Args:\n        g: The grid (default: current frame).\n        rows: List of row starts for the grid (default: auto-detect).\n        cols: List of col starts for the grid (default: auto-detect).\n\n    Returns a list of booleans (True if cyan, False if maroon) for the blocks\n    in row-major order (top-left to bottom-right), skipping centers.\n    \"\"\"\n    g = grid() if g is None else np.asarray(g)\n    if rows is None or cols is None:\n        # Auto-detect grid\n        block_centers = []\n        for r in range(0, 64, 2):\n            for c in range(0, 64, 2):\n                if g[r, c] in [8, 9]:\n                    block_centers.append((r, c))\n        \n        if not block_centers:\n            return []\n            \n        unique_rows = sorted(set(r for r, c in block_centers))\n        unique_cols = sorted(set(c for r, c in block_centers))\n        \n        # Heuristic: if we see 3 distinct rows, it's likely 3x3. If 5, 5x3.\n        # We need to know the expected number of blocks to determine the grid size.\n        # But check_blocks doesn't know the target size.\n        # Let's assume the grid is the one with the most blocks.\n        # Or just return the state of all detected blocks in row-major order.\n        \n        # Let's just return the state of all detected blocks.\n        # The player can filter if needed.\n        # But the docstring says \"skipping centers\". \n        # Without knowing the grid size, we can't skip centers reliably.\n        # Let's assume the grid is 3x3 or 5x3.\n        \n        # If len(unique_rows) == 3 and len(unique_cols) == 3:\n        #     rows = unique_rows\n        #     cols = unique_cols\n        #     n_rows, n_cols = 3, 3\n        # elif len(unique_rows) == 5 and len(unique_cols) == 3:\n        #     rows = unique_rows\n        #     cols = unique_cols\n        #     n_rows, n_cols = 5, 3\n        # else:\n        #     # Fallback\n        #     rows = unique_rows[:3]\n        #     cols = unique_cols[:3]\n        #     n_rows, n_cols = 3, 3\n        \n        # Let's just use the detected rows and cols.\n        rows = unique_rows\n        cols = unique_cols\n        n_rows = len(rows)\n        n_cols = len(cols)\n\n    states = []\n    for r_idx, r in enumerate(rows):\n        for c_idx, c in enumerate(cols):\n            # Skip centers\n            if n_rows == 3 and n_cols == 3:\n                if r_idx == 1 and c_idx == 1:\n                    continue\n            elif n_rows == 5 and n_cols == 3:\n                if (r_idx == 1 and c_idx == 1) or (r_idx == 3 and c_idx == 1):\n                    continue\n            \n            states.append(int(g[r, c]) == 8)\n    return states",
+   "test": "g = grid()\n# Test on Level 1 state\nstates = check_blocks()\nassert isinstance(states, list)",
+   "rationale": "Generalizes check_blocks to auto-detect the grid layout and return the state of interactive blocks, skipping centers for known grid sizes (3x3, 5x3)."
+  },
+  {
+   "op": "edit",
+   "target": "skill",
+   "name": "get_reference_pattern",
+   "content": "def get_reference_pattern(rows=None, cols=None):\n    \"\"\"Extract the target pattern from the reference blocks.\n\n    Args:\n        rows: List of row starts for the reference grid (default: auto-detect).\n        cols: List of col starts for the reference grid (default: auto-detect).\n\n    Returns a list of booleans (True for cyan, False for maroon) in row-major order.\n    \"\"\"\n    g = grid()\n    if rows is None or cols is None:\n        # Auto-detect reference grid\n        # The reference is usually on the left (cols < 30).\n        # Find blocks that are maroon (9) or cyan (8) in the left half.\n        block_centers = []\n        for r in range(0, 64, 2):\n            for c in range(0, 30, 2): # Left half\n                if g[r, c] in [8, 9]:\n                    block_centers.append((r, c))\n        \n        if not block_centers:\n            # Fallback to Level 1 defaults\n            rows = [38, 46, 54]\n            cols = [6, 14, 22]\n        else:\n            unique_rows = sorted(set(r for r, c in block_centers))\n            unique_cols = sorted(set(c for r, c in block_centers))\n            rows = unique_rows\n            cols = unique_cols\n\n    states = []\n    n_rows = len(rows)\n    n_cols = len(cols)\n    for r_idx, r in enumerate(rows):\n        for c_idx, c in enumerate(cols):\n            # Skip centers\n            if n_rows == 3 and n_cols == 3:\n                if r_idx == 1 and c_idx == 1:\n                    continue\n            elif n_rows == 5 and n_cols == 3:\n                if (r_idx == 1 and c_idx == 1) or (r_idx == 3 and c_idx == 1):\n                    continue\n            \n            states.append(int(g[r, c]) == 8)\n    return states",
+   "test": "g = grid()\n# Test on Level 1 state\npattern = get_reference_pattern()\nassert isinstance(pattern, list)",
+   "rationale": "Generalizes get_reference_pattern to auto-detect the reference grid on the left side of the screen, allowing it to work on Level 2."
+  },
+  {
+   "op": "append",
+   "target": "prompt",
+   "name": "strategy",
+   "content": "On Level 2: The grid is 5x3 (rows 14-51, cols 20-41). The reference is on the left (cols 6-25). Use the generalized skills to find the pattern and apply it.",
+   "rationale": "Adds specific guidance for Level 2, noting the new grid dimensions and the location of the reference pattern."
+  }
+ ],
+ "checked": {
+  "over_cap": 0,
+  "prompt_edits": [
+   {
+    "op": "append",
+    "name": "strategy",
+    "result": "kept",
+    "why": "all 8 protected lines kept",
+    "on_level": 1
+   }
+  ],
+  "named_edits": [
+   {
+    "name": "apply_pattern",
+    "level1": "broken",
+    "summary": "not the same as the old skill on 5 of 5 saved Level 1 states: the screen it leaves",
+    "later": {
+     "2": {
+      "states": 5,
+      "results": {
+       "works": 5
+      },
+      "works": true,
+      "calls": [
+       "apply_pattern([True, False, True, False, True, False, True, False])"
+      ]
+     }
+    },
+    "fixed_after": {},
+    "first_rule": false,
+    "both": false
+   },
+   {
+    "name": "check_blocks",
+    "level1": "broken",
+    "summary": "not the same as the old skill on 5 of 5 saved Level 1 states: what it returns",
+    "later": {
+     "2": {
+      "states": 5,
+      "results": {
+       "returns one value over and over": 5
+      },
+      "works": false,
+      "calls": []
+     }
+    },
+    "fixed_after": {},
+    "first_rule": false,
+    "both": false
+   },
+   {
+    "name": "get_reference_pattern",
+    "level1": "broken",
+    "summary": "not the same as the old skill on 5 of 5 saved Level 1 states: what it returns",
+    "later": {
+     "2": {
+      "states": 5,
+      "results": {
+       "returns one value over and over": 5
+      },
+      "works": false,
+      "calls": []
+     }
+    },
+    "fixed_after": {},
+    "first_rule": false,
+    "both": false
+   }
+  ],
+  "validate": {
+   "passed": [
+    {
+     "id": "r1-e4",
+     "what": "append prompt strategy",
+     "op": "append",
+     "target": "prompt"
+    }
+   ],
+   "dropped": [
+    {
+     "id": "r1-e1",
+     "what": "edit skill apply_pattern",
+     "op": "edit",
+     "target": "skill",
+     "stage": "static tests",
+     "reason": "skill longer than 80 lines"
+    },
+    {
+     "id": "r1-e2",
+     "what": "edit skill check_blocks",
+     "op": "edit",
+     "target": "skill",
+     "stage": "level1_broken",
+     "reason": "not the same as the old skill on 5 of 5 saved Level 1 states: what it returns"
+    },
+    {
+     "id": "r1-e3",
+     "what": "edit skill get_reference_pattern",
+     "op": "edit",
+     "target": "skill",
+     "stage": "level1_broken",
+     "reason": "not the same as the old skill on 5 of 5 saved Level 1 states: what it returns"
+    }
+   ],
+   "level1": {
+    "named": [
+     "apply_pattern",
+     "check_blocks",
+     "get_reference_pattern"
+    ],
+    "checked": 2,
+    "dropped": 2,
+    "unverifiable": 0,
+    "general": 0,
+    "results": [
+     {
+      "id": "r1-e2",
+      "name": "check_blocks",
+      "verdict": "broken",
+      "summary": "not the same as the old skill on 5 of 5 saved Level 1 states: what it returns",
+      "states": [
+       {
+        "seed": 6,
+        "turn": 0,
+        "call": "check_blocks()",
+        "verdict": "differs",
+        "differs": [
+         "what it returns"
+        ],
+        "why": null
+       },
+       {
+        "seed": 7,
+        "turn": 1,
+        "call": "check_blocks(grid())",
+        "verdict": "differs",
+        "differs": [
+         "what it returns"
+        ],
+        "why": null
+       },
+       {
+        "seed": 8,
+        "turn": 0,
+        "call": "check_blocks()",
+        "verdict": "differs",
+        "differs": [
+         "what it returns"
+        ],
+        "why": null
+       },
+       {
+        "seed": 9,
+        "turn": 0,
+        "call": "check_blocks(grid())",
+        "verdict": "differs",
+        "differs": [
+         "what it returns"
+        ],
+        "why": null
+       },
+       {
+        "seed": 10,
+        "turn": 0,
+        "call": "check_blocks()",
+        "verdict": "differs",
+        "differs": [
+         "what it returns"
+        ],
+        "why": null
+       }
+      ],
+      "later": {
+       "2": {
+        "states": 5,
+        "results": {
+         "returns one value over and over": 5
+        },
+        "works": false,
+        "calls": []
+       }
+      },
+      "fixed": {}
+     },
+     {
+      "id": "r1-e3",
+      "name": "get_reference_pattern",
+      "verdict": "broken",
+      "summary": "not the same as the old skill on 5 of 5 saved Level 1 states: what it returns",
+      "states": [
+       {
+        "seed": 6,
+        "turn": 0,
+        "call": "get_reference_pattern()",
+        "verdict": "differs",
+        "differs": [
+         "what it returns"
+        ],
+        "why": null
+       },
+       {
+        "seed": 7,
+        "turn": 1,
+        "call": "get_reference_pattern()",
+        "verdict": "differs",
+        "differs": [
+         "what it returns"
+        ],
+        "why": null
+       },
+       {
+        "seed": 8,
+        "turn": 0,
+        "call": "get_reference_pattern()",
+        "verdict": "differs",
+        "differs": [
+         "what it returns"
+        ],
+        "why": null
+       },
+       {
+        "seed": 9,
+        "turn": 0,
+        "call": "get_reference_pattern()",
+        "verdict": "differs",
+        "differs": [
+         "what it returns"
+        ],
+        "why": null
+       },
+       {
+        "seed": 10,
+        "turn": 0,
+        "call": "get_reference_pattern()",
+        "verdict": "differs",
+        "differs": [
+         "what it returns"
+        ],
+        "why": null
+       }
+      ],
+      "later": {
+       "2": {
+        "states": 5,
+        "results": {
+         "returns one value over and over": 5
+        },
+        "works": false,
+        "calls": []
+       }
+      },
+      "fixed": {}
+     }
+    ]
+   }
+  }
+ }
+}

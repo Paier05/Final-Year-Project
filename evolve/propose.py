@@ -22,7 +22,7 @@ import json
 import re
 from typing import Any
 
-from evolve import fix_c, fix_d, fix_f
+from evolve import fix_c, fix_d, fix_f, fix_g
 from evolve.edits import RESERVED_NAMES
 from evolve.action_loop import action_record_cfg
 from evolve.harness import Harness, api_doc
@@ -206,7 +206,7 @@ Each edit is one of:
 {fix_f_format} {{"op":"add","target":"prompt","name":KEY,"content":TEXT,"rationale":R}}
  {{"op":"edit","target":"prompt","name":KEY,"content":FULL_NEW_TEXT,"rationale":R}}
  {{"op":"delete","target":"prompt","name":KEY,"rationale":R}}
- {{"op":"add","target":"step","index":I,"content":TEXT,"rationale":R}}   (inserted before current step I; use n+1 to append)
+{fix_g_format} {{"op":"add","target":"step","index":I,"content":TEXT,"rationale":R}}   (inserted before current step I; use n+1 to append)
  {{"op":"edit","target":"step","index":I,"content":TEXT,"rationale":R}}
  {{"op":"delete","target":"step","index":I,"rationale":R}}
  {{"op":"merge","target":"step","indices":[I,J],"content":TEXT,"rationale":R}}
@@ -309,7 +309,9 @@ def issue16_texts(cfg: dict[str, Any]) -> dict[str, str]:
         checks += REPEAT_TEXT.format(similarity=float((cfg.get("rules") or {}).get("reject_similarity", 0.9)))
     if fix_c.flags(cfg)["cite_check"]:  # #20, C3
         checks += fix_c.CITE_TEXT
-    return {"player_extra": PLAYER_RECORD_TEXT if action_record_cfg(cfg) is not None else "", "checks16": checks}
+    checks += fix_g.check_texts(cfg)  # #27
+    return {"player_extra": (PLAYER_RECORD_TEXT if action_record_cfg(cfg) is not None else "") + fix_g.player_text(cfg),
+            "checks16": checks}
 
 
 def score_text(cfg: dict[str, Any]) -> str:
@@ -334,6 +336,7 @@ def _compact_report(report: dict[str, Any]) -> dict[str, Any]:
     compact.pop("episode_sections", None)
     # #25: the skill archive and F3 go in as text, after them.
     compact.pop("fix_f", None)
+    compact.pop("fix_g", None)  # #27: its sections too
     helpers = []
     for helper in report["inline_helpers"][:6]:
         item = {k: v for k, v in helper.items() if k != "key"}
@@ -375,6 +378,7 @@ def meta_messages(report: dict[str, Any], parent: Harness, cfg: dict[str, Any]) 
         claims_line=fix_d.FORMAT_LINE.format() if review else "",
         **issue16_texts(cfg),
         **fix_f.meta_texts(cfg),
+        **fix_g.meta_texts(cfg),
     )
     if fix_c.flags(cfg)["precedence"]:  # #20, C1: the same paragraph every round
         system += "\n" + fix_c.PRECEDENCE + "\n"
@@ -390,7 +394,7 @@ def meta_messages(report: dict[str, Any], parent: Harness, cfg: dict[str, Any]) 
         f"{json.dumps(_compact_report(report), indent=1, ensure_ascii=False)}\n\n"
         f"{(report.get('frame_evidence') or {}).get('text') or 'FRAME EVIDENCE: not available.'}\n\n"
         + (f"{report['episode_sections']['text']}\n\n" if report.get("episode_sections") else "")
-        + "".join(f"{text}\n\n" for text in fix_f.section_texts(report))
+        + "".join(f"{text}\n\n" for text in fix_f.section_texts(report) + fix_g.section_texts(report))
         + (f"{report['rejected_since_parent']['text']}\n\n" if report.get("rejected_since_parent") else "")
         + "Propose your edits now. JSON only."
     )

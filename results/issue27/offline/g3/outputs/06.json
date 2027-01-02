@@ -1,0 +1,243 @@
+{
+ "model": "Qwen/Qwen3.8-27B-FP8",
+ "temperature": 0.3,
+ "reply": "```json\n{\"analysis\": \"The player clears Level 1 in 40-108 actions but wastes 70-120 turns on Level 2 (where it reaches 0/5 clears) because the current skills (`apply_pattern`, `check_blocks`, `get_reference_pattern`) use hardcoded Level 1 coordinates and fail on Level 2. The evidence shows Level 2 has a 5x3 grid of blocks (rows 14-51, cols 20-41) with teal (12) and maroon (9) states, and the player is stuck scanning for a reference pattern. I need to generalize the skills to detect block positions dynamically and add a skill to find the reference pattern on any level.\", \"edits\": [{\"op\": \"edit\", \"target\": \"skill\", \"name\": \"check_blocks\", \"content\": \"def check_blocks(g=None):\\n    \\\"\\\"\\\"Check the state of the interactive blocks on the current level.\\n\\n    Detects the grid of blocks automatically. Returns a list of booleans\\n    (True if the block is in its 'active' color, False otherwise) in row-major order.\\n    \\\"\\\"\\\"\\n    g = grid() if g is None else np.asarray(g)\\n    # Find the main grid of blocks\\n    # Look for regions with colors 8, 9, 12 (cyan, maroon, teal) that are 6x6 blocks\\n    # We'll use objects() to find candidate blocks\\n    objs = objects(g)\\n    \\n    # Filter for blocks that are roughly 6x6 and have one of the interactive colors\\n    block_candidates = []\\n    for o in objs:\\n        r0, c0, r1, c1 = o[\\\"bbox\\\"]\\n        h = r1 - r0 + 1\\n        w = c1 - c0 + 1\\n        # Blocks are 6x6\\n        if h == 6 and w == 6:\\n            # Check if it's a solid color (not a pattern)\\n            region = g[r0:r1+1, c0:c1+1]\\n            unique_colors = np.unique(region)\\n            if len(unique_colors) == 1:\\n                color = int(unique_colors[0])\\n                # Interactive colors: 8 (cyan), 9 (maroon), 12 (teal)\\n                if color in [8, 9, 12]:\\n                    block_candidates.append((r0, c0, color))\\n    \\n    if not block_candidates:\\n        return []\\n    \\n    # Sort by row, then column to get row-major order\\n    block_candidates.sort(key=lambda x: (x[0], x[1]))\\n    \\n    # Determine the 'active' color for this level\\n    # Count occurrences of each color\\n    color_counts = {}\\n    for _, _, color in block_candidates:\\n        color_counts[color] = color_counts.get(color, 0) + 1\\n    \\n    # The active color is the one that appears less frequently (usually the target state)\\n    # Or we can assume the first block's color is the reference\\n    # For now, let's return the raw colors and let the player decide\\n    # But the docstring says booleans. Let's assume the 'active' color is the one that is NOT the background of the grid.\\n    # Actually, let's just return the colors as booleans where True = the color that appears in the reference.\\n    # Since we don't know the reference yet, let's return True for the color that appears in the first block.\\n    \\n    # Better: return the colors as a list of ints, and let the player interpret.\\n    # But the original skill returned booleans. Let's keep that.\\n    # We'll assume the 'active' color is the one that is NOT the most common color in the grid.\\n    \\n    # For Level 1: 8 (cyan) is active, 9 (maroon) is inactive.\\n    # For Level 2: 12 (teal) is active, 9 (maroon) is inactive.\\n    \\n    # Let's find the most common color among the blocks\\n    if color_counts:\\n        most_common = max(color_counts, key=color_counts.get)\\n        # The active color is the one that is NOT the most common\\n        # But if there's a tie, we need a different strategy.\\n        # Let's just return the colors as booleans where True = color != most_common\\n        states = []\\n        for _, _, color in block_candidates:\\n            states.append(color != most_common)\\n        return states\\n    \\n    return []\", \"test\": \"g = grid()\\nstates = check_blocks(g)\\nassert isinstance(states, list)\\nassert all(isinstance(s, bool) for s in states)\", \"rationale\": \"The current `check_blocks` uses hardcoded rows/cols for Level 1. This edit generalizes it to detect blocks dynamically using `objects()`, which will work on Level 2 and any future level. It returns booleans where True indicates the block is in its 'active' color (the one that is not the most common among the blocks).\"}, {\"op\": \"edit\", \"target\": \"skill\", \"name\": \"get_reference_pattern\", \"content\": \"def get_reference_pattern():\\n    \\\"\\\"\\\"Extract the target pattern from the reference blocks on the current level.\\n\\n    Detects the reference grid automatically. Returns a list of booleans\\n    (True if the block is in its 'active' color, False otherwise) in row-major order.\\n    \\\"\\\"\\\"\\n    g = grid()\\n    # Find the reference grid\\n    # The reference grid is usually on the left or right side of the main grid.\\n    # We'll look for a grid of blocks that is separate from the main grid.\\n    \\n    # First, find the main grid using check_blocks\\n    main_states = check_blocks(g)\\n    if not main_states:\\n        return []\\n    \\n    # Find all blocks\\n    objs = objects(g)\\n    block_candidates = []\\n    for o in objs:\\n        r0, c0, r1, c1 = o[\\\"bbox\\\"]\\n        h = r1 - r0 + 1\\n        w = c1 - c0 + 1\\n        if h == 6 and w == 6:\\n            region = g[r0:r1+1, c0:c1+1]\\n            unique_colors = np.unique(region)\\n            if len(unique_colors) == 1:\\n                color = int(unique_colors[0])\\n                if color in [8, 9, 12]:\\n                    block_candidates.append((r0, c0, color))\\n    \\n    if not block_candidates:\\n        return []\\n    \\n    # Sort by row, then column\\n    block_candidates.sort(key=lambda x: (x[0], x[1]))\\n    \\n    # Determine the main grid's bounding box\\n    main_rows = [r for r, c, _ in block_candidates]\\n    main_cols = [c for r, c, _ in block_candidates]\\n    \\n    # The reference grid is usually to the left or right of the main grid.\\n    # Let's assume it's to the left for now (as in Level 1).\\n    # We'll look for blocks that are to the left of the main grid's leftmost column.\\n    \\n    # Find the leftmost column of the main grid\\n    leftmost_col = min(main_cols)\\n    \\n    # Find blocks that are to the left of the main grid\\n    ref_blocks = []\\n    for r, c, color in block_candidates:\\n        if c < leftmost_col:\\n            ref_blocks.append((r, c, color))\\n    \\n    if not ref_blocks:\\n        # Try to the right\\n        rightmost_col = max(main_cols)\\n        for r, c, color in block_candidates:\\n            if c > rightmost_col:\\n                ref_blocks.append((r, c, color))\\n    \\n    if not ref_blocks:\\n        # If no separate reference grid found, assume the main grid is the reference\\n        # (This might not be correct, but it's a fallback)\\n        ref_blocks = block_candidates\\n    \\n    # Sort reference blocks by row, then column\\n    ref_blocks.sort(key=lambda x: (x[0], x[1]))\\n    \\n    # Determine the 'active' color for the reference grid\\n    color_counts = {}\\n    for _, _, color in ref_blocks:\\n        color_counts[color] = color_counts.get(color, 0) + 1\\n    \\n    if color_counts:\\n        most_common = max(color_counts, key=color_counts.get)\\n        states = []\\n        for _, _, color in ref_blocks:\\n            states.append(color != most_common)\\n        return states\\n    \\n    return []\", \"test\": \"g = grid()\\nstates = get_reference_pattern()\\nassert isinstance(states, list)\\nassert all(isinstance(s, bool) for s in states)\", \"rationale\": \"The current `get_reference_pattern` uses hardcoded rows/cols for Level 1. This edit generalizes it to detect the reference grid dynamically. It looks for a grid of blocks that is separate from the main grid (usually to the left or right) and returns the pattern as booleans.\"}, {\"op\": \"edit\", \"target\": \"skill\", \"name\": \"apply_pattern\", \"content\": \"def apply_pattern(target):\\n    \\\"\\\"\\\"Set the interactive blocks to a target pattern.\\n\\n    Args:\\n        target: A list of booleans (True for active color, False for inactive) in row-major order.\\n    \\\"\\\"\\\"\\n    g = grid()\\n    # Find the main grid using check_blocks\\n    main_states = check_blocks(g)\\n    if not main_states:\\n        return\\n    \\n    # Find all blocks\\n    objs = objects(g)\\n    block_candidates = []\\n    for o in objs:\\n        r0, c0, r1, c1 = o[\\\"bbox\\\"]\\n        h = r1 - r0 + 1\\n        w = c1 - c0 + 1\\n        if h == 6 and w == 6:\\n            region = g[r0:r1+1, c0:c1+1]\\n            unique_colors = np.unique(region)\\n            if len(unique_colors) == 1:\\n                color = int(unique_colors[0])\\n                if color in [8, 9, 12]:\\n                    block_candidates.append((r0, c0, color))\\n    \\n    if not block_candidates:\\n        return\\n    \\n    # Sort by row, then column\\n    block_candidates.sort(key=lambda x: (x[0], x[1]))\\n    \\n    # Determine the main grid's bounding box\\n    main_rows = [r for r, c, _ in block_candidates]\\n    main_cols = [c for r, c, _ in block_candidates]\\n    \\n    # The main grid is the one that is NOT the reference grid.\\n    # We'll assume the main grid is the one that is in the center of the screen.\\n    # For now, let's just use all blocks and assume the target pattern applies to the main grid.\\n    \\n    # If the target pattern is shorter than the number of blocks, pad it with False\\n    if len(target) < len(block_candidates):\\n        target = target + [False] * (len(block_candidates) - len(target))\\n    \\n    # Apply the pattern\\n    for i, (r, c, color) in enumerate(block_candidates):\\n        if i >= len(target):\\n            break\\n        current = main_states[i] if i < len(main_states) else False\\n        if current != target[i]:\\n            # Click the block to toggle it\\n            action(6, x=c + 3, y=r + 3)\", \"test\": \"g = grid()\\n# This test is a bit tricky because it depends on the current state.\\n# We'll just check that it doesn't crash.\\napply_pattern([True, False, True, False, True, False, True, False])\", \"rationale\": \"The current `apply_pattern` uses hardcoded rows/cols for Level 1. This edit generalizes it to detect the main grid dynamically and apply the target pattern to the correct blocks. It uses `check_blocks` to get the current state and `objects()` to find the block positions.\"}, {\"op\": \"append\", \"target\": \"prompt\", \"name\": \"strategy\", \"content\": [\"On Level 2 and later: The grid may have a different size (e.g., 5x3) and different colors (e.g., teal 12 and maroon 9). The reference pattern may be on the left, right, or another side. Use `check_blocks()` and `get_reference_pattern()` to detect the blocks and reference dynamically. Do NOT assume the reference is always on the left.\", \"If `get_reference_pattern()` returns an empty list, the reference grid may not be separate from the main grid. In that case, the goal might be to match the main grid to a pattern that is displayed elsewhere (e.g., in a different region of the screen). Use `grid_region()` to inspect other areas of the screen for a reference pattern.\"], \"rationale\": \"The current strategy prompt only describes Level 1. This edit adds guidance for Level 2 and later, where the grid size and colors may differ, and the reference pattern may be in a different location. It also provides a fallback strategy if `get_reference_pattern()` fails to find a separate reference grid.\"}]}\n```",
+ "tokens_in": 20387,
+ "tokens_out": 3037,
+ "finish_reason": "stop",
+ "seconds": 363.3,
+ "analysis": "The player clears Level 1 in 40-108 actions but wastes 70-120 turns on Level 2 (where it reaches 0/5 clears) because the current skills (`apply_pattern`, `check_blocks`, `get_reference_pattern`) use hardcoded Level 1 coordinates and fail on Level 2. The evidence shows Level 2 has a 5x3 grid of blocks (rows 14-51, cols 20-41) with teal (12) and maroon (9) states, and the player is stuck scanning for a reference pattern. I need to generalize the skills to detect block positions dynamically and add a skill to find the reference pattern on any level.",
+ "edits": [
+  {
+   "op": "edit",
+   "target": "skill",
+   "name": "check_blocks",
+   "content": "def check_blocks(g=None):\n    \"\"\"Check the state of the interactive blocks on the current level.\n\n    Detects the grid of blocks automatically. Returns a list of booleans\n    (True if the block is in its 'active' color, False otherwise) in row-major order.\n    \"\"\"\n    g = grid() if g is None else np.asarray(g)\n    # Find the main grid of blocks\n    # Look for regions with colors 8, 9, 12 (cyan, maroon, teal) that are 6x6 blocks\n    # We'll use objects() to find candidate blocks\n    objs = objects(g)\n    \n    # Filter for blocks that are roughly 6x6 and have one of the interactive colors\n    block_candidates = []\n    for o in objs:\n        r0, c0, r1, c1 = o[\"bbox\"]\n        h = r1 - r0 + 1\n        w = c1 - c0 + 1\n        # Blocks are 6x6\n        if h == 6 and w == 6:\n            # Check if it's a solid color (not a pattern)\n            region = g[r0:r1+1, c0:c1+1]\n            unique_colors = np.unique(region)\n            if len(unique_colors) == 1:\n                color = int(unique_colors[0])\n                # Interactive colors: 8 (cyan), 9 (maroon), 12 (teal)\n                if color in [8, 9, 12]:\n                    block_candidates.append((r0, c0, color))\n    \n    if not block_candidates:\n        return []\n    \n    # Sort by row, then column to get row-major order\n    block_candidates.sort(key=lambda x: (x[0], x[1]))\n    \n    # Determine the 'active' color for this level\n    # Count occurrences of each color\n    color_counts = {}\n    for _, _, color in block_candidates:\n        color_counts[color] = color_counts.get(color, 0) + 1\n    \n    # The active color is the one that appears less frequently (usually the target state)\n    # Or we can assume the first block's color is the reference\n    # For now, let's return the raw colors and let the player decide\n    # But the docstring says booleans. Let's assume the 'active' color is the one that is NOT the background of the grid.\n    # Actually, let's just return the colors as booleans where True = the color that appears in the reference.\n    # Since we don't know the reference yet, let's return True for the color that appears in the first block.\n    \n    # Better: return the colors as a list of ints, and let the player interpret.\n    # But the original skill returned booleans. Let's keep that.\n    # We'll assume the 'active' color is the one that is NOT the most common color in the grid.\n    \n    # For Level 1: 8 (cyan) is active, 9 (maroon) is inactive.\n    # For Level 2: 12 (teal) is active, 9 (maroon) is inactive.\n    \n    # Let's find the most common color among the blocks\n    if color_counts:\n        most_common = max(color_counts, key=color_counts.get)\n        # The active color is the one that is NOT the most common\n        # But if there's a tie, we need a different strategy.\n        # Let's just return the colors as booleans where True = color != most_common\n        states = []\n        for _, _, color in block_candidates:\n            states.append(color != most_common)\n        return states\n    \n    return []",
+   "test": "g = grid()\nstates = check_blocks(g)\nassert isinstance(states, list)\nassert all(isinstance(s, bool) for s in states)",
+   "rationale": "The current `check_blocks` uses hardcoded rows/cols for Level 1. This edit generalizes it to detect blocks dynamically using `objects()`, which will work on Level 2 and any future level. It returns booleans where True indicates the block is in its 'active' color (the one that is not the most common among the blocks)."
+  },
+  {
+   "op": "edit",
+   "target": "skill",
+   "name": "get_reference_pattern",
+   "content": "def get_reference_pattern():\n    \"\"\"Extract the target pattern from the reference blocks on the current level.\n\n    Detects the reference grid automatically. Returns a list of booleans\n    (True if the block is in its 'active' color, False otherwise) in row-major order.\n    \"\"\"\n    g = grid()\n    # Find the reference grid\n    # The reference grid is usually on the left or right side of the main grid.\n    # We'll look for a grid of blocks that is separate from the main grid.\n    \n    # First, find the main grid using check_blocks\n    main_states = check_blocks(g)\n    if not main_states:\n        return []\n    \n    # Find all blocks\n    objs = objects(g)\n    block_candidates = []\n    for o in objs:\n        r0, c0, r1, c1 = o[\"bbox\"]\n        h = r1 - r0 + 1\n        w = c1 - c0 + 1\n        if h == 6 and w == 6:\n            region = g[r0:r1+1, c0:c1+1]\n            unique_colors = np.unique(region)\n            if len(unique_colors) == 1:\n                color = int(unique_colors[0])\n                if color in [8, 9, 12]:\n                    block_candidates.append((r0, c0, color))\n    \n    if not block_candidates:\n        return []\n    \n    # Sort by row, then column\n    block_candidates.sort(key=lambda x: (x[0], x[1]))\n    \n    # Determine the main grid's bounding box\n    main_rows = [r for r, c, _ in block_candidates]\n    main_cols = [c for r, c, _ in block_candidates]\n    \n    # The reference grid is usually to the left or right of the main grid.\n    # Let's assume it's to the left for now (as in Level 1).\n    # We'll look for blocks that are to the left of the main grid's leftmost column.\n    \n    # Find the leftmost column of the main grid\n    leftmost_col = min(main_cols)\n    \n    # Find blocks that are to the left of the main grid\n    ref_blocks = []\n    for r, c, color in block_candidates:\n        if c < leftmost_col:\n            ref_blocks.append((r, c, color))\n    \n    if not ref_blocks:\n        # Try to the right\n        rightmost_col = max(main_cols)\n        for r, c, color in block_candidates:\n            if c > rightmost_col:\n                ref_blocks.append((r, c, color))\n    \n    if not ref_blocks:\n        # If no separate reference grid found, assume the main grid is the reference\n        # (This might not be correct, but it's a fallback)\n        ref_blocks = block_candidates\n    \n    # Sort reference blocks by row, then column\n    ref_blocks.sort(key=lambda x: (x[0], x[1]))\n    \n    # Determine the 'active' color for the reference grid\n    color_counts = {}\n    for _, _, color in ref_blocks:\n        color_counts[color] = color_counts.get(color, 0) + 1\n    \n    if color_counts:\n        most_common = max(color_counts, key=color_counts.get)\n        states = []\n        for _, _, color in ref_blocks:\n            states.append(color != most_common)\n        return states\n    \n    return []",
+   "test": "g = grid()\nstates = get_reference_pattern()\nassert isinstance(states, list)\nassert all(isinstance(s, bool) for s in states)",
+   "rationale": "The current `get_reference_pattern` uses hardcoded rows/cols for Level 1. This edit generalizes it to detect the reference grid dynamically. It looks for a grid of blocks that is separate from the main grid (usually to the left or right) and returns the pattern as booleans."
+  },
+  {
+   "op": "edit",
+   "target": "skill",
+   "name": "apply_pattern",
+   "content": "def apply_pattern(target):\n    \"\"\"Set the interactive blocks to a target pattern.\n\n    Args:\n        target: A list of booleans (True for active color, False for inactive) in row-major order.\n    \"\"\"\n    g = grid()\n    # Find the main grid using check_blocks\n    main_states = check_blocks(g)\n    if not main_states:\n        return\n    \n    # Find all blocks\n    objs = objects(g)\n    block_candidates = []\n    for o in objs:\n        r0, c0, r1, c1 = o[\"bbox\"]\n        h = r1 - r0 + 1\n        w = c1 - c0 + 1\n        if h == 6 and w == 6:\n            region = g[r0:r1+1, c0:c1+1]\n            unique_colors = np.unique(region)\n            if len(unique_colors) == 1:\n                color = int(unique_colors[0])\n                if color in [8, 9, 12]:\n                    block_candidates.append((r0, c0, color))\n    \n    if not block_candidates:\n        return\n    \n    # Sort by row, then column\n    block_candidates.sort(key=lambda x: (x[0], x[1]))\n    \n    # Determine the main grid's bounding box\n    main_rows = [r for r, c, _ in block_candidates]\n    main_cols = [c for r, c, _ in block_candidates]\n    \n    # The main grid is the one that is NOT the reference grid.\n    # We'll assume the main grid is the one that is in the center of the screen.\n    # For now, let's just use all blocks and assume the target pattern applies to the main grid.\n    \n    # If the target pattern is shorter than the number of blocks, pad it with False\n    if len(target) < len(block_candidates):\n        target = target + [False] * (len(block_candidates) - len(target))\n    \n    # Apply the pattern\n    for i, (r, c, color) in enumerate(block_candidates):\n        if i >= len(target):\n            break\n        current = main_states[i] if i < len(main_states) else False\n        if current != target[i]:\n            # Click the block to toggle it\n            action(6, x=c + 3, y=r + 3)",
+   "test": "g = grid()\n# This test is a bit tricky because it depends on the current state.\n# We'll just check that it doesn't crash.\napply_pattern([True, False, True, False, True, False, True, False])",
+   "rationale": "The current `apply_pattern` uses hardcoded rows/cols for Level 1. This edit generalizes it to detect the main grid dynamically and apply the target pattern to the correct blocks. It uses `check_blocks` to get the current state and `objects()` to find the block positions."
+  },
+  {
+   "op": "append",
+   "target": "prompt",
+   "name": "strategy",
+   "content": [
+    "On Level 2 and later: The grid may have a different size (e.g., 5x3) and different colors (e.g., teal 12 and maroon 9). The reference pattern may be on the left, right, or another side. Use `check_blocks()` and `get_reference_pattern()` to detect the blocks and reference dynamically. Do NOT assume the reference is always on the left.",
+    "If `get_reference_pattern()` returns an empty list, the reference grid may not be separate from the main grid. In that case, the goal might be to match the main grid to a pattern that is displayed elsewhere (e.g., in a different region of the screen). Use `grid_region()` to inspect other areas of the screen for a reference pattern."
+   ],
+   "rationale": "The current strategy prompt only describes Level 1. This edit adds guidance for Level 2 and later, where the grid size and colors may differ, and the reference pattern may be in a different location. It also provides a fallback strategy if `get_reference_pattern()` fails to find a separate reference grid."
+  }
+ ],
+ "checked": {
+  "over_cap": 0,
+  "prompt_edits": [
+   {
+    "op": "append",
+    "name": "strategy",
+    "result": "kept",
+    "why": "all 8 protected lines kept",
+    "on_level": 0
+   }
+  ],
+  "named_edits": [
+   {
+    "name": "check_blocks",
+    "level1": "broken",
+    "summary": "not the same as the old skill on 5 of 5 saved Level 1 states: what it returns",
+    "later": {
+     "2": {
+      "states": 5,
+      "results": {
+       "returns one value over and over": 4,
+       "works": 1
+      },
+      "works": true,
+      "calls": [
+       "check_blocks()"
+      ]
+     }
+    },
+    "fixed_after": {},
+    "first_rule": false,
+    "both": false
+   },
+   {
+    "name": "get_reference_pattern",
+    "level1": "broken",
+    "summary": "not the same as the old skill on 5 of 5 saved Level 1 states: what it returns",
+    "later": {
+     "2": {
+      "states": 5,
+      "results": {
+       "returns one value over and over": 4,
+       "works": 1
+      },
+      "works": true,
+      "calls": [
+       "get_reference_pattern()"
+      ]
+     }
+    },
+    "fixed_after": {},
+    "first_rule": false,
+    "both": false
+   },
+   {
+    "name": "apply_pattern",
+    "level1": "broken",
+    "summary": "not the same as the old skill on 5 of 5 saved Level 1 states: the screen it leaves",
+    "later": {
+     "2": {
+      "states": 5,
+      "results": {
+       "works": 5
+      },
+      "works": true,
+      "calls": [
+       "apply_pattern([True, False, True, False, True, False, True, False])"
+      ]
+     }
+    },
+    "fixed_after": {},
+    "first_rule": false,
+    "both": false
+   }
+  ],
+  "validate": {
+   "passed": [
+    {
+     "id": "r1-e4",
+     "what": "append prompt strategy",
+     "op": "append",
+     "target": "prompt"
+    }
+   ],
+   "dropped": [
+    {
+     "id": "r1-e1",
+     "what": "edit skill check_blocks",
+     "op": "edit",
+     "target": "skill",
+     "stage": "level1_broken",
+     "reason": "not the same as the old skill on 5 of 5 saved Level 1 states: what it returns"
+    },
+    {
+     "id": "r1-e2",
+     "what": "edit skill get_reference_pattern",
+     "op": "edit",
+     "target": "skill",
+     "stage": "static tests",
+     "reason": "skill longer than 80 lines"
+    },
+    {
+     "id": "r1-e3",
+     "what": "edit skill apply_pattern",
+     "op": "edit",
+     "target": "skill",
+     "stage": "state-change",
+     "reason": "its actions changed nothing on screen or in the game state (outside what changes after every action) from any of the 5 test states it could run from (seed 6 turn 1, seed 7 turn 2, seed 8 turn 0, seed 9 turn 1, seed 10 turn 0)"
+    }
+   ],
+   "level1": {
+    "named": [
+     "apply_pattern",
+     "check_blocks",
+     "get_reference_pattern"
+    ],
+    "checked": 1,
+    "dropped": 1,
+    "unverifiable": 0,
+    "general": 0,
+    "results": [
+     {
+      "id": "r1-e1",
+      "name": "check_blocks",
+      "verdict": "broken",
+      "summary": "not the same as the old skill on 5 of 5 saved Level 1 states: what it returns",
+      "states": [
+       {
+        "seed": 6,
+        "turn": 0,
+        "call": "check_blocks()",
+        "verdict": "differs",
+        "differs": [
+         "what it returns"
+        ],
+        "why": null
+       },
+       {
+        "seed": 7,
+        "turn": 1,
+        "call": "check_blocks(grid())",
+        "verdict": "differs",
+        "differs": [
+         "what it returns"
+        ],
+        "why": null
+       },
+       {
+        "seed": 8,
+        "turn": 0,
+        "call": "check_blocks()",
+        "verdict": "differs",
+        "differs": [
+         "what it returns"
+        ],
+        "why": null
+       },
+       {
+        "seed": 9,
+        "turn": 0,
+        "call": "check_blocks(grid())",
+        "verdict": "differs",
+        "differs": [
+         "what it returns"
+        ],
+        "why": null
+       },
+       {
+        "seed": 10,
+        "turn": 0,
+        "call": "check_blocks()",
+        "verdict": "differs",
+        "differs": [
+         "what it returns"
+        ],
+        "why": null
+       }
+      ],
+      "later": {
+       "2": {
+        "states": 5,
+        "results": {
+         "returns one value over and over": 4,
+         "works": 1
+        },
+        "works": true,
+        "calls": [
+         "check_blocks()"
+        ]
+       }
+      },
+      "fixed": {}
+     }
+    ]
+   }
+  }
+ }
+}

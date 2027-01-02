@@ -29,6 +29,12 @@ what the real run depends on there:
    scripted player, its inner calls counted as nested; two episodes that end
    on a short time limit, and a second part, too short for longest x factor,
    that still starts a batch.
+8. (#27, with `fix_g` on) the KEY CHANGES block in every turn message of the
+   short episodes, and on a fixture with a rare change; an append edit that
+   passes Validate and an edit dropped as `protected_text`; the fixed-position
+   and other-level checks and the Level-1 check (an edit that passes, one
+   dropped as `level1_broken`) on a forced Level-1 clear; the real Meta call
+   and the leak scan of 5 have the new sections.
 
 The GPU check of the issue applies "if the model runs on the node". It does
 not: the model is called over an API, so the job requests no GPU and the check
@@ -206,6 +212,8 @@ def main(cfg: dict[str, Any], root: str, log: Callable[[str], None], redact: Cal
             _issue23_checks(cfg, root, archive, seen, check)
         if cfg.get("fix_f"):
             _issue25_checks(cfg, root, archive, check)
+        if cfg.get("fix_g"):
+            _issue27_checks(cfg, root, archive, seen, check)
     except Exception as error:  # noqa: BLE001 - a failed check, reported
         lock.release()
         check("short episode + checkpoint + resume", False, redact(f"{type(error).__name__}: {error}")[:300])
@@ -446,6 +454,11 @@ def _issue18_checks(cfg: dict[str, Any], root: str, archive: dict[str, Any],
         from evolve import fix_f
 
         report["fix_f"] = fix_f.sections(root, archive["versions"], os.path.join(root, "harnesses"), v0, cfg)
+    if cfg.get("fix_g"):  # #27: and its sections
+        from evolve import fix_g
+        from evolve.harness import load_harness
+
+        report["fix_g"] = fix_g.sections(archive["versions"], lambda n: load_harness(n, os.path.join(root, "harnesses")), v0, cfg)
     started = time.monotonic()
     meta = meta_edits(report, v0, cfg, loop.make_client(cfg, "meta"))
     meta_round = measures.meta_round([{"meta": meta, "info": {}}])
@@ -676,6 +689,60 @@ def _issue25_checks(cfg: dict[str, Any], root: str, archive: dict[str, Any],
           all(e[0] == "budget_wall_clock" for e in ends) and "time guard" in parts_run[0]
           and parts_run[1] == "with it: 2 episodes played",
           f"limit 12 s: (end, actions, seconds) {ends}; a part with {room:.0f} s, {parts_run}")
+
+
+def _issue27_checks(cfg: dict[str, Any], root: str, archive: dict[str, Any], seen: dict[int, list[str]],
+                    check: Callable[[str, bool | None, str], None]) -> None:
+    """#27 (Fix G); see 8 in the module's text. The hand-counted fixtures are
+    in scorer/tests27.py, run before in the job."""
+    import tempfile
+
+    from evolve import fix_g, general_skills, key_changes, protected
+    from evolve.action_loop import read_records
+    from evolve.analyze import load_episodes
+    from evolve.harness import Harness, load_harness
+    from evolve.validate import validate
+    from scorer import tests27
+
+    messages = [m for turns in seen.values() for m in turns]
+    episodes = load_episodes(archive["versions"][0])
+    used = [fix_g.player_measures(read_records(e["trajectory"])) for e in archive["versions"][0]["episodes"]]
+    check("KEY CHANGES in the player's context", bool(messages) and all(key_changes.TITLE in m for m in messages)
+          and all(u["turns"] and not u["errors"] for u in used),
+          f"{len(messages)} turn messages, all with the block; per episode {used}")
+    folder = tempfile.mkdtemp(prefix="smoke27_")
+    try:
+        tests27.block_checks(folder)
+        check("a KEY CHANGES block on a fixture", True, "hand-built frames, an ls20 episode and a level change (scorer/tests27.py)")
+    except SystemExit as failed:
+        check("a KEY CHANGES block on a fixture", False, str(failed))
+    finally:
+        shutil.rmtree(folder, ignore_errors=True)
+
+    v0 = load_harness("v0", os.path.join(root, "harnesses"))
+    parent = Harness("v0", None, 0, dict(v0.prompts) | {"strategy": tests27.PLAN}, list(v0.steps), dict(v0.skills))
+    base = protected.base_lines(cfg)
+    items = [dict(x, by="v0", clears={1: 3}, episodes=5) for x in protected.written_lines(parent, base)
+             if x["prompt"] == "strategy"]
+    edits = [{"op": "edit", "target": "prompt", "name": "strategy", "content": "Another plan.", "rationale": "smoke", "source": "meta"},
+             {"op": "append", "target": "prompt", "name": "strategy", "content": "One more line.", "rationale": "smoke", "source": "meta"}]
+    child, passed, dropped, _info = validate(parent, edits, episodes, cfg, "v_smoke", 1, log=lambda _m: None, protected=items)
+    check("protected_text drop and an append edit", [d["stage"] for d in dropped] == [protected.STAGE]
+          and [p["edit"]["op"] for p in passed] == ["append"]
+          and child.prompts["strategy"] == tests27.PLAN + "\nOne more line.",
+          f"passed {[p['what'] for p in passed]}; dropped {[(d['what'], d['stage'], d['reason']) for d in dropped]}")
+
+    folder = tempfile.mkdtemp(prefix="smoke27_")
+    try:
+        tests27.general_checks(folder)
+        made = general_skills.survey(v0, episodes, cfg)
+        check("fixed-position, other-level and Level-1 checks", True,
+              f"on ft09's forced clear (scorer/tests27.py); this run's v0: levels {made['levels']}, "
+              f"{ {n: {k: r['results'] for k, r in s['levels'].items()} for n, s in made['skills'].items()} }")
+    except SystemExit as failed:
+        check("fixed-position, other-level and Level-1 checks", False, str(failed))
+    finally:
+        shutil.rmtree(folder, ignore_errors=True)
 
 
 def log_nothing(_message: str) -> None:

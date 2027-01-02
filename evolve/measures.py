@@ -67,7 +67,7 @@ import statistics
 from collections import Counter
 from typing import Any
 
-from evolve import fix_f
+from evolve import fix_f, fix_g
 from evolve.checkpoint import read_json
 from evolve.harness import CORE_PROMPTS, Harness, load_harness
 
@@ -197,7 +197,8 @@ def harness_size(harness: Harness, cfg: dict[str, Any]) -> dict[str, Any]:
         "step_chars": sum(len(s) for s in harness.steps),
         "prompt_chars": {k: len(v) for k, v in harness.prompts.items()},
         "notes_chars": sum(len(v) for k, v in harness.prompts.items() if k not in CORE_PROMPTS),
-        "system_prompt_chars": len(harness.render_system(int(cfg["budget"]["actions_per_turn"]), action_log)),
+        "system_prompt_chars": len(harness.render_system(int(cfg["budget"]["actions_per_turn"]), action_log,
+                                                         fix_g.step_line(cfg))),
     }
 
 
@@ -303,6 +304,8 @@ def refresh(archive: dict[str, Any], root: str, cfg: dict[str, Any],
             entry["harness_size"] = harness_size(load_harness(entry["version"], harness_root), cfg)
     if any(fix_f.flags(cfg).values()):  # #25
         fix_f.record_measures(archive, root)
+    if any(fix_g.flags(cfg).values()):  # #27
+        fix_g.record_measures(archive, lambda name: load_harness(name, harness_root), cfg)
     completed = (state or {}).get("completed") or []
     last_accepted = last_improved = None
     previous_best = None
@@ -349,6 +352,8 @@ def refresh(archive: dict[str, Any], root: str, cfg: dict[str, Any],
         }
         if any(fix_f.flags(cfg).values()):
             row["measures"]["fix_f"] = fix_f.round_measures(attempts, analysis)
+        if any(fix_g.flags(cfg).values()):
+            row["measures"]["fix_g"] = fix_g.round_measures(attempts, analysis)
     archive["summary"] = run_summary(archive, cfg, state)
     return archive
 

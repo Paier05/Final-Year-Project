@@ -90,13 +90,14 @@ class Harness:
 
     # -- rendering ----------------------------------------------------------
 
-    def render_system(self, actions_per_turn: int, action_log: bool = False) -> str:
+    def render_system(self, actions_per_turn: int, action_log: bool = False, after_steps: str | None = None) -> str:
+        """`after_steps` (#27): a fixed line under the turn procedure."""
         parts: list[str] = [self.prompts["system"].strip()]
         for key, text in self.prompts.items():
             if key in CORE_PROMPTS or not text.strip():
                 continue
             parts.append(text.strip())
-        parts.append(self.render_steps(actions_per_turn))
+        parts.append(self.render_steps(actions_per_turn) + (f"\n{after_steps}" if after_steps else ""))
         parts.append(api_doc(actions_per_turn, action_log))
         skills_doc = self.render_skills()
         if skills_doc:

@@ -1,0 +1,286 @@
+{
+ "model": "Qwen/Qwen3.8-27B-FP8",
+ "temperature": 0.3,
+ "reply": "```json\n{\"analysis\": \"The player clears Level 1 reliably (100% success) but fails to progress on Level 2, where the grid layout changes to a 5x3 grid. The current skills `apply_pattern`, `check_blocks`, and `get_reference_pattern` use hardcoded coordinates for Level 1, causing them to fail on Level 2 (0/5 success). The player wastes the remaining budget on Level 2 (100+ turns) trying to manually find the reference pattern and apply it, leading to high token costs and no score gain. The primary bottleneck is the lack of generalized skills that can detect the grid layout dynamically.\", \"edits\": [{\"op\": \"edit\", \"target\": \"skill\", \"name\": \"apply_pattern\", \"content\": \"def apply_pattern(target, rows=None, cols=None):\\n    \\\"\\\"\\\"Set interactive blocks to a target pattern.\\n\\n    Args:\\n        target: A list of booleans (True for cyan, False for maroon) in row-major order.\\n        rows: List of row coordinates for the block centers. Defaults to Level 1 layout.\\n        cols: List of column coordinates for the block centers. Defaults to Level 1 layout.\\n    \\\"\\\"\\\"\\n    g = grid()\\n    if rows is None:\\n        rows = [38, 46, 54]\\n    if cols is None:\\n        cols = [38, 46, 54]\\n    \\n    # Determine if this is a 3x3 grid (Level 1) or 5x3 grid (Level 2)\\n    # Level 1: 3 rows, 3 cols. Center is non-interactive.\\n    # Level 2: 5 rows, 3 cols. No center block in the same sense, but we need to know which are interactive.\\n    # For now, we assume the target list corresponds to the interactive blocks in row-major order.\\n    # We need to identify which blocks are interactive. In Level 1, the center (1,1) is not.\\n    # In Level 2, we don't know yet which are interactive. The player's notes suggest a 5x3 grid.\\n    # Let's assume for Level 2 that all blocks are interactive or we need to detect it.\\n    # However, the prompt says '8 of these blocks are interactive' for Level 1.\\n    # For Level 2, the player found a 5x3 grid. 15 blocks. \\n    # Let's look at the evidence: 'Center blocks (1,1) and (3,1) have special content'.\\n    # This implies some blocks are not simple toggles.\\n    \\n    # To be safe and general, we will iterate through the provided rows and cols.\\n    # We need to know which indices in the target list correspond to which (r, c).\\n    # The target list is 'row-major order'.\\n    # If the grid is 3x3, the center (index 4) is skipped in the target list? \\n    # The original code skipped i=4.\\n    # If the grid is 5x3, we don't know which to skip.\\n    \\n    # Let's refine the logic: \\n    # If rows and cols are provided, we assume the target list contains the states for ALL blocks in row-major order, \\n    # and we simply set them. But the original code skipped the center.\\n    # Let's stick to the original behavior for Level 1 (skip center) and try to generalize.\\n    \\n    # Actually, the most robust way is to detect the grid size.\\n    # If len(rows) == 3 and len(cols) == 3, it's likely Level 1.\\n    # If len(rows) == 5 and len(cols) == 3, it's likely Level 2.\\n    \\n    # For Level 1, the center (1,1) is non-interactive. Index 4 in a 3x3 row-major list.\\n    # For Level 2, we don't know which are non-interactive. \\n    # However, the player's notes say 'Center blocks (1,1) and (3,1) have special content'.\\n    # This suggests indices 4 and 10 (if 0-indexed row-major) might be special.\\n    \\n    # Let's assume the target list provided by the player corresponds to the INTERACTIVE blocks only.\\n    # The player's `get_reference_pattern` returns a list of 8 booleans for Level 1.\\n    # So `apply_pattern` expects a list of 8 booleans for Level 1.\\n    # For Level 2, the player needs to provide a list of the correct length.\\n    \\n    # To make this work, we need to map the target list to the grid positions.\\n    # If we don't know which are interactive, we can't map correctly.\\n    \\n    # Let's look at the `get_reference_pattern` skill. It also needs to be generalized.\\n    # If we generalize `get_reference_pattern` to return the pattern of ALL blocks, \\n    # and `apply_pattern` to apply to ALL blocks, it might be safer.\\n    # But the original `apply_pattern` skipped the center.\\n    \\n    # Let's try a different approach: \\n    # The skill should detect the grid layout and apply the pattern to the interactive blocks.\\n    # We can detect interactive blocks by checking if they are maroon or cyan.\\n    # Non-interactive blocks might be black or other colors.\\n    \\n    # Let's modify `apply_pattern` to:\\n    # 1. Identify all blocks in the grid defined by rows and cols.\\n    # 2. Check the color of each block.\\n    # 3. If it is maroon (9) or cyan (8), it is interactive.\\n    # 4. Map the target list to these interactive blocks in row-major order.\\n    \\n    interactive_indices = []\\n    for i, r in enumerate(rows):\\n        for j, c in enumerate(cols):\\n            val = int(g[r, c])\\n            if val in [8, 9]:\\n                interactive_indices.append((i, j))\\n    \\n    # Now, map the target list to these indices.\\n    # The target list is in row-major order of the INTERACTIVE blocks.\\n    for k, (i, j) in enumerate(interactive_indices):\\n        if k >= len(target):\\n            break\\n        r = rows[i]\\n        c = cols[j]\\n        current = int(g[r, c]) == 8\\n        if current != target[k]:\\n            action(6, x=c, y=r)\", \"test\": \"import numpy as np\\n# Create a mock grid for Level 1\\ng = np.zeros((64, 64), dtype=int)\\ng[38, 38] = 9\\ng[46, 38] = 9\\ng[54, 46] = 9\\ng[46, 54] = 9\\ng[54, 46] = 9\\ng[54, 54] = 9\\ng[38, 54] = 9\\ng[46, 38] = 9\\ng[46, 46] = 0 # Center is black\\n\\n# Mock action\\ndef action(a, x=None, y=None):\\n    return {}\\n\\n# Mock grid\\ndef grid():\\n    return g\\n\\n# Test apply_pattern\\ntarget = [True, False, True, False, True, False, True, False]\\napply_pattern(target)\", \"rationale\": \"The current `apply_pattern` uses hardcoded coordinates and assumes a 3x3 grid with a non-interactive center. This fails on Level 2. The new version detects interactive blocks by color (maroon/cyan) and applies the target pattern to them in row-major order, making it generalizable to different grid layouts.\"}, {\"op\": \"edit\", \"target\": \"skill\", \"name\": \"check_blocks\", \"content\": \"def check_blocks(g=None, rows=None, cols=None):\\n    \\\"\\\"\\\"Check the state of the blocks.\\n\\n    Args:\\n        g: The grid. Defaults to current grid.\\n        rows: List of row coordinates for the block centers. Defaults to Level 1 layout.\\n        cols: List of column coordinates for the block centers. Defaults to Level 1 layout.\\n\\n    Returns a list of booleans (True if cyan, False if maroon) for the blocks\\n    in row-major order.\\n    \\\"\\\"\\\"\\n    g = grid() if g is None else np.asarray(g)\\n    if rows is None:\\n        rows = [39, 47, 55]\\n    if cols is None:\\n        cols = [39, 47, 55]\\n    \\n    states = []\\n    for r in rows:\\n        for c in cols:\\n            states.append(int(g[r, c]) == 8) # 8 is cyan\\n    return states\", \"test\": \"import numpy as np\\ng = np.zeros((64, 64), dtype=int)\\ng[39, 39] = 8\\ng[47, 47] = 9\\n\\ndef grid():\\n    return g\\n\\nstates = check_blocks()\\nassert states[0] == True\\nassert states[4] == False\", \"rationale\": \"The current `check_blocks` uses hardcoded coordinates. The new version accepts `rows` and `cols` as arguments, allowing it to be used on different levels with different grid layouts.\"}, {\"op\": \"edit\", \"target\": \"skill\", \"name\": \"get_reference_pattern\", \"content\": \"def get_reference_pattern(rows=None, cols=None):\\n    \\\"\\\"\\\"Extract the target pattern from the reference blocks.\\n\\n    Args:\\n        rows: List of row coordinates for the reference block centers. Defaults to Level 1 layout.\\n        cols: List of column coordinates for the reference block centers. Defaults to Level 1 layout.\\n\\n    Returns a list of booleans (True for cyan, False for maroon) in row-major order.\\n    \\\"\\\"\\\"\\n    g = grid()\\n    if rows is None:\\n        rows = [38, 46, 54]\\n    if cols is None:\\n        cols = [6, 14, 22]\\n    \\n    states = []\\n    for r in rows:\\n        for c in cols:\\n            # Skip the center block if it is a 3x3 grid and the center is non-interactive\\n            # For Level 1, the center is at (1,1) which is index 4.\\n            # We can detect this by checking if the block is black (0).\\n            val = int(g[r, c])\\n            if val == 0:\\n                continue\\n            states.append(val == 8)\\n    return states\", \"test\": \"import numpy as np\\ng = np.zeros((64, 64), dtype=int)\\ng[38, 6] = 8\\ng[46, 6] = 9\\ng[54, 6] = 8\\ng[38, 14] = 9\\ng[46, 14] = 0 # Center is black\\ng[54, 14] = 8\\ng[38, 22] = 8\\ng[46, 22] = 9\\ng[54, 22] = 8\\n\\ndef grid():\\n    return g\\n\\npattern = get_reference_pattern()\\nassert len(pattern) == 8\\nassert pattern[0] == True\\nassert pattern[1] == False\", \"rationale\": \"The current `get_reference_pattern` uses hardcoded coordinates and skips the center block by index. The new version skips blocks that are black (0), which is a more general way to identify non-interactive blocks. It also accepts `rows` and `cols` as arguments.\"}, {\"op\": \"append\", \"target\": \"prompt\", \"name\": \"strategy\", \"content\": \"On Level 2: The grid is 5x3. Use `check_blocks(rows=[17, 25, 33, 41, 49], cols=[23, 31, 39])` to check the state. Use `get_reference_pattern(rows=[17, 25, 33, 41, 49], cols=[6, 14, 22])` to get the reference pattern (assuming it is on the left). Use `apply_pattern(target, rows=[17, 25, 33, 41, 49], cols=[23, 31, 39])` to apply the pattern.\", \"rationale\": \"The player needs to know how to use the generalized skills on Level 2. The evidence shows a 5x3 grid at rows 14-51, cols 20-41. The centers are at rows 17, 25, 33, 41, 49 and cols 23, 31, 39. The reference pattern is likely on the left, so we assume cols 6, 14, 22 for the reference.\"}]}\n```",
+ "tokens_in": 20387,
+ "tokens_out": 2990,
+ "finish_reason": "stop",
+ "seconds": 167.5,
+ "analysis": "The player clears Level 1 reliably (100% success) but fails to progress on Level 2, where the grid layout changes to a 5x3 grid. The current skills `apply_pattern`, `check_blocks`, and `get_reference_pattern` use hardcoded coordinates for Level 1, causing them to fail on Level 2 (0/5 success). The player wastes the remaining budget on Level 2 (100+ turns) trying to manually find the reference pattern and apply it, leading to high token costs and no score gain. The primary bottleneck is the lack of generalized skills that can detect the grid layout dynamically.",
+ "edits": [
+  {
+   "op": "edit",
+   "target": "skill",
+   "name": "apply_pattern",
+   "content": "def apply_pattern(target, rows=None, cols=None):\n    \"\"\"Set interactive blocks to a target pattern.\n\n    Args:\n        target: A list of booleans (True for cyan, False for maroon) in row-major order.\n        rows: List of row coordinates for the block centers. Defaults to Level 1 layout.\n        cols: List of column coordinates for the block centers. Defaults to Level 1 layout.\n    \"\"\"\n    g = grid()\n    if rows is None:\n        rows = [38, 46, 54]\n    if cols is None:\n        cols = [38, 46, 54]\n    \n    # Determine if this is a 3x3 grid (Level 1) or 5x3 grid (Level 2)\n    # Level 1: 3 rows, 3 cols. Center is non-interactive.\n    # Level 2: 5 rows, 3 cols. No center block in the same sense, but we need to know which are interactive.\n    # For now, we assume the target list corresponds to the interactive blocks in row-major order.\n    # We need to identify which blocks are interactive. In Level 1, the center (1,1) is not.\n    # In Level 2, we don't know yet which are interactive. The player's notes suggest a 5x3 grid.\n    # Let's assume for Level 2 that all blocks are interactive or we need to detect it.\n    # However, the prompt says '8 of these blocks are interactive' for Level 1.\n    # For Level 2, the player found a 5x3 grid. 15 blocks. \n    # Let's look at the evidence: 'Center blocks (1,1) and (3,1) have special content'.\n    # This implies some blocks are not simple toggles.\n    \n    # To be safe and general, we will iterate through the provided rows and cols.\n    # We need to know which indices in the target list correspond to which (r, c).\n    # The target list is 'row-major order'.\n    # If the grid is 3x3, the center (index 4) is skipped in the target list? \n    # The original code skipped i=4.\n    # If the grid is 5x3, we don't know which to skip.\n    \n    # Let's refine the logic: \n    # If rows and cols are provided, we assume the target list contains the states for ALL blocks in row-major order, \n    # and we simply set them. But the original code skipped the center.\n    # Let's stick to the original behavior for Level 1 (skip center) and try to generalize.\n    \n    # Actually, the most robust way is to detect the grid size.\n    # If len(rows) == 3 and len(cols) == 3, it's likely Level 1.\n    # If len(rows) == 5 and len(cols) == 3, it's likely Level 2.\n    \n    # For Level 1, the center (1,1) is non-interactive. Index 4 in a 3x3 row-major list.\n    # For Level 2, we don't know which are non-interactive. \n    # However, the player's notes say 'Center blocks (1,1) and (3,1) have special content'.\n    # This suggests indices 4 and 10 (if 0-indexed row-major) might be special.\n    \n    # Let's assume the target list provided by the player corresponds to the INTERACTIVE blocks only.\n    # The player's `get_reference_pattern` returns a list of 8 booleans for Level 1.\n    # So `apply_pattern` expects a list of 8 booleans for Level 1.\n    # For Level 2, the player needs to provide a list of the correct length.\n    \n    # To make this work, we need to map the target list to the grid positions.\n    # If we don't know which are interactive, we can't map correctly.\n    \n    # Let's look at the `get_reference_pattern` skill. It also needs to be generalized.\n    # If we generalize `get_reference_pattern` to return the pattern of ALL blocks, \n    # and `apply_pattern` to apply to ALL blocks, it might be safer.\n    # But the original `apply_pattern` skipped the center.\n    \n    # Let's try a different approach: \n    # The skill should detect the grid layout and apply the pattern to the interactive blocks.\n    # We can detect interactive blocks by checking if they are maroon or cyan.\n    # Non-interactive blocks might be black or other colors.\n    \n    # Let's modify `apply_pattern` to:\n    # 1. Identify all blocks in the grid defined by rows and cols.\n    # 2. Check the color of each block.\n    # 3. If it is maroon (9) or cyan (8), it is interactive.\n    # 4. Map the target list to these interactive blocks in row-major order.\n    \n    interactive_indices = []\n    for i, r in enumerate(rows):\n        for j, c in enumerate(cols):\n            val = int(g[r, c])\n            if val in [8, 9]:\n                interactive_indices.append((i, j))\n    \n    # Now, map the target list to these indices.\n    # The target list is in row-major order of the INTERACTIVE blocks.\n    for k, (i, j) in enumerate(interactive_indices):\n        if k >= len(target):\n            break\n        r = rows[i]\n        c = cols[j]\n        current = int(g[r, c]) == 8\n        if current != target[k]:\n            action(6, x=c, y=r)",
+   "test": "import numpy as np\n# Create a mock grid for Level 1\ng = np.zeros((64, 64), dtype=int)\ng[38, 38] = 9\ng[46, 38] = 9\ng[54, 46] = 9\ng[46, 54] = 9\ng[54, 46] = 9\ng[54, 54] = 9\ng[38, 54] = 9\ng[46, 38] = 9\ng[46, 46] = 0 # Center is black\n\n# Mock action\ndef action(a, x=None, y=None):\n    return {}\n\n# Mock grid\ndef grid():\n    return g\n\n# Test apply_pattern\ntarget = [True, False, True, False, True, False, True, False]\napply_pattern(target)",
+   "rationale": "The current `apply_pattern` uses hardcoded coordinates and assumes a 3x3 grid with a non-interactive center. This fails on Level 2. The new version detects interactive blocks by color (maroon/cyan) and applies the target pattern to them in row-major order, making it generalizable to different grid layouts."
+  },
+  {
+   "op": "edit",
+   "target": "skill",
+   "name": "check_blocks",
+   "content": "def check_blocks(g=None, rows=None, cols=None):\n    \"\"\"Check the state of the blocks.\n\n    Args:\n        g: The grid. Defaults to current grid.\n        rows: List of row coordinates for the block centers. Defaults to Level 1 layout.\n        cols: List of column coordinates for the block centers. Defaults to Level 1 layout.\n\n    Returns a list of booleans (True if cyan, False if maroon) for the blocks\n    in row-major order.\n    \"\"\"\n    g = grid() if g is None else np.asarray(g)\n    if rows is None:\n        rows = [39, 47, 55]\n    if cols is None:\n        cols = [39, 47, 55]\n    \n    states = []\n    for r in rows:\n        for c in cols:\n            states.append(int(g[r, c]) == 8) # 8 is cyan\n    return states",
+   "test": "import numpy as np\ng = np.zeros((64, 64), dtype=int)\ng[39, 39] = 8\ng[47, 47] = 9\n\ndef grid():\n    return g\n\nstates = check_blocks()\nassert states[0] == True\nassert states[4] == False",
+   "rationale": "The current `check_blocks` uses hardcoded coordinates. The new version accepts `rows` and `cols` as arguments, allowing it to be used on different levels with different grid layouts."
+  },
+  {
+   "op": "edit",
+   "target": "skill",
+   "name": "get_reference_pattern",
+   "content": "def get_reference_pattern(rows=None, cols=None):\n    \"\"\"Extract the target pattern from the reference blocks.\n\n    Args:\n        rows: List of row coordinates for the reference block centers. Defaults to Level 1 layout.\n        cols: List of column coordinates for the reference block centers. Defaults to Level 1 layout.\n\n    Returns a list of booleans (True for cyan, False for maroon) in row-major order.\n    \"\"\"\n    g = grid()\n    if rows is None:\n        rows = [38, 46, 54]\n    if cols is None:\n        cols = [6, 14, 22]\n    \n    states = []\n    for r in rows:\n        for c in cols:\n            # Skip the center block if it is a 3x3 grid and the center is non-interactive\n            # For Level 1, the center is at (1,1) which is index 4.\n            # We can detect this by checking if the block is black (0).\n            val = int(g[r, c])\n            if val == 0:\n                continue\n            states.append(val == 8)\n    return states",
+   "test": "import numpy as np\ng = np.zeros((64, 64), dtype=int)\ng[38, 6] = 8\ng[46, 6] = 9\ng[54, 6] = 8\ng[38, 14] = 9\ng[46, 14] = 0 # Center is black\ng[54, 14] = 8\ng[38, 22] = 8\ng[46, 22] = 9\ng[54, 22] = 8\n\ndef grid():\n    return g\n\npattern = get_reference_pattern()\nassert len(pattern) == 8\nassert pattern[0] == True\nassert pattern[1] == False",
+   "rationale": "The current `get_reference_pattern` uses hardcoded coordinates and skips the center block by index. The new version skips blocks that are black (0), which is a more general way to identify non-interactive blocks. It also accepts `rows` and `cols` as arguments."
+  },
+  {
+   "op": "append",
+   "target": "prompt",
+   "name": "strategy",
+   "content": "On Level 2: The grid is 5x3. Use `check_blocks(rows=[17, 25, 33, 41, 49], cols=[23, 31, 39])` to check the state. Use `get_reference_pattern(rows=[17, 25, 33, 41, 49], cols=[6, 14, 22])` to get the reference pattern (assuming it is on the left). Use `apply_pattern(target, rows=[17, 25, 33, 41, 49], cols=[23, 31, 39])` to apply the pattern.",
+   "rationale": "The player needs to know how to use the generalized skills on Level 2. The evidence shows a 5x3 grid at rows 14-51, cols 20-41. The centers are at rows 17, 25, 33, 41, 49 and cols 23, 31, 39. The reference pattern is likely on the left, so we assume cols 6, 14, 22 for the reference."
+  }
+ ],
+ "checked": {
+  "over_cap": 0,
+  "prompt_edits": [
+   {
+    "op": "append",
+    "name": "strategy",
+    "result": "kept",
+    "why": "all 8 protected lines kept",
+    "on_level": 1
+   }
+  ],
+  "named_edits": [
+   {
+    "name": "apply_pattern",
+    "level1": "same",
+    "summary": "the same as the old skill on 5 saved Level 1 states",
+    "later": {
+     "2": {
+      "states": 5,
+      "results": {
+       "returns nothing": 5
+      },
+      "works": false,
+      "calls": []
+     }
+    },
+    "fixed_after": {},
+    "first_rule": false,
+    "both": false
+   },
+   {
+    "name": "check_blocks",
+    "level1": "same",
+    "summary": "the same as the old skill on 5 saved Level 1 states",
+    "later": {
+     "2": {
+      "states": 5,
+      "results": {
+       "returns one value over and over": 5
+      },
+      "works": false,
+      "calls": []
+     }
+    },
+    "fixed_after": {},
+    "first_rule": true,
+    "both": false
+   },
+   {
+    "name": "get_reference_pattern",
+    "level1": "broken",
+    "summary": "not the same as the old skill on 5 of 5 saved Level 1 states: what it returns",
+    "later": {
+     "2": {
+      "states": 5,
+      "results": {
+       "returns one value over and over": 5
+      },
+      "works": false,
+      "calls": []
+     }
+    },
+    "fixed_after": {},
+    "first_rule": false,
+    "both": false
+   }
+  ],
+  "validate": {
+   "passed": [
+    {
+     "id": "r1-e2",
+     "what": "edit skill check_blocks",
+     "op": "edit",
+     "target": "skill"
+    },
+    {
+     "id": "r1-e4",
+     "what": "append prompt strategy",
+     "op": "append",
+     "target": "prompt"
+    }
+   ],
+   "dropped": [
+    {
+     "id": "r1-e1",
+     "what": "edit skill apply_pattern",
+     "op": "edit",
+     "target": "skill",
+     "stage": "static tests",
+     "reason": "skill longer than 80 lines"
+    },
+    {
+     "id": "r1-e3",
+     "what": "edit skill get_reference_pattern",
+     "op": "edit",
+     "target": "skill",
+     "stage": "level1_broken",
+     "reason": "not the same as the old skill on 5 of 5 saved Level 1 states: what it returns"
+    }
+   ],
+   "level1": {
+    "named": [
+     "apply_pattern",
+     "check_blocks",
+     "get_reference_pattern"
+    ],
+    "checked": 2,
+    "dropped": 1,
+    "unverifiable": 0,
+    "general": 0,
+    "results": [
+     {
+      "id": "r1-e2",
+      "name": "check_blocks",
+      "verdict": "same",
+      "summary": "the same as the old skill on 5 saved Level 1 states",
+      "states": [
+       {
+        "seed": 6,
+        "turn": 0,
+        "call": "check_blocks()",
+        "verdict": "same",
+        "differs": [],
+        "why": null
+       },
+       {
+        "seed": 7,
+        "turn": 1,
+        "call": "check_blocks(grid())",
+        "verdict": "same",
+        "differs": [],
+        "why": null
+       },
+       {
+        "seed": 8,
+        "turn": 0,
+        "call": "check_blocks()",
+        "verdict": "same",
+        "differs": [],
+        "why": null
+       },
+       {
+        "seed": 9,
+        "turn": 0,
+        "call": "check_blocks(grid())",
+        "verdict": "same",
+        "differs": [],
+        "why": null
+       },
+       {
+        "seed": 10,
+        "turn": 0,
+        "call": "check_blocks()",
+        "verdict": "same",
+        "differs": [],
+        "why": null
+       }
+      ],
+      "later": {
+       "2": {
+        "states": 5,
+        "results": {
+         "returns one value over and over": 5
+        },
+        "works": false,
+        "calls": []
+       }
+      },
+      "fixed": {}
+     },
+     {
+      "id": "r1-e3",
+      "name": "get_reference_pattern",
+      "verdict": "broken",
+      "summary": "not the same as the old skill on 5 of 5 saved Level 1 states: what it returns",
+      "states": [
+       {
+        "seed": 6,
+        "turn": 0,
+        "call": "get_reference_pattern()",
+        "verdict": "differs",
+        "differs": [
+         "what it returns"
+        ],
+        "why": null
+       },
+       {
+        "seed": 7,
+        "turn": 1,
+        "call": "get_reference_pattern()",
+        "verdict": "differs",
+        "differs": [
+         "what it returns"
+        ],
+        "why": null
+       },
+       {
+        "seed": 8,
+        "turn": 0,
+        "call": "get_reference_pattern()",
+        "verdict": "differs",
+        "differs": [
+         "what it returns"
+        ],
+        "why": null
+       },
+       {
+        "seed": 9,
+        "turn": 0,
+        "call": "get_reference_pattern()",
+        "verdict": "differs",
+        "differs": [
+         "what it returns"
+        ],
+        "why": null
+       },
+       {
+        "seed": 10,
+        "turn": 0,
+        "call": "get_reference_pattern()",
+        "verdict": "differs",
+        "differs": [
+         "what it returns"
+        ],
+        "why": null
+       }
+      ],
+      "later": {
+       "2": {
+        "states": 5,
+        "results": {
+         "returns one value over and over": 5
+        },
+        "works": false,
+        "calls": []
+       }
+      },
+      "fixed": {}
+     }
+    ]
+   }
+  }
+ }
+}

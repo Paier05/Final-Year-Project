@@ -19,6 +19,11 @@ Issue #25 (Fix F, only when the config turns it on) adds two forms:
         a new skill that calls two or more skills which are the parent's or
         were restored from the archive in the same edit set. The parts stay.
 
+Issue #27 (Fix G, G1, only when the config turns it on) adds one more:
+
+    {"op": "append", "target": "prompt", "name": N, "content": LINES}
+        LINES at the end of the prompt N, whose text stays as it is.
+
 Step indices always refer to the *parent's* numbering, whatever was added or
 removed before them in the same round. LLMs get shifting indices wrong, and a
 dropped edit would otherwise silently re-target every later one, so steps carry
@@ -36,6 +41,7 @@ from evolve.harness import CORE_PROMPTS, Harness
 
 OPS = ("add", "edit", "delete", "merge")
 COMPOSE = "compose"  # #25: an op only when the config's fix_f turns it on
+APPEND = "append"    # #27: an op only when the config's fix_g protects text
 TARGETS = ("skill", "prompt", "step")
 
 # Names a skill may not take: the sandbox API, the preloaded modules, builtins.
@@ -76,24 +82,30 @@ class Workspace:
 
 
 def normalise(edit: dict[str, Any], source: str, archive: dict[str, dict[str, Any]] | None = None,
-              compose: bool = False) -> dict[str, Any]:
+              compose: bool = False, append: bool = False) -> dict[str, Any]:
     """Coerce an LLM-written edit into the canonical shape, or raise. #25:
     `archive` (id -> entry) allows an add from the skill archive, `compose`
-    the compose edit; without them both are refused, as before."""
+    the compose edit; without them both are refused, as before. #27: `append`
+    allows the append edit of a prompt."""
     if not isinstance(edit, dict):
         raise EditError("edit is not an object")
     op = str(edit.get("op", "")).lower().strip()
     target = str(edit.get("target", "")).lower().strip().rstrip("s")
-    if op not in OPS and not (compose and op == COMPOSE):
+    if op not in OPS and not (compose and op == COMPOSE) and not (append and op == APPEND):
         raise EditError(f"unknown op {op!r}")
     if target not in TARGETS:
         raise EditError(f"unknown target {edit.get('target')!r}")
     if op == COMPOSE and target != "skill":
         raise EditError("compose works on skills only")
+    if op == APPEND and target != "prompt":
+        raise EditError("append works on prompts only")
     out: dict[str, Any] = {"op": op, "target": target, "source": source}
     for key in ("name", "content", "test", "rationale"):
         if edit.get(key) is not None:
             out[key] = str(edit[key])
+    # #27: asked for LINES, the Meta LLM often sends a list of them
+    if append and target == "prompt" and isinstance(edit.get("content"), (list, tuple)):
+        out["content"] = "\n".join(str(line) for line in edit["content"])
     if edit.get("names") is not None:
         out["names"] = [str(n) for n in edit["names"]]
     if edit.get("index") is not None:
@@ -211,6 +223,10 @@ def _apply_named(table: dict[str, str], edit: dict[str, Any], kind: str, core: t
         if name not in table:
             raise EditError(f"no {kind} named {name!r}")
         table[name] = _require(edit, "content")
+    elif op == APPEND:
+        if name not in table:
+            raise EditError(f"no {kind} named {name!r} (use add)")
+        table[name] = table[name].rstrip("\n") + "\n" + _require(edit, "content").strip("\n")
     elif op == "delete":
         if name not in table:
             raise EditError(f"no {kind} named {name!r}")

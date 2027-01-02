@@ -45,6 +45,11 @@ Issue #25 (Fix F, evolve/fix_f.py, by the config's `fix_f`): Analyze adds the
 SKILL ARCHIVE and SKILLS IN CLEARED VS FAILED LEVELS sections (the archive
 file <root>/skill_archive.jsonl is rebuilt before it and after every gate),
 Validate gets the archive's entries and the compose check.
+
+Issue #27 (Fix G, evolve/fix_g.py, by the config's `fix_g`): Analyze adds the
+SKILLS THAT DO NOT WORK ON A LATER LEVEL and PROTECTED TEXT sections, Validate
+gets the protected lines and the Level-1 check, and the player's turn message
+the KEY CHANGES block (evolve/action_loop.py).
 """
 
 from __future__ import annotations
@@ -65,7 +70,8 @@ from evolve.action_loop import EpisodeOutcome, frames_path, read_records, run_ep
 from evolve.checkpoint import Checkpoint, StopRun, move_partial, read_json, write_json_atomic
 from evolve.compose import ComposeChecker
 from evolve.factcheck import FactChecker
-from evolve import fix_c, fix_d, fix_f
+from evolve import fix_c, fix_d, fix_f, fix_g
+from evolve.general_skills import Level1Checker
 from scorer import for_game, parts_disclosed
 from evolve.harness import Harness, load_harness
 from evolve.propose import clear_block_on, meta_edits, rule_edits
@@ -243,6 +249,16 @@ def _compose_lines(item: dict[str, Any]) -> list[str]:
     return lines
 
 
+def _level1_lines(item: dict[str, Any]) -> list[str]:
+    """#27: the Level-1 check and what the new skill does on later levels."""
+    outcome = item.get("level1") or {}
+    if not outcome:
+        return []
+    later = "; ".join(f"Level {level}: " + ", ".join(f"{k} x{n}" for k, n in row["results"].items())
+                      for level, row in outcome["later"].items() if row["results"])
+    return [f"  - Level-1 check: {outcome['summary']}" + (f". New skill on later levels: {later}" if later else "")]
+
+
 def changelog_section(harness: Harness, passed: list[dict[str, Any]], dropped: list[dict[str, Any]]) -> str:
     lines = [f"## {harness.version} (parent {harness.parent or '-'}, round {harness.round_index}) — {_now()}"]
     started = next((e for e in harness.edits if e.get("source") == "start-harness"), None)  # #22, Run B
@@ -261,6 +277,7 @@ def changelog_section(harness: Harness, passed: list[dict[str, Any]], dropped: l
         lines.extend(_factcheck_lines(p))
         lines.extend(_state_change_lines(p))
         lines.extend(_compose_lines(p))
+        lines.extend(_level1_lines(p))
     if not passed:
         lines.append("- (none)")
     lines.append(f"Dropped at Validate ({len(dropped)}):")
@@ -270,6 +287,7 @@ def changelog_section(harness: Harness, passed: list[dict[str, Any]], dropped: l
         lines.extend(_missing_name_lines(d))
         lines.extend(_state_change_lines(d))
         lines.extend(_compose_lines(d))
+        lines.extend(_level1_lines(d))
     if not dropped:
         lines.append("- (none)")
     return "\n".join(lines)
@@ -511,6 +529,7 @@ def run(
         log("warning: fix_c.cite_check needs the fact-check's claims; with the fact-check off no edit is checked")
     fixd = fix_d.flags(cfg)  # #22
     fixf = fix_f.flags(cfg)  # #25
+    fixg = fix_g.flags(cfg)  # #27
     store = RejectedStore(os.path.join(paths.root, STORE_FILE)) if validate_cfg.get("repeat_check") else None
     if fixd["claims_review"] and store is None:
         log("warning: fix_d.claims_review logs to rejected_edits.jsonl, which only the repeat check keeps; "
@@ -638,6 +657,9 @@ def run(
                     built["rejected_since_parent"] = {"data": data, "text": render_section(data)}
                 if any(fixf.values()):  # #25
                     built["fix_f"] = fix_f.sections(paths.root, archive["versions"], paths.harnesses, parent, cfg)
+                if any(fixg.values()):  # #27
+                    built["fix_g"] = fix_g.sections(archive["versions"], lambda name: load_harness(name, paths.harnesses),
+                                                    parent, cfg)
                 _write_json(report_path, built)
                 return built
 
@@ -718,7 +740,13 @@ def run(
                                                              log, factchecker=checker, rejected=store,
                                                              state_checker=states, cite_checker=cites,
                                                              skill_archive=fix_f.archive_entries(paths.root, cfg),
-                                                             compose_checker=composes)
+                                                             compose_checker=composes,
+                                                             protected=fix_g.protected_of(report)
+                                                             if fixg["protect_text"] else None,
+                                                             level1_checker=Level1Checker(
+                                                                 cfg, parent, episodes, fix_g.named_of(report),
+                                                                 states.regions if states else ())
+                                                             if fixg["general_skills"] else None)
                     over_cap = (meta or {}).get("over_cap") or []
                     for i, extra in enumerate(over_cap, start=1):
                         where = extra.get("name") or extra.get("index") or extra.get("indices")
@@ -747,6 +775,13 @@ def run(
                     cc = checked["info"]["compose"]
                     extra += (f"; compose check: {cc['checked']} composed skills checked, {cc['dropped']} dropped, "
                               f"{cc['unverifiable']} unverifiable, {cc['env_steps']} env steps")
+                if "protected" in checked["info"]:  # #27
+                    pt = checked["info"]["protected"]
+                    extra += f"; protected text: {pt['lines']} lines, {len(pt['dropped'])} edits dropped"
+                if "level1" in checked["info"]:
+                    lv = checked["info"]["level1"]
+                    extra += (f"; Level-1 check: {lv['checked']} edits of {len(lv['named'])} named skills, "
+                              f"{lv['dropped']} dropped, {lv['general']} general")
                 log(f"  3 validate: {len(checked['passed'])} passed, {len(checked['dropped'])} dropped "
                     f"(skill-name check: {names['edits_checked']} edits checked, "
                     f"{names['edits_rejected']} rejected{extra})")

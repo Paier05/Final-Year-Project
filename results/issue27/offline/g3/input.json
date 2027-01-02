@@ -1,0 +1,1250 @@
+{
+ "chars": 52625,
+ "named": [
+  "apply_pattern",
+  "check_blocks",
+  "get_reference_pattern"
+ ],
+ "entries": [
+  {
+   "id": "apply_pattern@0fca31f8",
+   "name": "apply_pattern",
+   "source_hash": "0fca31f873f7",
+   "signature": "apply_pattern(target)",
+   "doc": "Set the 8 interactive blocks to a target pattern.",
+   "source": "def apply_pattern(target):\n    \"\"\"Set the 8 interactive blocks to a target pattern.\n\n    Args:\n        target: A list of 8 booleans (True for cyan, False for maroon) in row-major order.\n    \"\"\"\n    g = grid()\n    rows = [38, 46, 54]\n    cols = [38, 46, 54]\n    for i in range(8):\n        r = rows[i // 3]\n        c = cols[i % 3]\n        if i == 4:\n            continue\n        current = int(g[r, c]) == 8\n        if current != target[i]:\n            action(6, x=c, y=r)\n",
+   "versions": [
+    {
+     "version": "v0",
+     "round": 0,
+     "gate": "baseline",
+     "score_mean": 1.0,
+     "gate_mean": 0.859
+    }
+   ],
+   "test": null,
+   "episodes": 0,
+   "episodes_called": 0,
+   "calls": 0,
+   "calls_per_level": {},
+   "level_clears_when_called": 0,
+   "rank_score": 0.0,
+   "levels": {}
+  },
+  {
+   "id": "check_blocks@34834a7a",
+   "name": "check_blocks",
+   "source_hash": "34834a7a5412",
+   "signature": "check_blocks(g=None)",
+   "doc": "Check the state of the 9 interactive blocks.",
+   "source": "def check_blocks(g=None):\n    \"\"\"Check the state of the 9 interactive blocks.\n\n    Returns a list of 9 booleans (True if cyan, False if maroon) for the blocks\n    in row-major order (top-left to bottom-right).\n    \"\"\"\n    g = grid() if g is None else np.asarray(g)\n    # Interactive blocks are 6x6, starting at rows 36, 44, 52 and cols 36, 44, 52.\n    # Centers are at (39,39), (39,47), (39,55), (47,39), (47,47), (47,55), (55,39), (55,47), (55,55).\n    rows = [39, 47, 55]\n    cols = [39, 47, 55]\n    states = []\n    for r in rows:\n        for c in cols:\n            states.append(int(g[r, c]) == 8) # 8 is cyan\n    return states\n",
+   "versions": [
+    {
+     "version": "v0",
+     "round": 0,
+     "gate": "baseline",
+     "score_mean": 1.0,
+     "gate_mean": 0.859
+    }
+   ],
+   "test": null,
+   "episodes": 0,
+   "episodes_called": 0,
+   "calls": 0,
+   "calls_per_level": {},
+   "level_clears_when_called": 0,
+   "rank_score": 0.0,
+   "levels": {}
+  },
+  {
+   "id": "check_group@9e6e7a5c",
+   "name": "check_group",
+   "source_hash": "9e6e7a5c1bb6",
+   "signature": "check_group(row_start, col_start)",
+   "doc": "Check 3x3 grid of 6x6 blocks starting at (row_start, col_start)",
+   "source": "def check_group(row_start, col_start):\n    \"\"\"Check 3x3 grid of 6x6 blocks starting at (row_start, col_start)\"\"\"\n    pattern = []\n    for i in range(3):\n        for j in range(3):\n            r = row_start + i * 8\n            c = col_start + j * 8\n            val = grid()[r + 2, c + 2]\n            pattern.append(val == 8)\n    return pattern\n",
+   "versions": [
+    {
+     "version": "v0",
+     "round": 0,
+     "gate": "baseline",
+     "score_mean": 1.0,
+     "gate_mean": 0.859
+    }
+   ],
+   "test": null,
+   "episodes": 0,
+   "episodes_called": 0,
+   "calls": 0,
+   "calls_per_level": {},
+   "level_clears_when_called": 0,
+   "rank_score": 0.0,
+   "levels": {}
+  },
+  {
+   "id": "get_block@b0cae6f4",
+   "name": "get_block",
+   "source_hash": "b0cae6f40460",
+   "signature": "get_block(r, c)",
+   "doc": "Promoted from the player's own inline helper (defined in 1 episodes, called 4 times).",
+   "source": "def get_block(r, c):\n    \"\"\"Promoted from the player's own inline helper (defined in 1 episodes, called 4 times).\"\"\"\n    br = r // 6\n    bc = c // 6\n    return (br, bc)\n",
+   "versions": [
+    {
+     "version": "v0",
+     "round": 0,
+     "gate": "baseline",
+     "score_mean": 1.0,
+     "gate_mean": 0.859
+    }
+   ],
+   "test": null,
+   "episodes": 0,
+   "episodes_called": 0,
+   "calls": 0,
+   "calls_per_level": {},
+   "level_clears_when_called": 0,
+   "rank_score": 0.0,
+   "levels": {}
+  },
+  {
+   "id": "get_block_colors@5cea91fd",
+   "name": "get_block_colors",
+   "source_hash": "5cea91fd6463",
+   "signature": "get_block_colors(grid_region)",
+   "doc": "Extract the 9 block colors from a 22x22 region (3x3 of 6x6 blocks + gaps)",
+   "source": "def get_block_colors(grid_region):\n    \"\"\"Extract the 9 block colors from a 22x22 region (3x3 of 6x6 blocks + gaps)\"\"\"\n    blocks = []\n    for r in [0, 8, 16]:\n        for c in [0, 8, 16]:\n            block = grid_region[r:r + 6, c:c + 6]\n            colors = {}\n            for row in block:\n                for cell in row:\n                    colors[cell] = colors.get(cell, 0) + 1\n            if 5 in colors:\n                del colors[5]\n            if colors:\n                dominant = max(colors, key=colors.get)\n                blocks.append(dominant)\n            else:\n                blocks.append(5)\n    return blocks\n",
+   "versions": [
+    {
+     "version": "v0",
+     "round": 0,
+     "gate": "baseline",
+     "score_mean": 1.0,
+     "gate_mean": 0.859
+    }
+   ],
+   "test": null,
+   "episodes": 0,
+   "episodes_called": 0,
+   "calls": 0,
+   "calls_per_level": {},
+   "level_clears_when_called": 0,
+   "rank_score": 0.0,
+   "levels": {}
+  },
+  {
+   "id": "get_reference_pattern@79bf9026",
+   "name": "get_reference_pattern",
+   "source_hash": "79bf90269883",
+   "signature": "get_reference_pattern()",
+   "doc": "Extract the target pattern from the left-side reference blocks.",
+   "source": "def get_reference_pattern():\n    \"\"\"Extract the target pattern from the left-side reference blocks.\n\n    The game displays a reference pattern in the 3x3 grid of blocks on the left\n    (rows 36-57, cols 6-25). This skill reads the state of those 8 interactive\n    blocks (excluding the center) and returns a list of 8 booleans (True for cyan,\n    False for maroon) in row-major order. The goal is to match the inner blocks\n    to this pattern.\n    \"\"\"\n    g = grid()\n    rows = [38, 46, 54]\n    cols = [6, 14, 22]\n    states = []\n    for r in rows:\n        for c in cols:\n            if r == 46 and c == 14:\n                continue\n            states.append(int(g[r, c]) == 8)\n    return states\n",
+   "versions": [
+    {
+     "version": "v0",
+     "round": 0,
+     "gate": "baseline",
+     "score_mean": 1.0,
+     "gate_mean": 0.859
+    }
+   ],
+   "test": null,
+   "episodes": 0,
+   "episodes_called": 0,
+   "calls": 0,
+   "calls_per_level": {},
+   "level_clears_when_called": 0,
+   "rank_score": 0.0,
+   "levels": {}
+  },
+  {
+   "id": "grid_region@e3eed522",
+   "name": "grid_region",
+   "source_hash": "e3eed522331a",
+   "signature": "grid_region(row0, col0, row1, col1, g=None)",
+   "doc": "Raw colour indices of a rectangle, as text (one hex digit per cell).",
+   "source": "def grid_region(row0, col0, row1, col1, g=None):\n    \"\"\"Raw colour indices of a rectangle, as text (one hex digit per cell).\n\n    Use it to zoom in when objects() is too coarse. At most 1024 cells.\n    \"\"\"\n    g = grid() if g is None else np.asarray(g)\n    h, w = g.shape\n    r0, c0 = max(0, int(row0)), max(0, int(col0))\n    r1, c1 = min(h - 1, int(row1)), min(w - 1, int(col1))\n    if r1 < r0 or c1 < c0:\n        return \"empty range (need row0<=row1 and col0<=col1)\"\n    if (r1 - r0 + 1) * (c1 - c0 + 1) > 1024:\n        return \"region too large; ask for at most 1024 cells\"\n    lines = [\"     \" + \"\".join(str(c % 10) for c in range(c0, c1 + 1))]\n    for r in range(r0, r1 + 1):\n        lines.append(f\"r{r:>3} \" + \"\".join(format(int(v), \"x\") for v in g[r, c0:c1 + 1]))\n    return \"\\n\".join(lines)\n",
+   "versions": [
+    {
+     "version": "v0",
+     "round": 0,
+     "gate": "baseline",
+     "score_mean": 1.0,
+     "gate_mean": 0.859
+    }
+   ],
+   "test": null,
+   "episodes": 0,
+   "episodes_called": 0,
+   "calls": 0,
+   "calls_per_level": {},
+   "level_clears_when_called": 0,
+   "rank_score": 0.0,
+   "levels": {}
+  },
+  {
+   "id": "obstacle_map@6fb17248",
+   "name": "obstacle_map",
+   "source_hash": "6fb17248a6d4",
+   "signature": "obstacle_map(g=None)",
+   "doc": "Classify each colour as wall-like or item-like from how its cells clump.",
+   "source": "def obstacle_map(g=None):\n    \"\"\"Classify each colour as wall-like or item-like from how its cells clump.\n\n    Wall-like = at least 20 cells and on average 8+ cells per component.\n    Returns {\"colours\": {colour: {\"cells\", \"components\", \"largest\", \"verdict\"}},\n             \"border\": [colours touching the grid border]}.\n    \"\"\"\n    g = grid() if g is None else np.asarray(g)\n    stats = {}\n    for o in objects(g):\n        e = stats.setdefault(o[\"colour\"], {\"cells\": 0, \"components\": 0, \"largest\": 0})\n        e[\"cells\"] += o[\"size\"]\n        e[\"components\"] += 1\n        e[\"largest\"] = max(e[\"largest\"], o[\"size\"])\n    for e in stats.values():\n        ratio = e[\"cells\"] / max(e[\"components\"], 1)\n        e[\"verdict\"] = \"wall-like\" if e[\"cells\"] >= 20 and ratio >= 8 else \"item-like\"\n    border = []\n    for colour in stats:\n        m = g == colour\n        if m[0, :].any() or m[-1, :].any() or m[:, 0].any() or m[:, -1].any():\n            border.append(colour)\n    return {\"colours\": stats, \"border\": sorted(border)}\n",
+   "versions": [
+    {
+     "version": "v0",
+     "round": 0,
+     "gate": "baseline",
+     "score_mean": 1.0,
+     "gate_mean": 0.859
+    }
+   ],
+   "test": null,
+   "episodes": 0,
+   "episodes_called": 0,
+   "calls": 0,
+   "calls_per_level": {},
+   "level_clears_when_called": 0,
+   "rank_score": 0.0,
+   "levels": {}
+  }
+ ],
+ "protected": [
+  {
+   "prompt": "strategy",
+   "line": "GAME DYNAMICS (ESTABLISHED):",
+   "by": "v0",
+   "clears": {
+    "1": 5
+   },
+   "episodes": 5
+  },
+  {
+   "prompt": "strategy",
+   "line": "- Only ACTION6 (click) is available.",
+   "by": "v0",
+   "clears": {
+    "1": 5
+   },
+   "episodes": 5
+  },
+  {
+   "prompt": "strategy",
+   "line": "- The grid contains a 3x3 grid of 6x6 blocks in the center (rows 36-57, cols 36-57).",
+   "by": "v0",
+   "clears": {
+    "1": 5
+   },
+   "episodes": 5
+  },
+  {
+   "prompt": "strategy",
+   "line": "- 8 of these blocks are interactive and toggle between maroon (9) and cyan (8) when clicked.",
+   "by": "v0",
+   "clears": {
+    "1": 5
+   },
+   "episodes": 5
+  },
+  {
+   "prompt": "strategy",
+   "line": "- The center block (46,46) is black (0) and NON-INTERACTIVE.",
+   "by": "v0",
+   "clears": {
+    "1": 5
+   },
+   "episodes": 5
+  },
+  {
+   "prompt": "strategy",
+   "line": "- The goal is to match the inner 8 blocks to a reference pattern.",
+   "by": "v0",
+   "clears": {
+    "1": 5
+   },
+   "episodes": 5
+  },
+  {
+   "prompt": "strategy",
+   "line": "- The reference pattern is displayed in the 3x3 grid of blocks on the LEFT (rows 36-57, cols 6-25).",
+   "by": "v0",
+   "clears": {
+    "1": 5
+   },
+   "episodes": 5
+  },
+  {
+   "prompt": "strategy",
+   "line": "- STRATEGY: 1. Call `get_reference_pattern()` to get the target. 2. Call `apply_pattern(target)` to set the inner blocks. 3. Do NOT try uniform patterns (all cyan/maroon) as they cause game over. 4. Do NOT waste actions on trial-and-error; the reference is always on the left.",
+   "by": "v0",
+   "clears": {
+    "1": 5
+   },
+   "episodes": 5
+  }
+ ],
+ "general": {
+  "names": [
+   "apply_pattern",
+   "check_blocks",
+   "get_reference_pattern"
+  ],
+  "text": "SKILLS THAT DO NOT WORK ON A LATER LEVEL (plain code ran every skill from saved states of each level reached: Level 1, 2)\nThese skills use fixed rows and columns, and on a later level they worked from none of the states:\n- apply_pattern: reads the grid at fixed rows 38, 46, 54 and fixed cols 38, 46, 54; clicks at fixed rows 38, 46, 54 and fixed cols 38, 46, 54. Level 1: worked from 5 of 5 states; Level 2: worked from 0 of 5 states (returns nothing x5).\n- check_blocks: reads the grid at fixed rows 39, 47, 55 and fixed cols 39, 47, 55. Level 1: worked from 5 of 5 states; Level 2: worked from 0 of 5 states (returns one value over and over x5).\n- get_reference_pattern: reads the grid at fixed rows 38, 46, 54 and fixed cols 6, 14, 22. Level 1: worked from 5 of 5 states; Level 2: worked from 0 of 5 states (returns one value over and over x5).\nREQUIRED: one of your edits must make one of these skills general. Edit it under its own name so that it finds its objects on the screen (for example with objects()) or takes the positions as arguments. Other fixed numbers in place of these are not general.\nEvery call the player made before must still work and do exactly the same on Level 1, so give new arguments default values and keep the form of what it returns.",
+  "data": {
+   "levels": [
+    1,
+    2
+   ],
+   "skills": {
+    "apply_pattern": {
+     "fixed": {
+      "reads": {
+       "rows": [
+        38,
+        46,
+        54
+       ],
+       "cols": [
+        38,
+        46,
+        54
+       ]
+      },
+      "clicks": {
+       "rows": [
+        38,
+        46,
+        54
+       ],
+       "cols": [
+        38,
+        46,
+        54
+       ]
+      }
+     },
+     "acts": true,
+     "levels": {
+      "1": {
+       "states": 5,
+       "results": {
+        "works": 5
+       },
+       "calls": [
+        {
+         "seed": 6,
+         "turn": 1,
+         "call": "apply_pattern([True, False, False, True, True, False, False, True])",
+         "result": "works",
+         "why": null,
+         "actions": 3,
+         "changed": true,
+         "returned": "none"
+        },
+        {
+         "seed": 7,
+         "turn": 2,
+         "call": "apply_pattern([True, False, False, True, True, False, False, True])",
+         "result": "works",
+         "why": null,
+         "actions": 3,
+         "changed": true,
+         "returned": "none"
+        },
+        {
+         "seed": 8,
+         "turn": 0,
+         "call": "apply_pattern([True, False, False, True, True, False, False, True])",
+         "result": "works",
+         "why": null,
+         "actions": 3,
+         "changed": true,
+         "returned": "none"
+        },
+        {
+         "seed": 9,
+         "turn": 1,
+         "call": "apply_pattern([True, False, False, True, True, False, False, True])",
+         "result": "works",
+         "why": null,
+         "actions": 3,
+         "changed": true,
+         "returned": "none"
+        },
+        {
+         "seed": 10,
+         "turn": 0,
+         "call": "apply_pattern([True, False, False, True, True, False, False, True])",
+         "result": "works",
+         "why": null,
+         "actions": 3,
+         "changed": true,
+         "returned": "none"
+        }
+       ]
+      },
+      "2": {
+       "states": 5,
+       "results": {
+        "returns nothing": 5
+       },
+       "calls": [
+        {
+         "seed": 10,
+         "turn": 98,
+         "call": "apply_pattern([False, False, False, False, False, False, False, False])",
+         "result": "returns nothing",
+         "why": null,
+         "actions": 0,
+         "changed": false,
+         "returned": "none"
+        },
+        {
+         "seed": 10,
+         "turn": 102,
+         "call": "apply_pattern([False, False, False, False, False, False, False, False])",
+         "result": "returns nothing",
+         "why": null,
+         "actions": 0,
+         "changed": false,
+         "returned": "none"
+        },
+        {
+         "seed": 6,
+         "turn": 82,
+         "call": "apply_pattern([False, False, False, False, False, False, False, False])",
+         "result": "returns nothing",
+         "why": null,
+         "actions": 0,
+         "changed": false,
+         "returned": "none"
+        },
+        {
+         "seed": 7,
+         "turn": 71,
+         "call": "apply_pattern([False, False, False, False, False, False, False, False])",
+         "result": "returns nothing",
+         "why": null,
+         "actions": 0,
+         "changed": false,
+         "returned": "none"
+        },
+        {
+         "seed": 8,
+         "turn": 74,
+         "call": "apply_pattern([False, False, False, False, False, False, False, False])",
+         "result": "returns nothing",
+         "why": null,
+         "actions": 0,
+         "changed": false,
+         "returned": "none"
+        }
+       ]
+      }
+     },
+     "fails_on": [
+      2
+     ]
+    },
+    "check_blocks": {
+     "fixed": {
+      "reads": {
+       "rows": [
+        39,
+        47,
+        55
+       ],
+       "cols": [
+        39,
+        47,
+        55
+       ]
+      }
+     },
+     "acts": false,
+     "levels": {
+      "1": {
+       "states": 5,
+       "results": {
+        "works": 5
+       },
+       "calls": [
+        {
+         "seed": 6,
+         "turn": 0,
+         "call": "check_blocks()",
+         "result": "works",
+         "why": null,
+         "actions": 0,
+         "changed": false,
+         "returned": "value"
+        },
+        {
+         "seed": 7,
+         "turn": 1,
+         "call": "check_blocks(grid())",
+         "result": "works",
+         "why": null,
+         "actions": 0,
+         "changed": false,
+         "returned": "value"
+        },
+        {
+         "seed": 8,
+         "turn": 0,
+         "call": "check_blocks()",
+         "result": "works",
+         "why": null,
+         "actions": 0,
+         "changed": false,
+         "returned": "value"
+        },
+        {
+         "seed": 9,
+         "turn": 0,
+         "call": "check_blocks(grid())",
+         "result": "works",
+         "why": null,
+         "actions": 0,
+         "changed": false,
+         "returned": "value"
+        },
+        {
+         "seed": 10,
+         "turn": 0,
+         "call": "check_blocks()",
+         "result": "works",
+         "why": null,
+         "actions": 0,
+         "changed": false,
+         "returned": "value"
+        }
+       ]
+      },
+      "2": {
+       "states": 5,
+       "results": {
+        "returns one value over and over": 5
+       },
+       "calls": [
+        {
+         "seed": 6,
+         "turn": 82,
+         "call": "check_blocks()",
+         "result": "returns one value over and over",
+         "why": null,
+         "actions": 0,
+         "changed": false,
+         "returned": "value"
+        },
+        {
+         "seed": 7,
+         "turn": 72,
+         "call": "check_blocks()",
+         "result": "returns one value over and over",
+         "why": null,
+         "actions": 0,
+         "changed": false,
+         "returned": "value"
+        },
+        {
+         "seed": 8,
+         "turn": 74,
+         "call": "check_blocks()",
+         "result": "returns one value over and over",
+         "why": null,
+         "actions": 0,
+         "changed": false,
+         "returned": "value"
+        },
+        {
+         "seed": 9,
+         "turn": 98,
+         "call": "check_blocks()",
+         "result": "returns one value over and over",
+         "why": null,
+         "actions": 0,
+         "changed": false,
+         "returned": "value"
+        },
+        {
+         "seed": 10,
+         "turn": 45,
+         "call": "check_blocks()",
+         "result": "returns one value over and over",
+         "why": null,
+         "actions": 0,
+         "changed": false,
+         "returned": "value"
+        }
+       ]
+      }
+     },
+     "fails_on": [
+      2
+     ]
+    },
+    "check_group": {
+     "fixed": {},
+     "acts": false,
+     "levels": {
+      "1": {
+       "states": 5,
+       "results": {
+        "works": 5
+       },
+       "calls": [
+        {
+         "seed": 6,
+         "turn": 0,
+         "call": "check_group(36, 36)",
+         "result": "works",
+         "why": null,
+         "actions": 0,
+         "changed": false,
+         "returned": "value"
+        },
+        {
+         "seed": 7,
+         "turn": 1,
+         "call": "check_group(36, 6)",
+         "result": "works",
+         "why": null,
+         "actions": 0,
+         "changed": false,
+         "returned": "value"
+        },
+        {
+         "seed": 8,
+         "turn": 12,
+         "call": "check_group(2, 4)",
+         "result": "works",
+         "why": null,
+         "actions": 0,
+         "changed": false,
+         "returned": "value"
+        },
+        {
+         "seed": 9,
+         "turn": 0,
+         "call": "check_group(36, 36)",
+         "result": "works",
+         "why": null,
+         "actions": 0,
+         "changed": false,
+         "returned": "value"
+        },
+        {
+         "seed": 10,
+         "turn": 6,
+         "call": "check_group(36, 6)",
+         "result": "works",
+         "why": null,
+         "actions": 0,
+         "changed": false,
+         "returned": "value"
+        }
+       ]
+      },
+      "2": {
+       "states": 5,
+       "results": {
+        "returns one value over and over": 5
+       },
+       "calls": [
+        {
+         "seed": 6,
+         "turn": 100,
+         "call": "check_group(14, 20)",
+         "result": "returns one value over and over",
+         "why": null,
+         "actions": 0,
+         "changed": false,
+         "returned": "value"
+        },
+        {
+         "seed": 7,
+         "turn": 139,
+         "call": "check_group(36, 6)",
+         "result": "returns one value over and over",
+         "why": null,
+         "actions": 0,
+         "changed": false,
+         "returned": "value"
+        },
+        {
+         "seed": 8,
+         "turn": 75,
+         "call": "check_group(36, 36)",
+         "result": "returns one value over and over",
+         "why": null,
+         "actions": 0,
+         "changed": false,
+         "returned": "value"
+        },
+        {
+         "seed": 10,
+         "turn": 45,
+         "call": "check_group(14, 20)",
+         "result": "returns one value over and over",
+         "why": null,
+         "actions": 0,
+         "changed": false,
+         "returned": "value"
+        },
+        {
+         "seed": 6,
+         "turn": 103,
+         "call": "check_group(36, 6)",
+         "result": "returns one value over and over",
+         "why": null,
+         "actions": 0,
+         "changed": false,
+         "returned": "value"
+        }
+       ]
+      }
+     },
+     "fails_on": [
+      2
+     ]
+    },
+    "get_block": {
+     "fixed": {},
+     "acts": false,
+     "levels": {
+      "1": {
+       "states": 5,
+       "results": {
+        "returns one value over and over": 4,
+        "works": 1
+       },
+       "calls": [
+        {
+         "seed": 6,
+         "turn": 49,
+         "call": "get_block(46, 46)",
+         "result": "returns one value over and over",
+         "why": null,
+         "actions": 0,
+         "changed": false,
+         "returned": "value"
+        },
+        {
+         "seed": 8,
+         "turn": 15,
+         "call": "get_block(38, 38)",
+         "result": "returns one value over and over",
+         "why": null,
+         "actions": 0,
+         "changed": false,
+         "returned": "value"
+        },
+        {
+         "seed": 8,
+         "turn": 16,
+         "call": "get_block(38, 46)",
+         "result": "works",
+         "why": null,
+         "actions": 0,
+         "changed": false,
+         "returned": "value"
+        },
+        {
+         "seed": 8,
+         "turn": 41,
+         "call": "get_block(46, 46)",
+         "result": "returns one value over and over",
+         "why": null,
+         "actions": 0,
+         "changed": false,
+         "returned": "value"
+        },
+        {
+         "seed": 6,
+         "turn": 0,
+         "call": "get_block(38, 38)",
+         "result": "returns one value over and over",
+         "why": null,
+         "actions": 0,
+         "changed": false,
+         "returned": "value"
+        }
+       ]
+      },
+      "2": {
+       "states": 5,
+       "results": {
+        "works": 5
+       },
+       "calls": [
+        {
+         "seed": 6,
+         "turn": 114,
+         "call": "get_block(14, 20)",
+         "result": "works",
+         "why": null,
+         "actions": 0,
+         "changed": false,
+         "returned": "value"
+        },
+        {
+         "seed": 7,
+         "turn": 139,
+         "call": "get_block(14, 28)",
+         "result": "works",
+         "why": null,
+         "actions": 0,
+         "changed": false,
+         "returned": "value"
+        },
+        {
+         "seed": 9,
+         "turn": 73,
+         "call": "get_block(14, 36)",
+         "result": "works",
+         "why": null,
+         "actions": 0,
+         "changed": false,
+         "returned": "value"
+        },
+        {
+         "seed": 10,
+         "turn": 66,
+         "call": "get_block(14, 20)",
+         "result": "works",
+         "why": null,
+         "actions": 0,
+         "changed": false,
+         "returned": "value"
+        },
+        {
+         "seed": 6,
+         "turn": 152,
+         "call": "get_block(14, 28)",
+         "result": "works",
+         "why": null,
+         "actions": 0,
+         "changed": false,
+         "returned": "value"
+        }
+       ]
+      }
+     },
+     "fails_on": []
+    },
+    "get_block_colors": {
+     "fixed": {},
+     "acts": false,
+     "levels": {
+      "1": {
+       "states": 5,
+       "results": {},
+       "why": "no recorded call to take its arguments from",
+       "calls": []
+      },
+      "2": {
+       "states": 5,
+       "results": {},
+       "why": "no recorded call to take its arguments from",
+       "calls": []
+      }
+     },
+     "fails_on": []
+    },
+    "get_reference_pattern": {
+     "fixed": {
+      "reads": {
+       "rows": [
+        38,
+        46,
+        54
+       ],
+       "cols": [
+        6,
+        14,
+        22
+       ]
+      }
+     },
+     "acts": false,
+     "levels": {
+      "1": {
+       "states": 5,
+       "results": {
+        "works": 5
+       },
+       "calls": [
+        {
+         "seed": 6,
+         "turn": 0,
+         "call": "get_reference_pattern()",
+         "result": "works",
+         "why": null,
+         "actions": 0,
+         "changed": false,
+         "returned": "value"
+        },
+        {
+         "seed": 7,
+         "turn": 1,
+         "call": "get_reference_pattern()",
+         "result": "works",
+         "why": null,
+         "actions": 0,
+         "changed": false,
+         "returned": "value"
+        },
+        {
+         "seed": 8,
+         "turn": 0,
+         "call": "get_reference_pattern()",
+         "result": "works",
+         "why": null,
+         "actions": 0,
+         "changed": false,
+         "returned": "value"
+        },
+        {
+         "seed": 9,
+         "turn": 0,
+         "call": "get_reference_pattern()",
+         "result": "works",
+         "why": null,
+         "actions": 0,
+         "changed": false,
+         "returned": "value"
+        },
+        {
+         "seed": 10,
+         "turn": 0,
+         "call": "get_reference_pattern()",
+         "result": "works",
+         "why": null,
+         "actions": 0,
+         "changed": false,
+         "returned": "value"
+        }
+       ]
+      },
+      "2": {
+       "states": 5,
+       "results": {
+        "returns one value over and over": 5
+       },
+       "calls": [
+        {
+         "seed": 6,
+         "turn": 82,
+         "call": "get_reference_pattern()",
+         "result": "returns one value over and over",
+         "why": null,
+         "actions": 0,
+         "changed": false,
+         "returned": "value"
+        },
+        {
+         "seed": 7,
+         "turn": 72,
+         "call": "get_reference_pattern()",
+         "result": "returns one value over and over",
+         "why": null,
+         "actions": 0,
+         "changed": false,
+         "returned": "value"
+        },
+        {
+         "seed": 8,
+         "turn": 74,
+         "call": "get_reference_pattern()",
+         "result": "returns one value over and over",
+         "why": null,
+         "actions": 0,
+         "changed": false,
+         "returned": "value"
+        },
+        {
+         "seed": 9,
+         "turn": 73,
+         "call": "get_reference_pattern()",
+         "result": "returns one value over and over",
+         "why": null,
+         "actions": 0,
+         "changed": false,
+         "returned": "value"
+        },
+        {
+         "seed": 10,
+         "turn": 45,
+         "call": "get_reference_pattern()",
+         "result": "returns one value over and over",
+         "why": null,
+         "actions": 0,
+         "changed": false,
+         "returned": "value"
+        }
+       ]
+      }
+     },
+     "fails_on": [
+      2
+     ]
+    },
+    "grid_region": {
+     "fixed": {},
+     "acts": false,
+     "levels": {
+      "1": {
+       "states": 5,
+       "results": {
+        "works": 5
+       },
+       "calls": [
+        {
+         "seed": 6,
+         "turn": 12,
+         "call": "grid_region(0, 0, 0, 63)",
+         "result": "works",
+         "why": null,
+         "actions": 0,
+         "changed": false,
+         "returned": "value"
+        },
+        {
+         "seed": 7,
+         "turn": 12,
+         "call": "grid_region(2, 0, 2, 63)",
+         "result": "works",
+         "why": null,
+         "actions": 0,
+         "changed": false,
+         "returned": "value"
+        },
+        {
+         "seed": 8,
+         "turn": 8,
+         "call": "grid_region(4, 0, 4, 63)",
+         "result": "works",
+         "why": null,
+         "actions": 0,
+         "changed": false,
+         "returned": "value"
+        },
+        {
+         "seed": 10,
+         "turn": 19,
+         "call": "grid_region(0, 0, 0, 63)",
+         "result": "works",
+         "why": null,
+         "actions": 0,
+         "changed": false,
+         "returned": "value"
+        },
+        {
+         "seed": 6,
+         "turn": 21,
+         "call": "grid_region(2, 0, 2, 63)",
+         "result": "works",
+         "why": null,
+         "actions": 0,
+         "changed": false,
+         "returned": "value"
+        }
+       ]
+      },
+      "2": {
+       "states": 5,
+       "results": {
+        "works": 5
+       },
+       "calls": [
+        {
+         "seed": 6,
+         "turn": 82,
+         "call": "grid_region(36, 6, 57, 25)",
+         "result": "works",
+         "why": null,
+         "actions": 0,
+         "changed": false,
+         "returned": "value"
+        },
+        {
+         "seed": 7,
+         "turn": 71,
+         "call": "grid_region(36, 36, 57, 57)",
+         "result": "works",
+         "why": null,
+         "actions": 0,
+         "changed": false,
+         "returned": "value"
+        },
+        {
+         "seed": 8,
+         "turn": 78,
+         "call": "grid_region(14, 20, 51, 41)",
+         "result": "works",
+         "why": null,
+         "actions": 0,
+         "changed": false,
+         "returned": "value"
+        },
+        {
+         "seed": 9,
+         "turn": 19,
+         "call": "grid_region(36, 6, 57, 25)",
+         "result": "works",
+         "why": null,
+         "actions": 0,
+         "changed": false,
+         "returned": "value"
+        },
+        {
+         "seed": 10,
+         "turn": 43,
+         "call": "grid_region(36, 36, 57, 57)",
+         "result": "works",
+         "why": null,
+         "actions": 0,
+         "changed": false,
+         "returned": "value"
+        }
+       ]
+      }
+     },
+     "fails_on": []
+    },
+    "obstacle_map": {
+     "fixed": {},
+     "acts": false,
+     "levels": {
+      "1": {
+       "states": 5,
+       "results": {
+        "works": 5
+       },
+       "calls": [
+        {
+         "seed": 6,
+         "turn": 0,
+         "call": "obstacle_map()",
+         "result": "works",
+         "why": null,
+         "actions": 0,
+         "changed": false,
+         "returned": "value"
+        },
+        {
+         "seed": 7,
+         "turn": 0,
+         "call": "obstacle_map()",
+         "result": "works",
+         "why": null,
+         "actions": 0,
+         "changed": false,
+         "returned": "value"
+        },
+        {
+         "seed": 8,
+         "turn": 0,
+         "call": "obstacle_map()",
+         "result": "works",
+         "why": null,
+         "actions": 0,
+         "changed": false,
+         "returned": "value"
+        },
+        {
+         "seed": 9,
+         "turn": 0,
+         "call": "obstacle_map()",
+         "result": "works",
+         "why": null,
+         "actions": 0,
+         "changed": false,
+         "returned": "value"
+        },
+        {
+         "seed": 10,
+         "turn": 0,
+         "call": "obstacle_map()",
+         "result": "works",
+         "why": null,
+         "actions": 0,
+         "changed": false,
+         "returned": "value"
+        }
+       ]
+      },
+      "2": {
+       "states": 5,
+       "results": {
+        "works": 5
+       },
+       "calls": [
+        {
+         "seed": 6,
+         "turn": 82,
+         "call": "obstacle_map()",
+         "result": "works",
+         "why": null,
+         "actions": 0,
+         "changed": false,
+         "returned": "value"
+        },
+        {
+         "seed": 7,
+         "turn": 71,
+         "call": "obstacle_map()",
+         "result": "works",
+         "why": null,
+         "actions": 0,
+         "changed": false,
+         "returned": "value"
+        },
+        {
+         "seed": 8,
+         "turn": 74,
+         "call": "obstacle_map()",
+         "result": "works",
+         "why": null,
+         "actions": 0,
+         "changed": false,
+         "returned": "value"
+        },
+        {
+         "seed": 9,
+         "turn": 19,
+         "call": "obstacle_map()",
+         "result": "works",
+         "why": null,
+         "actions": 0,
+         "changed": false,
+         "returned": "value"
+        },
+        {
+         "seed": 10,
+         "turn": 43,
+         "call": "obstacle_map()",
+         "result": "works",
+         "why": null,
+         "actions": 0,
+         "changed": false,
+         "returned": "value"
+        }
+       ]
+      }
+     },
+     "fails_on": []
+    }
+   }
+  }
+ },
+ "messages": [
+  {
+   "role": "system",
+   "content": "You improve the harness that a game-playing language model (the \"player\") uses\non Level 1 and the levels after it of an ARC-AGI-3 game. You never play. You read evidence from the\nplayer's last episodes and propose edits to its harness.\n\nHOW THE PLAYER WORKS\nEach turn the player gets a system prompt rendered from its harness, plus the\ncurrent observation, the result of its last code cell, recent actions, an ACTION RECORD (what each of its recent actions changed on\nscreen, measured from the frames; fixed, not part of the harness), KEY CHANGES ON\nTHIS LEVEL (screen regions that changed on few of the level's actions, with what\nthose actions had in common; measured from the frames; fixed, not part of the\nharness, like the line after the turn procedure that says to write in the notes\nwhat a listed change could mean) and its\nnotes. It replies with a short line of reasoning per step of the turn\nprocedure, then one Python code block, which runs in a sandbox and acts on the\ngame through action(). At most 6 actions per turn; 400 actions\nper episode.\n\nTHE HARNESS (what you may edit)\n- prompts: named texts placed in the system prompt. \"system\" (the rules) and\n  \"format\" (the reply format) are core: you may edit them but not delete them.\n  Other prompts are rendered between them in order.\n- steps: the numbered turn procedure (between 3 and 10 steps).\n  \"{cap}\" inside a step is replaced by the per-turn action cap.\n- skills: Python functions preloaded into the sandbox and documented to the\n  player by signature + docstring. A skill may call the sandbox API (including\n  action(), which counts against the player's caps) and other skills.\n\nThe sandbox API is fixed and NOT editable:\nSANDBOX API (preloaded; your code runs in a persistent Python namespace)\n- action(a, x=None, y=None) -> dict. Perform one game action. `a` is 1..7 for\n  ACTION1..ACTION7, or 0 for RESET. ACTION6 needs x (column) and y (row), both\n  in 0..63. Returns {\"action\", \"n_changed\", \"state\", \"levels_completed\",\n  \"game_over\", \"effect\"}. At most 6 actions per turn: a further call ends\n  your cell. Calling an action that is not AVAILABLE raises an error and costs\n  nothing.\n- grid() -> numpy int array (rows x cols) of colour indices, current frame.\n- objects(g=None) -> list of connected components of `g` (default: the current\n  frame), background excluded, largest first. Each is {\"id\", \"colour\",\n  \"colour_name\", \"bbox\": [r0, c0, r1, c1], \"size\", \"centroid\": [r, c]};\n  \"id\" is the same number the observation shows and changes between frames.\n- diff(a, b) -> list of (row, col, old, new) for every cell that differs.\n- status() -> dict: actions_used, actions_left, turn, turn_actions_left, state,\n  levels_completed, available_actions, resets.\n- history(n=10) -> the last n actions this episode, each {\"turn\", \"action\",\n  \"args\", \"effect\"}.\n- action_log: read-only list of this episode's action records, one dict per\n  action, oldest first: \"step\", \"action\", for a click \"x\", \"y\" and\n  \"value_at_click\" (the cell's value before the click), \"changed\",\n  \"n_changed\", \"regions\" (each {\"rows\": [r0, r1], \"cols\": [c0, c1], \"cells\",\n  \"values\": [[before, after, cells], ...]}), \"every_step_cells\" (cells\n  changed in regions that change after every action, left out of\n  \"regions\"), and \"block_before\"/\"block_after\" when a block moved. The\n  ACTION RECORD in each turn's message shows the same records.\n- notes: a string shown back to you every turn. Assign to it to keep notes.\n- COLOURS: dict colour index -> name.\n- print(...) output is shown to you next turn (truncated at 4000 chars).\n- np, math, collections, itertools, functools, heapq are preloaded. There is no\n  file, network or randomness access, and no attribute starting with \"_\".\nVariables and functions you define persist across turns.\n\nSANDBOX RULES (a skill that breaks them is rejected)\n- imports only from: collections, functools, heapq, itertools, math, numpy; no attribute starting with \"_\"; no open, exec,\n  eval, getattr, setattr, globals, randomness, time, or bare `except:`.\n- Exactly one top-level function per skill, named as the skill, with a\n  docstring. At most 80 lines.\n\nSCORE (what you are optimising)\nGoal progress, per episode, in [0, 1]. A Level-1 clear scores 1.0. Otherwise\nthe evaluator reads the game state after every action and scores the episode's\nbest state by how close it is to meeting the level's goal. How it measures\nthat is not disclosed: the analysis shows each episode's score only.\nAfter the analysis JSON comes a FRAME EVIDENCE section: what each action did\non screen (where a moving block went or, in a game played by clicks, where\neach click landed) and which other screen cells changed, measured by plain\ncode from the saved frames of the same episodes. It reports observations only.\nPAST LEVEL 1: an episode does not end at the Level-1 clear. It goes on to the\nnext level until every level is cleared, the episode's actions run out, or its\ntime runs out. The progress above is the Level-1 part; each level cleared\nafter Level 1 adds 1.0 (no partial credit inside those levels), so an episode\nthat clears Level 1 and two more levels scores 3.0. The analysis gives each\nepisode's levels completed and the action at which each level was cleared, and\nthe FRAME EVIDENCE is given per level (each level's screen is compared only\nwith itself).\nCOST per episode, in [0, 1]: the mean of tokens / 3000000, model calls /\n500 and actions / 500. GATE SCORE = progress - 0.5 * cost.\nA version plays 5 episodes. It is accepted if its mean gate score\nbeats its parent's and its worst episode's gate score is at most 0.1 below\nthe parent's worst. If the two mean progress scores are within 0.05, the\ncheaper version wins instead. So a version that needs fewer tokens or turns to\nreach the same progress is an improvement too.\n\nVALIDATION (edits that fail are dropped)\n- every skill you add, edit or merge needs a \"test\": a short Python snippet\n  that calls it and asserts something true. It runs in the sandbox on real\n  recorded game states (start, middle, late).\n- your edits are replayed against the recorded episodes; a skill that raises\n  where the old one did not, or a merge that changes behaviour, is dropped.\n- FACT-CHECK: the factual claims about the game in every edit (prompt text,\n  steps, and what a skill's code and docstring assume -- e.g. what an action\n  does, which colour or object is the player, where things are, what the goal\n  requires) are tested against the game itself. An edit containing a claim the\n  game contradicts is dropped. Claims that cannot be tested are kept and\n  flagged. Write down only what the evidence establishes.\n- SKILL NAMES: after each edit, every text of the harness (prompts, steps,\n  skill docstrings and skill code) may name only skills that exist in it.\n  Text of the form name(...) and a backticked identifier are read as skill\n  names. An edit that leaves a name that is neither a skill of the edited\n  harness nor part of the sandbox API is dropped: for example a prompt that\n  tells the player to call a skill you did not add (or whose add was\n  dropped), or a delete that leaves the old name in a prompt or step.\n- STATE CHANGE: a skill you add, edit or merge that takes actions (calls\n  action(), itself or through another skill) is run once from up to 5 real\n  states of the recorded episodes. If its actions change nothing, on screen\n  or in the game state, apart from what changes after every action, from any\n  of those states, it is dropped.\n- REPEATS: an edit that repeats one rejected earlier in this run (dropped at\n  validation, or part of a version rejected at the gate) is dropped before\n  any other check: the same skill code (names ignored), prompt or step text\n  at least 90% similar, or the same skills deleted or merged. The\n  REJECTED SINCE CURRENT PARENT section lists what failed on top of the\n  current harness.\n- PROTECTED TEXT: once a version has cleared a level in at least 3 of its\n  episodes, the prompt lines that earlier edits had written are protected. The\n  PROTECTED TEXT section lists them. You may add lines (the append edit adds\n  them without resending the prompt) and you may put \"On Level N:\" in front of\n  a protected line. An edit that removes or rewords one is dropped.\n- LEVEL 1 STAYS: an edit of a skill that the section \"SKILLS THAT DO NOT WORK\n  ON A LATER LEVEL\" names is run next to the old skill, called the way the\n  player called it, on saved Level 1 states. If it returns something else or\n  leaves another screen, it is dropped (level1_broken).\n- prompts must stay under 3000 characters each and the whole\n  system prompt under 14000; steps under 400 each.\n\nEDIT FORMAT\nReply with one JSON object and nothing else:\n{\"analysis\": \"<2-4 sentences: what is limiting the score, citing evidence>\",\n \"edits\": [<at most 4 edits>]}\nEach edit is one of:\n {\"op\":\"add\",\"target\":\"skill\",\"name\":N,\"content\":SOURCE,\"test\":CODE,\"rationale\":R}\n {\"op\":\"edit\",\"target\":\"skill\",\"name\":N,\"content\":SOURCE,\"test\":CODE,\"rationale\":R}\n {\"op\":\"delete\",\"target\":\"skill\",\"name\":N,\"rationale\":R}\n {\"op\":\"merge\",\"target\":\"skill\",\"names\":[A,B],\"name\":N,\"content\":SOURCE,\"test\":CODE,\"rationale\":R}\n {\"op\":\"add\",\"target\":\"skill\",\"from_archive\":ID,\"rationale\":R}   (restores that skill of the SKILL ARCHIVE)\n {\"op\":\"compose\",\"target\":\"skill\",\"name\":N,\"parts\":[A,B],\"content\":SOURCE,\"test\":CODE,\"rationale\":R}\n {\"op\":\"add\",\"target\":\"prompt\",\"name\":KEY,\"content\":TEXT,\"rationale\":R}\n {\"op\":\"edit\",\"target\":\"prompt\",\"name\":KEY,\"content\":FULL_NEW_TEXT,\"rationale\":R}\n {\"op\":\"delete\",\"target\":\"prompt\",\"name\":KEY,\"rationale\":R}\n {\"op\":\"append\",\"target\":\"prompt\",\"name\":KEY,\"content\":LINES,\"rationale\":R}   (adds LINES at the end of that prompt; what is there stays)\n {\"op\":\"add\",\"target\":\"step\",\"index\":I,\"content\":TEXT,\"rationale\":R}   (inserted before current step I; use n+1 to append)\n {\"op\":\"edit\",\"target\":\"step\",\"index\":I,\"content\":TEXT,\"rationale\":R}\n {\"op\":\"delete\",\"target\":\"step\",\"index\":I,\"rationale\":R}\n {\"op\":\"merge\",\"target\":\"step\",\"indices\":[I,J],\"content\":TEXT,\"rationale\":R}\nStep indices always refer to the CURRENT numbering shown below, even if an\nearlier edit in your list adds or removes a step.\n\nGUIDANCE\n- Base every edit on evidence in the analysis. Say which evidence in \"rationale\".\n- Fewer, well-aimed edits beat many: each round is judged as a whole.\n- Do not re-propose an edit that was already tried and rejected unless you\n  change it in a way that addresses why it failed.\n- Facts about this game that the evidence establishes (what an action does,\n  where things are) are fair to write down; guesses presented as facts are not.\n- A compose edit builds one skill from two or more existing or archived skills, and must call them.\n"
+  },
+  {
+   "role": "user",
+   "content": "CURRENT HARNESS v0\n\nPROMPTS\n--- prompt \"system\" (core) ---\nYou are playing an ARC-AGI-3 video game by writing Python code. You see a\ncoloured grid and act on it through a small API. Nobody tells you the rules of\nthe game: you must work them out by acting and watching what changes.\n\nYOUR TASK: complete as many levels as you can, each in as few actions as possible.\n\nTHE GRID\n- The observation is a 2D grid of colour indices. Row 0 is the top, column 0 is\n  the left. Coordinates are written (row, col).\n- Colour legend: 0=black, 1=blue, 2=red, 3=green, 4=yellow, 5=grey, 6=magenta, 7=orange, 8=cyan, 9=maroon, 10=pink, 11=lime, 12=teal, 13=brown, 14=navy, 15=white\n- Perception is done for you by plain code: you get the grid size, a colour\n  histogram, and a list of connected-component objects with their colour,\n  bounding box, size and centroid. Object ids are recomputed every step by\n  size order, so id=3 on one step is NOT necessarily the same thing as id=3 on\n  the next step. Identify objects by colour and position, not by id alone.\n\nACTIONS\n- ACTION1 .. ACTION5 are simple actions with no arguments. Their meaning is\n  game-specific and unknown to you. In many games some of them are directional.\n- ACTION6 is a click. It REQUIRES x (the column) and y (the row), both integers\n  in 0..63. Note the order: x is horizontal (column), y is vertical (row).\n- ACTION7 is another simple action with no arguments.\n- RESET (action 0) restarts the level. It is allowed and sometimes necessary\n  after a game-over, but every reset is counted against you, so do not use it to\n  explore.\n- Only the actions listed as AVAILABLE in the observation will have any effect.\n\nHOW TO PLAY WELL\n- Early on, your job is to learn the dynamics: try each available action and\n  read the result carefully to see what it did.\n- Once you know what an action does, stop re-testing it and start using it to\n  make progress.\n- If an action produces no change at all, that is information: the action may be\n  blocked, irrelevant, or need different arguments.\n- If the same thing keeps not working, change your approach instead of repeating\n  it. Repeating a no-op action is the single most common way to waste the budget.\n- Keep notes in `notes`. It is the only memory shown to you every turn, so record\n  what you have established about the dynamics and the goal, not a narration of\n  events.\n\n--- prompt \"format\" (core) ---\nREPLY FORMAT\nWork through the turn procedure briefly (a few short lines, not paragraphs),\nthen give exactly one Python code block:\n\n```python\n# your code: act with action(...), inspect with grid()/objects()/diff(),\n# print what you want to see next turn, and update `notes`\n```\n\nThe code block is the only thing that is executed. Do not write a second code\nblock. Keep it short: it is a turn, not a program.\n\n--- prompt \"strategy\" ---\nGAME DYNAMICS (ESTABLISHED):\n- Only ACTION6 (click) is available.\n- The grid contains a 3x3 grid of 6x6 blocks in the center (rows 36-57, cols 36-57).\n- 8 of these blocks are interactive and toggle between maroon (9) and cyan (8) when clicked.\n- The center block (46,46) is black (0) and NON-INTERACTIVE.\n- The goal is to match the inner 8 blocks to a reference pattern.\n- The reference pattern is displayed in the 3x3 grid of blocks on the LEFT (rows 36-57, cols 6-25).\n- STRATEGY: 1. Call `get_reference_pattern()` to get the target. 2. Call `apply_pattern(target)` to set the inner blocks. 3. Do NOT try uniform patterns (all cyan/maroon) as they cause game over. 4. Do NOT waste actions on trial-and-error; the reference is always on the left.\n\nSTEPS\n1. OBSERVE: read the observation and the result of your last cell. What changed, and what did each action you took actually do?\n2. CHECK: compare that with your notes and with what you expected. If anything contradicts your notes, say so and correct them.\n3. HYPOTHESISE: state your current best guess of what each action does and what the goal of the level is.\n4. PLAN: decide the next few actions (at most {cap}) that either test a hypothesis or make progress toward the goal.\n5. CODE: write one Python cell that takes those actions and prints what you need to see next turn. Use the skills where they help.\n6. NOTE: in the same cell, set `notes` to what you have established (dynamics, goal, where things are), not a narration of events.\n\nSKILLS\n--- skill apply_pattern ---\ndef apply_pattern(target):\n    \"\"\"Set the 8 interactive blocks to a target pattern.\n\n    Args:\n        target: A list of 8 booleans (True for cyan, False for maroon) in row-major order.\n    \"\"\"\n    g = grid()\n    rows = [38, 46, 54]\n    cols = [38, 46, 54]\n    for i in range(8):\n        r = rows[i // 3]\n        c = cols[i % 3]\n        if i == 4:\n            continue\n        current = int(g[r, c]) == 8\n        if current != target[i]:\n            action(6, x=c, y=r)\n\n--- skill check_blocks ---\ndef check_blocks(g=None):\n    \"\"\"Check the state of the 9 interactive blocks.\n\n    Returns a list of 9 booleans (True if cyan, False if maroon) for the blocks\n    in row-major order (top-left to bottom-right).\n    \"\"\"\n    g = grid() if g is None else np.asarray(g)\n    # Interactive blocks are 6x6, starting at rows 36, 44, 52 and cols 36, 44, 52.\n    # Centers are at (39,39), (39,47), (39,55), (47,39), (47,47), (47,55), (55,39), (55,47), (55,55).\n    rows = [39, 47, 55]\n    cols = [39, 47, 55]\n    states = []\n    for r in rows:\n        for c in cols:\n            states.append(int(g[r, c]) == 8) # 8 is cyan\n    return states\n\n--- skill check_group ---\ndef check_group(row_start, col_start):\n    \"\"\"Check 3x3 grid of 6x6 blocks starting at (row_start, col_start)\"\"\"\n    pattern = []\n    for i in range(3):\n        for j in range(3):\n            r = row_start + i * 8\n            c = col_start + j * 8\n            val = grid()[r + 2, c + 2]\n            pattern.append(val == 8)\n    return pattern\n\n--- skill get_block ---\ndef get_block(r, c):\n    \"\"\"Promoted from the player's own inline helper (defined in 1 episodes, called 4 times).\"\"\"\n    br = r // 6\n    bc = c // 6\n    return (br, bc)\n\n--- skill get_block_colors ---\ndef get_block_colors(grid_region):\n    \"\"\"Extract the 9 block colors from a 22x22 region (3x3 of 6x6 blocks + gaps)\"\"\"\n    blocks = []\n    for r in [0, 8, 16]:\n        for c in [0, 8, 16]:\n            block = grid_region[r:r + 6, c:c + 6]\n            colors = {}\n            for row in block:\n                for cell in row:\n                    colors[cell] = colors.get(cell, 0) + 1\n            if 5 in colors:\n                del colors[5]\n            if colors:\n                dominant = max(colors, key=colors.get)\n                blocks.append(dominant)\n            else:\n                blocks.append(5)\n    return blocks\n\n--- skill get_reference_pattern ---\ndef get_reference_pattern():\n    \"\"\"Extract the target pattern from the left-side reference blocks.\n\n    The game displays a reference pattern in the 3x3 grid of blocks on the left\n    (rows 36-57, cols 6-25). This skill reads the state of those 8 interactive\n    blocks (excluding the center) and returns a list of 8 booleans (True for cyan,\n    False for maroon) in row-major order. The goal is to match the inner blocks\n    to this pattern.\n    \"\"\"\n    g = grid()\n    rows = [38, 46, 54]\n    cols = [6, 14, 22]\n    states = []\n    for r in rows:\n        for c in cols:\n            if r == 46 and c == 14:\n                continue\n            states.append(int(g[r, c]) == 8)\n    return states\n\n--- skill grid_region ---\ndef grid_region(row0, col0, row1, col1, g=None):\n    \"\"\"Raw colour indices of a rectangle, as text (one hex digit per cell).\n\n    Use it to zoom in when objects() is too coarse. At most 1024 cells.\n    \"\"\"\n    g = grid() if g is None else np.asarray(g)\n    h, w = g.shape\n    r0, c0 = max(0, int(row0)), max(0, int(col0))\n    r1, c1 = min(h - 1, int(row1)), min(w - 1, int(col1))\n    if r1 < r0 or c1 < c0:\n        return \"empty range (need row0<=row1 and col0<=col1)\"\n    if (r1 - r0 + 1) * (c1 - c0 + 1) > 1024:\n        return \"region too large; ask for at most 1024 cells\"\n    lines = [\"     \" + \"\".join(str(c % 10) for c in range(c0, c1 + 1))]\n    for r in range(r0, r1 + 1):\n        lines.append(f\"r{r:>3} \" + \"\".join(format(int(v), \"x\") for v in g[r, c0:c1 + 1]))\n    return \"\\n\".join(lines)\n\n--- skill obstacle_map ---\ndef obstacle_map(g=None):\n    \"\"\"Classify each colour as wall-like or item-like from how its cells clump.\n\n    Wall-like = at least 20 cells and on average 8+ cells per component.\n    Returns {\"colours\": {colour: {\"cells\", \"components\", \"largest\", \"verdict\"}},\n             \"border\": [colours touching the grid border]}.\n    \"\"\"\n    g = grid() if g is None else np.asarray(g)\n    stats = {}\n    for o in objects(g):\n        e = stats.setdefault(o[\"colour\"], {\"cells\": 0, \"components\": 0, \"largest\": 0})\n        e[\"cells\"] += o[\"size\"]\n        e[\"components\"] += 1\n        e[\"largest\"] = max(e[\"largest\"], o[\"size\"])\n    for e in stats.values():\n        ratio = e[\"cells\"] / max(e[\"components\"], 1)\n        e[\"verdict\"] = \"wall-like\" if e[\"cells\"] >= 20 and ratio >= 8 else \"item-like\"\n    border = []\n    for colour in stats:\n        m = g == colour\n        if m[0, :].any() or m[-1, :].any() or m[:, 0].any() or m[:, -1].any():\n            border.append(colour)\n    return {\"colours\": stats, \"border\": sorted(border)}\n\nANALYSIS OF v0's EPISODES (JSON)\n{\n \"version\": \"v0\",\n \"summary\": {\n  \"score_mean\": 1.0,\n  \"score_worst\": 1.0,\n  \"score_std\": 0.0,\n  \"cost_mean\": 0.282,\n  \"gate_mean\": 0.859,\n  \"gate_worst\": 0.8407,\n  \"clear_rate\": 1.0,\n  \"avg_steps\": 73.4,\n  \"avg_steps_to_clear\": 70.0,\n  \"tokens_mean\": 1143172.6,\n  \"llm_calls_mean\": 159.0,\n  \"level1_score_mean\": 1.0,\n  \"levels_completed_mean\": 1.0,\n  \"highest_level_max\": 2,\n  \"game_won\": 0\n },\n \"goal_parts\": {},\n \"episodes\": [\n  {\n   \"episode\": 6,\n   \"seed\": 6,\n   \"score\": 1.0,\n   \"cost\": 0.3187,\n   \"gate_score\": 0.8407,\n   \"tokens\": 1182258,\n   \"llm_calls\": 171,\n   \"solved\": true,\n   \"steps_to_clear\": 108,\n   \"end_reason\": \"budget_wall_clock\",\n   \"actions_used\": 110,\n   \"turns\": 171,\n   \"turns_with_no_action\": 127,\n   \"cell_errors\": 4,\n   \"parse_failures\": 0,\n   \"action_counts\": {\n    \"ACTION6\": 110\n   },\n   \"action_sequence\": \"A6x110\",\n   \"level1_score\": 1.0,\n   \"levels_after_level1\": 0,\n   \"levels_completed\": 1,\n   \"highest_level\": 2,\n   \"level_clears\": [\n    {\n     \"level\": 1,\n     \"step\": 108\n    }\n   ],\n   \"level_changes\": [\n    \"step 108: Level 1 cleared, Level 2 started\"\n   ],\n   \"per_level\": {\n    \"1\": {\n     \"actions\": 108,\n     \"turns\": 82,\n     \"tokens\": 562864,\n     \"game_overs\": 0,\n     \"resets\": 0\n    },\n    \"2\": {\n     \"actions\": 2,\n     \"turns\": 89,\n     \"tokens\": 619394,\n     \"game_overs\": 0,\n     \"resets\": 0\n    }\n   },\n   \"final_notes\": \"Level 2: 5x3 grid at rows 14-51, cols 20-41. Need to find reference pattern. Center blocks (1,1) and (3,1) have special content.\"\n  },\n  {\n   \"episode\": 7,\n   \"seed\": 7,\n   \"score\": 1.0,\n   \"cost\": 0.3088,\n   \"gate_score\": 0.8456,\n   \"tokens\": 1273341,\n   \"llm_calls\": 185,\n   \"solved\": true,\n   \"steps_to_clear\": 65,\n   \"end_reason\": \"budget_wall_clock\",\n   \"actions_used\": 66,\n   \"turns\": 185,\n   \"turns_with_no_action\": 154,\n   \"cell_errors\": 17,\n   \"parse_failures\": 0,\n   \"action_counts\": {\n    \"ACTION6\": 66\n   },\n   \"action_sequence\": \"A6x66\",\n   \"level1_score\": 1.0,\n   \"levels_after_level1\": 0,\n   \"levels_completed\": 1,\n   \"highest_level\": 2,\n   \"level_clears\": [\n    {\n     \"level\": 1,\n     \"step\": 65\n    }\n   ],\n   \"level_changes\": [\n    \"step 65: Level 1 cleared, Level 2 started\"\n   ],\n   \"per_level\": {\n    \"1\": {\n     \"actions\": 65,\n     \"turns\": 71,\n     \"tokens\": 471091,\n     \"game_overs\": 0,\n     \"resets\": 0\n    },\n    \"2\": {\n     \"actions\": 1,\n     \"turns\": 114,\n     \"tokens\": 802250,\n     \"game_overs\": 0,\n     \"resets\": 0\n    }\n   },\n   \"final_notes\": \"Level 2: 5x3 grid. Need to match main grid to reference. Reference pattern extracted, checking current state.\"\n  },\n  {\n   \"episode\": 8,\n   \"seed\": 8,\n   \"score\": 1.0,\n   \"cost\": 0.2918,\n   \"gate_score\": 0.8541,\n   \"tokens\": 1113953,\n   \"llm_calls\": 147,\n   \"solved\": true,\n   \"steps_to_clear\": 95,\n   \"end_reason\": \"budget_wall_clock\",\n   \"actions_used\": 105,\n   \"turns\": 147,\n   \"turns_with_no_action\": 105,\n   \"cell_errors\": 7,\n   \"parse_failures\": 0,\n   \"action_counts\": {\n    \"ACTION6\": 105\n   },\n   \"action_sequence\": \"A6x105\",\n   \"level1_score\": 1.0,\n   \"levels_after_level1\": 0,\n   \"levels_completed\": 1,\n   \"highest_level\": 2,\n   \"level_clears\": [\n    {\n     \"level\": 1,\n     \"step\": 95\n    }\n   ],\n   \"level_changes\": [\n    \"step 95: Level 1 cleared, Level 2 started\"\n   ],\n   \"per_level\": {\n    \"1\": {\n     \"actions\": 95,\n     \"turns\": 74,\n     \"tokens\": 541398,\n     \"game_overs\": 1,\n     \"resets\": 0\n    },\n    \"2\": {\n     \"actions\": 10,\n     \"turns\": 73,\n     \"tokens\": 572555,\n     \"game_overs\": 0,\n     \"resets\": 0\n    }\n   },\n   \"final_notes\": \"Level 2: 5x3 grid at rows 14,22,30,38,46 and cols 20,28,36. Need to find reference pattern. Checking all sides for reference.\"\n  },\n  {\n   \"episode\": 9,\n   \"seed\": 9,\n   \"score\": 1.0,\n   \"cost\": 0.2379,\n   \"gate_score\": 0.881,\n   \"tokens\": 1060861,\n   \"llm_calls\": 139,\n   \"solved\": true,\n   \"steps_to_clear\": 40,\n   \"end_reason\": \"budget_wall_clock\",\n   \"actions_used\": 41,\n   \"turns\": 139,\n   \"turns_with_no_action\": 125,\n   \"cell_errors\": 3,\n   \"parse_failures\": 0,\n   \"action_counts\": {\n    \"ACTION6\": 41\n   },\n   \"action_sequence\": \"A6x41\",\n   \"level1_score\": 1.0,\n   \"levels_after_level1\": 0,\n   \"levels_completed\": 1,\n   \"highest_level\": 2,\n   \"level_clears\": [\n    {\n     \"level\": 1,\n     \"step\": 40\n    }\n   ],\n   \"level_changes\": [\n    \"step 40: Level 1 cleared, Level 2 started\"\n   ],\n   \"per_level\": {\n    \"1\": {\n     \"actions\": 40,\n     \"turns\": 19,\n     \"tokens\": 119736,\n     \"game_overs\": 0,\n     \"resets\": 0\n    },\n    \"2\": {\n     \"actions\": 1,\n     \"turns\": 120,\n     \"tokens\": 941125,\n     \"game_overs\": 0,\n     \"resets\": 0\n    }\n   },\n   \"final_notes\": \"Level 2: 5x3 grid at rows 14-51, cols 20-41. Need to find reference pattern. Top-right has maroon/teal blocks. Bottom has teal line (progress?). Left side is all yellow.\"\n  },\n  {\n   \"episode\": 10,\n   \"seed\": 10,\n   \"score\": 1.0,\n   \"cost\": 0.2526,\n   \"gate_score\": 0.8737,\n   \"tokens\": 1085450,\n   \"llm_calls\": 153,\n   \"solved\": true,\n   \"steps_to_clear\": 42,\n   \"end_reason\": \"budget_wall_clock\",\n   \"actions_used\": 45,\n   \"turns\": 153,\n   \"turns_with_no_action\": 125,\n   \"cell_errors\": 3,\n   \"parse_failures\": 0,\n   \"action_counts\": {\n    \"ACTION6\": 45\n   },\n   \"action_sequence\": \"A6x45\",\n   \"level1_score\": 1.0,\n   \"levels_after_level1\": 0,\n   \"levels_completed\": 1,\n   \"highest_level\": 2,\n   \"level_clears\": [\n    {\n     \"level\": 1,\n     \"step\": 42\n    }\n   ],\n   \"level_changes\": [\n    \"step 42: Level 1 cleared, Level 2 started\"\n   ],\n   \"per_level\": {\n    \"1\": {\n     \"actions\": 42,\n     \"turns\": 43,\n     \"tokens\": 297027,\n     \"game_overs\": 0,\n     \"resets\": 0\n    },\n    \"2\": {\n     \"actions\": 3,\n     \"turns\": 110,\n     \"tokens\": 788423,\n     \"game_overs\": 0,\n     \"resets\": 0\n    }\n   },\n   \"final_notes\": \"Level 2: 5x3 grid at rows 14,22,30,38,46 × cols 20,28,36. Need to find reference pattern location. Middle column has complex patterns at rows 22,38.\"\n  }\n ],\n \"skill_stats\": {\n  \"apply_pattern\": {\n   \"calls\": 77,\n   \"errors\": 0,\n   \"episodes_used\": 5,\n   \"last_error\": null,\n   \"times_redefined_by_player\": 0,\n   \"lifetime_episodes\": 0,\n   \"lifetime_calls\": 0\n  },\n  \"check_blocks\": {\n   \"calls\": 379,\n   \"errors\": 0,\n   \"episodes_used\": 5,\n   \"last_error\": null,\n   \"times_redefined_by_player\": 0,\n   \"lifetime_episodes\": 0,\n   \"lifetime_calls\": 0\n  },\n  \"check_group\": {\n   \"calls\": 111,\n   \"errors\": 0,\n   \"episodes_used\": 5,\n   \"last_error\": null,\n   \"times_redefined_by_player\": 0,\n   \"lifetime_episodes\": 0,\n   \"lifetime_calls\": 0\n  },\n  \"get_block\": {\n   \"calls\": 249,\n   \"errors\": 0,\n   \"episodes_used\": 5,\n   \"last_error\": null,\n   \"times_redefined_by_player\": 0,\n   \"lifetime_episodes\": 0,\n   \"lifetime_calls\": 0\n  },\n  \"get_block_colors\": {\n   \"calls\": 0,\n   \"errors\": 0,\n   \"episodes_used\": 0,\n   \"last_error\": null,\n   \"times_redefined_by_player\": 0,\n   \"lifetime_episodes\": 0,\n   \"lifetime_calls\": 0\n  },\n  \"get_reference_pattern\": {\n   \"calls\": 325,\n   \"errors\": 0,\n   \"episodes_used\": 5,\n   \"last_error\": null,\n   \"times_redefined_by_player\": 0,\n   \"lifetime_episodes\": 0,\n   \"lifetime_calls\": 0\n  },\n  \"grid_region\": {\n   \"calls\": 337,\n   \"errors\": 0,\n   \"episodes_used\": 5,\n   \"last_error\": null,\n   \"times_redefined_by_player\": 0,\n   \"lifetime_episodes\": 0,\n   \"lifetime_calls\": 0\n  },\n  \"obstacle_map\": {\n   \"calls\": 0,\n   \"errors\": 0,\n   \"episodes_used\": 0,\n   \"last_error\": null,\n   \"times_redefined_by_player\": 0,\n   \"lifetime_episodes\": 0,\n   \"lifetime_calls\": 0\n  }\n },\n \"inline_helpers\": [\n  {\n   \"name\": \"get_block_center_color\",\n   \"other_names\": [],\n   \"episodes_defined\": 1,\n   \"turns_defined\": 1,\n   \"calls\": 1,\n   \"n_lines\": 6,\n   \"source\": \"def get_block_center_color(g, row_idx, col_idx):\\n    r_start = 14 + row_idx * 8\\n    c_start = 20 + col_idx * 8\\n    center_r = r_start + 3\\n    center_c = c_start + 3\\n    return g[center_r, center_c]\"\n  },\n  {\n   \"name\": \"get_block_state\",\n   \"other_names\": [],\n   \"episodes_defined\": 1,\n   \"turns_defined\": 1,\n   \"calls\": 1,\n   \"n_lines\": 12,\n   \"source\": \"def get_block_state(r_start, c_start, rows=5, cols=3):\\n    \\\"\\\"\\\"Get state of a grid of blocks. True=teal(12), False=maroon(9)\\\"\\\"\\\"\\n    state = []\\n    for r in range(rows):\\n        for c in range(cols):\\n            row = r_start + r * 8\\n            col = c_start + c * 8\\n            center_r = row + 3\\n            center_c = col + 3\\n            val = g[center_r, center_c]\\n            state.append(val == 12)\\n    return state\"\n  }\n ],\n \"action_effects\": {\n  \"ACTION6\": {\n   \"n\": 367,\n   \"effects\": [\n    {\n     \"effect\": \"no change\",\n     \"share\": 0.55\n    },\n    {\n     \"effect\": \"other change\",\n     \"share\": 0.43\n    },\n    {\n     \"effect\": \"level change\",\n     \"share\": 0.01\n    }\n   ]\n  }\n },\n \"common_errors\": [\n  {\n   \"error\": \"IndexError: index 65 is out of bounds for axis 1 with size 64\",\n   \"count\": 10\n  },\n  {\n   \"error\": \"SandboxViolation: SyntaxError: invalid syntax\",\n   \"count\": 7\n  },\n  {\n   \"error\": \"IndexError: index 64 is out of bounds for axis 1 with size 64\",\n   \"count\": 4\n  },\n  {\n   \"error\": \"IndexError: list index out of range\",\n   \"count\": 2\n  },\n  {\n   \"error\": \"AttributeError: 'tuple' object has no attribute 'tolist'\",\n   \"count\": 2\n  },\n  {\n   \"error\": \"ValueError: too many values to unpack (expected 2)\",\n   \"count\": 1\n  },\n  {\n   \"error\": \"ValueError: The truth value of an array with more than one element is ambiguous. Use a.any() or a.all()\",\n   \"count\": 1\n  },\n  {\n   \"error\": \"TypeError: must be str, not int\",\n   \"count\": 1\n  }\n ],\n \"excerpts\": {\n  \"best_episode\": [\n   {\n    \"turn\": 151,\n    \"reply\": \"Let me analyze the current state. I'm on Level 2 with a 5x3 grid of blocks. I need to find the reference pattern and match it. Let me first check the current state of the blocks and look for a reference pattern.\\n\\n```python\\n# Check current state of the 5x3 grid and look for reference patterns\\ng = grid()\\n\\n# The 5x3 grid is at rows 14,22,30,38,46 × cols 20,28,36\\n# Let me check each block's color\\nprint(\\\"Current 5x3 grid state:\\\")\\nfor r in [14, 22, 30, 38, 46]:\\n    for c in [20, 28, 36]:\\n        color = g[r, c]\\n        print(f\\\"  ({r},{c}): {color} ({COLOURS[color]})\\\")\\n\\n# Look for reference pattern - check left side (cols 0-19) and right side (cols 42-63)\\n# Also check top and bottom areas\\nprint(\\\"\\\\nLeft side scan (cols 0-19):\\\")\\nfor r in range(0, 64, 2):\\n    for c in range(0, 20, 2):\\n        if g[r, c] not in [4, 0]:  # not yellow or black\\n            print(f\\\"  ({r},{c}): {g[r,c]} ({COLOURS[g[r,c]]})\\\")\\n\\nprint(\\\"\\\\nRight side scan (cols 42-63):\\\")\\nfor r in range(0, 64, 2):\\n    for c in range(42, 64, 2):\\n        if g[r, c] not in [4, 0]:\\n            print(f\\\"  ({r},{c}): {g[r,c]} ({COLOURS[g[r,c]]})\\\")\\n\\nprint(\\\"\\\\nTop area scan (rows 0-13):\\\")\\nfor r in range(0, 14, 2):\\n    for c in range(0, 64, 2):\\n        if g[r, c] not in [4, 0]:\\n            print(f\\\"  ({r},{c}): {g[r,c]} ({COLOURS[g[r,c]]})\\\")\\n\\nprint(\\\"\\\\nBottom area scan (rows 52-63):\\\")\\nfor r in range(52, 64, 2):\\n    for c in range(0, 64, 2):\\n   \",\n    \"actions\": [],\n    \"error\": null,\n    \"stdout\": \"Current 5x3 grid state:\\n  (14,20): 12 (teal)\\n  (14,28): 9 (maroon)\\n  (14,36): 9 (maroon)\\n  (22,20): 9 (maroon)\\n  (22,28): 0 (black)\\n  (22,36): 9 (maroon)\\n  (30,20): 9 (maroon)\\n  (30,28): 9 (maroon)\\n  (30,36): 9 (maroon)\\n  (38,20): 9 (maroon)\\n  (38,28): 0 (black)\\n  (38,36): 9 (maroon)\\n  (46,20): 9 (maroon)\\n  (46,28): 9 (maroon)\\n  (46,36): 9 (maroon)\\n\\nLeft side scan (cols 0-19):\\n\\nRight side scan (co\"\n   },\n   {\n    \"turn\": 152,\n    \"reply\": \"Let me analyze the current state. I'm on Level 2 with a 5x3 grid of blocks. I need to find the reference pattern and match it. Let me use the skills to check the current state and find the reference.\\n\\n```python\\n# Check current state of the 5x3 grid and look for reference pattern\\ng = grid()\\n\\n# The 5x3 grid is at rows 14,22,30,38,46 × cols 20,28,36\\n# Let me check each block's color\\nprint(\\\"Current 5x3 grid state:\\\")\\nfor r in [14, 22, 30, 38, 46]:\\n    for c in [20, 28, 36]:\\n        val = g[r, c]\\n        print(f\\\"  ({r},{c}): {val} ({COLOURS.get(val, '?')})\\\")\\n\\n# Look for reference pattern - check left side (cols 0-19) and right side (cols 42-63)\\n# Also check top and bottom areas\\nprint(\\\"\\\\nLeft side scan (cols 0-19):\\\")\\nfor r in range(0, 64, 2):\\n    for c in range(0, 20, 2):\\n        val = g[r, c]\\n        if val not in [4, 0]:  # not yellow or black\\n            print(f\\\"  ({r},{c}): {val} ({COLOURS.get(val, '?')})\\\")\\n\\nprint(\\\"\\\\nRight side scan (cols 42-63):\\\")\\nfor r in range(0, 64, 2):\\n    for c in range(42, 64, 2):\\n        val = g[r, c]\\n        if val not in [4, 0]:\\n            print(f\\\"  ({r},{c}): {val} ({COLOURS.get(val, '?')})\\\")\\n\\n# Check top area\\nprint(\\\"\\\\nTop area scan (rows 0-13):\\\")\\nfor r in range(0, 14, 2):\\n    for c in range(0, 64, 2):\\n        val = g[r, c]\\n        if val not in [4, 0]:\\n            print(f\\\"  ({r},{c}): {val} ({COLOURS.get(val, '?')})\\\")\\n\\n# Check bottom area\\nprint(\\\"\\\\nBot\",\n    \"actions\": [],\n    \"error\": null,\n    \"stdout\": \"Current 5x3 grid state:\\n  (14,20): 12 (teal)\\n  (14,28): 9 (maroon)\\n  (14,36): 9 (maroon)\\n  (22,20): 9 (maroon)\\n  (22,28): 0 (black)\\n  (22,36): 9 (maroon)\\n  (30,20): 9 (maroon)\\n  (30,28): 9 (maroon)\\n  (30,36): 9 (maroon)\\n  (38,20): 9 (maroon)\\n  (38,28): 0 (black)\\n  (38,36): 9 (maroon)\\n  (46,20): 9 (maroon)\\n  (46,28): 9 (maroon)\\n  (46,36): 9 (maroon)\\n\\nLeft side scan (cols 0-19):\\n\\nRight side scan (co\"\n   }\n  ],\n  \"worst_episode\": [\n   {\n    \"turn\": 169,\n    \"reply\": \"Let me analyze the current state of Level 2. I can see a 5x3 grid of blocks at rows 14-51, cols 20-41. The center blocks at (1,1) and (3,1) have special content (red/black/teal patterns). I need to find the reference pattern and match the interactive blocks.\\n\\nLet me first check the current state of all blocks and look for reference patterns in other areas of the grid.\\n\\n```python\\n# Check current state of the 5x3 grid\\ng = grid()\\n\\n# The 5x3 grid is at rows 14-51, cols 20-41\\n# Each block is 6x6, with gaps between them\\n# Block positions (row_start, col_start):\\n# Row 0: (14,20), (14,28), (14,36)\\n# Row 1: (22,20), (22,28), (22,36)\\n# Row 2: (30,20), (30,28), (30,36)\\n# Row 3: (38,20), (38,28), (38,36)\\n# Row 4: (46,20), (46,28), (46,36)\\n\\nblock_positions = []\\nfor r in range(5):\\n    for c in range(3):\\n        row_start = 14 + r * 8\\n        col_start = 20 + c * 8\\n        block_positions.append((row_start, col_start))\\n\\nprint(\\\"Current 5x3 block states:\\\")\\nfor r in range(5):\\n    row_states = []\\n    for c in range(3):\\n        row_start = 14 + r * 8\\n        col_start = 20 + c * 8\\n        # Get the center of the block\\n        center_r = row_start + 3\\n        center_c = col_start + 3\\n        row_states.append(g[center_r, center_c])\\n    print(f\\\"  Row {r}: {row_states}\\\")\\n\\n# Check if there's a reference pattern somewhere\\n# Look at the left side (cols 0-19) and other areas\\nprint(\\\"\\\\nChecking for referen\",\n    \"actions\": [],\n    \"error\": null,\n    \"stdout\": \"Current 5x3 block states:\\n  Row 0: [np.int16(12), np.int16(9), np.int16(9)]\\n  Row 1: [np.int16(9), np.int16(12), np.int16(9)]\\n  Row 2: [np.int16(9), np.int16(9), np.int16(9)]\\n  Row 3: [np.int16(9), np.int16(12), np.int16(9)]\\n  Row 4: [np.int16(9), np.int16(9), np.int16(9)]\\n\\nChecking for reference patterns...\\nLeft region (rows 14-51, cols 0-19) unique colors: {np.int16(4)}\\nTop region unique colors:\"\n   },\n   {\n    \"turn\": 170,\n    \"reply\": \"Let me analyze the current state of Level 2. I can see a 5x3 grid of blocks at rows 14-51, cols 20-41. The center blocks at (1,1) and (3,1) have special content (red/black/teal patterns). I need to find the reference pattern and match the interactive blocks.\\n\\nLet me first check the current state of all blocks and look for reference patterns in other areas of the grid.\\n\\n```python\\n# Check current state of the 5x3 grid\\ng = grid()\\n\\n# The 5x3 grid is at rows 14-51, cols 20-41\\n# Each block is 6x6, with gaps between them\\n# Block positions (row_start, col_start):\\n# Row 0: (14,20), (14,28), (14,36)\\n# Row 1: (22,20), (22,28), (22,36)\\n# Row 2: (30,20), (30,28), (30,36)\\n# Row 3: (38,20), (38,28), (38,36)\\n# Row 4: (46,20), (46,28), (46,36)\\n\\nblock_positions = []\\nfor r in range(5):\\n    for c in range(3):\\n        row_start = 14 + r * 8\\n        col_start = 20 + c * 8\\n        block_positions.append((row_start, col_start))\\n\\nprint(\\\"Current 5x3 block states:\\\")\\nfor r in range(5):\\n    row_states = []\\n    for c in range(3):\\n        row_start = 14 + r * 8\\n        col_start = 20 + c * 8\\n        # Get the center of the block\\n        center_r = row_start + 3\\n        center_c = col_start + 3\\n        row_states.append(g[center_r, center_c])\\n    print(f\\\"  Row {r}: {row_states}\\\")\\n\\n# Check if there's a reference pattern somewhere\\n# Look at the left side (cols 0-19) and other areas\\nprint(\\\"\\\\nChecking for referen\",\n    \"actions\": [],\n    \"error\": null,\n    \"stdout\": \"Current 5x3 block states:\\n  Row 0: [np.int16(12), np.int16(9), np.int16(9)]\\n  Row 1: [np.int16(9), np.int16(12), np.int16(9)]\\n  Row 2: [np.int16(9), np.int16(9), np.int16(9)]\\n  Row 3: [np.int16(9), np.int16(12), np.int16(9)]\\n  Row 4: [np.int16(9), np.int16(9), np.int16(9)]\\n\\nChecking for reference patterns...\\nLeft region (rows 14-51, cols 0-19) unique colors: {np.int16(4)}\\nTop region unique colors:\"\n   }\n  ]\n },\n \"history\": [\n  {\n   \"version\": \"v0\",\n   \"parent\": null,\n   \"round\": 0,\n   \"score_mean\": 1.0,\n   \"score_worst\": 1.0,\n   \"cost_mean\": 0.282,\n   \"gate_mean\": 0.859,\n   \"clear_rate\": 1.0,\n   \"decision\": \"baseline\",\n   \"gate_reason\": null,\n   \"edits\": [],\n   \"dropped_at_validate\": []\n  }\n ],\n \"recent_rejected_children\": []\n}\n\nFRAME EVIDENCE for v0, Level 1 (5 episodes, 346 steps). Measured by plain code from the saved frames, by comparing each frame with the one before it. Positions are (row, col); row 0 is the top.\nNo single block moves when the player acts (the actions are clicks). Part A reports each action and, for a click, where it landed: (row, col) = (y, x) of the click.\n\nA. ACTIONS AND WHERE THEY LANDED\n- seed 6: 107 steps: 107 clicks (27 changed the screen, 80 changed nothing) on 46 distinct cells; level cleared at step 108\n    clicks in order: (38,38) > (46,38) > (54,46) > (46,54) > (54,46) > (54,54) > (46,46) > (33,33) > (33,59) > (59,33) > (59,59) > (32,46) > (46,32) > (32,32) > (61,32) > (32,61) > (61,61) > (46,46) > (32,46) > (61,46) > (46,32) > (46,61) > (63,25) > (63,57) > (46,54) > (54,46) > (46,54) > (54,38) > (46,54) > (54,38) > (46,46) > (34,34) > (34,58) > (63,19) > (63,51) > (46,54) > (54,46) > (46,46) > (32,46) > (61,46) > ... (67 more positions; last (54,38))\n    clicked most: (46,54) x10, (34,34) x10, (54,46) x9, (46,46) x7, (32,46) x6, (46,32) x5\n- seed 7: 64 steps: 64 clicks (31 changed the screen, 33 changed nothing) on 30 distinct cells; level cleared at step 65\n    clicks in order: (38,38) > (46,38) > (54,46) > (46,54) > (54,46) > (54,54) > (46,46) > (34,34) > (56,60) > (32,46) > (46,32) > (63,25) > (63,57) > (32,32) > (61,61) > (32,61) > (61,32) > (46,54) > (54,46) > (46,54) > (54,46) > (46,54) > (54,46) > (54,46) > (54,46) > (46,54) > (54,46) > (46,54) > (54,46) > (46,54) > (54,46) > (34,34) > (46,46) > (33,33) > (59,59) > (32,46) > (46,32) > (61,46) > (46,61) > (46,54) > ... (24 more positions; last (54,46))\n    clicked most: (54,46) x14, (46,54) x11, (46,46) x3, (32,46) x3, (46,32) x3, (54,54) x2\n- seed 8: 95 steps: 94 clicks (47 changed the screen, 47 changed nothing) on 32 distinct cells; other steps: LEVEL RESTART (by the harness, after game over) x1; level cleared at step 95\n    clicks in order: (38,38) > (46,38) > (54,46) > (46,54) > (54,46) > (54,54) > (46,46) > (46,46) > (34,34) > (34,59) > (59,34) > (59,59) > (63,25) > (63,57) > (34,34) > (46,32) > (46,61) > (34,34) > (34,58) > (58,34) > (58,58) > (35,35) > (59,35) > (35,59) > (59,59) > (32,32) > (61,32) > (32,61) > (61,61) > (63,25) > (63,57) > (34,34) > (34,58) > (58,34) > (58,58) > (46,54) > (54,46) > (54,46) > (46,54) > (46,54) > ... (54 more positions; last (54,38))\n    clicked most: (54,46) x16, (46,54) x14, (54,54) x7, (46,46) x6, (34,34) x6, (38,38) x3\n- seed 9: 39 steps: 39 clicks (17 changed the screen, 22 changed nothing) on 21 distinct cells; level cleared at step 40\n    clicks in order: (38,38) > (46,38) > (54,46) > (46,46) > (34,34) > (34,58) > (58,34) > (58,58) > (32,46) > (46,32) > (61,46) > (46,61) > (63,28) > (63,10) > (63,50) > (34,34) > (34,58) > (58,34) > (58,58) > (32,46) > (63,28) > (63,62) > (63,62) > (63,63) > (46,46) > (38,54) > (46,38) > (54,38) > (54,46) > (54,54) > (38,54) > (46,38) > (54,38) > (54,46) > (54,46) > (38,54) > (46,54) > (38,54) > (54,38)\n    clicked most: (54,46) x4, (38,54) x4, (46,38) x3, (54,38) x3, (46,46) x2, (34,34) x2\n- seed 10: 41 steps: 41 clicks (31 changed the screen, 10 changed nothing) on 11 distinct cells; level cleared at step 42\n    clicks in order: (38,38) > (46,38) > (54,46) > (46,46) > (32,32) > (46,54) > (54,46) > (54,54) > (46,54) > (54,54) > (54,54) > (54,46) > (46,54) > (54,46) > (46,54) > (54,46) > (46,46) > (46,54) > (54,46) > (46,46) > (32,32) > (46,54) > (54,46) > (59,59) > (46,54) > (54,38) > (46,54) > (54,38) > (54,46) > (54,38) > (54,46) > (54,54) > (54,38) > (46,54) > (54,46) > (54,54) > (32,32) > (59,32) > (32,59) > (59,59) > ... (1 more positions; last (54,38))\n    clicked most: (54,46) x10, (46,54) x9, (54,54) x5, (54,38) x5, (46,46) x3, (32,32) x3\n- all episodes, times each cell was clicked (of which changed the screen; median cells changed per click): (54,46) 53 (53; 38), (46,54) 45 (45; 38), (46,46) 21 (0; 0), (34,34) 20 (0; 0), (54,54) 16 (16; 38), (54,38) 15 (15; 38), (32,46) 12 (0; 0), (46,32) 11 (0; 0), (59,59) 10 (0; 0), (34,58) 9 (0; 0), (46,61) 9 (0; 0), (46,38) 8 (8; 38), (61,46) 8 (0; 0), (38,38) 7 (7; 38), (38,54) 7 (7; 38), (58,34) 7 (0; 0), (58,58) 7 (0; 0), (32,32) 6 (0; 0), (34,59) 5 (0; 0), (59,34) 5 (0; 0), (63,25) 4 (0; 0), (63,57) 4 (0; 0), (32,61) 3 (0; 0), (61,32) 3 (0; 0), (61,61) 3 (0; 0), (4,6) 2 (0; 0), (33,33) 2 (0; 0), (63,28) 2 (0; 0), (63,35) 2 (0; 0), (63,50) 2 (0; 0)\n    ... 36 more cells\n\nB. ON-SCREEN CHANGES (every changed cell; there is no block to set apart)\n- regular: rows 63-63, cols 0-63 changed on 154 of 154 steps that changed anything (100%); usually 2 cells at a time\n- rare: 157 change(s) in 7 region(s):\n    R1: rows 36-41, cols 36-41: changed on 7 step(s)\n    R2: rows 36-41, cols 52-57: changed on 8 step(s)\n    R3: rows 44-49, cols 36-41: changed on 9 step(s)\n    R4: rows 44-49, cols 52-57: changed on 47 step(s)\n    R5: rows 52-57, cols 36-41: changed on 16 step(s)\n    R6: rows 52-57, cols 44-49: changed on 54 step(s)\n    R7: rows 52-57, cols 52-57: changed on 16 step(s)\n    R1 seed 6 step 1: after ACTION6 at (38,38); 36 cells changed; values before 999999/999999/999999/999999/999999/999999 after 888888/888888/888888/888888/888888/888888\n    R3 seed 6 step 2: after ACTION6 at (46,38); 36 cells changed; values before 999999/999999/999999/999999/999999/999999 after 888888/888888/888888/888888/888888/888888\n    R6 seed 6 step 3: after ACTION6 at (54,46); 36 cells changed; values before 999999/999999/999999/999999/999999/999999 after 888888/888888/888888/888888/888888/888888\n    R4 seed 6 step 4: after ACTION6 at (46,54); 36 cells changed; values before 999999/999999/999999/999999/999999/999999 after 888888/888888/888888/888888/888888/888888\n    R6 seed 6 step 5: after ACTION6 at (54,46); 36 cells changed; values before 888888/888888/888888/888888/888888/888888 after 999999/999999/999999/999999/999999/999999\n    R7 seed 6 step 6: after ACTION6 at (54,54); 36 cells changed; values before 999999/999999/999999/999999/999999/999999 after 888888/888888/888888/888888/888888/888888\n    R4 seed 6 step 25: after ACTION6 at (46,54); 36 cells changed; values before 888888/888888/888888/888888/888888/888888 after 999999/999999/999999/999999/999999/999999\n    R6 seed 6 step 26: after ACTION6 at (54,46); 36 cells changed; values before 999999/999999/999999/999999/999999/999999 after 888888/888888/888888/888888/888888/888888\n    R4 seed 6 step 27: after ACTION6 at (46,54); 36 cells changed; values before 999999/999999/999999/999999/999999/999999 after 888888/888888/888888/888888/888888/888888\n    R5 seed 6 step 28: after ACTION6 at (54,38); 36 cells changed; values before 999999/999999/999999/999999/999999/999999 after 888888/888888/888888/888888/888888/888888\n    R4 seed 6 step 29: after ACTION6 at (46,54); 36 cells changed; values before 888888/888888/888888/888888/888888/888888 after 999999/999999/999999/999999/999999/999999\n    R5 seed 6 step 30: after ACTION6 at (54,38); 36 cells changed; values before 888888/888888/888888/888888/888888/888888 after 999999/999999/999999/999999/999999/999999\n    ... 145 more rare changes, counted in part C\n\nC. RARE CHANGES AND THE CLICKS BEFORE THEM\n- R1 (rows 36-41, cols 36-41), 7 change(s); 7 of them right after a click inside the region:\n    after a click at (38,38): 7 of the 7 click(s) there in all episodes\n- R2 (rows 36-41, cols 52-57), 8 change(s); 7 of them right after a click inside the region:\n    after a click at (38,54): 7 of the 7 click(s) there in all episodes\n    1 change(s) came on steps that were not clicks (another action, or a restart)\n- R3 (rows 44-49, cols 36-41), 9 change(s); 8 of them right after a click inside the region:\n    after a click at (46,38): 8 of the 8 click(s) there in all episodes\n    1 change(s) came on steps that were not clicks (another action, or a restart)\n- R4 (rows 44-49, cols 52-57), 47 change(s); 46 of them right after a click inside the region:\n    after a click at (46,54): 45 of the 45 click(s) there in all episodes\n    after a click at (44,52): 1 of the 1 click(s) there in all episodes\n    1 change(s) came on steps that were not clicks (another action, or a restart)\n- R5 (rows 52-57, cols 36-41), 16 change(s); 15 of them right after a click inside the region:\n    after a click at (54,38): 15 of the 15 click(s) there in all episodes\n    1 change(s) came on steps that were not clicks (another action, or a restart)\n- R6 (rows 52-57, cols 44-49), 54 change(s); 54 of them right after a click inside the region:\n    after a click at (54,46): 53 of the 53 click(s) there in all episodes\n    after a click at (52,44): 1 of the 1 click(s) there in all episodes\n- R7 (rows 52-57, cols 52-57), 16 change(s); 16 of them right after a click inside the region:\n    after a click at (54,54): 16 of the 16 click(s) there in all episodes\n- episodes where clicks changed the screen and no rare change happened: none\n\nFRAME EVIDENCE for v0, Level 2 (5 episodes, 17 steps). Measured by plain code from the saved frames, by comparing each frame with the one before it. Positions are (row, col); row 0 is the top.\nNo single block moves when the player acts (the actions are clicks). Part A reports each action and, for a click, where it landed: (row, col) = (y, x) of the click.\n\nA. ACTIONS AND WHERE THEY LANDED\n- seed 6: 2 steps: 2 clicks (1 changed the screen, 1 changed nothing) on 2 distinct cells\n    clicks in order: (17,23) > (24,30)\n    clicked most: (17,23) x1, (24,30) x1\n- seed 7: 1 steps: 1 clicks (1 changed the screen, 0 changed nothing) on 1 distinct cells\n    clicks in order: (16,22)\n    clicked most: (16,22) x1\n- seed 8: 10 steps: 10 clicks (2 changed the screen, 8 changed nothing) on 6 distinct cells\n    clicks in order: (25,31) > (41,31) > (24,30) > (40,30) > (25,31) > (41,31) > (24,30) > (40,30) > (16,22) > (16,38)\n    clicked most: (25,31) x2, (41,31) x2, (24,30) x2, (40,30) x2, (16,22) x1, (16,38) x1\n- seed 9: 1 steps: 1 clicks (1 changed the screen, 0 changed nothing) on 1 distinct cells\n    clicks in order: (16,22)\n    clicked most: (16,22) x1\n- seed 10: 3 steps: 3 clicks (1 changed the screen, 2 changed nothing) on 2 distinct cells\n    clicks in order: (25,31) > (25,31) > (16,22)\n    clicked most: (25,31) x2, (16,22) x1\n- all episodes, times each cell was clicked (of which changed the screen; median cells changed per click): (16,22) 4 (4; 38), (25,31) 4 (0; 0), (24,30) 3 (0; 0), (40,30) 2 (0; 0), (41,31) 2 (0; 0), (16,38) 1 (1; 38), (17,23) 1 (1; 38)\n\nB. ON-SCREEN CHANGES (every changed cell; there is no block to set apart)\n- regular: rows 14-19, cols 20-25 changed on 5 of 6 steps that changed anything (83%); usually 36 cells at a time\n- regular: rows 63-63, cols 60-63 changed on 6 of 6 steps that changed anything (100%); usually 2 cells at a time\n- rare: 1 change(s) in 1 region(s):\n    R2: rows 14-19, cols 36-41: changed on 1 step(s)\n    R2 seed 8 step 105: after ACTION6 at (16,38); 36 cells changed; values before 999999/999999/999999/999999/999999/999999 after cccccc/cccccc/cccccc/cccccc/cccccc/cccccc\n\nC. RARE CHANGES AND THE CLICKS BEFORE THEM\n- R2 (rows 14-19, cols 36-41), 1 change(s); 1 of them right after a click inside the region:\n    after a click at (16,38): 1 of the 1 click(s) there in all episodes\n- episodes where clicks changed the screen and no rare change happened: seed 6, seed 7, seed 9, seed 10\n\nSKILLS IN CLEARED VS FAILED LEVELS: counts from every episode of this run so far (5 episodes, 1 versions) whose harness had the skill with the same code. \"x/y episodes\": x of the y episodes that had it called it on that level; \"calls each\": calls on that level per episode that had it; \"first at action\": the median action, counted on that level, at which the cell that first called it started.\nHOW FAR, by the highest level reached (episodes that called the skill / episodes that had it):\n- Level 2, 5 episode(s): no skill called\nLEVEL 2: reached by 5 episodes, cleared by 0; no clear yet. The current harness's skills:\n- none of them was in a harness that reached it\nLEVEL 1: reached by 5 episodes, cleared by 5. The current harness's skills:\n- none of them was in a harness that reached it\n\nSKILL ARCHIVE: skills of versions already played in this run, accepted or rejected, that the current harness does not have. Ranked by the levels cleared in the episodes that called the skill, per episode that had it. An add edit with \"from_archive\" and the id restores that exact code under its name.\nNone yet.\n\nSKILLS THAT DO NOT WORK ON A LATER LEVEL (plain code ran every skill from saved states of each level reached: Level 1, 2)\nThese skills use fixed rows and columns, and on a later level they worked from none of the states:\n- apply_pattern: reads the grid at fixed rows 38, 46, 54 and fixed cols 38, 46, 54; clicks at fixed rows 38, 46, 54 and fixed cols 38, 46, 54. Level 1: worked from 5 of 5 states; Level 2: worked from 0 of 5 states (returns nothing x5).\n- check_blocks: reads the grid at fixed rows 39, 47, 55 and fixed cols 39, 47, 55. Level 1: worked from 5 of 5 states; Level 2: worked from 0 of 5 states (returns one value over and over x5).\n- get_reference_pattern: reads the grid at fixed rows 38, 46, 54 and fixed cols 6, 14, 22. Level 1: worked from 5 of 5 states; Level 2: worked from 0 of 5 states (returns one value over and over x5).\nREQUIRED: one of your edits must make one of these skills general. Edit it under its own name so that it finds its objects on the screen (for example with objects()) or takes the positions as arguments. Other fixed numbers in place of these are not general.\nEvery call the player made before must still work and do exactly the same on Level 1, so give new arguments default values and keep the form of what it returns.\n\nPROTECTED TEXT (8 prompt lines). A version that contained them cleared a level in at least 3 of its episodes. Keep every one of them; you may put \"On Level N:\" in front of a line, and add new lines.\n- prompt \"strategy\", protected since v0, which cleared Level 1 in 5 of 5 episodes:\n    | GAME DYNAMICS (ESTABLISHED):\n    | - Only ACTION6 (click) is available.\n    | - The grid contains a 3x3 grid of 6x6 blocks in the center (rows 36-57, cols 36-57).\n    | - 8 of these blocks are interactive and toggle between maroon (9) and cyan (8) when clicked.\n    | - The center block (46,46) is black (0) and NON-INTERACTIVE.\n    | - The goal is to match the inner 8 blocks to a reference pattern.\n    | - The reference pattern is displayed in the 3x3 grid of blocks on the LEFT (rows 36-57, cols 6-25).\n    | - STRATEGY: 1. Call `get_reference_pattern()` to get the target. 2. Call `apply_pattern(target)` to set the inner blocks. 3. Do NOT try uniform patterns (all cyan/maroon) as they cause game over. 4. Do NOT waste actions on trial-and-error; the reference is always on the left.\n\nPropose your edits now. JSON only."
+  }
+ ]
+}

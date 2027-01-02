@@ -1,0 +1,266 @@
+{
+ "model": "Qwen/Qwen3.8-27B-FP8",
+ "temperature": 0.3,
+ "reply": "```json\n{\"analysis\": \"The player clears Level 1 in 40-108 actions but wastes 125-154 turns per episode on no-action turns (reading, scanning, re-planning). The Level 2 grid is 5x3 (rows 14-51, cols 20-41) with blocks toggling between maroon (9) and teal (12), not cyan (8). The existing skills use hardcoded Level 1 coordinates and check for cyan (8), so they fail on Level 2. The player needs a general skill to find block grids and their colors, and a strategy prompt update for Level 2.\", \"edits\": [{\"op\": \"add\", \"target\": \"skill\", \"name\": \"find_block_grid\", \"content\": \"def find_block_grid(g=None):\\n    \\\"\\\"\\\"Find the main block grid on screen.\\n\\n    Returns (row_starts, col_starts, block_size, gap) where row_starts and\\n    col_starts are lists of starting row/col for each block row/col.\\n    \\\"\\\"\\\"\\n    g = grid() if g is None else np.asarray(g)\\n    h, w = g.shape\\n    # Find rows/cols that have non-background, non-border content\\n    # Background is typically 0 (black) or 4 (yellow)\\n    # Look for clusters of non-background cells\\n    row_has_content = []\\n    for r in range(h):\\n        row = g[r, :]\\n        # Count cells that are not 0 and not 4\\n        non_bg = np.sum((row != 0) & (row != 4))\\n        row_has_content.append(non_bg > 5)\\n    col_has_content = []\\n    for c in range(w):\\n        col = g[:, c]\\n        non_bg = np.sum((col != 0) & (col != 4))\\n        col_has_content.append(non_bg > 5)\\n    # Find contiguous runs of rows/cols with content\\n    def find_runs(flags):\\n        runs = []\\n        i = 0\\n        while i < len(flags):\\n            if flags[i]:\\n                j = i\\n                while j < len(flags) and flags[j]:\\n                    j += 1\\n                runs.append((i, j - 1))\\n                i = j\\n            else:\\n                i += 1\\n        return runs\\n    row_runs = find_runs(row_has_content)\\n    col_runs = find_runs(col_has_content)\\n    # Filter out small runs (noise) and border runs\\n    row_runs = [(s, e) for s, e in row_runs if e - s + 1 >= 4 and s > 2 and e < h - 3]\\n    col_runs = [(s, e) for s, e in col_runs if e - s + 1 >= 4 and s > 2 and e < w - 3]\\n    if not row_runs or not col_runs:\\n        return None\\n    # The main grid is the largest cluster\\n    row_runs.sort(key=lambda x: x[1] - x[0], reverse=True)\\n    col_runs.sort(key=lambda x: x[1] - x[0], reverse=True)\\n    r0, r1 = row_runs[0]\\n    c0, c1 = col_runs[0]\\n    # Estimate block size and gap\\n    # Look at the pattern of content within the region\\n    region = g[r0:r1+1, c0:c1+1]\\n    # Find block boundaries by looking for gaps\\n    row_content = []\\n    for r in range(region.shape[0]):\\n        row_content.append(np.sum(region[r, :] != 0) > 3)\\n    col_content = []\\n    for c in range(region.shape[1]):\\n        col_content.append(np.sum(region[:, c] != 0) > 3)\\n    # Find block starts\\n    def find_block_starts(content_flags, min_block=4):\\n        starts = []\\n        i = 0\\n        while i < len(content_flags):\\n            if content_flags[i]:\\n                j = i\\n                while j < len(content_flags) and content_flags[j]:\\n                    j += 1\\n                if j - i >= min_block:\\n                    starts.append(i)\\n                i = j\\n            else:\\n                i += 1\\n        return starts\\n    row_starts = [r0 + s for s in find_block_starts(row_content)]\\n    col_starts = [c0 + s for s in find_block_starts(col_content)]\\n    if not row_starts or not col_starts:\\n        return None\\n    # Estimate block size\\n    if len(row_starts) >= 2:\\n        gap = row_starts[1] - row_starts[0]\\n        block_size = gap - 2  # assume 2-cell gap\\n    else:\\n        block_size = 6\\n        gap = 8\\n    return (row_starts, col_starts, block_size, gap)\", \"test\": \"g = grid()\\nresult = find_block_grid(g)\\nassert result is not None\\nrow_starts, col_starts, block_size, gap = result\\nassert len(row_starts) >= 3\\nassert len(col_starts) >= 3\\nassert block_size >= 4\", \"rationale\": \"The player needs to find the block grid on any level. The existing skills use hardcoded Level 1 coordinates. This skill finds the main block grid by looking for clusters of non-background content and estimating block positions.\"}, {\"op\": \"edit\", \"target\": \"skill\", \"name\": \"check_blocks\", \"content\": \"def check_blocks(g=None, row_starts=None, col_starts=None, active_color=8):\\n    \\\"\\\"\\\"Check the state of blocks in a grid.\\n\\n    Args:\\n        g: The grid (default: current frame).\\n        row_starts: List of starting rows for each block row (default: Level 1).\\n        col_starts: List of starting cols for each block col (default: Level 1).\\n        active_color: Color that indicates 'active' (default: 8=cyan).\\n\\n    Returns a list of booleans (True if active_color, False otherwise) for the\\n    blocks in row-major order.\\n    \\\"\\\"\\\"\\n    g = grid() if g is None else np.asarray(g)\\n    if row_starts is None:\\n        row_starts = [36, 44, 52]\\n    if col_starts is None:\\n        col_starts = [36, 44, 52]\\n    states = []\\n    for r in row_starts:\\n        for c in col_starts:\\n            # Check center of block\\n            center_r = r + 3\\n            center_c = c + 3\\n            if center_r < g.shape[0] and center_c < g.shape[1]:\\n                states.append(int(g[center_r, center_c]) == active_color)\\n            else:\\n                states.append(False)\\n    return states\", \"test\": \"g = grid()\\nstates = check_blocks(g)\\nassert len(states) == 9\\nassert all(isinstance(s, bool) for s in states)\\n# Test with custom positions\\nstates2 = check_blocks(g, row_starts=[14, 22, 30, 38, 46], col_starts=[20, 28, 36], active_color=12)\\nassert len(states2) == 15\", \"rationale\": \"The existing check_blocks uses hardcoded Level 1 coordinates and checks for cyan (8). On Level 2, the grid is 5x3 at rows 14-51, cols 20-41, and blocks toggle between maroon (9) and teal (12). This edit makes the skill general by accepting row_starts, col_starts, and active_color as arguments with Level 1 defaults.\"}, {\"op\": \"edit\", \"target\": \"skill\", \"name\": \"apply_pattern\", \"content\": \"def apply_pattern(target, row_starts=None, col_starts=None, active_color=8):\\n    \\\"\\\"\\\"Set blocks to a target pattern.\\n\\n    Args:\\n        target: A list of booleans (True for active_color, False otherwise) in row-major order.\\n        row_starts: List of starting rows for each block row (default: Level 1).\\n        col_starts: List of starting cols for each block col (default: Level 1).\\n        active_color: Color that indicates 'active' (default: 8=cyan).\\n    \\\"\\\"\\\"\\n    g = grid()\\n    if row_starts is None:\\n        row_starts = [36, 44, 52]\\n    if col_starts is None:\\n        col_starts = [36, 44, 52]\\n    n_rows = len(row_starts)\\n    n_cols = len(col_starts)\\n    for i in range(len(target)):\\n        r_idx = i // n_cols\\n        c_idx = i % n_cols\\n        if r_idx >= n_rows or c_idx >= n_cols:\\n            continue\\n        r = row_starts[r_idx]\\n        c = col_starts[c_idx]\\n        center_r = r + 3\\n        center_c = c + 3\\n        if center_r >= g.shape[0] or center_c >= g.shape[1]:\\n            continue\\n        current = int(g[center_r, center_c]) == active_color\\n        if current != target[i]:\\n            action(6, x=c, y=r)\", \"test\": \"g = grid()\\n# Test with Level 1 defaults\\ntarget = [True, False, True, False, True, False, True, False, True]\\napply_pattern(target)\\n# Test with Level 2 positions\\ntarget2 = [True, False, True, False, True, False, True, False, True, False, True, False, True, False, True]\\napply_pattern(target2, row_starts=[14, 22, 30, 38, 46], col_starts=[20, 28, 36], active_color=12)\", \"rationale\": \"The existing apply_pattern uses hardcoded Level 1 coordinates and checks for cyan (8). On Level 2, the grid is 5x3 and blocks toggle between maroon (9) and teal (12). This edit makes the skill general by accepting row_starts, col_starts, and active_color as arguments with Level 1 defaults.\"}, {\"op\": \"append\", \"target\": \"prompt\", \"name\": \"strategy\", \"content\": \"On Level 2:\\n- The grid is 5x3 (rows 14-51, cols 20-41) with blocks toggling between maroon (9) and teal (12).\\n- Use find_block_grid() to locate the grid, then check_blocks(g, row_starts, col_starts, active_color=12) to read state.\\n- Use apply_pattern(target, row_starts, col_starts, active_color=12) to set the pattern.\\n- The reference pattern location may differ from Level 1; scan the grid for a matching 5x3 pattern.\", \"rationale\": \"The player needs Level 2-specific guidance. The existing strategy prompt only covers Level 1. This adds Level 2 information: the grid size, the colors (maroon/teal instead of maroon/cyan), and how to use the generalized skills.\"}]}\n```",
+ "tokens_in": 20387,
+ "tokens_out": 2530,
+ "finish_reason": "stop",
+ "seconds": 192.9,
+ "analysis": "The player clears Level 1 in 40-108 actions but wastes 125-154 turns per episode on no-action turns (reading, scanning, re-planning). The Level 2 grid is 5x3 (rows 14-51, cols 20-41) with blocks toggling between maroon (9) and teal (12), not cyan (8). The existing skills use hardcoded Level 1 coordinates and check for cyan (8), so they fail on Level 2. The player needs a general skill to find block grids and their colors, and a strategy prompt update for Level 2.",
+ "edits": [
+  {
+   "op": "add",
+   "target": "skill",
+   "name": "find_block_grid",
+   "content": "def find_block_grid(g=None):\n    \"\"\"Find the main block grid on screen.\n\n    Returns (row_starts, col_starts, block_size, gap) where row_starts and\n    col_starts are lists of starting row/col for each block row/col.\n    \"\"\"\n    g = grid() if g is None else np.asarray(g)\n    h, w = g.shape\n    # Find rows/cols that have non-background, non-border content\n    # Background is typically 0 (black) or 4 (yellow)\n    # Look for clusters of non-background cells\n    row_has_content = []\n    for r in range(h):\n        row = g[r, :]\n        # Count cells that are not 0 and not 4\n        non_bg = np.sum((row != 0) & (row != 4))\n        row_has_content.append(non_bg > 5)\n    col_has_content = []\n    for c in range(w):\n        col = g[:, c]\n        non_bg = np.sum((col != 0) & (col != 4))\n        col_has_content.append(non_bg > 5)\n    # Find contiguous runs of rows/cols with content\n    def find_runs(flags):\n        runs = []\n        i = 0\n        while i < len(flags):\n            if flags[i]:\n                j = i\n                while j < len(flags) and flags[j]:\n                    j += 1\n                runs.append((i, j - 1))\n                i = j\n            else:\n                i += 1\n        return runs\n    row_runs = find_runs(row_has_content)\n    col_runs = find_runs(col_has_content)\n    # Filter out small runs (noise) and border runs\n    row_runs = [(s, e) for s, e in row_runs if e - s + 1 >= 4 and s > 2 and e < h - 3]\n    col_runs = [(s, e) for s, e in col_runs if e - s + 1 >= 4 and s > 2 and e < w - 3]\n    if not row_runs or not col_runs:\n        return None\n    # The main grid is the largest cluster\n    row_runs.sort(key=lambda x: x[1] - x[0], reverse=True)\n    col_runs.sort(key=lambda x: x[1] - x[0], reverse=True)\n    r0, r1 = row_runs[0]\n    c0, c1 = col_runs[0]\n    # Estimate block size and gap\n    # Look at the pattern of content within the region\n    region = g[r0:r1+1, c0:c1+1]\n    # Find block boundaries by looking for gaps\n    row_content = []\n    for r in range(region.shape[0]):\n        row_content.append(np.sum(region[r, :] != 0) > 3)\n    col_content = []\n    for c in range(region.shape[1]):\n        col_content.append(np.sum(region[:, c] != 0) > 3)\n    # Find block starts\n    def find_block_starts(content_flags, min_block=4):\n        starts = []\n        i = 0\n        while i < len(content_flags):\n            if content_flags[i]:\n                j = i\n                while j < len(content_flags) and content_flags[j]:\n                    j += 1\n                if j - i >= min_block:\n                    starts.append(i)\n                i = j\n            else:\n                i += 1\n        return starts\n    row_starts = [r0 + s for s in find_block_starts(row_content)]\n    col_starts = [c0 + s for s in find_block_starts(col_content)]\n    if not row_starts or not col_starts:\n        return None\n    # Estimate block size\n    if len(row_starts) >= 2:\n        gap = row_starts[1] - row_starts[0]\n        block_size = gap - 2  # assume 2-cell gap\n    else:\n        block_size = 6\n        gap = 8\n    return (row_starts, col_starts, block_size, gap)",
+   "test": "g = grid()\nresult = find_block_grid(g)\nassert result is not None\nrow_starts, col_starts, block_size, gap = result\nassert len(row_starts) >= 3\nassert len(col_starts) >= 3\nassert block_size >= 4",
+   "rationale": "The player needs to find the block grid on any level. The existing skills use hardcoded Level 1 coordinates. This skill finds the main block grid by looking for clusters of non-background content and estimating block positions."
+  },
+  {
+   "op": "edit",
+   "target": "skill",
+   "name": "check_blocks",
+   "content": "def check_blocks(g=None, row_starts=None, col_starts=None, active_color=8):\n    \"\"\"Check the state of blocks in a grid.\n\n    Args:\n        g: The grid (default: current frame).\n        row_starts: List of starting rows for each block row (default: Level 1).\n        col_starts: List of starting cols for each block col (default: Level 1).\n        active_color: Color that indicates 'active' (default: 8=cyan).\n\n    Returns a list of booleans (True if active_color, False otherwise) for the\n    blocks in row-major order.\n    \"\"\"\n    g = grid() if g is None else np.asarray(g)\n    if row_starts is None:\n        row_starts = [36, 44, 52]\n    if col_starts is None:\n        col_starts = [36, 44, 52]\n    states = []\n    for r in row_starts:\n        for c in col_starts:\n            # Check center of block\n            center_r = r + 3\n            center_c = c + 3\n            if center_r < g.shape[0] and center_c < g.shape[1]:\n                states.append(int(g[center_r, center_c]) == active_color)\n            else:\n                states.append(False)\n    return states",
+   "test": "g = grid()\nstates = check_blocks(g)\nassert len(states) == 9\nassert all(isinstance(s, bool) for s in states)\n# Test with custom positions\nstates2 = check_blocks(g, row_starts=[14, 22, 30, 38, 46], col_starts=[20, 28, 36], active_color=12)\nassert len(states2) == 15",
+   "rationale": "The existing check_blocks uses hardcoded Level 1 coordinates and checks for cyan (8). On Level 2, the grid is 5x3 at rows 14-51, cols 20-41, and blocks toggle between maroon (9) and teal (12). This edit makes the skill general by accepting row_starts, col_starts, and active_color as arguments with Level 1 defaults."
+  },
+  {
+   "op": "edit",
+   "target": "skill",
+   "name": "apply_pattern",
+   "content": "def apply_pattern(target, row_starts=None, col_starts=None, active_color=8):\n    \"\"\"Set blocks to a target pattern.\n\n    Args:\n        target: A list of booleans (True for active_color, False otherwise) in row-major order.\n        row_starts: List of starting rows for each block row (default: Level 1).\n        col_starts: List of starting cols for each block col (default: Level 1).\n        active_color: Color that indicates 'active' (default: 8=cyan).\n    \"\"\"\n    g = grid()\n    if row_starts is None:\n        row_starts = [36, 44, 52]\n    if col_starts is None:\n        col_starts = [36, 44, 52]\n    n_rows = len(row_starts)\n    n_cols = len(col_starts)\n    for i in range(len(target)):\n        r_idx = i // n_cols\n        c_idx = i % n_cols\n        if r_idx >= n_rows or c_idx >= n_cols:\n            continue\n        r = row_starts[r_idx]\n        c = col_starts[c_idx]\n        center_r = r + 3\n        center_c = c + 3\n        if center_r >= g.shape[0] or center_c >= g.shape[1]:\n            continue\n        current = int(g[center_r, center_c]) == active_color\n        if current != target[i]:\n            action(6, x=c, y=r)",
+   "test": "g = grid()\n# Test with Level 1 defaults\ntarget = [True, False, True, False, True, False, True, False, True]\napply_pattern(target)\n# Test with Level 2 positions\ntarget2 = [True, False, True, False, True, False, True, False, True, False, True, False, True, False, True]\napply_pattern(target2, row_starts=[14, 22, 30, 38, 46], col_starts=[20, 28, 36], active_color=12)",
+   "rationale": "The existing apply_pattern uses hardcoded Level 1 coordinates and checks for cyan (8). On Level 2, the grid is 5x3 and blocks toggle between maroon (9) and teal (12). This edit makes the skill general by accepting row_starts, col_starts, and active_color as arguments with Level 1 defaults."
+  },
+  {
+   "op": "append",
+   "target": "prompt",
+   "name": "strategy",
+   "content": "On Level 2:\n- The grid is 5x3 (rows 14-51, cols 20-41) with blocks toggling between maroon (9) and teal (12).\n- Use find_block_grid() to locate the grid, then check_blocks(g, row_starts, col_starts, active_color=12) to read state.\n- Use apply_pattern(target, row_starts, col_starts, active_color=12) to set the pattern.\n- The reference pattern location may differ from Level 1; scan the grid for a matching 5x3 pattern.",
+   "rationale": "The player needs Level 2-specific guidance. The existing strategy prompt only covers Level 1. This adds Level 2 information: the grid size, the colors (maroon/teal instead of maroon/cyan), and how to use the generalized skills."
+  }
+ ],
+ "checked": {
+  "over_cap": 0,
+  "prompt_edits": [
+   {
+    "op": "append",
+    "name": "strategy",
+    "result": "kept",
+    "why": "all 8 protected lines kept",
+    "on_level": 1
+   }
+  ],
+  "named_edits": [
+   {
+    "name": "check_blocks",
+    "level1": "same",
+    "summary": "the same as the old skill on 5 saved Level 1 states",
+    "later": {
+     "2": {
+      "states": 5,
+      "results": {
+       "works": 5
+      },
+      "works": true,
+      "calls": [
+       "check_blocks(grid(), row_starts=[14, 22, 30, 38, 46], col_starts=[20, 28, 36], active_color=12)"
+      ]
+     }
+    },
+    "fixed_after": {},
+    "first_rule": false,
+    "both": true
+   },
+   {
+    "name": "apply_pattern",
+    "level1": "same",
+    "summary": "the same as the old skill on 5 saved Level 1 states",
+    "later": {
+     "2": {
+      "states": 5,
+      "results": {
+       "works": 5
+      },
+      "works": true,
+      "calls": [
+       "apply_pattern([True, False, True, False, True, False, True, False, True, False, True, False, True, False, True], row_starts=[14, 22, 30, 38, 46], col_starts=[20, 28, 36], active_color=12)"
+      ]
+     }
+    },
+    "fixed_after": {},
+    "first_rule": true,
+    "both": true
+   }
+  ],
+  "validate": {
+   "passed": [
+    {
+     "id": "r1-e2",
+     "what": "edit skill check_blocks",
+     "op": "edit",
+     "target": "skill"
+    },
+    {
+     "id": "r1-e3",
+     "what": "edit skill apply_pattern",
+     "op": "edit",
+     "target": "skill"
+    }
+   ],
+   "dropped": [
+    {
+     "id": "r1-e1",
+     "what": "add skill find_block_grid",
+     "op": "add",
+     "target": "skill",
+     "stage": "static tests",
+     "reason": "skill longer than 80 lines"
+    },
+    {
+     "id": "r1-e4",
+     "what": "append prompt strategy",
+     "op": "append",
+     "target": "prompt",
+     "stage": "skill-name check",
+     "reason": "names a skill that does not exist: `find_block_grid` (prompts.json[strategy] line 11)"
+    }
+   ],
+   "level1": {
+    "named": [
+     "apply_pattern",
+     "check_blocks",
+     "get_reference_pattern"
+    ],
+    "checked": 2,
+    "dropped": 0,
+    "unverifiable": 0,
+    "general": 2,
+    "results": [
+     {
+      "id": "r1-e2",
+      "name": "check_blocks",
+      "verdict": "same",
+      "summary": "the same as the old skill on 5 saved Level 1 states",
+      "states": [
+       {
+        "seed": 6,
+        "turn": 0,
+        "call": "check_blocks()",
+        "verdict": "same",
+        "differs": [],
+        "why": null
+       },
+       {
+        "seed": 7,
+        "turn": 1,
+        "call": "check_blocks(grid())",
+        "verdict": "same",
+        "differs": [],
+        "why": null
+       },
+       {
+        "seed": 8,
+        "turn": 0,
+        "call": "check_blocks()",
+        "verdict": "same",
+        "differs": [],
+        "why": null
+       },
+       {
+        "seed": 9,
+        "turn": 0,
+        "call": "check_blocks(grid())",
+        "verdict": "same",
+        "differs": [],
+        "why": null
+       },
+       {
+        "seed": 10,
+        "turn": 0,
+        "call": "check_blocks()",
+        "verdict": "same",
+        "differs": [],
+        "why": null
+       }
+      ],
+      "later": {
+       "2": {
+        "states": 5,
+        "results": {
+         "works": 5
+        },
+        "works": true,
+        "calls": [
+         "check_blocks(grid(), row_starts=[14, 22, 30, 38, 46], col_starts=[20, 28, 36], active_color=12)"
+        ]
+       }
+      },
+      "fixed": {}
+     },
+     {
+      "id": "r1-e3",
+      "name": "apply_pattern",
+      "verdict": "same",
+      "summary": "the same as the old skill on 5 saved Level 1 states",
+      "states": [
+       {
+        "seed": 6,
+        "turn": 1,
+        "call": "apply_pattern([True, False, False, True, True, False, False, True])",
+        "verdict": "same",
+        "differs": [],
+        "why": null
+       },
+       {
+        "seed": 7,
+        "turn": 2,
+        "call": "apply_pattern([True, False, False, True, True, False, False, True])",
+        "verdict": "same",
+        "differs": [],
+        "why": null
+       },
+       {
+        "seed": 8,
+        "turn": 0,
+        "call": "apply_pattern([True, False, False, True, True, False, False, True])",
+        "verdict": "same",
+        "differs": [],
+        "why": null
+       },
+       {
+        "seed": 9,
+        "turn": 1,
+        "call": "apply_pattern([True, False, False, True, True, False, False, True])",
+        "verdict": "same",
+        "differs": [],
+        "why": null
+       },
+       {
+        "seed": 10,
+        "turn": 0,
+        "call": "apply_pattern([True, False, False, True, True, False, False, True])",
+        "verdict": "same",
+        "differs": [],
+        "why": null
+       }
+      ],
+      "later": {
+       "2": {
+        "states": 5,
+        "results": {
+         "works": 5
+        },
+        "works": true,
+        "calls": [
+         "apply_pattern([True, False, True, False, True, False, True, False, True, False, True, False, True, False, True], row_starts=[14, 22, 30, 38, 46], col_starts=[20, 28, 36], active_color=12)"
+        ]
+       }
+      },
+      "fixed": {}
+     }
+    ]
+   }
+  }
+ }
+}

@@ -37,7 +37,7 @@ from harness.perception import (
 from harness.trajectory import frame_hash
 from evolve.frame_diff import ActionLog, ActionRecorder
 from evolve.frame_diff import render as render_action_record
-from evolve import levels
+from evolve import key_changes, levels
 from evolve.harness import EVOLVE_DIR, Harness
 from evolve.sandbox import (
     Sandbox,
@@ -145,6 +145,7 @@ class EpisodeAPI:
         self.best_levels = self.levels_completed
         self.game_overs = 0
         self.game_restarts = 0  # times levels completed went down (a restart at Level 1)
+        self.level_actions: list[dict[str, Any]] = []  # #27: the current level's action records
 
     def level_stats(self, level: int) -> dict[str, Any]:
         return self.per_level.setdefault(str(level), {
@@ -262,6 +263,10 @@ class EpisodeAPI:
                 game_over=game_over, level_restarted="auto_reset_frame" in record,
                 level_change=record.get("level_change") or record.get("level_change_after_reset"),
             )
+        if "level_change" in record or "level_change_after_reset" in record:
+            self.level_actions = []  # #27: a new level (or the game again): its own changes only
+        else:
+            self.level_actions.append(record)
         self.turn_actions.append(record)
         self.history.append(
             {"turn": self.turn, "action": name, "args": data or {}, "effect": record["effect"]}
@@ -400,6 +405,9 @@ class SkillCounter:
     events: list[dict[str, Any]] = field(default_factory=list)
     stack: list[str] = field(default_factory=list)
     clock: Callable[[], int] = lambda: 0  # the actions used so far
+    # #27: the screen now; when set, every event keeps its arguments as code
+    # and says whether it returned one value over and over ("flat")
+    screen: Callable[[], np.ndarray] | None = None
 
     def begin_cell(self) -> None:
         """Before every cell: a timeout can end the last one anywhere, even
@@ -439,6 +447,8 @@ def _counted(name: str, fn: Callable[..., Any], counter: SkillCounter) -> Callab
             counter.nested[name] = counter.nested.get(name, 0) + 1
         event = {"skill": name, "depth": len(counter.stack), "first": counter.clock() + 1,
                  "last": counter.clock(), "error": None, "returned": None}
+        if counter.screen is not None:
+            event["args"] = args_code(args, kwargs, counter.screen())
         counter.events.append(event)
         counter.stack.append(name)
         try:
@@ -453,11 +463,50 @@ def _counted(name: str, fn: Callable[..., Any], counter: SkillCounter) -> Callab
                 counter.stack.pop()
             event["last"] = counter.clock()
         event["returned"] = _returned(result)
+        if counter.screen is not None:
+            event["flat"] = _flat(result)
         counter.trace.append((name, fingerprint(result)))
         return result
 
     wrapper.skill_name = name  # type: ignore[attr-defined]
     return wrapper
+
+
+def _plain(value: Any) -> Any:
+    """`value` in Python's own types, or TypeError."""
+    if isinstance(value, (np.integer, np.floating, np.bool_)):
+        return value.item()
+    if value is None or isinstance(value, (bool, int, float, str)):
+        return value
+    if isinstance(value, (list, tuple, set, frozenset)):
+        return type(value)(_plain(v) for v in value)
+    if isinstance(value, dict):
+        return {_plain(k): _plain(v) for k, v in value.items()}
+    raise TypeError(type(value).__name__)
+
+
+def args_code(args: tuple, kwargs: dict[str, Any], screen: np.ndarray, max_chars: int = 1000) -> str | None:
+    """#27: a call's arguments as code that makes them again, or None. An
+    array equal to the screen is written grid()."""
+    def one(value: Any) -> str:
+        if isinstance(value, np.ndarray):
+            if value.shape == screen.shape and np.array_equal(value, screen):
+                return "grid()"
+            raise TypeError("array")
+        return repr(_plain(value))
+
+    try:
+        text = ", ".join([one(a) for a in args] + [f"{k}={one(v)}" for k, v in kwargs.items()])
+    except (TypeError, ValueError, RecursionError):
+        return None
+    return text if len(text) <= max_chars else None
+
+
+def _flat(value: Any) -> bool:
+    """#27: a list of two or more items that are all the same."""
+    if isinstance(value, np.ndarray):
+        value = value.ravel().tolist()
+    return isinstance(value, (list, tuple)) and len(value) > 1 and len({repr(v) for v in value}) == 1
 
 
 def _returned(value: Any) -> str:
@@ -581,6 +630,8 @@ def user_message(
     history_n: int,
     retry_note: str | None = None,
     record_text: str | None = None,
+    key_text: str | None = None,
+    key_ask: bool = False,
 ) -> str:
     observation, _ = describe_grid(api.grid, max_objects=max_objects)
     blocks = [
@@ -596,14 +647,37 @@ def user_message(
     ]
     if record_text is not None:
         blocks += [record_text, ""]
+    if key_text is not None:  # #27
+        blocks += [key_text, ""]
     blocks += [
         "NOTES (the `notes` variable)",
         notes.strip() or "(empty)",
     ]
     if retry_note:
         blocks += ["", f"FORMAT ERROR ON YOUR LAST REPLY: {retry_note}"]
+    if key_ask:  # #27
+        blocks += ["", key_changes.ASK_LINE]
     blocks += ["", "Follow the turn procedure, then reply with exactly one ```python code block."]
     return "\n".join(blocks)
+
+
+def key_changes_now(api: EpisodeAPI, settings: dict[str, Any]) -> tuple[str, dict[str, Any]]:
+    """#27: the KEY CHANGES block now, and what the trajectory keeps of it. A
+    fault in the measuring is recorded and must not end an episode."""
+    try:
+        items = key_changes.measure(key_changes.level_transitions(api.level_actions, api.frames),
+                                    api.recorder.every_step() if api.recorder else ())
+        text = key_changes.render(items, settings["max_lines"], settings["max_chars"])
+    except Exception as error:  # noqa: BLE001
+        return key_changes.NONE, {"regions": [], "cells": [], "chars": len(key_changes.NONE),
+                                  "error": f"{type(error).__name__}: {error}"[:200]}
+    shown = items[:settings["max_lines"]]
+    return text, {
+        **({"asked": True} if items and settings.get("ask") else {}),
+        "regions": [[i["rows"][0], i["cols"][0], i["rows"][1], i["cols"][1]] for i in shown],
+        # as the block writes them: (row, col) for the block, (x, y) for a click
+        "cells": [k["cell"][::-1] if i["kind"] == "clicks" else k["cell"] for i in shown for k in i["links"][:2]],
+        "chars": len(text)}
 
 
 # ---------------------------------------------------------------------------
@@ -693,7 +767,9 @@ def run_episode(
     sandbox, counter, failed_skills = build_sandbox(
         api, harness, float(budget["cell_time_limit_s"])
     )
-    system_text = harness.render_system(per_turn, action_log=api.action_log is not None)
+    key_cfg = key_changes.settings(cfg)  # #27
+    system_text = harness.render_system(per_turn, action_log=api.action_log is not None,
+                                        after_steps=key_changes.STEP_LINE if key_cfg else None)
 
     tpath = trajectory_path(round_index, episode, traj_root)
     fpath = frames_path(round_index, episode, frame_root)
@@ -709,6 +785,9 @@ def run_episode(
     )
     last_record: dict[str, Any] | None = None
     inline_defined: dict[str, str] = {}  # helper name -> key, this episode
+    key_text: str | None = None
+    key_made: dict[str, Any] | None = None
+    key_at, key_shown = -1, None  # the action count it was measured at; the text last written down
 
     with open(tpath, "w", encoding="utf-8") as handle:
         header = {
@@ -755,10 +834,14 @@ def run_episode(
                 if record_cfg is not None:
                     record_text = render_action_record(api.recorder, int(record_cfg.get("last_n", 20)),
                                                        int(record_cfg.get("max_click_locations", 40)))
+                if key_cfg is not None and key_at != api.actions_used:
+                    key_text, key_made = key_changes_now(api, key_cfg)
+                    key_at = api.actions_used
                 for attempt in range(2):
                     user_text = user_message(
                         api, turn, max_turns, last_record, notes,
                         int(obs_cfg["max_objects"]), int(obs_cfg["history_n"]), retry_note, record_text,
+                        key_text, bool(key_made and key_made.get("asked")),
                     )
                     messages = [
                         {"role": "system", "content": system_text},
@@ -876,6 +959,12 @@ def run_episode(
                 if record_text is not None:
                     # #16: what the action record added to this turn's input
                     record["action_record_chars"] = len(record_text)
+                if key_made is not None:  # #27: the text only when it changed
+                    record["key_changes"] = dict(key_made)
+                    if key_made.get("asked"):
+                        record["key_changes"]["answered"] = key_changes.answered(reply_text or "")
+                    if key_text != key_shown:
+                        record["key_changes"]["text"] = key_shown = key_text
                 handle.write(json.dumps(record, default=_json_default) + "\n")
                 handle.flush()
                 last_record = record

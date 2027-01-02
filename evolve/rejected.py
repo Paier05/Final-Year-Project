@@ -23,7 +23,14 @@ checks. A match is the same type and the same target, and:
 
 Edit types: promote (a rule-based add of the player's helper), merge, delete,
 edit (any other add or edit; #25: a compose edit and a skill restored from the
-archive too, so the same code counts as the same edit however it comes in). The store covers the whole run of one game.
+archive too, so the same code counts as the same edit however it comes in;
+#27: an append too). The store covers the whole run of one game.
+
+#27 (Fix G): text an edit had to keep (evolve/protected.py) does not count as
+repeated: prompt edits are compared without the protected lines. And an edit
+dropped as `protected_text` is kept in the store but never matched: the same
+text sent again with the protected lines in place is the correction the drop
+asked for, and the same edit sent again fails the same check.
 
 Change 4, "Rejected since current parent": what the Meta LLM is shown about
 the versions rejected at the Gate whose parent is the current parent, and
@@ -236,19 +243,33 @@ class RejectedStore:
         return True
 
     def match(self, edit: dict[str, Any], parent: Harness | None,
-              threshold: float = DEFAULT_SIMILARITY) -> tuple[dict[str, Any], float] | None:
+              threshold: float = DEFAULT_SIMILARITY,
+              protected: list[str] | tuple = ()) -> tuple[dict[str, Any], float] | None:
         """The earlier rejected edit this one repeats (the closest; the
-        earliest of equals), with the similarity."""
+        earliest of equals), with the similarity. `protected` (#27): lines a
+        prompt edit had to keep, left out on both sides."""
         kind, content = content_key(edit, parent)
+        strip = [normalise_text(line) for line in protected] if edit["target"] == "prompt" and kind == "text" else []
         kind_type, target = edit_type(edit), edit_target(edit)
         best: tuple[dict[str, Any], float] | None = None
         for entry in self.entries:
             if entry["type"] != kind_type or entry["target"] != target or entry["kind"] != kind:
                 continue
-            score = matches(kind, content, entry["content"], threshold)
+            if entry.get("rejected_by") == "validate: protected_text":  # #27
+                continue
+            score = matches(kind, _without(content, strip), _without(entry["content"], strip), threshold)
             if score is not None and (best is None or score > best[1]):
                 best = (entry, score)
         return best
+
+
+def _without(content: Any, lines: list[str]) -> Any:
+    """Normalised text without `lines` (normalised), the longest first."""
+    if not lines:
+        return content
+    for line in sorted(lines, key=len, reverse=True):
+        content = content.replace(line, " ")
+    return re.sub(r"\s+", " ", content).strip()
 
 
 def make_entry(entry_id: str, round_index: int, version: str | None, edit: dict[str, Any],
@@ -337,7 +358,7 @@ def sync(store: RejectedStore, root: str, archive: dict[str, Any], load_parent: 
 
 
 def _canonical(edit: Any) -> bool:
-    return isinstance(edit, dict) and edit.get("op") in ("add", "edit", "delete", "merge", "compose") \
+    return isinstance(edit, dict) and edit.get("op") in ("add", "edit", "delete", "merge", "compose", "append") \
         and edit.get("target") in ("skill", "prompt", "step")
 
 
@@ -369,6 +390,8 @@ def _before_after(edit: dict[str, Any], parent: Harness) -> tuple[str, str]:
         return before, "" if op == "delete" else str(edit.get("content") or "")
     if target == "prompt":
         before = parent.prompts.get(edit.get("name") or "", "")
+        if op == "append":  # #27
+            return before, before.rstrip("\n") + "\n" + str(edit.get("content") or "").strip("\n")
         return before, "" if op == "delete" else str(edit.get("content") or "")
     steps = parent.steps
     pick = (lambda i: steps[i - 1] if isinstance(i, int) and 1 <= i <= len(steps) else "")

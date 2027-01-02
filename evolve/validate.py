@@ -55,6 +55,15 @@ passed. An edit is kept only if every check that applies to it passes:
    must not be weaker than its parts in the states where the player used
    them (evolve/compose.py); else it is dropped as `compose_weaker`.
 
+12. **protected text** (#27, G1, only if the config turns it on) -- right
+   after "applies": an edit that removes or rewords a protected prompt line is
+   dropped as `protected_text` (evolve/protected.py). What an edit must keep is
+   left out of what the repeat check compares and the fact-check reads.
+13. **Level-1 check** (#27, G3, only if the config turns it on) -- last: an
+   edit of a skill the round's section named must do on saved Level 1 states
+   what the old skill did, else it is dropped as `level1_broken`
+   (evolve/general_skills.py).
+
 #25 also adds a skill restored from the archive (`from_archive`), checked like
 any other add. The repeat check would drop one from a rejected version; it is
 let through when a compose edit of the same set uses it as a part, and dropped
@@ -70,6 +79,8 @@ from typing import Any, Callable
 
 from evolve.action_loop import action_record_cfg, build_sandbox
 from evolve import compose as compose_mod
+from evolve import general_skills, key_changes
+from evolve import protected as protected_mod
 from evolve.edits import COMPOSE, EditError, MissingPart, Workspace, apply_edit, describe, normalise
 from evolve.factcheck import FactChecker, meta_facing_reason
 from evolve.fix_c import CiteChecker
@@ -157,7 +168,8 @@ def static_tests(harness: Harness, edit: dict[str, Any], cfg: dict[str, Any]) ->
                 return False, f"step {index} is empty"
             if len(step) > int(limits["max_step_chars"]):
                 return False, f"step {index} is {len(step)} chars (> {limits['max_step_chars']})"
-    rendered = harness.render_system(int(cfg["budget"]["actions_per_turn"]), action_record_cfg(cfg) is not None)
+    rendered = harness.render_system(int(cfg["budget"]["actions_per_turn"]), action_record_cfg(cfg) is not None,
+                                     key_changes.STEP_LINE if key_changes.settings(cfg) else None)
     if len(rendered) > int(limits["max_system_chars"]):
         return False, f"system prompt would be {len(rendered)} chars (> {limits['max_system_chars']})"
     return True, f"static ok (system prompt {len(rendered)} chars)"
@@ -282,6 +294,8 @@ def validate(
     cite_checker: CiteChecker | None = None,
     skill_archive: dict[str, dict[str, Any]] | None = None,
     compose_checker: "compose_mod.ComposeChecker | None" = None,
+    protected: list[dict[str, Any]] | None = None,
+    level1_checker: "general_skills.Level1Checker | None" = None,
 ) -> tuple[Harness, list[dict[str, Any]], list[dict[str, Any]], dict[str, Any]]:
     ws = Workspace.from_parent(parent, version, round_index)
     threshold = float((cfg.get("rules") or {}).get("reject_similarity", DEFAULT_SIMILARITY))
@@ -301,13 +315,16 @@ def validate(
         edit_id = f"r{round_index}-e{index}"
         source = raw.get("source", "meta") if isinstance(raw, dict) else "meta"
         try:
-            edit = normalise(raw, source, archive=skill_archive, compose=compose_checker is not None)
+            edit = normalise(raw, source, archive=skill_archive, compose=compose_checker is not None,
+                             append=protected is not None)
             edit["id"] = edit_id
         except EditError as error:
             dropped.append({"id": edit_id, "source": source, "what": str(raw)[:120],
                             "stage": "applies", "reason": f"malformed: {error}", "edit": raw})
             edit = None
         normalised.append((edit_id, source, raw, edit))
+    if level1_checker is not None:  # #27
+        level1_checker.texts = general_skills.texts_of([edit for *_x, edit in normalised])
 
     def drop_repeat(edit: dict[str, Any], found: tuple[dict[str, Any], float], note: str = "") -> None:
         earlier, score = found
@@ -322,6 +339,7 @@ def validate(
 
     # Repeats go first: a rejected edit is not re-tested (#16). #25: compose
     # edits are looked at before archive imports, which they can exempt.
+    keep = [p["line"] for p in protected or []]  # #27: what a prompt edit had to keep is no repeat
     exempt: dict[str, tuple[dict[str, Any], float]] = {}
     let_through: list[str] = []
     if rejected is not None:
@@ -329,7 +347,7 @@ def validate(
             for i, (edit_id, source, raw, edit) in enumerate(normalised):
                 if edit is None or bool(edit.get("from_archive")) != imports:
                     continue
-                found = rejected.match(edit, parent, threshold)
+                found = rejected.match(edit, parent, threshold, keep)
                 if found is None:
                     continue
                 if imports and any(e is not None and e["op"] == COMPOSE and edit["name"] in e["parts"]
@@ -343,7 +361,9 @@ def validate(
                 normalised[i] = (edit_id, source, raw, None)
     if factchecker is not None:
         # One extraction call for every edit of this attempt.
-        factchecker.prepare([e for *_x, e in normalised if e is not None])
+        factchecker.prepare([dict(e, asserts=protected_mod.new_text(e, protected))
+                             if protected and e["target"] == "prompt" and e.get("content") else e
+                             for *_x, e in normalised if e is not None])
 
     # Names the parent already gets wrong are not this round's edits' doing
     # (v0 has none; see the audit in WORK_LOG-14.md).
@@ -371,6 +391,11 @@ def validate(
         except EditError as error:
             return fail("applies", str(error))
         checks.append({"check": "applies", "result": "ok"})
+        if protected and edit["target"] == "prompt":  # #27
+            ok, message = protected_mod.check(base.harness, trial.harness, protected)
+            checks.append({"check": "protected text", "result": message})
+            if not ok:
+                return fail(protected_mod.STAGE, message)
 
         ok, message = static_tests(trial.harness, edit, cfg)
         checks.append({"check": "static tests", "result": message})
@@ -428,6 +453,12 @@ def validate(
             checks.append({"check": "compose", "result": outcome["summary"]})
             if outcome["verdict"] == "weaker":
                 return fail(compose_mod.STAGE, outcome["summary"])
+        if level1_checker is not None and level1_checker.applies_to(edit):  # #27
+            outcome = level1_checker.check(edit, trial.harness)
+            out["level1"] = outcome
+            checks.append({"check": "Level 1", "result": outcome["summary"]})
+            if outcome["verdict"] == "broken":
+                return fail(general_skills.STAGE, outcome["summary"])
         return out | {"ok": True, "trial": trial}
 
     def waits(result: dict[str, Any]) -> bool:
@@ -445,6 +476,7 @@ def validate(
                            "replay_detail": result["detail"], "factcheck": facts,
                            **({"state_change": result["state_change"]} if result.get("state_change") else {}),
                            **({"compose": result["compose"]} if result.get("compose") else {}),
+                           **({"level1": result["level1"]} if result.get("level1") else {}),
                            **({"cite_check": result["cite"]} if result.get("cite") else {})})
             return
         log(f"    drop {edit_id} [{source}] {what}: {result['reason']}")
@@ -458,6 +490,8 @@ def validate(
             item["cite_check"] = result["cite"]
         if result.get("compose"):
             item["compose"] = result["compose"]
+        if result.get("level1"):
+            item["level1"] = result["level1"]
         if result["stage"] == "skill-name check":
             item["missing_names"] = result["missing"]
             names_rejected.append({"id": edit_id, "source": source, "what": what,
@@ -505,7 +539,7 @@ def validate(
     # compose edit goes if no compose edit that uses it passed. The rest of the
     # set is then checked again from the start: it was checked on top of it.
     start, dropped_before = ws, list(dropped)
-    counts = [(c, len(c.results)) for c in (state_checker, compose_checker) if c is not None]
+    counts = [(c, len(c.results)) for c in (state_checker, compose_checker, level1_checker) if c is not None]
     while True:
         ws = sweep(start)
         orphans = [p["edit"] for p in passed if p["id"] in exempt and not any(
@@ -558,4 +592,9 @@ def validate(
         info["cite_check"] = cite_checker.info()
     if compose_checker is not None:
         info["compose"] = compose_checker.info()
+    if protected is not None:
+        info["protected"] = {"lines": len(protected),
+                             "dropped": [d["id"] for d in dropped if d["stage"] == protected_mod.STAGE]}
+    if level1_checker is not None:
+        info["level1"] = level1_checker.info()
     return child, passed, dropped, info
