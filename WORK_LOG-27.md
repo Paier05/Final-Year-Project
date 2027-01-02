@@ -269,6 +269,8 @@ round 0, then a final check on seeds 6-10.
   - 0: no sign that the block was the cause; #25's 3 of 10 was probably lucky.
   #25's 3 of 10 raised the question, so it is reported next to the new number and
   not added to the test.
+- **Job 77633** (commit a282e1c, TC1N05), started 2027-01-02 13:03, all 10
+  episodes running at 13:05; expected end about 17:10.
 
 ## Open questions / risks
 
